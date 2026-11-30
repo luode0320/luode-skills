@@ -192,6 +192,8 @@
 ## Windows / WSL 执行规则
 
 - Windows 下普通仓库命令优先 Git Bash / bash；PowerShell 只用于 `.ps1`、Windows 专用 cmdlet、PowerShell profile / 编码初始化或用户明确要求时。
+- PowerShell 执行前将带 `-Force` 的只读检查与删除、修改、服务或进程操作分为独立工具调用；核对检查结果和目标路径后再执行已授权动作。换行或分号不是独立调用，拆分不得破坏原子性或绕过安全校验。
+- 遇到 `blocked by policy` 时区分策略拒绝与系统权限错误，保留脱敏证据并停止被拒动作；不得通过拆分、换工具、换命令或提权绕过拒绝，按平台授权流程处理。
 - 代码在 WSL 文件系统内且当前动作属于编译、运行、启动程序、测试、调试等执行类命令时，用 `wsl.exe --cd /home/<user>/<project> <command>`；普通搜索、读写文件、规则检查、普通 git 盘点留在 Git Bash / bash。
 - 回复用户时项目内文件路径按用户当前环境可打开的形态输出；项目在 WSL 且用户从 Windows 访问时使用 `\wsl.localhost\<distro>\home\<user>\<project>\...`，命令参数与日志原文保留 Linux 路径。
 - 仓库提交 `.gitattributes` 与 `.editorconfig` 固定 UTF-8 与换行策略；`*.sh` / `*.bash` 固定 `eol=lf`，不强制统一其他类型的 eol；Windows 下出现大量无关改动先检查 `core.autocrlf`。

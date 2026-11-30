@@ -11,6 +11,7 @@ MCP/插件相关动作必须先区分 provisioning（安装、注册、启用、
 | 类别 | 典型信号 | 首要检查 |
 | --- | --- | --- |
 | `input-contract` | 参数缺失、格式不符、非法组合 | 当前 skill/官方契约与实际参数 |
+| `policy-denial` | `blocked by policy`、执行策略明确拒绝 | 保留脱敏证据并停止受拒动作；与系统权限错误区分，不以更换命令、工具或拆分调用绕过 |
 | `environment` | 依赖、路径、shell、编码、权限或版本不匹配 | local 配置、运行时版本、文件存在性 |
 | `auth` | 401/403、凭据来源错误或过期 | 允许的凭据优先级；不得记录凭据值 |
 | `transport` | DNS、超时、限流、连接断开 | local 网络与重试边界；区分一次性抖动；已配置 MCP 的运行期故障转 `mcp_runtime_transport` |
