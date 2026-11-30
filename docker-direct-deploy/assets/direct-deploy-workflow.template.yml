@@ -1,12 +1,4 @@
-# 此文件相当简单
-# 1. 检测到 <BRANCH> 分支有提交触发 jobs 任务，也支持手动触发
-# 2. 指定一个 GitHub 服务器的环境 ubuntu-latest
-# 3. 拉取当前代码到 GitHub 服务器
-# 4. 读取 jobs.docker.env 中的动态配置，在 GitHub 服务器制作镜像并保存为 tar 包
-# 5. 上传镜像 tar 包到远程服务器，停止旧容器、删除旧镜像、加载新镜像并启动新容器
-#
-# 使用方式：复制本模板到 .github/workflows/<PROJECT_SLUG>-deploy.yml，
-# 替换所有 <UPPER_CASE> 占位符后按 SKILL.md 的"校验"章节本地校验。
+# 替换占位符后保存为项目的部署 workflow。
 
 name: Build and Deploy <PROJECT_SLUG>
 
@@ -18,8 +10,7 @@ on:
 
 concurrency:
   group: docker-deploy-<PROJECT_SLUG>
-  # 部署任务不互相打断：true 会在第二次推送时掐断第一次的 ssh，正好停在 scp / docker load
-  # 中间，半截 tar 与半装镜像都留在服务器上——正是清理规则要消灭的那类垃圾。
+  # 同一仓库的部署任务不互相打断。
   cancel-in-progress: false
 
 permissions:
@@ -34,10 +25,8 @@ jobs:
       REMOTE_BASE_DIR: /usr/local/src
       TARGET_OS: linux
       TARGET_ARCH: amd64
-      # 留空时默认复用 PROJECT_SLUG；只有容器名想单独区分时才需要覆盖。
       REMOTE_USER: root
       REMOTE_PORT: 22
-      # 这里保留原始 docker run 参数写法，后续项目直接改这一段即可。
       DOCKER_RUN_ARGS: |
         -d \
         --network host \
@@ -47,7 +36,6 @@ jobs:
         -v /etc/hosts:/etc/hosts:ro \
         -v ${REMOTE_BASE_DIR}/${PROJECT_SLUG}/data:/data \
         -v ${REMOTE_BASE_DIR}/${PROJECT_SLUG}/logs:/app/logs
-      # 镜像名之后追加的容器命令（Dockerfile ENTRYPOINT 的参数），无尾参时填空串 ""
       DOCKER_RUN_CMD: <DOCKER_RUN_CMD>
 
     steps:
@@ -61,8 +49,9 @@ jobs:
           set -euo pipefail
 
           # 1. 以项目名为基准派生镜像名、tar 包名、builder 名和远程目录，减少重复前缀配置。
+          case "${PROJECT_SLUG}" in ''|*[!a-zA-Z0-9_-]*) exit 1 ;; esac
           IMAGE="${IMAGE_NAMESPACE}/${PROJECT_SLUG}:latest"
-          IMAGE_TAR="${PROJECT_SLUG}.tar"
+          IMAGE_TAR="${PROJECT_SLUG}-${GITHUB_REPOSITORY_ID}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tar"
           BUILDER_NAME="${PROJECT_SLUG}-builder"
           APP_DIR="${REMOTE_BASE_DIR}/${PROJECT_SLUG}"
 
@@ -73,15 +62,32 @@ jobs:
             echo "APP_DIR=${APP_DIR}"
           } >> "${GITHUB_ENV}"
 
-          # 2. buildx builder 名称由项目名派生，避免跨项目复用时残留固定命名。
           docker buildx create --use --name "${BUILDER_NAME}"
           docker buildx inspect --bootstrap
-          # 3. 镜像平台、镜像名和 tar 名都从项目派生结果中读取，确保构建参数可复用。
           docker buildx build \
             --platform "${TARGET_OS}/${TARGET_ARCH}" \
             --output "type=docker,dest=${IMAGE_TAR}" \
             -t "${IMAGE}" \
             <BUILD_CONTEXT>
+
+      - name: 检查上传目录
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.REMOTE_HOST }}
+          username: ${{ env.REMOTE_USER }}
+          password: ${{ secrets.REMOTE_PASSWORD }}
+          port: ${{ env.REMOTE_PORT }}
+          script: |
+            set -eu
+            BASE_DIR="${{ env.REMOTE_BASE_DIR }}"
+            PROJECT_SLUG="${{ env.PROJECT_SLUG }}"
+            case "${PROJECT_SLUG}" in ''|*[!a-zA-Z0-9_-]*) exit 1 ;; esac
+            mkdir -p "${BASE_DIR}"
+            BASE_REAL=$(cd "${BASE_DIR}" && pwd -P)
+            APP_DIR="${BASE_REAL}/${PROJECT_SLUG}"
+            if [ -L "${APP_DIR}" ]; then exit 1; fi
+            mkdir -p "${APP_DIR}"
+            [ "$(cd "${APP_DIR}" && pwd -P)" = "${APP_DIR}" ] || exit 1
 
       - name: 上传镜像归档
         uses: appleboy/scp-action@master
@@ -90,7 +96,7 @@ jobs:
           username: ${{ env.REMOTE_USER }}
           password: ${{ secrets.REMOTE_PASSWORD }}
           port: ${{ env.REMOTE_PORT }}
-          source: ${{ env.PROJECT_SLUG }}.tar
+          source: ${{ env.IMAGE_TAR }}
           target: ${{ env.REMOTE_BASE_DIR }}/${{ env.PROJECT_SLUG }}
 
       - name: 登录服务器并部署
@@ -101,17 +107,17 @@ jobs:
           password: ${{ secrets.REMOTE_PASSWORD }}
           port: ${{ env.REMOTE_PORT }}
           script: |
-            # 1. 先按项目名派生镜像、tar 包和远程目录，确保相似前缀只维护一份。
-            #    只用 POSIX 的 set -eu：远端 /bin/sh 可能是 dash，pipefail 会在第一行直接报错。
-            #    REMOTE_BASE_DIR 必须在本脚本内赋值——DOCKER_RUN_ARGS 里的 ${REMOTE_BASE_DIR}
-            #    是 heredoc 保留下来的字面量，留给后面 eval 展开，set -u 下没定义就中断在 docker run。
+            # 1. 校验并设置部署路径。
             set -eu
             PROJECT_SLUG="${{ env.PROJECT_SLUG }}"
             IMAGE_NAMESPACE="${{ env.IMAGE_NAMESPACE }}"
             REMOTE_BASE_DIR="${{ env.REMOTE_BASE_DIR }}"
-            APP_DIR="${REMOTE_BASE_DIR}/${PROJECT_SLUG}"
+            case "${PROJECT_SLUG}" in ''|*[!a-zA-Z0-9_-]*) exit 1 ;; esac
+            BASE_REAL=$(cd "${REMOTE_BASE_DIR}" && pwd -P)
+            APP_DIR="${BASE_REAL}/${PROJECT_SLUG}"
+            [ ! -L "${APP_DIR}" ] && [ "$(cd "${APP_DIR}" && pwd -P)" = "${APP_DIR}" ] || exit 1
             IMAGE="${IMAGE_NAMESPACE}/${PROJECT_SLUG}:latest"
-            IMAGE_TAR="${PROJECT_SLUG}.tar"
+            IMAGE_TAR="${PROJECT_SLUG}-${{ github.repository_id }}-${{ github.run_id }}-${{ github.run_attempt }}.tar"
             CONTAINER="${{ env.PROJECT_SLUG }}"
             if [ -z "${CONTAINER}" ]; then
               CONTAINER="${PROJECT_SLUG}"
@@ -138,31 +144,24 @@ jobs:
 
             mkdir -p "${APP_DIR}/data" "${APP_DIR}/logs"
 
-            # 2. 删除旧镜像前先打印当前镜像 hash，方便和后续加载后的镜像做对比。
+            # 2. 记录当前镜像并停止旧容器。
             docker image inspect "${IMAGE}" --format 'before remove image id={{.Id}}' || true
             docker rm -f "${CONTAINER}" || true
-            docker rmi "${IMAGE}" || true
 
-            # 3. 加载新镜像后立即打印当前标签对应的镜像 hash，确认远端已切到新内容。
+            # 3. 加载并记录新镜像。
             docker load -i "${TAR_PATH}"
             docker image inspect "${IMAGE}" --format 'after load image id={{.Id}}'
 
-            # 4. 这里允许在 env 中直接保留完整参数块写法，例如 -v/-e/--add-host/--entrypoint 等。
+            # 4. 使用配置的参数启动容器。
             eval "docker run ${DOCKER_RUN_ARGS} \"${IMAGE}\" ${DOCKER_RUN_CMD}"
-            # 5. 立即校验容器状态，避免日志里只看到上传成功却没有发现新容器未对外提供服务。
+            # 5. 检查容器状态。
             docker ps --filter "name=^/${CONTAINER}$"
-            # 6. 收尾：删包 + 回收悬空镜像。
-            # 每次 load 新镜像都会把上一版顶成 <none>，Docker 永不自动回收，
-            # 它比 tar 更占地方。只清悬空（不加 -a），:latest 与容器在用的镜像都安全。
             sweep_tars
-            docker image prune -f >/dev/null 2>&1 || echo "warning: image prune failed"
             docker system df || true
             df -h "${APP_DIR}" || true
 
       - name: 清理服务器上的上传包
-        # 成功、失败、被取消都要跑。部署脚本里的 trap 在 ssh 被掐断（收到 KILL）
-        # 时不会执行，这一刀只能由 workflow 补；首次部署时服务器上还没有清理脚本，
-        # 就地删由 PROJECT_SLUG 派生的固定包名。
+        # 尝试在任务结束时清理本次归档；强制终止或远端不可达时可能无法执行。
         if: always()
         uses: appleboy/ssh-action@master
         with:
@@ -171,22 +170,25 @@ jobs:
           password: ${{ secrets.REMOTE_PASSWORD }}
           port: ${{ env.REMOTE_PORT }}
           script: |
-            # 远端 shell 可能是 dash：只用 set -eu，不依赖任何 bash 专有选项（含管道的失败传播开关）。
+            # 校验目录归属并清理本次归档。
             set -eu
-            APP_DIR="${{ env.REMOTE_BASE_DIR }}/${{ env.PROJECT_SLUG }}"
+            BASE_DIR="${{ env.REMOTE_BASE_DIR }}"
             PROJECT_SLUG="${{ env.PROJECT_SLUG }}"
-            mkdir -p "${APP_DIR}"
+            case "${PROJECT_SLUG}" in ''|*[!a-zA-Z0-9_-]*) exit 1 ;; esac
+            [ -d "${BASE_DIR}" ] || exit 1
+            BASE_REAL=$(cd "${BASE_DIR}" && pwd -P)
+            [ -r "${BASE_REAL}" ] && [ -x "${BASE_REAL}" ] || exit 1
+            APP_DIR="${BASE_REAL}/${PROJECT_SLUG}"
+            [ ! -L "${APP_DIR}" ] || exit 1
+            [ -d "${APP_DIR}" ] || exit 1
+            [ -r "${APP_DIR}" ] && [ -x "${APP_DIR}" ] || exit 1
+            [ "$(cd "${APP_DIR}" && pwd -P)" = "${APP_DIR}" ] || exit 1
             # 清理本次归档及明确命名的临时文件。
-            TAR_PATH="${APP_DIR}/${PROJECT_SLUG}.tar"
+            IMAGE_TAR="${PROJECT_SLUG}-${{ github.repository_id }}-${{ github.run_id }}-${{ github.run_attempt }}.tar"
+            TAR_PATH="${APP_DIR}/${IMAGE_TAR}"
             for stale in "${TAR_PATH}" "${TAR_PATH}.part" "${TAR_PATH}.tmp"; do
               rm -f "${stale}" || true
             done
-            # 部署失败时保留悬空镜像：它可能是上一版唯一可回滚的副本，留着给人工回滚。
-            if [ "${{ job.status }}" = "success" ]; then
-              docker image prune -f >/dev/null 2>&1 || echo "warning: image prune failed"
-            else
-              echo "skip image prune: job status = ${{ job.status }}"
-            fi
             # 确认每个目标均已删除，包括目录和悬空符号链接。
             for stale in "${TAR_PATH}" "${TAR_PATH}.part" "${TAR_PATH}.tmp"; do
               if [ -e "${stale}" ] || [ -L "${stale}" ]; then

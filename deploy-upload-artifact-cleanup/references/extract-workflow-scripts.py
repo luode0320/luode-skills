@@ -34,6 +34,7 @@ EXPR = re.compile(
     r"env\.(?P<key>[A-Za-z0-9_]+)"
     r"|vars\.(?P<vname>[A-Za-z0-9_]+)"
     r"|job\.status"
+    r"|github\.(?P<github>repository_id|run_id|run_attempt)"
     r"|secrets\.(?P<secret>[A-Za-z0-9_]+)"
     r")\s*\}\}"
 )
@@ -51,7 +52,7 @@ def render(text, env, status):
 
     [参数] text: 脚本文本；env: 作业变量；status: 作业状态。
     [返回] str：渲染后的脚本。
-    最近修改时间：2026-11-30 13:41:04；补充脚本渲染说明。
+    最近修改时间：2026-11-30 13:51:46；支持渲染运行唯一标识。
     """
     defaults = dict(VARS_WITH_DEFAULT.findall(text))
     text = VARS_WITH_DEFAULT.sub(lambda m: "${{ vars.%s }}" % m.group(1), text)
@@ -61,7 +62,7 @@ def render(text, env, status):
 
         [参数] match: 正则匹配结果。
         [返回] str：表达式对应的测试值。
-        最近修改时间：2026-11-30 13:41:04；补充表达式渲染说明。
+        最近修改时间：2026-11-30 13:51:46；校验并渲染运行标识。
         """
         if match.group("key"):
             key = match.group("key")
@@ -81,6 +82,12 @@ def render(text, env, status):
         if match.group("secret"):
             # 凭据不参与逻辑，占位即可；真实值不进桩测
             return "STUB_SECRET"
+        if match.group("github"):
+            name = match.group("github").upper()
+            value = os.environ.get(f"STUB_GITHUB_{name}", "1")
+            if not value.isascii() or not value.isdigit():
+                raise SystemExit(f"STUB_GITHUB_{name} 必须是数字")
+            return value
         return status
 
     out = EXPR.sub(sub, text)

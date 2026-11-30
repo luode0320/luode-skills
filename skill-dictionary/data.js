@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-11-30 13:41:19",
+  "generated_at": "2026-11-30 13:54:29",
   "repo_root": "D:\\谷歌云盘\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -4482,7 +4482,7 @@ window.SKILL_DICTIONARY = {
         {
           "id": "deploy-upload-artifact-cleanup",
           "name": "deploy-upload-artifact-cleanup",
-          "title": "部署上传产物零残留：trap + `if: always()` + 悬空镜像回收",
+          "title": "部署上传产物安全清理",
           "status": "seed",
           "status_label": "扩展种子",
           "domain_id": "seed",
@@ -4496,14 +4496,12 @@ window.SKILL_DICTIONARY = {
           "directory_path": "deploy-upload-artifact-cleanup",
           "directory": "deploy-upload-artifact-cleanup",
           "sections": [
-            "何时使用",
-            "铁律（五条，缺一条就是漏）",
-            "标准实现：三处兜底",
-            "常见漏点检查表",
-            "磁盘又满了：排查顺序",
-            "验证方法（必须做，不能只读代码）",
+            "适用范围",
+            "安全边界",
+            "实现与验证",
+            "验证方法",
             "与相邻 skill 的边界",
-            "实战实例"
+            "历史案例边界"
           ],
           "references": [
             "deploy-upload-artifact-cleanup/references/extract-workflow-scripts.py",
@@ -12782,7 +12780,7 @@ window.SKILL_DICTIONARY = {
     {
       "id": "deploy-upload-artifact-cleanup",
       "name": "deploy-upload-artifact-cleanup",
-      "title": "部署上传产物零残留：trap + `if: always()` + 悬空镜像回收",
+      "title": "部署上传产物安全清理",
       "status": "seed",
       "status_label": "扩展种子",
       "domain_id": "seed",
@@ -12796,14 +12794,12 @@ window.SKILL_DICTIONARY = {
       "directory_path": "deploy-upload-artifact-cleanup",
       "directory": "deploy-upload-artifact-cleanup",
       "sections": [
-        "何时使用",
-        "铁律（五条，缺一条就是漏）",
-        "标准实现：三处兜底",
-        "常见漏点检查表",
-        "磁盘又满了：排查顺序",
-        "验证方法（必须做，不能只读代码）",
+        "适用范围",
+        "安全边界",
+        "实现与验证",
+        "验证方法",
         "与相邻 skill 的边界",
-        "实战实例"
+        "历史案例边界"
       ],
       "references": [
         "deploy-upload-artifact-cleanup/references/extract-workflow-scripts.py",
