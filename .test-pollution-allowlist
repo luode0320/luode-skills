@@ -11,3 +11,6 @@ frontend-design/component-library/scripts/session-regression.py::password = os.e
 
 # 上游动效模块的导出函数：上游保留的页面级动效入口，本仓库页面未调用。
 frontend-design/component-library/src/composables/motion.ts::revealPage  # 上游导出函数，字节冻结；本仓库不改上游 API 面，故不删除
+
+# 微函数检查器的生产功能会分析用户提供的测试，不是仅供自身测试使用的分支。
+micro-function-rules/scripts/evidence_ast/main.go::valid := *mode == "test" && validTest(fn, wanted) && validCa  # 对证据测试做 AST 校验的生产路径，P4 模式误报
