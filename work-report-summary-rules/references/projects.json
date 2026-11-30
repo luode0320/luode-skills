@@ -83,6 +83,10 @@
   ],
   "projects": [
     {
+      "path": "G:/home/luode/WalletFlutter",
+      "name": "App"
+    },
+    {
       "path": "G:/home/luode/ellipal_buysell_go",
       "name": "买卖币"
     },
