@@ -18,7 +18,9 @@ on:
 
 concurrency:
   group: docker-deploy-<PROJECT_SLUG>
-  cancel-in-progress: true
+  # 部署任务不互相打断：true 会在第二次推送时掐断第一次的 ssh，正好停在 scp / docker load
+  # 中间，半截 tar 与半装镜像都留在服务器上——正是清理规则要消灭的那类垃圾。
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -100,7 +102,10 @@ jobs:
           port: ${{ env.REMOTE_PORT }}
           script: |
             # 1. 先按项目名派生镜像、tar 包和远程目录，确保相似前缀只维护一份。
-            set -euo pipefail
+            #    只用 POSIX 的 set -eu：远端 /bin/sh 可能是 dash，pipefail 会在第一行直接报错。
+            #    REMOTE_BASE_DIR 必须在本脚本内赋值——DOCKER_RUN_ARGS 里的 ${REMOTE_BASE_DIR}
+            #    是 heredoc 保留下来的字面量，留给后面 eval 展开，set -u 下没定义就中断在 docker run。
+            set -eu
             PROJECT_SLUG="${{ env.PROJECT_SLUG }}"
             IMAGE_NAMESPACE="${{ env.IMAGE_NAMESPACE }}"
             REMOTE_BASE_DIR="${{ env.REMOTE_BASE_DIR }}"
@@ -118,9 +123,16 @@ jobs:
             DOCKER_RUN_CMD="${{ env.DOCKER_RUN_CMD }}"
 
             TAR_PATH="${APP_DIR}/${IMAGE_TAR}"
+            # 只清理本次归档及明确命名的临时文件。
+            sweep_tars() {
+              for f in "${TAR_PATH}" "${TAR_PATH}.part" "${TAR_PATH}.tmp"; do
+                rm -f "${f}" || true
+              done
+            }
+            trap sweep_tars EXIT
 
             if [ ! -s "${TAR_PATH}" ]; then
-              echo "image archive not found: ${TAR_PATH}"
+              echo "镜像包不存在或为空：${TAR_PATH}"
               exit 1
             fi
 
@@ -139,4 +151,48 @@ jobs:
             eval "docker run ${DOCKER_RUN_ARGS} \"${IMAGE}\" ${DOCKER_RUN_CMD}"
             # 5. 立即校验容器状态，避免日志里只看到上传成功却没有发现新容器未对外提供服务。
             docker ps --filter "name=^/${CONTAINER}$"
-            rm -f "${TAR_PATH}"
+            # 6. 收尾：删包 + 回收悬空镜像。
+            # 每次 load 新镜像都会把上一版顶成 <none>，Docker 永不自动回收，
+            # 它比 tar 更占地方。只清悬空（不加 -a），:latest 与容器在用的镜像都安全。
+            sweep_tars
+            docker image prune -f >/dev/null 2>&1 || echo "warning: image prune failed"
+            docker system df || true
+            df -h "${APP_DIR}" || true
+
+      - name: 清理服务器上的上传包
+        # 成功、失败、被取消都要跑。部署脚本里的 trap 在 ssh 被掐断（收到 KILL）
+        # 时不会执行，这一刀只能由 workflow 补；首次部署时服务器上还没有清理脚本，
+        # 就地删由 PROJECT_SLUG 派生的固定包名。
+        if: always()
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.REMOTE_HOST }}
+          username: ${{ env.REMOTE_USER }}
+          password: ${{ secrets.REMOTE_PASSWORD }}
+          port: ${{ env.REMOTE_PORT }}
+          script: |
+            # 远端 shell 可能是 dash：只用 set -eu，不依赖任何 bash 专有选项（含管道的失败传播开关）。
+            set -eu
+            APP_DIR="${{ env.REMOTE_BASE_DIR }}/${{ env.PROJECT_SLUG }}"
+            PROJECT_SLUG="${{ env.PROJECT_SLUG }}"
+            mkdir -p "${APP_DIR}"
+            # 清理本次归档及明确命名的临时文件。
+            TAR_PATH="${APP_DIR}/${PROJECT_SLUG}.tar"
+            for stale in "${TAR_PATH}" "${TAR_PATH}.part" "${TAR_PATH}.tmp"; do
+              rm -f "${stale}" || true
+            done
+            # 部署失败时保留悬空镜像：它可能是上一版唯一可回滚的副本，留着给人工回滚。
+            if [ "${{ job.status }}" = "success" ]; then
+              docker image prune -f >/dev/null 2>&1 || echo "warning: image prune failed"
+            else
+              echo "skip image prune: job status = ${{ job.status }}"
+            fi
+            # 确认每个目标均已删除，包括目录和悬空符号链接。
+            for stale in "${TAR_PATH}" "${TAR_PATH}.part" "${TAR_PATH}.tmp"; do
+              if [ -e "${stale}" ] || [ -L "${stale}" ]; then
+                echo "::error::清理失败，上传包仍留在 ${stale}"
+                exit 1
+              fi
+            done
+            docker system df || true
+            echo "上传包已清理"
