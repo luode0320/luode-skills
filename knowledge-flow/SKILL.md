@@ -59,6 +59,8 @@ description: 将固定根目录的 Google Drive 知识库作为跨项目知识�
    - 执行捕获、检索、沉淀流程时读 [capture-retrieve-distill.md](references/capture-retrieve-distill.md)。
    - 处理执行失败正反例、去重、状态事件和自动学习时读 [execution-case-notes.md](references/execution-case-notes.md)。
    - 处理冲突、过期笔记或敏感信息时读 [conflict-staleness.md](references/conflict-staleness.md)。
+   - 需要连接数据库 / 中间件 / 服务器或调用带 token 的 API 时，按「凭据读取与写入路由」节处理，先查 `60-Secrets/_SECRETS_INDEX.md`。
+   - 用户要求保存凭据、或已登记凭据需要更新时，按 [capture-retrieve-distill.md](references/capture-retrieve-distill.md) 的「凭据捕获路由」节判定是否可执行。
    - 做行为验证时读 [validation-checklist.md](references/validation-checklist.md)。
    - 处理 project-memory-rules / project-style-rules 跨项目候选沉淀时读 [project-memory-sync.md](references/project-memory-sync.md)。
    - 需要项目身份与跨宿主路径别名口径时读 [project-memory-layout.md](references/project-memory-layout.md)。
@@ -75,6 +77,23 @@ description: 将固定根目录的 Google Drive 知识库作为跨项目知识�
 笔记头部合规用 `python knowledge-flow/scripts/knowledge_index.py check`：校验活动区必填字段、状态枚举、接替关系双向性和双链有效性，退出码非零即不合规。`90-Archive/` 按只读归档豁免。
 
 `check` 同样有强制触发时机，不是想起来才跑：任何笔记写入并回读通过后必须跑一次，退出码非零时必须当轮修到合规。不合规的写入不得登记引用台账的沉淀条目，也不得宣称沉淀成功——校验能报错但没绑到写入动作上，等于没人看。
+
+## 凭据读取与写入路由
+
+任务需要连接数据库、中间件、服务器，或调用带 token 的外部 API 时，按以下顺序取用凭据：
+
+1. **先查索引表**：读 `60-Secrets/_SECRETS_INDEX.md`，按「类型 / 服务 / 环境 / 使用项目」定位凭据文件名。禁止先在全库 `rg` 搜密码。
+2. **再读凭据文件**：按索引给出的文件名读取 `60-Secrets/<文件名>`（`.yaml` 或 `.env`）。
+3. **禁止回显**：读取后，任何回复、笔记、日志、提交信息中都不得出现凭据值；需要指代时一律写 `<见 60-Secrets/<文件名>>`。
+4. **禁止二次落地**：不得把 `60-Secrets/` 的值复制进项目 `.env`、脚本、config 或活动区笔记，一律用路径引用。
+5. **首次新增只在用户明确要求时执行**：用户说「保存私密信息」「存进知识库」「记一下这个密码/密钥/token」等才落盘；仅**在对话中提到**凭据不构成写入授权。新增走模板：复制 `_TEMPLATE.yaml` → 按命名规范改名 → 只留对应类型那段 → 填值 → 索引表登记 → 跑校验。
+6. **已登记凭据的更新可自动执行**：前提是该凭据已在索引表登记、新值来源可靠（用户本轮明确给出或从真源读到），且更新后同步 `updated` 字段、索引表「最近更新」列并跑校验至 PASS。报告只写「已更新 `<文件名>` 的 `<字段名>`」，不回显值。不得凭猜测填值，不得在用户未要求时新建凭据文件。
+
+凭据**永不进入**活动区沉淀通道：即使命中「必须沉淀」硬信号，凭据本体也只落 `60-Secrets/`；经验本身若无凭据值且有复用价值，另写脱敏笔记并用 `<见 60-Secrets/<文件名>>` 指代。完整触发判定见 [capture-retrieve-distill.md](references/capture-retrieve-distill.md) 的「凭据捕获路由」节。
+
+目录纪律、命名规范与禁令清单见知识库 `60-Secrets/_README.md`；索引表与模板在同目录。凭据写入的边界与活动区禁令见 [conflict-staleness.md](references/conflict-staleness.md) 的「敏感信息」节。
+
+机器校验：`python knowledge-flow/scripts/check_secrets.py`，五项检查（文件名合规、索引双向对齐、id 与文件名一致、泄漏检测、git 忽略），退出码非零即不合规。回归夹具：`python knowledge-flow/tests/test_check_secrets.py`。
 
 ## 捕获规则
 
