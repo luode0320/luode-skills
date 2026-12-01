@@ -1,11 +1,11 @@
 # 代码审查工作流
 
-本工作流在 `code-change-finalization-gate-rules` 收口闸门中自动触发，用于对当轮代码改动执行行级审查。
-审查由当前 Agent 基于 OCR 规则自行执行，不依赖外部 CLI 或额外 LLM 配置。
+当前助手依据 OCR 规则执行行级审查。
 
 ## 触发时机
 
-在 `code-change-finalization-gate-rules` 的默认执行流程中，完成测试目录一致性检查后、生产代码污染扫描前自动执行。
+- 改动收口时按 [SKILL.md](../../SKILL.md) 中的清单执行本流程。
+- [显式代码审核](../requested-review.md) 先用本地脚本确定范围，再复用步骤 2 至 4，并按显式审核的格式报告。
 
 ## 审查步骤
 
@@ -23,22 +23,22 @@ git ls-files --others --exclude-standard   # 未跟踪
 
 或直接读取已冻结的 diff 范围。
 
-### Step 2: 匹配审查规则
+### Step 2: 匹配并加载审查规则
 
-对每个改动文件：
+显式审核直接使用 `scripts/review.sh` 输出的文件与规则。改动收口使用同一加载器，对步骤 1 确认的仓库相对路径运行，包括本轮删除的路径。
 
-1. 取文件扩展名或文件名模式
-2. 查阅 `rule-path-map.md` 找到对应的 glob 模式
-3. 确定对应的规则文件（如 `go.md`、`python.md`、`ts_js_tsx_jsx.md`）
-4. 如果未匹配到任何模式，使用 `default.md`（通用规则）
-5. 读取 `rule_docs/{对应规则}.md` 中的审查规则内容
+```bash
+python -X utf8 -B "/绝对路径/code-change-finalization-gate-rules/scripts/load_review_rules.py" -- "src/变更文件.py"
+```
+
+按 `[ocr-files]` 核对所有文件与规则的对应关系，在 `[ocr-ready]` 成功后阅读每份规则正文，并保留 `[ocr-snapshot]` 用于验证受审版本。正文被截断时补读 `rule_docs/` 中对应文件。`.m` 文件按 [映射说明](rule-path-map.md) 确定使用哪个候选规则。
 
 ### Step 3: 逐文件审查
 
 对每个改动文件执行：
 
 1. 获取文件 diff（新增/修改行，以 `+` 开头的行）
-2. 对照该语言规则的各分类逐条核验：
+2. 应用步骤 2 加载的规则中与改动相关的条款，逐项核验：
    - 正确性 / 逻辑错误
    - 安全漏洞
    - 性能问题
@@ -48,7 +48,9 @@ git ls-files --others --exclude-standard   # 未跟踪
    - 死代码 / 拼写错误
    - 安全敏感代码
 3. 对于非局部的断言（如"这个方法可能被并发调用"），使用工具调用（`file_read`、`code_search`）建立证据链
-4. 只关注新增代码行的潜在问题，不评论正确的代码或无改动的代码
+4. 改动收口专注于当轮新增与修改引入的问题。显式审核按所选范围核对实际行为。
+
+每个文件都记录实际使用的规则、核对条款与事实、检查结论。按 [逐文件证据校验](../requested-review.md#逐文件证据校验) 提交 JSON Lines。改动收口运行 `review.sh verify -- <已确认的本轮路径>...`，显式审核复用原审核参数。取得 `[ocr-evidence-ok]` 后再给出完成结论。
 
 ### Step 4: 交叉文件审查
 

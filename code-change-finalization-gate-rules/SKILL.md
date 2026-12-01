@@ -1,17 +1,21 @@
 ---
 name: code-change-finalization-gate-rules
-description: 收口闸门，最终回复前按本轮改动类型执行检查。本轮存在代码或测试新增 / 修改时检查：OCR 代码审查、注释链（消费 `comment-rules` 结论）、根 `test/` 测试代码镜像与命名、生产代码测试污染扫描（`scan_test_pollution.py`，FAIL 且未登记豁免为阻断）、测试后的 `6-review` 风格回归、真实运行验证（移动 App 单测完成后还须通过模拟器验收）、测试资产清理、`internal/router` 提交前风格、用户手改保护。本轮无代码改动但命中多个 skill 时，只检查已命中 skill 当前阶段的必需动作是否真实完成、工具失败是否已走 `execution-failure-learning-rules`、运行时状态是否真实收口。存在计划内未完成必需项或阻断级缺口时禁止给出「已完成 / 已验证可用」。不产出打卡字段，最终总结由 `reasoning-summary-structure-rules` 渲染。
+description: 当用户要求审核某个提交、审核当前改动的代码、审核代码、代码审查或 code review 时触发显式审核。运行 review.sh 逐文件加载 OCR 规则并检查实际代码。审核范围的每个文件都必须记录所用规则、核对条款和结论，回复前实际运行 review.sh verify，确认工具输出 ocr-evidence-ok。亦负责改动最终收口，按本轮改动类型核对 OCR、注释、根 test/ 镜像与命名、生产代码测试污染、真实运行验证（移动 App 含模拟器验收）、6-review 风格回归、测试资产清理、internal/router 风格及用户手改保护。无代码改动的收口核对已命中 skill、执行失败恢复与运行时状态。存在计划内未完成必需项或阻断级缺口时不得宣称完成或已验证可用。
 ---
 
 # 代码变更最终收口闸门
 
-在最终回复前确认本轮该做的检查已经真实执行，而不是再跑一遍业务。
+按用户意图进入显式代码审核，或在交付改动前核对收口条件。两条入口共用 OCR 语言规则。
+
+## 显式代码审核
+
+用户要求审核提交、当前改动、指定文件 / 目录或代码片段时，按 [显式代码审核工作流](references/requested-review.md) 实际运行 `scripts/review.sh` 并逐文件按规则审查。保留采集时的 `[ocr-snapshot]`，最终回复前把快照及 `[ocr-files]` 中每个文件的规则、条款、核对事实和结论交给 `review.sh verify`，取得工具输出 `[ocr-evidence-ok]`；快照变化时重新审查。无问题的文件同样必填。单独审核保持目标代码和 Git 状态只读。
 
 ## 检查清单（按本轮改动类型取用）
 
 代码或测试有改动时逐项执行：
 
-1. **OCR 代码审查**：读 `references/ocr-review/review-workflow.md`，按 `rule-path-map.md` 匹配文件类型并加载 `rule_docs/` 规则做行级审查。Critical 未修复即阻断；High/Medium 在最终回复提示。
+1. **OCR 代码审查**：按 [OCR 工作流](references/ocr-review/review-workflow.md) 加载规则并行级审查，逐文件证据通过 `review.sh verify` 后完成该项检查。Critical 未修复即阻断，High/Medium 在最终回复提示。
 2. **注释链**：消费 `comment-rules` 补齐闸门分区的结论与证据，含位置颗粒度分区的适用性判断。字段、编号、清单细则不在本入口重复定义。本轮有 Python 改动时执行 `python comment-rules/scripts/check_function_header.py --root . --diff-only`，`HEADER: FAIL` 与注释结论冲突时以脚本实测为准。
 3. **测试落点**：新增测试文件是否全部落在根 `test/` 的镜像路径且命名一致（Python `*_test.py`、Go ASCII 外部黑盒包）；测试证据与结论写入 `doc/5-tests/` 主文档，不放进 `test/`。细则由 `test-program-rules` 与 `test-strategy-rules` 的 test-asset-governance 定义。
 4. **生产代码测试污染**：本轮改动生产代码时执行 `python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only`。FAIL 且未在 `.test-pollution-allowlist` 登记豁免即阻断；判据见 `test-strategy-rules/references/production-test-pollution.md`。
@@ -30,7 +34,7 @@ description: 收口闸门，最终回复前按本轮改动类型执行检查。�
 
 ## 阻断判定
 
-阻断级：移动 App 缺少本轮构建的模拟器通过证据；Critical 未修复；测试资产适用但专职 Owner 未执行或缺证据；污染扫描未跑、FAIL 未豁免或豁免理由不成立；测试文件未按镜像与命名规则落位；`comment-rules` 缺结论或结果需修复；未跑 `6-review` 或结果需修复；核心运行路径无真实验证且未降级交接；只有 build / lint / 静态搜索却宣称功能可用；用户手改被回退；临时数据未清理。
+阻断级：OCR 逐文件证据未通过校验或 Critical 未修复；移动 App 缺少本轮构建的模拟器通过证据；测试资产适用但专职 Owner 未执行或缺证据；污染扫描未跑、FAIL 未豁免或豁免理由不成立；测试文件未按镜像与命名规则落位；`comment-rules` 缺结论或结果需修复；未跑 `6-review` 或结果需修复；核心运行路径无真实验证且未降级交接；只有 build / lint / 静态搜索却宣称功能可用；用户手改被回退；临时数据未清理。
 
 非阻断级：缺口不影响当前结论正确性，且不属于当前阶段必需项。作为事实交给最终总结 owner 决定是否展示。
 

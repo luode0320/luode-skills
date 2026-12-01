@@ -6,7 +6,7 @@
 
 当审查系统检测到改动文件时：
 1. 取文件相对于项目根的路径
-2. 按下方顺序匹配最具体的 glob 模式
+2. 按下方顺序匹配第一条适用的 glob 模式，专用模式排在同后缀的通用模式之前
 3. 加载对应的规则文件进行审查
 
 ## 规则映射
@@ -41,13 +41,15 @@
 | `**/*.bicep` | bicep.md | Bicep (Azure) |
 | `**/*.{tf,hcl,tfvars}` | terraform.md | Terraform / HCL |
 | `**/*.nix` | nix.md | Nix 语言 |
+| `**/package.json` | package_json.md | npm 包配置 |
+| `**/composer.json` | composer_json.md | PHP Composer 配置 |
 | `**/*.{json,json5}` | json.md | JSON 文件 |
-| `**/*.{yaml,yml}` | yaml.md | YAML 文件（非 GitHub 特殊目录） |
 | `.github/workflows/**/*.{yaml,yml}` | github_workflows.md | GitHub Actions 工作流 |
 | `.github/**/*.{yaml,yml}` | github_config.md | GitHub 配置文件 |
+| `**/*.{yaml,yml}` | yaml.md | YAML 文件（非 GitHub 特殊目录） |
 | `**/*.{v,sv,vh}` | verilog.md | Verilog (硬件描述) |
 | `**/*.{vhd,vhdl}` | vhdl.md | VHDL (硬件描述) |
-| `**/*.m` | matlab.md | MATLAB（若第一行匹配 ObjC 特征则改为 objc.md） |
+| `**/*.m` | matlab.md, objc.md | 同时加载两份候选规则，按审核版本的首行选用 |
 | `**/*.mm` | objc.md | Objective-C |
 | `**/*.{ml,mli}` | ocaml.md | OCaml 语言 |
 | `**/*.{re,rei}` | ocaml.md | ReasonML (映射到 OCaml 规则) |
@@ -57,15 +59,13 @@
 | `**/*.prisma` | prisma.md | Prisma ORM 模型 |
 | `**/*.{graphql,gql}` | graphql.md | GraphQL |
 | `**/*.jsonnet` | jsonnet.md | Jsonnet (配置模板) |
-| `**/*{mapper,dao}*.xml` | mapper_dao_xml.md | MyBatis Mapper/DAO XML |
+| `**/*{[Mm][Aa][Pp][Pp][Ee][Rr],[Dd][Aa][Oo]}*.xml` | mapper_dao_xml.md | MyBatis Mapper/DAO XML |
 | `**/pom.xml` | pom_xml.md | Maven POM 配置 |
 | `**/build.gradle` | build_gradle.md | Gradle 构建配置 |
-| `**/package.json` | package_json.md | npm 包配置 |
 | `**/Cargo.toml` | cargo_toml.md | Rust Cargo 配置 |
-| `**/composer.json` | composer_json.md | PHP Composer 配置 |
 | `**/*.properties` | properties.md | Properties 配置 |
 | `**/*.po` | po.md | GNU gettext PO 文件 |
 | `**/*.pot` | pot.md | GNU gettext POT 模板 |
 | 其他/未匹配 | default.md | 通用规则 |
 
-> 注意：`.m` 扩展名同时用于 MATLAB 和 Objective-C。系统通过扫描文件第一行进行嗅探：如果首行以 `#import`、`#include`、`@interface`、`//` 等 ObjC 特征开头，自动切换到 objc.md 规则。
+`.m` 文件的首行以 `#import`、`#include`、`@interface` 或 `//` 等 Objective-C 特征开头时应用 `objc.md`，其余应用 `matlab.md`。审核涉及不同版本时，以各版本首行为准。

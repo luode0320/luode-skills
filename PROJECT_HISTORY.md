@@ -29,6 +29,99 @@
 
 > 由 `context-recovery-rules/scripts/archive_project_current.py` 自动迁入，新条目置顶、只保留最近 20 条。当前交接点仍以 `PROJECT_CURRENT.md` 为准。
 
+### 2026-11-26 context-recovery-rules 规则升级：新增「用户级 skills 完全授权」与「反打补丁/重构立即提示」（已提交并推送）
+
+- 当前状态: 两条规则已写入脚本与索引，并同步到根 AGENTS.md / CLAUDE.md；bug 域三个 skill 已补「重构立即提示」规则。本轮用户「吸收经验并根据git提交skill的规则, 所有文件提交git。」显式授权全部文件，已随业务目标一并提交并推送 origin/main（commit `0cce17c0`），工作树干净、本地与远端 0/0 同步。
+- 用户指令: 「context-recovery-rules: 在给md加规则: 1. 用户级skills的目是完全授权的, 不会被跨项目红线给拦截, 因为skills是需要及时更新的, 不需要控制权限 2. 改bug、修复问题、补充一些逻辑, 不能以打补丁修复为主要流程, 如果需要重构, 重新设计就要立刻提示用户需要重构了 -> 这个规则还要更新到bug相关的skii规则中。」（提交轮 m00465：「吸收经验并根据git提交skill的规则, 所有文件提交git。」）
+- 目标 skill 裁决: `context-recovery-rules`（唯一负责生成/同步 AGENTS.md / CLAUDE.md 受管章节）；规则 2 同步落点 `bug-fix-proposal-rules` / `bug-intake-rules` / `bug-root-cause-rules`。
+- 物理实体验证: 仓库 skill 与用户级 `C:\Users\luode\.dsh\skills\` 对应目录 fsutil FileId 完全相同（junction/同址），改仓库 skill 即改用户级 skill，无需 WRT 跨项目授权。
+- 本轮已改文件（7 个，均 UTF-8）:
+  - `context-recovery-rules/scripts/bootstrap_agents.sh`: 新增 `BODY_USER_SKILLS_FULL_AUTH`（3 条：用户级 skill 目录完全授权、不受跨项目红线与 WRT-* 约束、豁免仅限 skill 目录本身）与 `BODY_NO_PATCH_REFACTOR_PROMPT`（3 条：禁止打补丁为主流程、需重构/重新设计立即主动提示用户并给方案等确认、提示是即时动作不省略）；`sync_agents_file` 各插入一次 `sync_section`。
+  - `context-recovery-rules/references/规则文件模板/agents-md-sections-index.md`: 索引新增第 9 行与第 17 行，共 27 条受管章节。
+  - `AGENTS.md`、`CLAUDE.md`: 由脚本同步写入两个新章节「用户级 skills 目录完全授权（强制）」「改bug/补逻辑禁止打补丁且需重构立即提示（强制）」。
+  - `bug-fix-proposal-rules/SKILL.md`: 第 85 行强化为「必须立即、主动提示用户需要重构/重新设计，说明原因与影响范围，给方案等确认后再实施，不得等定稿才被动提出，不得因改动小/用户没问省略」。
+  - `bug-intake-rules/SKILL.md`: 「进入后先做什么」新增第 7 条，侦察阶段预判需重构即主动提示并写入 Bug 主文档。
+  - `bug-root-cause-rules/SKILL.md`: 步骤新增第 8 条，根因指向架构缺陷需重构即主动提示，禁止转打补丁/双轨兼容。
+- 验证: 7 文件 UTF-8 严格解码全 OK；AGENTS.md 与 CLAUDE.md MD5 相等（AB7D91FF4B7F464867392B6A5E5A2CB1）；两新章节在两规则文件各出现 1 次；`bash -n` exit=0；`archive_project_current.py --check` PASS（13003 字节 / 5 日期小节）。
+- 已回退: 脚本既有遍历设计误注入两个第三方 vendored 资产 `proactive-agent__skillhub/assets/AGENTS.md`、`vercel-react-best-practices/AGENTS.md`，已 `git checkout --` 回退；`node_modules/cytoscape/AGENTS.md` 被注入但不被 git 跟踪，不进 status。
+- 非本轮改动（甄别后保留原样）: `code-change-finalization-gate-rules/SKILL.md`、`functional-validation-rules/SKILL.md` 被 M（「移动 App 模拟器验收」主题），属用户级 skill 独立更新，与本轮两条规则无关；按新规则 1 属完全授权，本轮不纳入、不回退。收口期间曾出现 `code-generation-style-rules/SKILL (1).md`、`user-style-feedback-library (1).md` 副本漂移及 `user-style-feedback-library.md` 被 D，已被外部同步进程修复（原文件恢复、副本清除），当前 status 不再体现。
+- skill 字典: 本轮未改任何 skill 的 description，未新增/修改 `##` 级标题，按 AGENTS.md 规则无需重跑 `generate_dictionary.py`。
+- 交接点: 无阻断，已提交并推送完成（commit `0cce17c0`，pre/post gate 均 PASS，push `308d2e1d..0cce17c0 main -> main`，ahead/behind 0/0，工作树清空）。用户放行文件：本轮 7 个规则/文档文件 + 非本轮 2 个用户级 skill 更新（`code-change-finalization-gate-rules/SKILL.md`、`functional-validation-rules/SKILL.md`，按用户「所有文件」显式放行一并提交）。本轮经验已沉淀到知识库 `20-Knowledge/开发环境/用fsutil FileId判断目录同址与跨项目授权边界.md` 并挂载到 `30-MOCs/开发环境与跨宿主工程-MOC.md`（fsutil FileId 比同址 → junction 同物理实体 → 无需 WRT 跨项目授权）；knowledge_index.py check exit=0（checked_notes=558、dead_link=0、unmounted=0）。
+
+### 2026-11-26 AGENTS.md 生成 skill 升级：新增「用户级 skill 吸收同步到本地 skills/」规则（已提交并推送）
+
+- 当前状态: 已随业务目标一并提交并推送 origin/main（commit `4e08a135`），工作树干净、本地与远端 0/0 同步；新章节已通过 context-recovery-rules 唯一入口脚本写入根 AGENTS.md / CLAUDE.md，索引与脚本正文同步更新。
+- 用户指令: 「在设定 AGENTS.md 规则的 skill 升级，加新规则到 md 和对应脚本，后续其他项目更新 md 也能新增规则」→「按这个方案执行, 但是要注意强调, 是同步加吸收不是完全拷贝, 吸收完成要确保本地项目可使用这个skill。」
+- 目标 skill 裁决: `context-recovery-rules`（本仓库唯一负责生成/同步 AGENTS.md / CLAUDE.md 受管章节的 skill；受管正文集中在 `context-recovery-rules/scripts/bootstrap_agents.sh` 的 BODY_* heredoc，由 `sync_agents_file` 逐个 `sync_section` 写入；索引 `context-recovery-rules/references/规则文件模板/agents-md-sections-index.md`）。
+- 已改文件（4 个，均 UTF-8）:
+  - `context-recovery-rules/scripts/bootstrap_agents.sh`: 新增 `BODY_USER_SKILL_SYNC`（4 条正文），并在 `sync_agents_file` 的「Skill 强制自动触发规则」之后插入一次 `sync_section`。
+  - `context-recovery-rules/references/规则文件模板/agents-md-sections-index.md`: 索引表新增第 5 行（标题→`BODY_USER_SKILL_SYNC`），原 5–24 行顺延为 6–25。
+  - `AGENTS.md`、`CLAUDE.md`: 由脚本同步写入新章节「用户级 Skill 吸收同步到项目本地 skills/（强制）」。
+- 新规则要点（落实用户「同步+吸收非完全拷贝、必须本地可用」）: 筛选高频确实命中的用户级 skill，取触发条件与核心规则结合本项目约定改写；禁止整目录复制/全量搬运；本地副本必须有可自动触发 description + 完整 SKILL.md + 项目规则文件声明扫描 skills/ 使其可命中；查重分层生命周期归 `project-local-skills-rules`，用户级为权威源、更新时回同步。
+- 验证: `bash -n` exit=0；AGENTS.md 与 CLAUDE.md MD5 相等（70D00A5E18D4E3680DDB8179BEE13DF1）；4 文件 UTF-8 严格解码通过；两规则文件新章节各出现 1 次；git diff 仅新增行、无全文件换行污染（均 CRLF，符合仓库 text=auto）。
+- 已回退的无相关改动: 脚本既有设计会遍历所有子目录 AGENTS.md，误注入两个第三方 vendored 资产 `proactive-agent__skillhub/assets/AGENTS.md`、`vercel-react-best-practices/AGENTS.md`，已 `git checkout --` 回退。该遍历行为是脚本既有设计（非本轮引入），豁免方式是文件内放 `<!-- bootstrap-agents:skip-managed-sections -->` 标记；未改第三方资产以控制 diff。
+- 前轮遗留（非本轮产物，已随本轮收口）: `.system/.codex-system-skills.marker`（43386fb7→97863b75）在用户「所有文件提交」显式放行下已一并提交；本地领先 1 笔 c2fcfb1a 也已随本轮 push 一并同步远端。
+- 交接点: 无阻断，已提交并推送完成。本轮经验已沉淀到知识库 `20-Knowledge/开发环境/Windows下git与PowerShell命令输出解析陷阱.md` 并挂载到 `30-MOCs/开发环境与跨宿主工程-MOC.md`（pwsh 解析 git -z 输出 char[] 假阴性、系统 bash.exe 是 WSL stub 致中文乱码）。
+
+### 2026-11-23 TAPD skill 强制 CLI、绝对禁止浏览器（待提交）
+
+- 当前状态: 五个 TAPD skill 与 URL 路由例外已统一为命令行为唯一入口；浏览器 skill 中的 TAPD 周报脚本与自动化参考已删除；改动已通过提交前校验，按用户本轮授权进入提交与推送。
+- 用户指令: 「再次优化tapd的skill规则, 绝对不要使用浏览器, 必须强制使用cli。」
+- 已改文件: `tapd-openapi/SKILL.md`、`tapd-cli/SKILL.md`、`tapd-addcomment/SKILL.md`、`tapd-task-executor/SKILL.md` 及其 references、`authenticated-url-routing-rules/SKILL.md`、`browser-session-automation-rules/SKILL.md`、`PROJECT_MEMORY.md`、skill 字典。
+- 已删除文件: `browser-session-automation-rules/references/tapd-workflow-automation.md`、`browser-session-automation-rules/templates/tapd-weekly-report.sh`（均可从 Git 历史恢复）。
+- 关键裁决: TAPD 全流程只走 `tapd-cli`；直接 API 脚本只是 CLI 实现依赖，不作为用户侧第二通道；CLI 能力缺口或凭据失败如实阻断，不转浏览器。
+- 实测验证: 7 个受影响 skill `quick_validate` 全通过；`git diff --check` 退出码 0；字典已刷新；CLI `user info` 与 `iteration list` 只读调用通过。
+- 已知缺口: `tapd-cli` 没有工作流转换规则查询子命令，`bug update` 也未列出 `de` / `effort` 参数；工作流必填字段无法由 CLI 补齐时报告缺口并停止。状态推进改为读当前状态与字段候选、逐跳更新、每跳回读；未在 WSL 复验 CLI。
+- 交接点: 无业务写操作；提交完成后在最终证据报告 commit hash 与推送结果。
+
+### 2026-11-14 两套外部 skill 吸收落盘 + 全仓 Git 收口（已提交并推送）
+
+- 当前状态: 两套外部来源完成吸收，四个 skill 资产入仓，5 笔提交全部 pre/post gate PASS，已推 origin/main（本地 0 领先）。
+- 用户指令: 「我们有2套skill需要收集吸收到我们的skill中, 先看看。」→「2件事都做, 吸收到 xiaoshuo、落成 doubao-creative-drama」→「吸收经验并根据git提交skill的规则, 所有文件提交git。」
+- 交付物:
+  - `xiaoshuo`：吸收 novel-writing-ai-skill-pack-20 的 6 条真增量（三层记忆 / 错误信念与工具人判据 / 伏笔误导点 / 声线三压力场景 / 互动叙事 / 成稿转档）。新增 `references/11-互动叙事.md`、`references/12-成稿转档与交付.md`；补丁 `templates/character-card.md`、`templates/plot-board.md`、`references/02a-bible-guide.md`、`references/04-正文技法.md`。
+  - `doubao-creative-drama`：吸收 script-writing-studio 全量落成新 skill（35 份 references + 00-usage-guide + agents/openai.yaml + _skillhub_meta.json），并自建两个可执行自检脚本 `scripts/check_seedance_output.py`、`scripts/check_storyboard_output.py`。修复 `doubao-creative-video` 对其的两处断链引用。
+  - `github-repo-env-config`、`pojia` 两个既有未入库 skill 一并入仓。
+- 关键决策:
+  - novel pack 20 张卡只吸收 6 条（8 张卡合并 → 6 条增量，12 张本地已有更强版本保留现状，3 类模板填充明确拒绝），零新增 skill 目录。裁决表见 `xiaoshuo/workbuddy-absorption-map.md` 与 `references/SOURCES.md` 第七节。
+  - 互动叙事三张卡（Ink / twine / KoboldAI）合并为同一份 reference，因为拆三份会立刻产生重复段落，违反「一个 reference 一种业务」。
+  - 品牌污染必须实体剥离而非仅在文档里登记：14 份 references 的「输出完整性复核」段共 145 行删除，`01-script-creation.md` 三处核心原则速记收敛为一处。
+  - 脚本判据必须与文档示例对齐：修 E6 假阴性（必需段落只认代码框内）、E3 假阳性（框内素材锚定也算已定义），否则「照抄文档必被自判失败」。
+- 实测验证: 两 skill 全部脚本 `py_compile` 通过；BOM 全 0；`tomato_audit.py` 破折号三重计数修复后 examples 综合分 86.8 → 87.8；`check_prose.py` 对 examples 四份清稿 EXIT=0、故意失败稿 EXIT=1；drama 两脚本正例 exit 0 / 反例 exit 1；`consistency_audit.py` 对 examples 复现文档声称的 ERROR 0 / WARN 3；`build_index.py` 两次构建 MD5 一致（修换行后不再产生无意义 diff）。
+- Git 收口: 5 笔提交按业务目标拆分 —— `4202d8de` 仓库环境配置 / `105d0b7f` 小说技能第二轮吸收（含 112 条源目录删除）/ `f744862e` 剧情影视创作工作室 / `fb321285` 破甲提示词语料库 / `5befbf05` 技能字典刷新。每笔 pre gate + post gate 均 PASS，编译闸门 `N/A`（根无代码项目标记，`package.json` 无 `build`）。
+- 归档动作: `archive_project_current.py --apply` 把 11 个 2026-10-31 日期小节逐字迁入 `PROJECT_HISTORY.md` 交接档案区（26872 → 6371 字节），`--check` 复验 PASS（3 个日期小节）。
+- 遗留风险（用户未裁决，未改）: 小说→短剧的链路没写进任何 description。用户说「把这部小说改成竖屏短剧」时 `xiaoshuo`（有短剧改编评估）与 `doubao-creative-drama`（有竖屏短剧）都会命中，模型可能只加载 xiaoshuo 就不接 drama。补法是在 xiaoshuo description 加一句「用户要把小说改成短剧/视频时，改用 `doubao-creative-drama`」，改后需重跑 `generate_dictionary.py`。
+- 交接点: 无阻断。
+
+### 2026-10-31 弹窗/遮罩也接入 A+ 参数（同日第二十九笔，未提交）
+
+- 当前状态: 新增 `overlayDialogEnter` / `overlayDialogLeave`，与菜单**同一套参数规格、只换轴心**；`Modal` / `CommandPalette` / `Image` / `ImagePreview` / `ImagePreviewGroup` 五个组件接入。全守卫 PASS。
+- 用户指令: 「把其他的组件也按照这个调整一下」。
+- 关键设计（不是照搬菜单那套）:
+  - 菜单从**触发器那一侧**生长（顶边轴心），弹窗从**自身中心**升起（中心轴心）。轴心不同，参数规格相同（280ms / `power4.out` / 入场期 `will-change`）。
+  - **图片预览只淡入、不缩放**：图片的 `zoom` / `pan` 是用户交互状态，写在自己的 inline `transform` 上，GSAP 直接动 `transform` 会把它覆盖掉。这是读代码时发现的，不是猜的。
+  - `Drawer` 保持上游 `'drawer'` 分支的共享元素 ghost——那是它专属形变，不能被通用弹窗形态替代。
+- 实测: `Modal` 面板起始 `0.943` → 到位 `212ms`，遮罩 `opacity 1`。
+- 守卫收敛: `OVERLAY_MOTION` 的豁免清单从 6 条收到 **2 条**（`morph.ts` 分派实现 + `Drawer.vue`），因为弹窗与图片预览现在各有专用入口，不再直写形态。
+- 冻结面新增两处破例: `ui/Modal.vue`、`layout/CommandPalette.vue` 登记进 `LOCAL_MANAGED`。**现有 5 个 `src` 例外**（Select / HoverCard / Modal / Topbar / CommandPalette），代价在累积，已在 LOCAL-GUIDE 与代码注释里写明。
+- 验证: `vue-tsc rc=0`；`OVERLAY_MOTION: PASS`；`FIDELITY: PASS`（7 条 OVERRIDE 显式打印）；`DEMO_HEALTH` 双主题 101 页 763 卡零命中；`KEYBOARD_VERIFY: PASS`。
+- 交接点: 无阻断。`Image` 族的预览需要 demo 侧开启属性才触发，本轮只做了静态检查与逻辑复核，**未做运行时逐帧实测**——下次动它时要补。
+
+### 2026-10-31 A+ 全量生效：修掉一处漏改并收紧守卫（同日第二十八笔，未提交）
+
+- 当前状态: `Dropdown` 补接统一入口，A+ 现在全库一致（`Select` / `Dropdown` / `Cascader` 实测 198–202ms 到位）。守卫升级为拦所有直写 kind。全守卫 PASS。
+- 用户指令: 「先用 A+ 改一版我们看看效果」——A+ 在上一笔已落地，本笔是**复核时发现漏改**。
+- 发现的漏改: `Dropdown` 起始仍是 `0.86`、到位 `327ms`，走的是旧 `modal` 分支。
+  - 原因：第 23 笔我直接把 Dropdown 改成了 `'modal'`，而第 25 笔批量替换的锚点是 `'pop'` 版本，**正好跳过它**。
+  - 教训：**批量替换必须按「直写任意 kind」匹配，不能只匹配一种**；改完要用运行时数据验收，不能只看"替换成功 N 个"。
+- 守卫升级（`check_overlay_motion.py`）:
+  - 判据从「只拦 `'pop'`」扩到「拦 `'pop'` / `'modal'` / `'drawer'` 任意直写」。
+  - 豁免清单写明确理由：`Modal` / `CommandPalette`（居中弹窗）、`Image` / `ImagePreview` / `ImagePreviewGroup`（全屏遮罩）、`Drawer`（用 `'drawer'` 分支的共享元素 ghost，是它专属形变）。
+  - 双向验证：当前 PASS；把 Modal 移出豁免后能精确报出 2 处。
+- 实测一致性: Select `0.914 → 200ms`、Dropdown `0.914 → 202ms`、Cascader `0.912 → 198ms`。
+- 验证: `vue-tsc rc=0`；`OVERLAY_MOTION: PASS`；`FIDELITY: PASS`；`DEMO_HEALTH` 双主题 101 页 763 卡零命中。
+- 交接点: 无阻断。A+ 参数：`scale 0.88` / `280ms` / `power4.out` / 顶边轴心 / 入场期 `will-change`。
+
 ### 2026-10-31 浮层入场改为「优化版缩放」：用户实测推翻规范推断（同日第二十七笔，未提交）
 
 - 当前状态: 内容面板入场回到**从锚点缩放**，并修掉上游 `modal` 分支的三个缺陷。全守卫 PASS。
@@ -257,123 +350,3 @@
 - 一个必须记住的实现细节: `morph.ts` 会在动效期间**临时关掉元素自身的 `transition: transform`**。GSAP 每帧写 inline 值会被 CSS 再插值一次，不关的话动作变软变慢（`Rate` 星标正是这种情况）。
 - 验证: `vue-tsc rc=0`；`DEMO_HEALTH` 双主题 101 页 763 卡零命中；`MOTION_LANGUAGE: PASS`；`FIDELITY: PASS (274 local)`。
 - 交接点: 无阻断。下一步：批次 2 描线（`Steps` / `Upload` / `Alert`），前置动作是把 `v-if` 图标改常驻 + `dashoffset` 控显隐。
-
-### 2026-10-31 形变语言全量升级计划（同日第十三笔，未提交）
-
-- 当前状态: 计划已成文 `frontend-design/references/morph-upgrade-plan.md`；未实施。本轮不写代码，只出方案与可行性数据。
-- 本轮目标: 用户「全部设计一下形变，给出新的升级计划」。
-- 盘点数据（全库扫描，非估计）:
-  | 指标 | 数量 |
-  |---|---|
-  | 组件总数 | 154 |
-  | 有状态规则 | 46 |
-  | 状态里出现几何属性 | 42 |
-  | 用 `<Icon v-if>`（描线障碍） | 26 |
-  | 可写层 / 冻结层 | 95 / 59 |
-  | 42 个候选里落在可写层的 | **42（全部）** |
-- 计划要点:
-  1. **四类形变语式**：收拢 Collapse（宽高→圆/0）、描线 Draw（`stroke-dashoffset`）、落定 Settle（`scale` 过冲）、展开 Unfold（0↔1）。三拍组合即 `playCrystallize`。
-  2. **三步适配判定**：状态是否改形状 → 两态元素是否都在 DOM → 是否可写层。
-  3. **四个批次**：①落定（Radio/Rate/Segmented/Tabs/Checkbox，零 DOM 改动）②描线（Steps/Upload/Alert，需把 `v-if` 图标改常驻）③收拢（Upload 完成、InputTag 删除）④展开（Tree 子节点 stagger、Dropdown/Popover 从触发点展开）。
-  4. **明确不做**：`Tag` 关闭（组件本身没有关闭按钮也没有 `Transition`，做形变要改调用方用法）、约 112 个纯换色组件、图形类（会干扰读图）。
-- 关键结论: 形变改造**不受冻结面限制**（42 个候选全在可写层），真正的瓶颈是 26 个组件的 `v-if` 让描线没有起点。
-- 验证: 本笔无代码改动；`ARCHIVE: PASS`。
-- 交接点: 无阻断。建议从批次 1 开始——纯 `transform`、零 DOM 改动，先把三拍语式固化成 `morph.ts` 再动 DOM。
-
-### 2026-10-31 形变语言开篇：Progress 完成态三拍形变（同日第十二笔，未提交）
-
-- 当前状态: `Progress`（line 型 + 100% + success）从「染绿」改为**收拢成圆 → 描环 → 画勾 → 回弹**；新增 2 格示例；双主题健康、动效语言、冻结面全 PASS。工作树未提交。
-- 本轮起因: 用户指出「登录的动效是按钮由一个形状变成另一个形状，而不是底色的变化」。**这个批评成立**——前面十几轮做的是缓动语言（颜色/位置变化的曲线），不是形变语言（形状本身改变）。
-- 关键区分（已写进 LOCAL-GUIDE）:
-  | | 缓动 | 形变 |
-  |---|---|---|
-  | 变什么 | 颜色 / 位置 | 形状本身 |
-  | 载体 | `timing-function` | 宽高、圆角、`scale`、`stroke-dashoffset` |
-  | 观感 | 变顺，不细看看不出 | 一眼看到「变形了」 |
-- 交付:
-  1. `extend/Progress.vue`：成功态不再染绿，改为渲染 34px 徽标，进场时复用 `playCrystallize` 播三拍。
-  2. 触发条件收紧：`type='line' && status='success' && percent >= 100`。单给 status 不给 percent 不变形——「62% 打对勾」语义矛盾。
-  3. 示例：`CURATED_DISPLAY.Progress` 加「走完落定」「失败态」两格，并保留 `status=success`（62%）做反例。
-- 逐帧实测（状态翻转触发）: 宽度 258 → 164 → **34**（0.42s）；圆环 `dashoffset` 126 → 14 → 0；对勾 24 → **-1（back 过冲）** → 0；1.4s 内全部落定，控制台零错误。
-- 形变可行性盘点（为「所有组件都试形变」做准备）: 全库扫描状态规则里的几何属性，只有 **19 条规则**涉及 `width/height/border-radius/transform/translate/rotate`，集中在 Card、Carousel 圆点、Collapse/MenuNode/Tree 箭头、Rate 星标、Steps、Anchor、开关滑块、组织节点、矩阵勾选、色板、关系图节点。**其余组件状态只换色，加形变等于重新设计状态表达，不是补过渡。**
-- 两个硬门槛（决定「能不能做形变」）:
-  1. **两态都要在 DOM 里**。复选框的勾是 `<Icon v-if>`，未选中时 SVG 不在，描线没有起点——要做得先让图标常驻 + `dashoffset` 控显隐，需改 DOM，而 `ui/` 冻结。
-  2. **几何得真的在变**。只换色的状态谈不上形变。
-- 验证: `DEMO_HEALTH` 双主题 101 页 763 卡零命中；`MOTION_LANGUAGE: PASS`；`FIDELITY: PASS`；`vue-tsc rc=0`；`DEMO_VARIANTS: PASS (763 组)`。
-- 交接点: 无阻断。下一步：按 19 条几何状态清单逐个评估——先挑「两态都在 DOM 且几何真在变」的（Tree 箭头、MenuNode 箭头、Carousel 圆点、开关轨道填充已具备），冻结面的先用覆盖层或缝隙解决 DOM 限制。
-
-### 2026-10-31 动效语言第三阶段：图形类先做两个（同日第十一笔，未提交）
-
-- 当前状态: 图形类补建先做 2 处验证方向；`--audit` 修掉重复计数；补建总数 24 → 26。双主题健康守卫零命中、冻结面 PASS。工作树未提交。
-- 本轮起因: 用户「接着做图形类那批，先挑 2 个做出来给你看效果」。
-- 做了什么:
-  1. **关系图节点** `.rg-node .rg-body`：悬停时描边与投影加强，之前是一下跳出来。实测 `transitionDuration 0.18s | border-color, box-shadow`。
-  2. **权限矩阵行** `.mx-row .mx-label`：悬停时行底色浮起。慢放 10 倍取到中间帧插值色（`rgb(251,252,252)` → `oklab(…)` → `color(srgb 0.941 0.959 0.982)`），证明是渐变而不是跳变。
-- 两个判断修正（都推翻了我上一轮的说法）:
-  1. **图形类里没有「交互硬跳」的存量**。上一轮说「图形类占一半」是松判据的产物：`.heat-cell` 与 `.org-node` 本来就有 `transition`（只是缓动是默认 `ease`，属于重定时范畴，第一轮已处理）；`.heat-cell::after` / `.org-node.is-root` 等是变体类，挂载即确定，补过渡只会在首屏闪一下。
-  2. **`--audit` 之前重复计数**：没排除已补的 24 条，报 55；修掉后真实待评估是 **34**，其中约一半是已带基础类过渡的 `.btn-*` / `.icon-btn` / `.pill-btn`（不能再补，shorthand 会整条重置）。
-- 机制新增: `EXTRA_RULES`（图形类按「元素 + 属性」写死一条规则，不走选择器匹配）。理由：图形类的基选择器带变体类（`.rg-node.is-item`），按选择器匹配会漏，且每个变体要单列。
-- 图形类要避开的两类: ① 渐变驱动（`.bar-col` 改的是 `background: linear-gradient`，`background-color` 过渡不了）；② 变体类（`.is-risky` / `.is-root`，不是状态）。
-- 验证: `MOTION_OVERRIDES: PASS (53 重定时 + 26 补建)`；`DEMO_HEALTH` 双主题 101 页 762 卡零命中；`FIDELITY: PASS (273 local / 139 upstream)`。
-- 交接点: 无阻断。下一步：按 `--audit` 的 34 条逐条过——先剔掉 `.btn-*` / `.icon-btn` / `.pill-btn` 这批「已继承」的，剩下的再判断值不值得补。
-
-### 2026-10-31 动效语言第二阶段：补建（原无过渡的地方）（同日第十笔，未提交）
-
-- 当前状态: 检出「状态会变但从未有 transition」的硬跳 97 处，已补 10 处，剩 68 个选择器待评估；生成器新增补建段与 `--audit` 审计；双主题健康守卫零命中。工作树未提交。
-- 本轮起因: 用户指出「很多组件没有这个动效语言，为什么不改」。核对后确认这是**两件不同的事**：上一轮做的是「重定时」（把已有过渡的默认 `ease` 换成令牌，53 条规则 / 96 段），**没有做「补建」**（给从来没有过渡的地方新增声明）。154 个组件里 106 个 scoped 样式一条 `transition` 都没有。
-- 判据（运行时可测，不靠肉眼）: 某条状态规则（`:hover` / `.is-*`）声明了可视属性，而元素 `transition-duration` 全为 0s → 硬跳。全量扫描 101 页得到 **78 个选择器**（去画廊自身外壳）。
-- 本轮交付:
-  1. `motion_language.py` 新增 `split_selectors` / `visual_props` / `transition_for`；可视属性表补 `translate` / `rotate` / `scale`（开关滑块用的是独立 `translate`，不算 `transform`）。
-  2. `build_motion_overrides.py` 新增补建段与 `--audit`；生成受「自动审计 + 人工确认名单 `CURATED_BASES`」双重约束，属性仍机械读取。
-  3. 已补 **24 处**：复选框（方块 border/background/shadow）、开关（滑块 translate 0.22s 对称曲线）、树折叠箭头、输入框清除、输入壳聚焦、表头可排序、表格行操作格、看板菜单项、设置导航、导航预览、筛选芯片、图例开关、范围单选、命令面板图标、快捷入口箭头、权限矩阵勾选、色板、追踪面包屑、问答输入、预览文件名。
-- 判据纠偏（本轮最重要的一条）:
-  - 第一版用 `\.is-[a-z]` 一把抓，把 **变体**（`.is-info` / `.is-success` / `.is-bordered` / `.is-sm` / `.is-disabled`）也算成硬跳。变体在挂载时就确定，给它加过渡只会在首屏闪一下，是伪需求。收紧到只认真交互态（`.is-on` / `.is-active` / `.is-selected` / `.is-open` / `:hover` / `:focus`）后，候选从 **97 → 55**，因此「78/68/59」那组数字是松判据下的，不可与收紧后的口径混用。
-  - 曲线分派也不能看选择器名：`.table th.is-sortable` 里的 `is-sortable` 是**能力标记**（可排序 ≠ 状态切换），按 `is-` 判交接会误用对称曲线。现在只看属性。
-- 三条必须守住的约束（都已写进 LOCAL-GUIDE）:
-  1. **非法选择器不能落盘**——自动派生会产出 `.heat:has()` / `.page:not()` 这类空参形态，写进样式表会让浏览器从它开始丢弃后续规则。加 `selector_is_valid()` 兜底。
-  2. **别给已有过渡的元素补 shorthand**——`.btn-primary:not(:disabled)` 同时带着已有过渡的 `.btn`，补一条会整条重置。生成器跳过。
-  3. **逗号分组要拆开**——`.checkbox.is-on .checkbox-box, .checkbox.is-partial .checkbox-box` 整串匹配不上基选择器，属性被静默漏掉（这就是第一版只补到 `border-color` 的原因）。
-- 验证: `MOTION_OVERRIDES: PASS (53 重定时 + 24 补建)`；抽查实测非 0（复选框方块 0.18s×3、开关滑块 0.22s `translate`）；`DEMO_HEALTH` 双主题 101 页 762 卡零命中。
-- 已知遗留:
-  - 剩 **55 个基选择器**未评估（收紧判据后的口径）。其中图形类（`.rg-node .rg-body::before`、`.heat-cell::after`、`.org-*`、`.bar-*`）占一半，补过渡可能改图形结构，要逐个判断；另一半是数据展示与预览缩略图，动与不动属设计取舍。
-  - `.switch .switch-track` 没补：它靠 `--fill` 自定义属性驱动渐变，要 `@property` 注册才能过渡，属于另一个机制。
-- 交接点: 无阻断。下一步：按 `--audit` 清单逐组评估剩余 55 个——图形类单独一批、需要逐个看补完是否真的更好；数据展示类若判定「该动」再补。
-
-### 2026-10-31 侧栏多层级折叠菜单重设计（同日第九笔，未提交）
-
-- 当前状态: 画廊侧栏从「父子平铺」改为可折叠分组，13 个分类默认只展开当前所在那一个；冻结面仍逐字节相等（新增第 5 条缝隙）；全量批跑见验证段。工作树未提交。
-- 本轮目标: 用户截图指出左侧菜单「父子平铺不符合想法」，希望「点父级收起、展开子项」。
-- 约束（决定了方案形态）: `components/layout/Sidebar.vue` 逐字节冻结，分类数据来自服务端 `navGroups`（只改数据层无效），模板结构无法扩展。
-- 交付:
-  1. `src/views/gallery/GalleryNav.vue`（新增）：可折叠分组导航。分类头是 `<button>`（`aria-expanded` + 条目数 + 旋转 chevron），折叠用 `grid-template-rows: 0fr ↔ 1fr`，收起态加 `inert` 防止 Tab 进入被裁项。
-  2. `Sidebar.vue` 追加 2 行缝隙（import + `<GalleryNav />`），已登记 `SANCTIONED_SEAMS` → `SEAM: Sidebar.vue (+2 行)`。
-  3. `overrides.css`：`.rail-nav:has(.gn) > .nav-group` 隐藏上游平铺分组与滑动块。用 `:has` 而不是运行时给父级加类，不给冻结组件留 DOM 副作用。
-- 交互规则:
-  - 默认只展开当前路由所在分类（全展开等于回到平铺长列表，折叠失去意义）；用户点过之后按他的选择持久化到 `scaffold.galleryNav.open`。
-  - 路由变化自动展开目标分类；**收起的分组若含当前页，标题与计数转主色**，避免「导航丢了」。
-- 踩坑（都已写进 LOCAL-GUIDE）:
-  1. **示例卡里的 AppShell 会连带挂上本组件**——它是同一个冻结侧栏的样本。不加 `.g-cell` 判断时，演示卡里一次多出 4 套导航，`DEMO_HEALTH` 报 **816 条 `zeroIcon`**（双主题各 816）。真侧栏收起后实测 0 条。
-  2. **`.nav-thumb` 会双重内缩**：上游 `left/right:12px` 是相对 `.rail-nav` 内边距算的，`.gn-list` 已在同样内边距里，再套一次 → 项目 207px、玻璃块只有 183px。`.gn-list .nav-thumb { left:0; right:0 }` 修正。
-  3. **分类头不能用 `--ink-faint`**：3.1:1 达不到正文 AA，改用 `--ink-soft`；计数守 12px 下限，不靠压小 + 降透明度做层级。
-- 验证: `vue-tsc rc=0`；`FIDELITY: PASS (273 local / 139 upstream)` 且 5 条缝隙全部识别；`DEMO_HEALTH` 浅色与暗色各 101 页 762 卡零命中；实测量测：真侧栏 13 组、示例卡内 `.gn` = 0、收起后 112 个图标零塌缩、玻璃块与项目行完全对齐（均 58→265）。
-- 设计稿: Ardot `侧栏多层级折叠菜单 · 重设计`（fileId 742524501352325），左侧现状、右侧重设计，含收起态主色提示说明。
-- 交接点: 无阻断。下一步候选：①分组顺序与计数来自服务端，若后端分组变化需要复核默认展开项的兜底；②折叠状态目前是「多开」，若用户觉得列表仍偏长可改成手风琴（同时只开一个）。
-- 已验证的边界: **侧栏整体收成图标模式时不接管**——分组头只剩条目数和箭头（实测一列「6 / 8 / 23」），比上游的图标列表更糟，所以 `ready` 里带 `!railCollapsed`，该模式交还上游（实测 `.gn-head` 0 个、上游分组 `display: block`）。
-
-### 2026-10-31 动效慢放验收 + 上下文文档自动归档（同日第八笔，未提交）
-
-- 当前状态: 6 场景慢放实测完成；`PROJECT_CURRENT.md` 归档已脚本化并写成自动规则，历史小节已迁出。工作树未提交。
-- 本轮目标: ①补齐计划里唯一未闭环的「手感验收」；②用户指出「历史小节该自动迁移，不需要用户提醒」。
-- 一、慢放验收（`frontend-design/scripts/_compare_motion.py` 新增）
-  - 做法：`transition-duration` 放大 10 倍做真慢放，逐帧采样计算值；同一交互跑两遍（旧 `ease` / 新语态），进度按起终点颜色连线投影归一，**只比形状不比速度**。
-  - 结果：`按钮悬停` +45pt、`复选框选中` +43pt、`选项卡切换` +43pt、`日期格选中` +44pt、`级联选项选中` +43pt、`图标按钮悬停` +42pt（均为 25% 时长处的起步差距）。
-  - 结论：**在四分之一时长处，旧曲线只走到约 38%，新曲线已到约 80%**；一半时长新曲线 95%+，旧曲线还在 75% 爬。六场景高度一致，映射规则在整个库上是同一条语言。
-  - 工具的两个前提：①`nth` 选的是**第一个未处于目标状态的实例**——演示卡里第一个组件往往本来就选中，直接加状态类等于没加（前两轮只测出 2 个就是这原因）；②颜色变化过小或「起手 10% 时长内就 >92%」的样本丢弃，后者说明该属性没走过渡，量出来是假曲线（`.tree-row` 因此剔除）。
-- 二、上下文文档自动归档
-  - 新增 `context-recovery-rules/scripts/archive_project_current.py`：只搬 `## YYYY-MM-DD` 日期小节，逐字迁进 `PROJECT_HISTORY.md` 的「交接档案」区（`###` 降级、新条目置顶、保留最近 20 条），非日期小节（如「最近 5 个同项目会话」）原地不动。默认只打印计划，`--apply` 执行，`--check` 是闸门（日期小节 > 3 且字节 > 40,000 即退出 1）。
-  - **规则已写进自举常量**（`bootstrap_agents.sh` 的 `BODY_SKILL_AUTO`）并同步到 `AGENTS.md` / `CLAUDE.md`：归档是收口时的自动动作，不需要用户提醒。三处内容一致，`cmp AGENTS.md CLAUDE.md` rc=0（各 30,019 字节）。
-  - 本次已执行：`PROJECT_CURRENT.md` 44,374 → **13,174 字节**（14 → 3 个日期小节），11 个小节迁入 `PROJECT_HISTORY.md` 交接档案区；核对无内容丢失，`## 事件` 区 20 条原样保留。
-- 已知遗留:
-  - 慢放只覆盖 6 个可见色变场景。`树行`因颜色变化过小、`表格行`/`输入壳`/`分段控件`因该页无悬停入口未纳入——**未被测到不等于没升级**，它们同样吃第 2 批的覆盖块，只是缺少可量化样本。
-  - 映射表本身未经审美复核：数据只能证明「起手更快」，证明不了「这个快得恰到好处」。
-- 交接点: 无阻断。下一步候选：①按审美判断微调映射表（例如退场是否再快一档）；②把时长收敛成独立批次（目前 12 种散值只做了令牌定义）。

@@ -2,6 +2,11 @@
 
 > 归属 owner：`skill-absorption-rules`。追加每次吸收的来源与落点，可回指原始仓库 / 市场 / 版本。
 
+## 2026-12-01 公司代码审核脚本
+
+- 来源为用户提供的 `review.sh` 附件，20,413 字节，SHA-256 为 `5ddf3dd80c21f41f41759701b710eb8416d0cf90011d11ccc2909a545d3908d7`。
+- 吸收到 [代码审核入口](../../code-change-finalization-gate-rules/SKILL.md)、[显式审核工作流](../../code-change-finalization-gate-rules/references/requested-review.md) 和 [范围脚本](../../code-change-finalization-gate-rules/scripts/review.sh)。Bash、Git 与 Python 的环境自检见显式审核工作流。
+
 ## 2026-09-29：外部吸收 + 新建独立 skill——enhance-verify-mode → verify-brainstorm-rules
 
 - **来源名称**：验证模式（`enhance-verify-mode`），slug `enhance-verify-mode`，canonicalName `@clawhub_jobzhao15/enhance-verify-mode`，version 1.0.0，source skillhub，installs 517。

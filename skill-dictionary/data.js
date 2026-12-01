@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-11-30 16:33:17",
+  "generated_at": "2026-12-01 18:39:51",
   "repo_root": "D:\\谷歌云盘\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -9,7 +9,7 @@ window.SKILL_DICTIONARY = {
     "planned_missing": 8,
     "seed_total": 132,
     "doc_total": 12,
-    "references_total": 1017,
+    "references_total": 1018,
     "agents_total": 73
   },
   "downloaded_seeds": {
@@ -535,12 +535,13 @@ window.SKILL_DICTIONARY = {
           "domain_description": "流程分流、冲突裁决、阶段阻断与全局基础约定",
           "domain_order": 1,
           "item_order": 12,
-          "auto_trigger": "收口闸门，最终回复前按本轮改动类型执行检查。本轮存在代码或测试新增 / 修改时检查：OCR 代码审查、注释链（消费 `comment-rules` 结论）、根 `test/` 测试代码镜像与命名、生产代码测试污染扫描（`scan_test_pollution.py`，FAIL 且未登记豁免为阻断）、测试后的 `6-review` 风格回归、真实运行验证（移动 App 单测完成后还须通过模拟器验收）、测试资产清理、`internal/router` 提交前风格、用户手改保护。本轮无代码改动但命中多个 skill 时，只检查已命中 skill 当前阶段的必需动作是否真实完成、工具失败是否已走 `execution-failure-learning-rules`、运行时状态是否真实收口。存在计划内未完成必需项或阻断级缺口时禁止给出「已完成 / 已验证可用」。不产出打卡字段，最终总结由 `reasoning-summary-structure-rules` 渲染。",
-          "core_responsibility": "校验注释三 Owner 终检、测试目录一致性、真实运行验证与 `6-review` 风格回归。",
+          "auto_trigger": "当用户要求审核某个提交、审核当前改动的代码、审核代码、代码审查或 code review 时触发显式审核。运行 review.sh 逐文件加载 OCR 规则并检查实际代码。审核范围的每个文件都必须记录所用规则、核对条款和结论，回复前实际运行 review.sh verify，确认工具输出 ocr-evidence-ok。亦负责改动最终收口，按本轮改动类型核对 OCR、注释、根 test/ 镜像与命名、生产代码测试污染、真实运行验证（移动 App 含模拟器验收）、6-review 风格回归、测试资产清理、internal/router 风格及用户手改保护。无代码改动的收口核对已命中 skill、执行失败恢复与运行时状态。存在计划内未完成必需项或阻断级缺口时不得宣称完成或已验证可用。",
+          "core_responsibility": "显式代码审核通过本地脚本取范围，结合 OCR 与项目规则审查。变更收口核对注释、测试和 `6-review`。",
           "skill_path": "code-change-finalization-gate-rules/SKILL.md",
           "directory_path": "code-change-finalization-gate-rules",
           "directory": "code-change-finalization-gate-rules",
           "sections": [
+            "显式代码审核",
             "检查清单（按本轮改动类型取用）",
             "阻断判定",
             "边界",
@@ -603,7 +604,8 @@ window.SKILL_DICTIONARY = {
             "code-change-finalization-gate-rules/references/ocr-review/rule_docs/vhdl.md",
             "code-change-finalization-gate-rules/references/ocr-review/rule_docs/vyper.md",
             "code-change-finalization-gate-rules/references/ocr-review/rule_docs/yaml.md",
-            "code-change-finalization-gate-rules/references/ocr-review/rule_docs/zig.md"
+            "code-change-finalization-gate-rules/references/ocr-review/rule_docs/zig.md",
+            "code-change-finalization-gate-rules/references/requested-review.md"
           ],
           "agents": [
             "code-change-finalization-gate-rules/agents/openai.yaml"
@@ -784,6 +786,7 @@ window.SKILL_DICTIONARY = {
             "选择性默认判定",
             "固定根目录",
             "工作流程",
+            "凭据读取与写入路由",
             "捕获规则",
             "检索规则",
             "文件系统约定"
@@ -8987,12 +8990,13 @@ window.SKILL_DICTIONARY = {
       "domain_description": "流程分流、冲突裁决、阶段阻断与全局基础约定",
       "domain_order": 1,
       "item_order": 12,
-      "auto_trigger": "收口闸门，最终回复前按本轮改动类型执行检查。本轮存在代码或测试新增 / 修改时检查：OCR 代码审查、注释链（消费 `comment-rules` 结论）、根 `test/` 测试代码镜像与命名、生产代码测试污染扫描（`scan_test_pollution.py`，FAIL 且未登记豁免为阻断）、测试后的 `6-review` 风格回归、真实运行验证（移动 App 单测完成后还须通过模拟器验收）、测试资产清理、`internal/router` 提交前风格、用户手改保护。本轮无代码改动但命中多个 skill 时，只检查已命中 skill 当前阶段的必需动作是否真实完成、工具失败是否已走 `execution-failure-learning-rules`、运行时状态是否真实收口。存在计划内未完成必需项或阻断级缺口时禁止给出「已完成 / 已验证可用」。不产出打卡字段，最终总结由 `reasoning-summary-structure-rules` 渲染。",
-      "core_responsibility": "校验注释三 Owner 终检、测试目录一致性、真实运行验证与 `6-review` 风格回归。",
+      "auto_trigger": "当用户要求审核某个提交、审核当前改动的代码、审核代码、代码审查或 code review 时触发显式审核。运行 review.sh 逐文件加载 OCR 规则并检查实际代码。审核范围的每个文件都必须记录所用规则、核对条款和结论，回复前实际运行 review.sh verify，确认工具输出 ocr-evidence-ok。亦负责改动最终收口，按本轮改动类型核对 OCR、注释、根 test/ 镜像与命名、生产代码测试污染、真实运行验证（移动 App 含模拟器验收）、6-review 风格回归、测试资产清理、internal/router 风格及用户手改保护。无代码改动的收口核对已命中 skill、执行失败恢复与运行时状态。存在计划内未完成必需项或阻断级缺口时不得宣称完成或已验证可用。",
+      "core_responsibility": "显式代码审核通过本地脚本取范围，结合 OCR 与项目规则审查。变更收口核对注释、测试和 `6-review`。",
       "skill_path": "code-change-finalization-gate-rules/SKILL.md",
       "directory_path": "code-change-finalization-gate-rules",
       "directory": "code-change-finalization-gate-rules",
       "sections": [
+        "显式代码审核",
         "检查清单（按本轮改动类型取用）",
         "阻断判定",
         "边界",
@@ -9055,7 +9059,8 @@ window.SKILL_DICTIONARY = {
         "code-change-finalization-gate-rules/references/ocr-review/rule_docs/vhdl.md",
         "code-change-finalization-gate-rules/references/ocr-review/rule_docs/vyper.md",
         "code-change-finalization-gate-rules/references/ocr-review/rule_docs/yaml.md",
-        "code-change-finalization-gate-rules/references/ocr-review/rule_docs/zig.md"
+        "code-change-finalization-gate-rules/references/ocr-review/rule_docs/zig.md",
+        "code-change-finalization-gate-rules/references/requested-review.md"
       ],
       "agents": [
         "code-change-finalization-gate-rules/agents/openai.yaml"
@@ -9224,6 +9229,7 @@ window.SKILL_DICTIONARY = {
         "选择性默认判定",
         "固定根目录",
         "工作流程",
+        "凭据读取与写入路由",
         "捕获规则",
         "检索规则",
         "文件系统约定"
