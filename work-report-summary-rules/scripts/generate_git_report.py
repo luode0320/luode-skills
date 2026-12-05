@@ -13,6 +13,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from weekly_tapd_progress import WeeklyProgress, collect_weekly_progress, render_weekly_progress
+from weekly_tapd_source import TapdProgressError
+
 
 WEEKDAY_CN = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
 BEIJING_TZ_NAME = "Asia/Shanghai"
@@ -138,6 +141,15 @@ class ProjectResult:
 class WorktreeEntry:
     status: str
     path: str
+
+
+@dataclass
+class ReportInput:
+    period: str
+    period_label: str
+    projects: list[ProjectResult]
+    config: dict
+    weekly_progress: WeeklyProgress | None
 
 
 def parse_args() -> argparse.Namespace:
@@ -945,7 +957,7 @@ def build_release_progress_summary_lines(period: str, cfg: dict, results: list[P
     - results: 项目统计结果列表。
     [返回]
     - list[str]: 总体归纳统计区块行列表。
-    最近修改时间: 2026-07-03 19:20:00 总体归纳统计兼容进行中事项，避免无提交但有在做项目被遗漏。
+    最近修改时间: 2026-12-05 此入口仅汇总月报和年报的发布配置。
     """
     # 1. 总体归纳统计同时考虑警告、已提交事项和进行中事项。
     scope = PERIOD_SCOPE_TEXT[period]
@@ -961,17 +973,19 @@ def build_release_progress_summary_lines(period: str, cfg: dict, results: list[P
     if not summary_results:
         return ["当前开发待发布版本总体进度:", "本周期无提交记录"]
 
+    # 2. 月报和年报在缺少总体配置时使用项目均值。
     overall_percent = normalize_optional_percent(cfg.get("release_overall_progress_percent"))
     if overall_percent is None:
         percents = [item.release_progress_percent for item in summary_results if item.release_progress_percent is not None]
         if percents:
             overall_percent = round(sum(percents) / len(percents))
 
-    if overall_percent is None:
-        lines: list[str] = ["当前开发待发布版本总体进度:"]
+    if overall_percent is not None:
+        lines: list[str] = [f"当前开发待发布版本总体进度({overall_percent}%):"]
     else:
-        lines = [f"当前开发待发布版本总体进度({overall_percent}%):"]
+        lines = ["当前开发待发布版本总体进度:"]
 
+    # 3. 逐项目显示发布配置和未完成事项。
     for item in summary_results:
         if item.release_pending_summary:
             pending = item.release_pending_summary
@@ -980,34 +994,37 @@ def build_release_progress_summary_lines(period: str, cfg: dict, results: list[P
         else:
             pending = "待补充未完成事项"
 
-        if item.release_progress_percent is None:
-            lines.append(f"{item.name}: {pending} -> 项目完成度: 未配置")
-            continue
-        lines.append(f"{item.name}: {pending} -> 项目完成度: {item.release_progress_percent}%")
+        if item.release_progress_percent is not None:
+            progress = f"{item.release_progress_percent}%"
+        else:
+            progress = "未配置"
+        lines.append(f"{item.name}: {pending} -> 项目完成度: {progress}")
 
     return lines
 
 
-def render_report(period: str, period_label: str, results: list[ProjectResult], cfg: dict) -> str:
+def render_report(report: ReportInput) -> str:
     """
     [参数]
-    - period: 报告周期类型。
-    - period_label: 已格式化的日期范围标签。
-    - results: 项目统计结果列表。
-    - cfg: 工作报告配置对象。
+    - report: 报告周期、项目结果及迭代进度。
     [返回]
     - str: 最终报告正文。
-    最近修改时间: 2026-07-03 19:20:00 渲染层新增进行中事项输出，并保持已提交与未提交来源可区分。
+    最近修改时间: 2026-12-05 周报在标题后渲染从 TAPD 查询的进度。
     """
     # 1. 只展示真正有警告、已提交事项或进行中事项的项目。
-    period_name = REPORT_NAME_MAP[period]
-    displayed_results = [item for item in results if item.warning or item.report_items or item.ongoing_items]
+    period_name = REPORT_NAME_MAP[report.period]
+    displayed_results = [item for item in report.projects if item.warning or item.report_items or item.ongoing_items]
 
-    lines: list[str] = [f"{period_name}（{period_label}）"]
-    if period != "daily":
+    lines: list[str] = [f"{period_name}（{report.period_label}）"]
+    if report.period == "weekly":
         lines.append("")
-        lines.append("总体归纳统计:")
-        lines.extend(build_release_progress_summary_lines(period, cfg, results))
+        if report.weekly_progress is None:
+            lines.extend(["当前开发迭代进度", "", "未配置 TAPD 统计工作区。"])
+        else:
+            lines.extend(render_weekly_progress(report.weekly_progress))
+    elif report.period != "daily":
+        lines.extend(["", "总体归纳统计:"])
+        lines.extend(build_release_progress_summary_lines(report.period, report.config, report.projects))
 
     lines.append("")
     lines.append("各项目明细:")
@@ -1055,7 +1072,7 @@ def main() -> int:
     - 无。
     [返回]
     - int: 进程退出码，0 表示成功。
-    最近修改时间: 2026-07-03 19:20:00 主流程新增未提交工作区扫描，并把进行中事项补进各项目周报。
+    最近修改时间: 2026-12-05 周报在读取 Git 明细前查询 TAPD 迭代进度。
     """
     # 1. 先解析参数、配置和统计周期，再准备作者与过滤配置。
     configure_utf8_streams()
@@ -1076,6 +1093,13 @@ def main() -> int:
 
     start, end = calc_range(args.period, ref_date)
     period_label = format_period_label(args.period, start, end)
+    weekly_progress = None
+    if args.period == "weekly" and "tapd_progress_workspace_ids" in cfg:
+        try:
+            weekly_progress = collect_weekly_progress(cfg, ref_date)
+        except TapdProgressError as exc:
+            print(f"生成周报失败：{exc}", file=sys.stderr)
+            return 1
 
     configured_authors = cfg.get("authors") if isinstance(cfg.get("authors"), list) else []
     try:
@@ -1182,7 +1206,7 @@ def main() -> int:
             )
 
     # 3. 生成报告正文并保存到目标目录，确保控制台输出与文件内容保持一致。
-    report_text = render_report(args.period, period_label, results, cfg)
+    report_text = render_report(ReportInput(args.period, period_label, results, cfg, weekly_progress))
     output_dir = resolve_report_output_dir(cfg)
     try:
         saved_path = save_report_file(report_text, output_dir, args.period)

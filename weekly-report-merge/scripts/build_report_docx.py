@@ -12,7 +12,7 @@ report.json 结构（UTF-8）:
   "intro": [["结论：", "..."], ["影响：", "..."]],        // 结论摘要八项
   "overview_headers": ["事项", "本周关键进展"],
   "overview_rows": [["...", "..."], ...],
-  "progress_title": "当前开发待发布版本总体进度：",
+  "progress_title": "当前开发待发布版本总体进度(80%)：",
   "progress_items": ["项目: 未完成事项 -> 项目完成度: xx%", ...],
   "sections": [{"title": "1. xxx", "bullets": ["...", ...]}, ...],
   "projects": [{"name": "xxx", "items": ["修复: ...", "进行中: ..."]}, ...],
@@ -46,6 +46,15 @@ def set_cn(run):
 
 
 def build(data, out):
+    """按固定章节顺序生成 Word 周报。
+
+    [参数]
+    - data: 包含周报章节内容的字典。
+    - out: Word 文件输出路径。
+    [返回]
+    - 无。
+    最近修改时间: 2026-12-05 将迭代进度放在标题后并保留缺失数据提示。
+    """
     doc = Document()
 
     normal = doc.styles["Normal"]
@@ -107,6 +116,10 @@ def build(data, out):
         p.runs[0].font.color.rgb = RGBColor.from_string("808080")
     doc.add_paragraph()
 
+    doc.add_heading("一、当前开发迭代进度", level=2)
+    para(data.get("progress_title") or "当前开发待发布版本总体进度：待确认", bold=True)
+    bullets(data.get("progress_items") or ["暂无可核实的项目迭代进度"])
+
     if data.get("intro"):
         doc.add_heading("结论摘要", level=2)
         for label, text in data["intro"]:
@@ -117,13 +130,8 @@ def build(data, out):
             set_cn(p.add_run(text))
 
     if data.get("overview_rows"):
-        doc.add_heading("一、本周概览", level=2)
+        doc.add_heading("二、本周概览", level=2)
         table(data["overview_headers"], data["overview_rows"], widths=[4.2, 12.0])
-
-    if data.get("progress_items"):
-        doc.add_heading("二、总体归纳统计", level=2)
-        para(data.get("progress_title", "当前开发待发布版本总体进度："), bold=True)
-        bullets(data["progress_items"])
 
     if data.get("sections"):
         doc.add_heading("三、本周工作展开", level=2)
