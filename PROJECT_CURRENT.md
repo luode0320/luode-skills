@@ -1,5 +1,30 @@
 # 项目当前状态
 
+## 2026-12-09 微函数 skill 十二项缺口收口 + AGENTS.md 受管章节接入（已提交并推送）
+
+- 当前状态: 用户先要求「继续优化完善微函数skill」→「都改进了吗?」→「吸收经验并根据git提交skill的规则, 所有文件提交git」。本轮把审计出的 12 项规则缺口全部补齐并实测验证，微函数规则已成为 `AGENTS.md` 受管章节（新写代码/改动/重构的默认形态）。已提交并推送 origin/main（业务 commit `939281e4`、`3fc7adbf`、`b8482912`），工作树清空、本地与远端 0/0 同步。
+- 方向纪律: 用户此前已用「是完善, 不是优化」纠正过方向——全部动作指向「补齐缺口、消除内部矛盾」，禁止以「降低约束成本」为名削规则。
+- 12 项缺口（硬缺陷 5 / 设计缺陷 1 / 表述缺口 6）与修补:
+  - A 私有辅助函数无合法形态（硬缺陷，三重阻断）→ 引入 `micro-function: helper` 第三类类别：`micro_symbol_structure.py` 新增 `helper_declared()`，带声明的私有函数不再被当入口；外部引用报 `[H helper 边界]`、缺声明报 `[分类待核]`。
+  - B 回滚路径不成立（硬缺陷，三重 FAIL）→ `function-versioning.md` 改为唯一合法形态「新增版本复制旧实现」，禁止把入口改回带 `deprecated-by` 的旧版本。
+  - C 接口/反射作废整轮（设计缺陷，真实项目不可用）→ `micro_symbols.py` 新增 `unverifiable_symbols()`，接口分派按符号、反射按文件窄化报 `[A 不可核验]`，包级自由函数不再被波及。
+  - D 契约冻结与单测重复（表述缺口）→ 明确「基线复用单测主路径用例，只额外固化输出快照」。
+  - E 分组互调无裁决（表述缺口，文档写错）→ 裁决为「计入调用方」（机器本就如此），三选一：克隆 / 登记 `single-caller` / 下沉工具函数。
+  - F 改 helper 绕过证据门禁（硬缺陷，完整绕过通道）→ `micro_evidence_scope.py` 把 helper 变更展开到调用它的活跃版本：只改 helper 也要求 `createOrder_v1` 的证据。
+  - G/H helper 与只增不改、过期版本的关系（表述缺口）→ 三份文档补口径，清理 5 处互相矛盾的旧表述。
+  - I `micro_init.py` 标记章节缺 helper（表述缺口）→ `MARKER_SECTION_BODY` 补一行，`init` 端到端实跑确认写入。
+  - J「八类子检查」过时（表述缺口）→ 改为按类别码列举（E、F、A、D、G、H、helper 边界、分类待核、版本证据、契约身份）。
+  - K helper + utility 双声明静默放行（硬缺陷）→ `helpers & utilities` 交集报「必须二选一」。
+- helper 命名铁律（实测得出）: 驼峰 `buildOrderItemsV2` PASS；下划线 `buildOrderItems_v1` 被 `_v[0-9]+$` 认成版本实现函数，报「缺少同文件入口」。
+- AGENTS.md 接入: `bootstrap_agents.sh` 新增 `BODY_MICRO_FUNCTION` 受管章节（新增/修改/重构默认走微函数、单元结构、只增不改、克隆模式、helper 声明、收口闸门、不适用面）；阈值仍由「代码分解」节与 `code-quality-rules` 唯一拥有，本节只写形态不重复数值。
+- 自举脚本三处缺陷（本轮实测暴露并修复）:
+  - `find -mindepth 2` 未排除目录 → `node_modules/cytoscape/AGENTS.md` 被灌入 366 行中文受管章节；改 `-not -path` 排除 11 类目录（`-prune` 在此场景失效，因 `-mindepth` 会让深度不足的目录不应用任何测试）。
+  - 三处 `Path.write_text()` 在 Windows 默认把 `\n` 转 `\r\n`，规则文件被写成 CRLF；全部改 `open(..., newline="\n")`，`git ls-files --eol` 恢复 `i/lf w/lf`。
+  - 两个第三方 vendored 资产（`vercel-react-best-practices/AGENTS.md`、`proactive-agent__skillhub/assets/AGENTS.md`）被无差别同步；加 `<!-- bootstrap-agents:skip-managed-sections -->` 跳过标记，复跑打印跳过原因。
+- 验证: `test/micro-function-rules/` 12 文件全量 `overall fail=0`（`go_symbols_test.py` 8/8）；`bash -n bootstrap_agents.sh` PASS；`bootstrap_agents_test.py` 3/3 OK；自举复跑幂等（AGENTS.md 与 CLAUDE.md md5 同 `c36a9adf708b328214cb00e8d504908b`、各 297 行、`i/lf w/lf`）；`git diff --cached --check` 每笔 OK；pre/post gate 全部 PASS；编译闸门 N/A（根仅 `package.json` 且缺 `scripts.build`）。
+- 索引漂移核对: `D` 条目 13 项中 2 个 `.pyc` 仍在磁盘（`.gitignore` 第 3 行 `__pycache__/` 已覆盖）、其余 11 个旧 skill 文件真删；`git write-tree` 未命中任何历史树 → 无漂移，不需要混合 reset。
+- 交接点: 无阻断。`micro_init.py` 与受管章节均已生效，后续新项目自举即带微函数约束；自动校验仍只覆盖 Go，其他语言按同一形态人工核验，不得据「脚本没报错」推断合规。
+
 ## 2026-12-01 公司代码审核脚本吸收（已提交并推送）
 
 - 四项审核问题已修复并随 `a7fa9a1d` 推送；30 项回归中 28 项通过、2 项因 Windows 能力限制跳过，详见测试记录。
