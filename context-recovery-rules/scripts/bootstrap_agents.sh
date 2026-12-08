@@ -415,6 +415,20 @@ BODY_CODE_DECOMPOSITION=$(cat <<'EOF'
 EOF
 )
 
+# 微函数优先实现：新写代码、修改、重构的默认实现形态；阈值仍由代码分解节与 code-quality-rules 拥有
+BODY_MICRO_FUNCTION=$(cat <<'EOF'
+> 形态判据与例外见 `micro-function-rules`；200/80/≤2 阈值由上一节与 `code-quality-rules` 唯一拥有，本节不重复定义数值。
+
+- **默认实现形态**：新增业务函数、修改现有业务函数、重构业务逻辑时优先按微函数形态落地，不按「随手抽个函数」的方式实现。先判有无业务副作用：有副作用走微函数；纯转换、格式化、解析且无副作用才归 `common-util-rules` 工具层。
+- **单元结构**：一个业务函数 = 一个文件 = 1 个无后缀入口函数 + 全部 `_vN` 版本实现函数 + 若干 `micro-function: helper` 私有辅助函数；文件名等于入口函数的蛇形名；外部只允许调用入口。
+- **修改已提交实现**：禁止原地修改 `_vN` 函数体（含 bug 修复、优化、行为变更），一律新增 `_vN+1` 并把入口转发改一行指向新版本；旧版本追加 `deprecated-by: <新版本名>` 后保留。回滚同样走「新增版本复制旧实现」，不把入口改回旧版本。
+- **重构**：出现第二个调用方时用克隆模式复制为独立单元各自演进，禁止在原共享函数里加分支、flag 或参数开关；真正无业务语义的公共逻辑下沉到工具层。
+- **文件内拆子步骤**：用 `// micro-function: helper <理由>` 声明私有辅助函数（允许副作用、不独立版本化、只能被本文件调用，被外部文件引用即 FAIL）；只有非业务且 Go 语法树可证明无副作用的纯函数才标 `micro-function: utility <理由>`。
+- **收口闸门**：跑 `micro_function.py check`，版本结构、单一调用方、入口纯度、helper 边界、行数任一 FAIL 且未登记 `// exemption:` 即阻断收口；变更版本须附逐单元执行证据（见 `incremental-unit-test-gate.md`）。当前自动校验只覆盖 Go，其他语言按同一形态约定执行并人工核验，不得据「脚本没报错」推断合规。
+- 不适用：纯工具函数、DTO / 实体定义、常量与声明式数据表不走微函数形态。
+EOF
+)
+
 BODY_OUTPUT_FORMAT=$(cat <<'EOF'
 - AI 输出统一使用 markdown，不依赖 HTML 渲染（多数 agent 环境不渲染 HTML，会退化成噪声）。
 - 视觉层级靠 markdown 语义结构（标题、分隔线、表格、引用块），不靠绝对字号；字号由渲染端决定。
@@ -698,7 +712,8 @@ else:
         out.append("")
         out.extend(body)
 
-path.write_text("\n".join(out) + "\n", encoding="utf-8")
+with path.open("w", encoding="utf-8", newline="\n") as handle:
+    handle.write("\n".join(out) + "\n")
 PY
 
   echo "[INFO] 已同步章节: ${file} -> ${header}"
@@ -744,7 +759,8 @@ ensure_project_current_file() {
 from pathlib import Path
 import sys
 
-Path(sys.argv[1]).write_text(sys.argv[2].rstrip("\n") + "\n", encoding="utf-8")
+with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as handle:
+    handle.write(sys.argv[2].rstrip("\n") + "\n")
 print(f"[OK] 已创建: {sys.argv[1]}")
 PY
     return 0
@@ -778,7 +794,8 @@ ensure_project_history_file() {
 from pathlib import Path
 import sys
 
-Path(sys.argv[1]).write_text(sys.argv[2], encoding="utf-8")
+with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as handle:
+    handle.write(sys.argv[2])
 print(f"[OK] 已创建: {sys.argv[1]}")
 PY
     return 0
@@ -866,6 +883,7 @@ sync_agents_file() {
   sync_section "$file" "测试不得污染生产代码红线（最高优先级，强制）" "$BODY_TEST_POLLUTION"
   sync_section "$file" "最小实现优先级阶梯" "$BODY_MINIMAL_LADDER"
   sync_section "$file" "代码分解与目录内聚规则（强制）" "$BODY_CODE_DECOMPOSITION"
+  sync_section "$file" "微函数优先实现规则（强制）" "$BODY_MICRO_FUNCTION"
   sync_section "$file" "输出格式规则" "$BODY_OUTPUT_FORMAT"
   sync_section "$file" "Windows / WSL 执行规则" "$BODY_WINDOWS_WSL"
   sync_section "$file" "CodeGraph 与代码检索" "$BODY_CODEGRAPH"
@@ -946,4 +964,8 @@ while IFS= read -r extra_file; do
   fi
   # 2. 其余子目录规则文件照常同步受管章节
   sync_agents_file "$extra_file"
-done < <(find "$REPO_DIR" -mindepth 2 \( -name AGENTS.md -o -name CLAUDE.md \) -type f | sort)
+done < <(find "$REPO_DIR" -mindepth 2 \( -name AGENTS.md -o -name CLAUDE.md \) -type f \
+  -not -path "*/node_modules/*" -not -path "*/.git/*" -not -path "*/.venv/*" \
+  -not -path "*/venv/*" -not -path "*/vendor/*" -not -path "*/dist/*" \
+  -not -path "*/build/*" -not -path "*/.next/*" -not -path "*/target/*" \
+  -not -path "*/__pycache__/*" -not -path "*/.codegraph/*" | sort)

@@ -1,3 +1,5 @@
+<!-- bootstrap-agents:skip-managed-sections -->
+
 # AGENTS.md - Operating Rules
 
 > Your operating system. Rules, workflows, and learned lessons.

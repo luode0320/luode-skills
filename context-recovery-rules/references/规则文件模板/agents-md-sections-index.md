@@ -25,13 +25,15 @@
 | 19 | 本地连接调试测试红线（最高优先级，强制） | `BODY_LOCAL_ONLY_CONNECTION` |
 | 20 | 测试不得污染生产代码红线（最高优先级，强制） | `BODY_TEST_POLLUTION` |
 | 21 | 最小实现优先级阶梯 | `BODY_MINIMAL_LADDER` |
-| 22 | 输出格式规则 | `BODY_OUTPUT_FORMAT` |
-| 23 | Windows / WSL 执行规则 | `BODY_WINDOWS_WSL` |
-| 24 | CodeGraph 与代码检索 | `BODY_CODEGRAPH` |
-| 25 | 插件检测安装规则 | `BODY_PLUGIN` |
-| 26 | 图像生成强制规则 | `BODY_IMAGEGEN` |
-| 27 | Godot 项目工具配置（仅 Godot 项目） | `GODOT_TOOLING_SECTION` |
-| 28 | 图像生成配置（仅 Godot 项目） | `GODOT_IMAGEGEN_SECTION` |
+| 22 | 代码分解与目录内聚规则（强制） | `BODY_CODE_DECOMPOSITION` |
+| 23 | 微函数优先实现规则（强制） | `BODY_MICRO_FUNCTION` |
+| 24 | 输出格式规则 | `BODY_OUTPUT_FORMAT` |
+| 25 | Windows / WSL 执行规则 | `BODY_WINDOWS_WSL` |
+| 26 | CodeGraph 与代码检索 | `BODY_CODEGRAPH` |
+| 27 | 插件检测安装规则 | `BODY_PLUGIN` |
+| 28 | 图像生成强制规则 | `BODY_IMAGEGEN` |
+| 29 | Godot 项目工具配置（仅 Godot 项目） | `GODOT_TOOLING_SECTION` |
+| 30 | 图像生成配置（仅 Godot 项目） | `GODOT_IMAGEGEN_SECTION` |
 
 非受管但同属规则文件组的静态内容：`GITATTRIBUTES_CONTENT`（两种换行符变体）、`EDITORCONFIG_CONTENT`（两种换行符变体），只在 `.gitattributes` / `.editorconfig` 缺失时首次写入，不走 `sync_section` 增量同步。
 

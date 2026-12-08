@@ -1,3 +1,5 @@
+<!-- bootstrap-agents:skip-managed-sections -->
+
 # React Best Practices
 
 **Version 1.0.0**  
