@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""long-run-loop-rules: loop_controller.py
+"""goal-loop-rules: loop_controller.py
 
 主控制器状态管理脚本。管理状态文件的生命周期，支持 start/record-iteration/status/stop 命令。
 
@@ -34,7 +34,12 @@ DEFAULT_CONFIG = {
 
 
 def _get_state_dir():
-    """获取状态文件目录。"""
+    """返回循环状态文件所在目录，优先取 CODEX_HOME，缺失时回落到用户 home。
+
+    [参数] 无。
+    [返回] str: 状态目录绝对路径，目录不存在时已自动创建。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     codex_home = os.environ.get("CODEX_HOME")
     if codex_home:
         d = os.path.join(codex_home, "state", "long-run-loop")
@@ -46,14 +51,32 @@ def _get_state_dir():
 
 
 def _get_state_path(task_sha256):
+    """按任务标识拼出该任务的状态文件路径。
+
+    [参数] task_sha256: 任务唯一标识。
+    [返回] str: 状态文件绝对路径。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     return os.path.join(_get_state_dir(), f"{task_sha256}.json")
 
 
 def _now_iso():
+    """返回北京时区的当前时间 ISO 字符串。
+
+    [参数] 无。
+    [返回] str: 带时区偏移的 ISO 时间文本。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     return datetime.now(BEIJING_TZ).isoformat()
 
 
 def _make_default_state(task_sha256, goal_objective, completion_marker, config_override=None):
+    """构造一份新的循环状态字典，把传入的配置覆盖合到默认配置上。
+
+    [参数] task_sha256: 任务唯一标识；goal_objective: 目标描述；completion_marker: 完成标记；config_override: 配置覆盖项。
+    [返回] dict: 初始化完成的状态字典。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     config = dict(DEFAULT_CONFIG)
     if config_override:
         config.update(config_override)
@@ -75,6 +98,12 @@ def _make_default_state(task_sha256, goal_objective, completion_marker, config_o
 
 
 def _read_state(task_sha256):
+    """读取指定任务的状态文件，文件缺失时输出错误并以退出码 1 结束。
+
+    [参数] task_sha256: 任务唯一标识。
+    [返回] dict: 状态字典。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     path = _get_state_path(task_sha256)
     if not os.path.exists(path):
         print(json.dumps({"error": "state file not found", "path": path}))
@@ -84,6 +113,12 @@ def _read_state(task_sha256):
 
 
 def _write_state(state):
+    """把状态写回文件，并在写入前刷新最后更新时间。
+
+    [参数] state: 待写入的状态字典，需含 task_sha256。
+    [返回] 无。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     path = _get_state_path(state["task_sha256"])
     state["last_updated"] = _now_iso()
     with open(path, "w", encoding="utf-8") as f:
@@ -91,6 +126,12 @@ def _write_state(state):
 
 
 def cmd_start(args):
+    """创建新的循环状态文件，只覆盖用户显式传入的配置项。
+
+    [参数] args: 已解析的命令行参数，含任务标识、目标、完成标记与可选配置。
+    [返回] 无：结果以 JSON 打印到标准输出。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     # 只在参数显式传入时才覆盖默认值，避免把未传参数覆盖成 None
     config_override = {}
     if args.max_iterations is not None:
@@ -111,6 +152,12 @@ def cmd_start(args):
 
 
 def cmd_record_iteration(args):
+    """追加一轮迭代记录，非 active 状态时拒绝写入。
+
+    [参数] args: 已解析的命令行参数，含任务标识、线程标识、摘要与成本。
+    [返回] 无：结果以 JSON 打印到标准输出。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     state = _read_state(args.task_sha256)
     if state["status"] != "active":
         print(json.dumps({"error": f"state is not active: {state['status']}", "status": state["status"]}))
@@ -133,11 +180,23 @@ def cmd_record_iteration(args):
 
 
 def cmd_status(args):
+    """输出指定任务的完整状态。
+
+    [参数] args: 已解析的命令行参数，含任务标识。
+    [返回] 无：状态以 JSON 打印到标准输出。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     state = _read_state(args.task_sha256)
     print(json.dumps(state, ensure_ascii=False, indent=2))
 
 
 def cmd_stop(args):
+    """结束循环并把终态写回状态文件，终态非 done/blocked/limited 时拒绝。
+
+    [参数] args: 已解析的命令行参数，含任务标识、终态与可选结束原因。
+    [返回] 无：结果以 JSON 打印到标准输出。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     state = _read_state(args.task_sha256)
     if args.status not in ("done", "blocked", "limited"):
         print(json.dumps({"error": f"invalid status: {args.status}, expected done/blocked/limited"}))
@@ -150,7 +209,13 @@ def cmd_stop(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="long-run-loop-rules: loop controller")
+    """构建子命令解析器并按子命令分发到对应处理函数。
+
+    [参数] 无：全部参数来自命令行。
+    [返回] 无。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息与 argparse 描述。
+    """
+    parser = argparse.ArgumentParser(description="goal-loop-rules: loop controller")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # start

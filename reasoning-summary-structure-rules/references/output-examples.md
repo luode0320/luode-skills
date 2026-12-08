@@ -129,8 +129,8 @@ flowchart LR
 
 | 文件 | 改动 |
 |---|---|
-| [discovery-and-gap.md](file:///D:/谷歌云盘/luode-skills/bug-intake-rules/references/discovery-and-gap.md) | 承接 Bug 主动侦察条件路由与迁移资源 |
-| [编码skill.md](file:///D:/谷歌云盘/luode-skills/reasoning-summary-structure-rules/编码skill.md) | Bug 域表格登记一行 |
+| [discovery-and-gap.md](file:///D:/luode-skills/bug-intake-rules/references/discovery-and-gap.md) | 承接 Bug 主动侦察条件路由与迁移资源 |
+| [编码skill.md](file:///D:/luode-skills/编码skill.md) | Bug 域表格登记一行 |
 
 ## 📚 知识引用
 
@@ -300,7 +300,7 @@ flowchart LR
 
 | 文件 | 改动 |
 |---|---|
-| [README.md](file:///README.md) | 修正标题拼写错误 |
+| [README.md](file:///F:/demo-project/README.md) | 修正标题拼写错误 |
 ```
 
 合格原因：单文件、单点修改判 T0 极简档，不输出图形化总览，也省略执行证据、问题、方案与结果等主节；结论行写清结果、对象与验证状态，仍保留 `---` 和 `# 📋 本轮总结` 容器。
@@ -561,8 +561,8 @@ flowchart LR
 
 | 文件 | 改动 |
 |---|---|
-| [retry.go](file:///retry.go) | 3 处硬编码间隔改为读配置 |
-| [config.yaml](file:///config.yaml) | 新增 `retry_interval` 配置项 |
+| [retry.go](file:///F:/demo-project/internal/retry.go) | 3 处硬编码间隔改为读配置 |
+| [config.yaml](file:///F:/demo-project/configs/config.yaml) | 新增 `retry_interval` 配置项 |
 ```
 
 合格原因：多步任务判 T1；主节 3 个（结论/执行证据/方案与结果）+ 改动点；无三行对照表、无图形化总览；验证结果并入执行证据与方案与结果，同一事实未跨节复述。

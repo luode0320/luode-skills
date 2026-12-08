@@ -2,7 +2,7 @@
 
 ## 目标
 
-定义 long-run-loop-rules 的循环配置参数，包括默认值、覆盖方式和 schema 校验规则。
+定义 `goal-loop-rules` 的循环配置参数，包括默认值、覆盖方式和 schema 校验规则。
 
 ## 配置文件路径
 

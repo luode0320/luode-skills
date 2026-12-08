@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""long-run-loop-rules: detect_dead_loop.py
+"""goal-loop-rules: detect_dead_loop.py
 
 检测 worker 循环是否陷入死循环。对比最近 N 轮的产出变化，判断是否无实质进展。
 
@@ -17,8 +17,14 @@ import sys
 import re
 
 
+# 从 worker 摘要里按中英文多种表述提取文件变更数。
 def _extract_change_count(summary):
-    """从 worker 摘要中提取文件变更数。"""
+    """从 worker 摘要里按中英文多种表述提取文件变更数，全部不命中时返回 0。
+
+    [参数] summary: 单轮 worker 摘要文本。
+    [返回] int: 提取到的变更数，无命中为 0。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     # 匹配 "changed N files" / "N files changed" / "文件变更数: N"
     patterns = [
         r"(\d+)\s+files?\s+changed",
@@ -35,8 +41,14 @@ def _extract_change_count(summary):
     return 0
 
 
+# 从 worker 摘要里提取 diff 行数。
 def _extract_diff_lines(summary):
-    """从 worker 摘要中提取 diff 行数。"""
+    """从 worker 摘要里提取 diff 行数，全部不命中时返回 0。
+
+    [参数] summary: 单轮 worker 摘要文本。
+    [返回] int: 提取到的 diff 行数，无命中为 0。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     patterns = [
         r"diff\s+lines?\s*[:：]?\s*(\d+)",
         r"(\d+)\s+lines?\s+of\s+diff",
@@ -51,8 +63,14 @@ def _extract_diff_lines(summary):
     return 0
 
 
+# 计算最近若干轮摘要两两之间的字符 3-gram Jaccard 平均相似度。
 def _text_similarity(texts, window):
-    """计算最近 N 轮文本之间的平均相似度（基于字符 n-gram 的 Jaccard 相似度）。"""
+    """计算最近若干轮摘要两两之间的字符 3-gram Jaccard 平均相似度。
+
+    [参数] texts: 全部 worker 摘要；window: 参与计算的最近轮数。
+    [返回] float: 平均相似度；样本不足或无可比文本时返回 0.0。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
+    """
     if len(texts) < 2:
         return 0.0
 
@@ -83,15 +101,11 @@ def _text_similarity(texts, window):
 
 
 def detect_dead_loop(summaries, window=5, threshold=0.95):
-    """检测死循环。
+    """按文件变更数、diff 行数与文本相似度三路信号判定是否陷入死循环。
 
-    Args:
-        summaries: worker 摘要列表
-        window: 检测窗口大小
-        threshold: 相似度阈值
-
-    Returns:
-        dict with dead_loop, reason, similarity, diff_stats
+    [参数] summaries: worker 摘要列表；window: 检测窗口轮数；threshold: 相似度阈值。
+    [返回] dict: dead_loop/reason/similarity/diff_stats 四项判定结果。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息。
     """
     if len(summaries) < window:
         return {"dead_loop": False, "reason": "insufficient data", "similarity": 0.0, "diff_stats": {}}
@@ -152,8 +166,15 @@ def detect_dead_loop(summaries, window=5, threshold=0.95):
     }
 
 
+# 解析命令行参数并输出死循环判定 JSON。
 def main():
-    parser = argparse.ArgumentParser(description="long-run-loop-rules: dead loop detector")
+    """解析命令行参数并输出死循环判定 JSON。
+
+    [参数] 无：全部参数来自命令行。
+    [返回] 无：结果打印到标准输出；缺输入时以退出码 1 结束。
+    最近修改时间：2026-12-09 03:00:00；补函数头元信息与 argparse 描述。
+    """
+    parser = argparse.ArgumentParser(description="goal-loop-rules: dead loop detector")
     parser.add_argument("--summaries", default=None, help="JSON array of worker summary strings")
     parser.add_argument("--file", default=None, help="path to loop state file (reads worker_summaries)")
     parser.add_argument("--window", type=int, default=5, help="detection window size (default: 5)")

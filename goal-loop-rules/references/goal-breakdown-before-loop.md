@@ -1,6 +1,6 @@
 # 目标拆解前置（goal-breakdown-before-loop）
 
-> 归属 owner：`long-run-loop-rules`。本文件为「显式 goal 意图触发但目标模糊」时的拆解前置步骤；吸收自外部 skill `dw-goal-breakdown`（v1.0.0，作者 Dream，MIT，SkillHub）。拆解产物是 goal objective 的输入，不是循环执行本身。
+> 归属 owner：`goal-loop-rules`。本文件为「显式 goal 意图触发但目标模糊」时的拆解前置步骤；吸收自外部 skill `dw-goal-breakdown`（v1.0.0，作者 Dream，MIT，SkillHub）。拆解产物是 goal objective 的输入，不是循环执行本身。
 
 ## 触发场景
 

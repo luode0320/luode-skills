@@ -1,6 +1,6 @@
 # 循环模式库
 
-> 本文件是 long-run-loop-rules 的**模式选择参考**。本 skill 的主路径（Goal 触发 + 完成标记 + 线程接力）对应下文 **模式 5：Goal-Driven Exploration**；其余模式按场景选用。来源：吸收 `loop-engineering`（skillhub）patterns.md，已压缩去平台绑定。
+> 本文件是 `goal-loop-rules` 的**模式选择参考**。本 skill 的主路径（Goal 触发 + 完成标记 + 线程接力）对应下文 **模式 5：Goal-Driven Exploration**；其余模式按场景选用。来源：吸收 `loop-engineering`（skillhub）patterns.md，已压缩去平台绑定。
 
 ## 一、八种循环模式
 
