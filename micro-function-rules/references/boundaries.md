@@ -28,11 +28,11 @@
 - 保留项目允许的业务目录下微函数单元的目录归组能力；它只表达若干函数共享同一业务能力、变更原因、生命周期或数据闭环，不是业务域隔离、独立服务或 import 边界。
 - 微业务分组的准入、命名、拆分和平铺例外由 `micro-business-groups.md` 定义；物理目录由 `package-structure-rules` 定义。
 
-## 零丢失承接映射（替换 micro-business-architecture-rules）
+## 零丢失承接映射（已替换并删除 micro-business-architecture-rules）
 
 | 旧能力 | 承接去向 | 依据 |
 |---|---|---|
-| 跨业务域 import 门禁（`micro_business.py check`） | 由 `package-structure-rules` 和项目规则管理 | 现行目录规则 |
+| 跨业务域 import 门禁（`micro_business.py check`） | 能力已取消：业务域版本化目录体系已废除，检查对象不再存在；现行目录与依赖方向约束由 `package-structure-rules` 承担 | 2026-12-08 删除旧 skill 裁决 |
 | 版本化目录体系（`router/v?/` 等四类） | 由 `package-structure-rules` 和项目规则管理；函数版本仍由 `_vN` 后缀管理 | 现行目录规则 |
 | 业务域 scaffold | 用户裁决废除；目录初始化归 `package-structure-rules` | 本轮裁决① |
 | `init` 幂等标记写入（upsert_section） | 承接为 `micro_function.py init`（`## 微函数架构约束` 标记） | 骨架复用 |

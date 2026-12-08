@@ -286,23 +286,6 @@
       ]
     },
     {
-      "owner": "micro-business-architecture-rules",
-      "sites": [
-        {
-          "source_paths": [
-            "micro-business-architecture-rules/SKILL.md",
-            "micro-business-architecture-rules/references/boundaries.md",
-            "micro-business-architecture-rules/references/directory-layout.md",
-            "micro-business-architecture-rules/references/isolation-and-communication.md",
-            "micro-business-architecture-rules/references/md-convention.md",
-            "micro-business-architecture-rules/references/trigger-and-marker.md"
-          ],
-          "source_globs": [],
-          "consumption": "static-only"
-        }
-      ]
-    },
-    {
       "owner": "naming-rules",
       "sites": [
         {

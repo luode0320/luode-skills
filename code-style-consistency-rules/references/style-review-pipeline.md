@@ -63,7 +63,7 @@ python code-style-consistency-rules/scripts/static_owner_router.py \
 
 **结构与落点（结构体角色 / 目录位置 / 依赖方向）**（覆盖维度1、维度7）
 
-- 规则 Owner：`package-structure-rules`、`micro-business-architecture-rules`
+- 规则 Owner：`package-structure-rules`
 - 检查项：结构体是否按角色落在规定位置（持久化模型 / 领域实体 / 接口 req-resp / 公共传输 / 内部临时结构），内部临时结构是否误进 `entity/` 或 `common/`；新增目录与文件落点是否在 Catalog 允许集合内；依赖方向是否越界（业务域互相导入、公共层依赖业务层）。
 - 判定：落点越界、同一模型多处重复定义、依赖方向反转 → `FIX_REQUIRED`。
 - 证据：`STYLE-05：<路径> → <结论>`

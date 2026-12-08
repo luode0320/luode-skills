@@ -55,7 +55,7 @@
 
 ### 项目分析、文档与专项工程流程
 
-`project-interface-baseline-rules`、`architecture-doc-rules`、`project-design-doc-rules`、`project-timeline-rules`、`project-local-skills-rules`、`context-recovery-rules`、`godot-project-bootstrap-rules`。`micro-business-architecture-rules` 仅按允许列表中的受控条件作为质量 Owner，不因此放开其它项目流程。
+`project-interface-baseline-rules`、`architecture-doc-rules`、`project-design-doc-rules`、`project-timeline-rules`、`project-local-skills-rules`、`context-recovery-rules`、`godot-project-bootstrap-rules`。
 
 ### 状态、记忆、宿主与环境准备
 

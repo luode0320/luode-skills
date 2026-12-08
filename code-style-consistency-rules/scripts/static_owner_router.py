@@ -31,7 +31,6 @@ OWNER_NAMES = {
     "frontend-ui-visual-rules",
     "golang-patterns",
     "logging-trace-rules",
-    "micro-business-architecture-rules",
     "naming-rules",
     "package-structure-rules",
     "test-program-rules",
@@ -114,22 +113,6 @@ VUE_ROUTER_SIGNALS = {
     "navigation-guard",
     "beforerouteenter",
     "onbeforerouteupdate",
-}
-MICRO_BUSINESS_SIGNALS = {
-    "micro-business",
-    "business-isolation",
-    "cross-business-import",
-    "contract-communication",
-}
-MICRO_BUSINESS_PATH_TERMS = {
-    "business",
-    "businesses",
-    "contract",
-    "contracts",
-    "interfaces",
-    "assembly",
-    "module",
-    "modules",
 }
 
 
@@ -249,11 +232,6 @@ def route_owners(changed_files: Iterable[str], signals: Iterable[str] = ()) -> l
         add("test-program-rules")
     if has_file_suffix(*WINDOWS_SCRIPT_SUFFIXES) or any(Path(item).name in ENCODING_FILES for item in normalized_files) or signal_set.intersection(ENCODING_SIGNALS):
         add("windows-encoding-rules")
-    if signal_set.intersection(MICRO_BUSINESS_SIGNALS) and (
-        has_path_term(*MICRO_BUSINESS_PATH_TERMS)
-        or signal_set.intersection({"cross-business-import", "contract-communication"})
-    ):
-        add("micro-business-architecture-rules")
     return result
 
 
@@ -536,7 +514,7 @@ REVIEW_STEPS = (
         "step_id": "STYLE-05",
         "name": "结构与落点（结构体角色 / 目录位置 / 依赖方向）",
         "dimensions": "维度1 架构与模块划分；维度7 结构体按类型与作用分层",
-        "owners": ("package-structure-rules", "micro-business-architecture-rules"),
+        "owners": ("package-structure-rules",),
     },
     {
         "step_id": "STYLE-06",

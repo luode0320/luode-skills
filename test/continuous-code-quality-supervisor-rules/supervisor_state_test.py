@@ -167,7 +167,6 @@ class SupervisorStateTests(unittest.TestCase):
             "frontend-ui-visual-rules",
             "golang-patterns",
             "logging-trace-rules",
-            "micro-business-architecture-rules",
             "naming-rules",
             "package-structure-rules",
             "test-program-rules",
@@ -293,12 +292,12 @@ class SupervisorStateTests(unittest.TestCase):
         self.assertNotIn("vue-router-best-practices", owners)
         self.assertNotIn("database-query-rules", route_owners(["src/vendor/jquery.ts"]))
 
-    def test_cross_cutting_and_micro_business_routing(self) -> None:
-        """日志、异常、时间、工具、结构、编码和微业务信号命中对应 Owner。
+    def test_cross_cutting_routing(self) -> None:
+        """日志、异常、时间、工具、结构和编码信号命中对应 Owner。
 
         [参数] 无
         [返回] 无；断言失败时由 unittest 抛出异常
-        最近修改时间：2026-07-25 08:00:00；覆盖横切和条件业务 Owner。
+        最近修改时间：2026-12-08；微业务 Owner 已随业务域体系废除，改为负向断言。
         """
 
         # 1. 使用受控语义标签验证所有横切和条件 Owner。
@@ -320,9 +319,10 @@ class SupervisorStateTests(unittest.TestCase):
             "common-util-rules",
             "package-structure-rules",
             "windows-encoding-rules",
-            "micro-business-architecture-rules",
         ):
             self.assertIn(owner, owners)
+        # 2. 微业务 Owner 已废除，跨业务导入信号不再路由到专属 Owner。
+        self.assertNotIn("micro-business-architecture-rules", owners)
         self.assertLess(owners.index("package-structure-rules"), owners.index("common-util-rules"))
 
     def test_frontend_routing_uses_specific_signals(self) -> None:
@@ -354,12 +354,12 @@ class SupervisorStateTests(unittest.TestCase):
         self.assertIn("frontend-component-rules", react)
         self.assertNotIn("frontend-ui-visual-rules", react)
 
-    def test_encoding_and_micro_business_require_evidence(self) -> None:
-        """Windows 编码与微业务 Owner 必须具备明确证据，普通配置和业务路径不得误触发。
+    def test_encoding_requires_evidence(self) -> None:
+        """Windows 编码 Owner 必须具备明确证据，普通配置不得误触发。
 
         [参数] 无
         [返回] 无；断言失败时由 unittest 抛出异常
-        最近修改时间：2026-07-25 19:05:00；覆盖条件 Owner 的正负路由边界。
+        最近修改时间：2026-12-08；微业务 Owner 已废除，改为负向断言。
         """
 
         # 1. 普通 UTF-8 文档或 YAML 不触发 Windows 编码，编码信号、脚本和 charset 文件才触发。
@@ -367,10 +367,12 @@ class SupervisorStateTests(unittest.TestCase):
         self.assertIn("windows-encoding-rules", route_owners(["scripts/build.ps1"]))
         self.assertIn("windows-encoding-rules", route_owners([".gitattributes"]))
         self.assertIn("windows-encoding-rules", route_owners(["config/app.yaml"], ["bom"]))
-        # 2. 普通业务代码不触发微业务架构；跨业务 import 或 contract 通信才触发。
+        # 2. 业务域体系已废除，相关路径与信号均不再路由到已删除的 Owner。
         self.assertNotIn("micro-business-architecture-rules", route_owners(["src/business/user/service.py"]))
-        micro = route_owners(["src/business/user/contracts/user_contract.py"], ["contract-communication"])
-        self.assertIn("micro-business-architecture-rules", micro)
+        self.assertNotIn(
+            "micro-business-architecture-rules",
+            route_owners(["src/business/user/contracts/user_contract.py"], ["contract-communication"]),
+        )
 
     def test_source_map_reads_references_and_rejects_unsafe_entries(self) -> None:
         """source map 必须读取 reference 最新内容，并把不安全声明降级为 limited。
