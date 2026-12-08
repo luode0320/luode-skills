@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime
@@ -110,7 +111,28 @@ def second_level_headings(text: str) -> list[str]:
     return [line[3:].strip() for line in lines_outside_code_fence(text) if line.startswith("## ")]
 
 
+BLOCK_SCALAR_MARKER = re.compile(r"^([>|])([+-]?\d*)$")
+
+
+def strip_yaml_quotes(value: str) -> str:
+    """[用途] 去掉 YAML 允许的外层成对引号，并还原单引号内的成对转义。
+    [参数] value: frontmatter 里 `key: ` 之后的原始文本
+    [返回] 去掉外层引号后的文本；不成对时原样返回
+    """
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+        inner = value[1:-1]
+        return inner.replace("''", "'") if value[0] == "'" else inner
+    return value
+
+
 def parse_frontmatter(text: str) -> dict[str, str]:
+    """[用途] 解析 SKILL.md 的 YAML frontmatter，支持块标量、引号包裹与缩进续行。
+    [参数] text: 文件全文
+    [返回] key 到值的映射；没有 frontmatter 时返回空字典
+    [边界] 只覆盖本仓库实际出现的写法，不做完整 YAML 解析（不处理嵌套映射、列表、锚点）。
+    [最近修改时间] 2026-12-09 02:10:00 补块标量折叠、去引号与续行，修掉 15 个 skill 描述退化成标记的问题
+    [最近修改时间] 2026-12-09 02:45:00 内联值不再清空 current_key，缩进续行可追加到内联值之后；块标量内的 `#` 与含 `:` 的缩进行按正文处理
+    """
     normalized = text.lstrip("\ufeff").replace("\r\n", "\n")
     if not normalized.startswith("---\n"):
         return {}
@@ -119,13 +141,72 @@ def parse_frontmatter(text: str) -> dict[str, str]:
     if not match:
         return {}
 
-    frontmatter = {}
+    frontmatter: dict[str, str] = {}
+    current_key = ""
+    pending: list[str] = []
+    style = ""
+    base = ""
+
+    # 1) 把累积的多行正文按块标量样式折叠后与内联值合并，写回当前 key。
+    def flush() -> None:
+        nonlocal current_key, pending, style, base
+        if not current_key:
+            pending = []
+            style = ""
+            base = ""
+            return
+        if style == "|":
+            joined = "\n".join(pending).strip("\n")
+            value = f"{base}\n{joined}" if base and joined else (joined or base)
+        else:
+            segments: list[str] = []
+            for part in pending:
+                if not part:
+                    if segments:
+                        segments.append("\n")
+                    continue
+                if segments and not segments[-1].endswith("\n"):
+                    segments.append(" ")
+                segments.append(part)
+            folded = "".join(segments).strip()
+            value = f"{base} {folded}" if base and folded else (folded or base)
+        frontmatter[current_key] = value.strip()
+        pending = []
+        style = ""
+        base = ""
+
     for raw_line in match.group(1).splitlines():
-        line = raw_line.strip()
-        if not line or ":" not in line:
+        stripped = raw_line.strip()
+        indented = raw_line[:1] in (" ", "\t")
+        # 2) 空行只在有 key 上下文时保留，作为段落分隔。
+        if not stripped:
+            if current_key:
+                pending.append("")
             continue
-        key, value = line.split(":", 1)
-        frontmatter[key.strip()] = value.strip()
+        # 3) 注释行不参与解析；块标量正文里的 `#` 是内容，不能当注释丢掉。
+        if stripped.startswith("#") and not style:
+            continue
+        # 4) 块标量内的缩进行一律是正文；普通键的缩进续行不得含分隔符。
+        if indented and (style in ("|", ">") or ":" not in stripped):
+            if current_key:
+                pending.append(stripped)
+            continue
+        if ":" not in stripped:
+            continue
+        key, value = stripped.split(":", 1)
+        flush()
+        current_key = key.strip()
+        pending = []
+        base = ""
+        value = value.strip()
+        marker = BLOCK_SCALAR_MARKER.match(value)
+        if marker:
+            style = marker.group(1)
+            continue
+        style = ""
+        base = strip_yaml_quotes(value)
+        frontmatter[current_key] = base
+    flush()
     return frontmatter
 
 
@@ -602,19 +683,74 @@ def render_markdown(payload: dict) -> str:
     return "\n".join(lines)
 
 
+TIMESTAMP_PATTERNS = (
+    re.compile(r'"generated_at":\s*"[^"]*"'),
+    re.compile(r"生成时间：\S+"),
+)
+
+
+def normalize_timestamp(text: str) -> str:
+    """[用途] 抹掉每次生成都会变化的时间戳，让 --check 只比较结构内容。
+    [参数] text: 磁盘产物或渲染结果的全文
+    [返回] 去掉 generated_at 与「生成时间」后的文本
+    """
+    for pattern in TIMESTAMP_PATTERNS:
+        text = pattern.sub("", text)
+    return text
+
+
+def render_data_js(payload: dict) -> str:
+    """[用途] 渲染 data.js 全文；单独抽出以便 --check 只比较不写盘。"""
+    return "window.SKILL_DICTIONARY = " + json.dumps(payload, ensure_ascii=False, indent=2) + ";\n"
+
+
+def check_outputs(payload: dict) -> int:
+    """[用途] 只读校验磁盘产物是否与当前仓库一致，全程不写任何文件。
+    [参数] payload: build_payload() 的结果
+    [返回] 0=一致；1=存在漂移，差异文件打印到 stderr
+    [最近修改时间] 2026-12-09 02:14:00 新增。此前 --check 参数被忽略且无条件写盘，校验动作会改工作树
+    """
+    expected = {
+        DATA_FILE: render_data_js(payload),
+        MARKDOWN_FILE: render_markdown(payload),
+    }
+    drifted = []
+    for path, content in expected.items():
+        actual = path.read_text(encoding="utf-8") if path.exists() else ""
+        if normalize_timestamp(actual) != normalize_timestamp(content):
+            drifted.append(normalize_path(path))
+    if drifted:
+        print(
+            json.dumps({"check": "DRIFT", "files": drifted}, ensure_ascii=False, indent=2),
+            file=sys.stderr,
+        )
+        return 1
+    print(
+        json.dumps(
+            {
+                "check": "PASS",
+                "implemented_total": payload["summary"]["implemented_total"],
+                "planned_missing": payload["summary"]["planned_missing"],
+                "seed_total": payload["summary"]["seed_total"],
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    return 0
+
+
 def write_outputs(payload: dict) -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     # 显式锁定 LF：Windows 文本模式默认会把 \n 翻成 \r\n，违反 .editorconfig 的 end_of_line=lf。
-    DATA_FILE.write_text(
-        "window.SKILL_DICTIONARY = " + json.dumps(payload, ensure_ascii=False, indent=2) + ";\n",
-        encoding="utf-8",
-        newline="\n",
-    )
+    DATA_FILE.write_text(render_data_js(payload), encoding="utf-8", newline="\n")
     MARKDOWN_FILE.write_text(render_markdown(payload), encoding="utf-8", newline="\n")
 
 
 def main() -> None:
     payload = build_payload()
+    if "--check" in sys.argv[1:]:
+        sys.exit(check_outputs(payload))
     write_outputs(payload)
     print(
         json.dumps(
