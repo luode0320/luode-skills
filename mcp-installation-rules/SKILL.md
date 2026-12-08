@@ -88,7 +88,7 @@ Codex 环境：
 - `后续浏览器工具路由：Chrome Plugin（用户真实 profile）/ Chrome DevTools MCP（独立调试验证）/ browser-session-automation-rules（隔离核心自动化条件后备）/ browser-advanced-testing-rules（高级验证条件后备），详见 references/tool-priority.md`
 - `如当前会话未刷新到新 MCP，先重启 Codex 再验证`
 
-Claude Code 结论模板（待确认阶段使用，新增）：
+Claude Code 结论模板：
 
 - `需要接入 Chrome DevTools MCP`
 - `当前 Claude Code 版本的具体 MCP 配置机制尚未核实，已提示用户确认`
