@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "skill-dictionary"))
 
-from generate_dictionary import parse_frontmatter  # noqa: E402
+from generate_dictionary import normalize_timestamp, parse_frontmatter  # noqa: E402
 
 DATA_FILE = ROOT / "skill-dictionary" / "data.js"
 MARKDOWN_FILE = ROOT / "字典.md"
@@ -69,6 +69,12 @@ class RepositoryFrontmatterTests(unittest.TestCase):
 
 
 class DictionaryCheckModeTests(unittest.TestCase):
+    def test_timestamp_with_space_is_fully_stripped(self) -> None:
+        """`字典.md` 的时间戳含空格，归一化必须整行剥掉，否则跨分钟即假报漂移。"""
+        first = normalize_timestamp("- 生成时间：2026-12-09 02:11:49\n- 其他\n")
+        second = normalize_timestamp("- 生成时间：2026-12-10 23:59:01\n- 其他\n")
+        self.assertEqual(first, second)
+
     def test_check_mode_does_not_touch_outputs(self) -> None:
         """--check 必须只读：无论是否漂移，都不能改写 data.js 与 字典.md。"""
         watchers = (DATA_FILE, MARKDOWN_FILE)

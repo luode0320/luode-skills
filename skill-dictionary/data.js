@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-09 02:20:06",
+  "generated_at": "2026-12-09 02:30:21",
   "repo_root": "D:\\谷歌云盘\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -2309,7 +2309,7 @@ window.SKILL_DICTIONARY = {
             "权责边界与不负责事项",
             "需要暂停并确认的条件",
             "执行通过 / 驳回标准",
-            "日志排版规范（新增）",
+            "日志排版规范",
             "执行结果归档要求",
             "references 读取规则"
           ],
@@ -10585,7 +10585,7 @@ window.SKILL_DICTIONARY = {
         "权责边界与不负责事项",
         "需要暂停并确认的条件",
         "执行通过 / 驳回标准",
-        "日志排版规范（新增）",
+        "日志排版规范",
         "执行结果归档要求",
         "references 读取规则"
       ],

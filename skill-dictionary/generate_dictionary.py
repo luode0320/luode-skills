@@ -685,7 +685,8 @@ def render_markdown(payload: dict) -> str:
 
 TIMESTAMP_PATTERNS = (
     re.compile(r'"generated_at":\s*"[^"]*"'),
-    re.compile(r"生成时间：\S+"),
+    # 时间戳含空格（`YYYY-MM-DD HH:MM:SS`），必须按整行匹配；用 \S+ 只会剥掉日期，跨分钟即假报漂移。
+    re.compile(r"生成时间：[^\n]*"),
 )
 
 
