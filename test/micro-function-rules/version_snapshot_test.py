@@ -93,20 +93,20 @@ class VersionSnapshotTest(unittest.TestCase):
             current = old.replace("return value_v1()", "return value_v2()").replace("return 1", "return 77") + "func value_v2() int { return 2 }\n"
             (production / "value.go").write_text("package service\n" + current, encoding="utf-8")
             for name in ("old", "new"):
-                folder = root / "testdata" / name
+                folder = root / "test/internal/service/contract_samples" / name
                 folder.mkdir(parents=True)
                 (folder / "main.go").write_text('package main\nimport "fmt"\nimport x "local/example/internal/service"\nfunc main() { fmt.Println(x.Value()) }\n', encoding="utf-8")
             mirror = root / "test/internal/service"
-            mirror.mkdir(parents=True)
+            mirror.mkdir(parents=True, exist_ok=True)
             (mirror / "value_test.go").write_text('package service_test\nimport "testing"\nimport "local/example/internal/service"\n' + ''.join(
                 f'// [{tag}]\nfunc TestValue_v2_{kind}(t *testing.T) {{ if service.Value() != 2 {{ t.Fatal("wrong") }} }}\n'
                 for kind, tag in (("Main", "主路径"), ("Boundary", "边界"), ("Error", "异常"))), encoding="utf-8")
             cases = {category: {"package": "./test/internal/service", "test": f"TestValue_v2_{kind}"} for category, kind in
                      (("主路径", "Main"), ("边界", "Boundary"), ("异常", "Error"))}
-            data = {"versions": {"internal/service.value_v2": cases}, "old": "testdata/old/main.go", "new": "testdata/new/main.go", "expect": {"old": "1\n", "new": "2\n"}}
+            data = {"versions": {"internal/service.value_v2": cases}, "old": "test/internal/service/contract_samples/old/main.go", "new": "test/internal/service/contract_samples/new/main.go", "expect": {"old": "1\n", "new": "2\n"}}
             baseline = Baseline(root, base)
             self.assertEqual(check_contract_identity(baseline, ContractIdentity({}, data)), [])
-            old_sample = root / "testdata/old/main.go"
+            old_sample = root / "test/internal/service/contract_samples/old/main.go"
             original = old_sample.read_text(encoding="utf-8")
             old_sample.write_text(original.replace("func main() { fmt.Println(x.Value()) }", "func unused() { _ = x.Value() }\nfunc main() { fmt.Println(999) }"), encoding="utf-8")
             self.assertTrue(check_contract_identity(baseline, ContractIdentity({}, data)))

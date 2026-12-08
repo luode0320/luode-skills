@@ -99,8 +99,8 @@ def run_evidence(root, request):
         if not isinstance(name, str) or not name or Path(name).is_absolute():
             return ["契约样本必须是项目根内相对文件"]
         sample = (root / name).resolve()
-        testdata = (root / "testdata").resolve()
-        if not testdata.is_relative_to(root) or not sample.is_relative_to(testdata) or not sample.is_file() or sample.suffix != ".go":
+        test_root = (root / "test").resolve()
+        if not test_root.is_relative_to(root) or not sample.is_relative_to(test_root) or not sample.is_file() or sample.suffix != ".go":
             return ["契约样本不存在或越过项目根"]
         samples.append(sample)
     if samples and samples[0] == samples[1]:

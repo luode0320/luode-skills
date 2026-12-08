@@ -2,9 +2,11 @@
 from dataclasses import dataclass
 from pathlib import Path
 import re
+import tempfile
 from micro_history import git_show_file
 from micro_symbols import analyze_symbols, source_declarations
 from micro_evidence_cli import ast_probe
+from micro_git_snapshot import snapshot_baseline
 
 
 @dataclass
@@ -47,8 +49,8 @@ def check_contract_identity(baseline, options):
         return ["无法确定 Go 模块名"]
     new_path = (baseline.root / options.spec["new"]).resolve()
     old_path = (baseline.root / options.spec["old"]).resolve()
-    testdata = (baseline.root / "testdata").resolve()
-    if not testdata.is_relative_to(baseline.root) or not new_path.is_relative_to(testdata) or not old_path.is_relative_to(testdata) or new_path == old_path:
+    test_root = (baseline.root / "test" / Path(rel).parent).resolve()
+    if not test_root.is_relative_to(baseline.root / "test") or not new_path.is_relative_to(test_root) or not old_path.is_relative_to(test_root) or new_path == old_path:
         return ["契约样本越界或重复"]
     new_import = module.group(1) if entry["package"] == "." else module.group(1) + "/" + entry["package"]
     request = {"file": new_path, "function": "main", "import": new_import, "entry": entry["name"], "mode": "main"}
@@ -57,8 +59,12 @@ def check_contract_identity(baseline, options):
         return ["无法证明新版样本直接输出生产入口结果"]
     old_dir = Path(options.moved.get(rel, rel)).parent.as_posix()
     old_import = old_module.group(1) if old_dir == "." else old_module.group(1) + "/" + old_dir
-    request = {"file": old_path, "function": "main", "import": old_import, "entry": old_entry[0]["name"], "mode": "main"}
-    valid, old_args = ast_probe(baseline.root, request)
+    with snapshot_baseline(baseline) as snapshot:
+        with tempfile.TemporaryDirectory(prefix="micro-identity-", dir=snapshot) as directory:
+            sample = Path(directory) / "main.go"
+            sample.write_bytes(old_path.read_bytes())
+            request = {"file": sample, "function": "main", "import": old_import, "entry": old_entry[0]["name"], "mode": "main"}
+            valid, old_args = ast_probe(snapshot, request)
     if not valid or old_args != new_args:
         return ["旧版样本没有直接调用历史入口或旧新实参不一致"]
     return []

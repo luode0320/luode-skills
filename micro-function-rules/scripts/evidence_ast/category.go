@@ -2,10 +2,14 @@ package main
 
 import (
 	"go/ast"
+	"go/types"
 	"strings"
 )
 
-type target struct{ pkg, name, formatter string }
+type target struct {
+	path, name string
+	info       *types.Info
+}
 
 type categoryCheck struct {
 	test     *ast.FuncDecl

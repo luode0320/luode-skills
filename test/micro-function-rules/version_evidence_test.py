@@ -121,13 +121,13 @@ class VersionEvidenceTest(unittest.TestCase):
                 f'// [{tag}]\nfunc TestValue_v1_{kind}(t *testing.T) {{ if service.Value() != 1 {{ t.Fatal("wrong") }} }}\n'
                 for kind, tag in (("Main", "主路径"), ("Boundary", "边界"), ("Error", "异常"))), encoding="utf-8")
             for name in ("old", "new"):
-                (root / "testdata" / name).mkdir(parents=True)
-                (root / "testdata" / name / "main.go").write_text('package main\nimport "fmt"\nfunc main() { fmt.Println(1) }\n', encoding="utf-8")
+                (root / "test/internal/service/contract_samples" / name).mkdir(parents=True)
+                (root / "test/internal/service/contract_samples" / name / "main.go").write_text('package main\nimport "fmt"\nfunc main() { fmt.Println(1) }\n', encoding="utf-8")
             cases = {category: {"package": "./test/internal/service", "test": f"TestValue_v1_{kind}"} for category, kind in
                      (("主路径", "Main"), ("边界", "Boundary"), ("异常", "Error"))}
             import json
             spec = root / "spec.json"
-            data = {"versions": {"internal/service.value_v1": cases}, "old": "testdata/old/main.go", "new": "testdata/new/main.go"}
+            data = {"versions": {"internal/service.value_v1": cases}, "old": "test/internal/service/contract_samples/old/main.go", "new": "test/internal/service/contract_samples/new/main.go"}
             spec.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             cli = SCRIPT.parent / "micro_evidence_cli.py"
             command = ["python", "-B", str(cli), "--root", str(root), "--spec", str(spec)]
@@ -137,9 +137,9 @@ class VersionEvidenceTest(unittest.TestCase):
             self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
             data["versions"] = {"internal/service.value_v1": cases}
             spec.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-            (root / "testdata/new/main.go").write_text('package main\nimport "fmt"\nfunc main() { fmt.Println(2) }\n', encoding="utf-8")
+            (root / "test/internal/service/contract_samples/new/main.go").write_text('package main\nimport "fmt"\nfunc main() { fmt.Println(2) }\n', encoding="utf-8")
             self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
-            data["old"], data["new"] = None, "testdata/new/main.go"
+            data["old"], data["new"] = None, "test/internal/service/contract_samples/new/main.go"
             spec.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
             data["new"] = None
@@ -162,8 +162,11 @@ class VersionEvidenceTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "sample.go"
+            (root / "go.mod").write_text("module local\n\ngo 1.20\n", encoding="utf-8")
+            (root / "service").mkdir()
+            (root / "service/value.go").write_text("package service\nfunc Value(...any) int { return 1 }\n", encoding="utf-8")
             env = dict(os.environ, GOPROXY="off", GOSUMDB="off", GOTOOLCHAIN="local", GOWORK="off")
-            command = ["go", "run", str(checker / "main.go"), str(checker / "category.go"), "-file", str(source), "-function", "main", "-import", "local/service", "-entry", "Value", "-mode", "main"]
+            command = ["go", "run", *map(str, sorted(checker.glob("*.go"))), "-file", str(source), "-function", "main", "-import", "local/service", "-entry", "Value", "-mode", "main"]
             source.write_text('package main\nimport "fmt"\nimport "local/service"\nfunc main(){ fmt.Println(service.Value()) }\n', encoding="utf-8")
             self.assertEqual(subprocess.run(command, cwd=root, env=env, capture_output=True).returncode, 0)
             source.write_text('package main\nimport "fmt"\nimport "local/service"\nfunc main(){ fmt.Println(service.Value(-1, "abc", true, nil)) }\n', encoding="utf-8")
@@ -191,7 +194,6 @@ class VersionEvidenceTest(unittest.TestCase):
             self.assertNotEqual(subprocess.run(test_command, cwd=root, env=env, capture_output=True).returncode, 0)
             source.write_text('package x\nimport "testing"\nfunc TestValue_v1_Main(t *testing.T) {}\n', encoding="utf-8")
             self.assertNotEqual(subprocess.run(test_command, cwd=root, env=env, capture_output=True).returncode, 0)
-
 
 
 if __name__ == "__main__":

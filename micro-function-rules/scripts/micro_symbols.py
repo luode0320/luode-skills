@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 from dataclasses import dataclass, field
-from micro_symbol_structure import archived_versions, check_structure
+from micro_symbol_structure import archived_versions, check_structure, helper_declared
 
 
 _ANALYZER_DIR = None
@@ -79,18 +79,53 @@ def analyze_symbols(root):
     """加载当前构建范围的 Go 声明和引用。
 
     [参数] root: Go 模块根目录
-    [返回] 类型化扫描结果
-    最近修改时间: 2026-11-30 新增离线符号检查。
+    [返回] 类型化扫描结果；接口与反射影响由 unverifiable_symbols 收窄标注
+    最近修改时间: 2026-12-09 接口/反射不再作废整轮检查。
     """
     binary, env = analyzer_command()
     result = subprocess.run([str(binary), "-root", str(root)], cwd=root,
                             capture_output=True, text=True, encoding="utf-8", env=env, timeout=120)
     if result.returncode:
         raise ValueError(f"Go 符号分析失败: {result.stderr.strip()}")
-    data = json.loads(result.stdout)
-    if data.get("interface_uses") or data.get("reflection"):
-        raise ValueError("存在接口动态分派或反射，无法完成静态调用方核验")
-    return data
+    return json.loads(result.stdout)
+
+
+def unverifiable_symbols(data):
+    """汇总静态调用方计数不完整的符号。
+
+    [参数] data: 类型化扫描结果
+    [返回] 受接口动态分派或反射影响的符号集合
+    最近修改时间: 2026-12-09 把全局阻断收窄到符号级。
+    """
+    symbols = set(data.get("interface_uses", {}))
+    files = set(data.get("reflection", []))
+    if files:
+        symbols.update(item["symbol"] for item in data.get("declarations", [])
+                       if item["location"]["file"] in files)
+    return symbols
+
+
+def check_helper_boundary(data, selected, helpers, evidence):
+    """核对 helper 私有辅助函数只被本文件内的代码引用。
+
+    [参数] data: 类型化扫描结果; selected: 业务范围内的声明; helpers: helper 符号集合; evidence: 证据样本文件
+    [返回] 违规列表
+    最近修改时间: 2026-12-09 引入 helper 外部引用门禁。
+    """
+    errors = []
+    for item in selected:
+        symbol = item["symbol"]
+        if symbol not in helpers:
+            continue
+        file = item["location"]["file"]
+        outsiders = {use["caller"] for use in data.get("uses", {}).get(symbol, [])
+                     if use["location"]["file"] != file
+                     and not use["location"]["file"].endswith("_test.go")
+                     and use["location"]["file"] not in evidence}
+        if outsiders:
+            errors.append(f"[H helper 边界] {symbol} 被本文件之外的代码引用: "
+                          + ", ".join(sorted(outsiders)))
+    return errors
 
 
 def check_symbols(root, options):
@@ -98,9 +133,10 @@ def check_symbols(root, options):
 
     [参数] root: 项目根目录; options: 业务文件和已核实的证据文件
     [返回] 共享入口名集合与违规列表
-    最近修改时间: 2026-11-30 避免同名跨包误判。
+    最近修改时间: 2026-12-09 接口与反射改为符号级窄化阻断。
     """
     data = analyze_symbols(root)
+    unverifiable = unverifiable_symbols(data)
     expected = {p.relative_to(root).as_posix() for p in options.files if not p.name.endswith("_test.go")}
     evidence = set()
     for name in options.evidence_files:
@@ -115,19 +151,31 @@ def check_symbols(root, options):
     shared = set()
     errors = []
     selected = [item for item in declarations if item["location"]["file"] in expected]
+    helpers = {item["symbol"] for item in selected if helper_declared(item)}
     utilities = {item["symbol"] for item in selected if item.get("utility_safe")
                  and re.search(r"micro-function:\s*utility\s+\S", item.get("doc", ""))}
-    unclassified = [item for item in selected if item["symbol"] not in utilities
+    for symbol in sorted(helpers & utilities):
+        errors.append(f"[分类待核] {symbol}: 同时声明 micro-function: helper 与 utility，必须二选一")
+    unclassified = [item for item in selected
+                    if item["symbol"] not in utilities and item["symbol"] not in helpers
                     and not re.search(r"_v[0-9]+$", item["name"]) and not item.get("forwarded_to")]
     for item in unclassified:
-        errors.append(f"[分类待核] {item['symbol']}: 非版本化函数需明确业务或纯工具分类")
+        errors.append(f"[分类待核] {item['symbol']}: 非版本化函数需明确业务、纯工具或 helper 分类")
     selected = [item for item in selected if item["symbol"] not in utilities and item not in unclassified]
     errors.extend(check_structure(root, selected))
+    errors.extend(check_helper_boundary(data, selected, helpers, evidence))
     active_symbols = {item["symbol"] for item in selected}
     production = dict(data)
     production["uses"] = {key: [use for use in values if use["location"]["file"] not in evidence]
                           for key, values in data.get("uses", {}).items()}
     archived = archived_versions(production, selected)
+    reachable = active_symbols - archived
+    while True:
+        added = {target for target, uses in production["uses"].items()
+                 if any(use["caller"] in reachable for use in uses)} - reachable - archived
+        if not added:
+            break
+        reachable.update(added)
     for item in declarations:
         if item["symbol"] not in active_symbols:
             continue
@@ -141,13 +189,18 @@ def check_symbols(root, options):
                 errors.append(f"[F 版本结构] 实现 {symbol} 被入口以外的调用方引用")
             continue
         callers = {use["caller"] for use in uses if use["caller"] != symbol}
+        exempt = re.search(r"exemption:\s*\[?single-caller\]?\s+\S", item.get("doc", ""))
         if len(callers) > 1:
             shared.add(item["name"])
-            if not re.search(r"exemption:\s*\[?single-caller\]?\s+\S", item.get("doc", "")):
+            if not exempt:
                 errors.append(f"[A 单一调用方] 入口 {symbol} 被多个生产函数引用: {', '.join(sorted(callers))}")
+        if symbol in unverifiable and not exempt:
+            errors.append(f"[A 不可核验] 入口 {symbol} 落在接口动态分派或反射范围内，"
+                          "静态调用方计数不完整；须登记 // exemption: single-caller <理由> 或提供等价人工证据")
     for name, uses in data.get("globals", {}).items():
         uses = [use for use in uses if use["location"]["file"] not in evidence and use["caller"] not in archived]
-        callers = {use["caller"] for use in uses if use["caller"] != "<包级声明>"}
-        if len(callers) > 1 and any(use["location"]["file"] in expected for use in uses):
-            errors.append(f"[G 函数独立] 包级变量 {name} 被多个生产函数引用")
+        writes = [use for use in data.get("global_writes", {}).get(name, [])
+                  if use["location"]["file"] not in evidence and use["caller"] not in archived]
+        if writes and any(use["caller"] in reachable for use in uses):
+            errors.append(f"[G 函数独立] 包级变量 {name} 存在写入或可能的可变引用逸出")
     return shared, errors

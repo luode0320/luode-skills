@@ -43,18 +43,26 @@ def git_changed_source_files(root, base):
     最近修改时间: 2026-11-30 基线失败时明确报错。
     """
     commands = (["git", "diff", "--no-renames", "--name-only", "-z", base, "--"],
+                ["git", "diff", "--cached", "--no-renames", "--name-only", "-z", base, "--"],
+                ["git", "diff", "--no-renames", "--name-only", "-z", "--"],
+                ["git", "diff", "--cached", "--diff-filter=D", "--name-only", "-z", base, "--"],
                 ["git", "ls-files", "--others", "--exclude-standard", "-z"])
-    paths = set()
+    results = []
     for command in commands:
         result = subprocess.run(command, cwd=str(root), capture_output=True, encoding="utf-8")
         if result.returncode:
             raise ValueError(f"无法读取 Git 基线或变更: {result.stderr.strip()}")
-        paths.update(result.stdout.split("\0"))
+        results.append(set(result.stdout.split("\0")) - {""})
     extensions = {".go", ".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".kt", ".rs",
                   ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hxx", ".m", ".mm",
                   ".swift", ".rb", ".php", ".cs", ".scala", ".dart", ".gd", ".lua",
                   ".sh", ".bash", ".ex", ".exs"}
-    return sorted(p for p in paths if Path(p).suffix.lower() in extensions)
+    worktree, index, unstaged, deleted, untracked = results
+    divergent = (index & unstaged) | {p for p in deleted if (root / p).exists()}
+    divergent = sorted(p for p in divergent if Path(p).suffix.lower() in extensions)
+    if divergent:
+        raise ValueError("暂存区与工作区源码不一致，无法同时验证: " + ", ".join(divergent))
+    return sorted(p for p in worktree | index | untracked if Path(p).suffix.lower() in extensions)
 
 
 def git_changed_go_files(root, base):

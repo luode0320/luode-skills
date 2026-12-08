@@ -37,18 +37,29 @@ def archived_versions(data, declarations):
     return archived
 
 
+def helper_declared(item):
+    """判断声明是否带 helper 私有辅助函数标记。
+
+    [参数] item: 类型化声明
+    [返回] 文档注释含 micro-function: helper 时为真
+    最近修改时间: 2026-12-09 引入本文件私有辅助函数类别。
+    """
+    return bool(re.search(r"micro-function:\s*helper\s+\S", item.get("doc", "")))
+
+
 def check_structure(root, declarations):
     """基于类型化声明检查单元、转发与版本结构。
 
     [参数] root: 项目根目录; declarations: 已选择的业务声明
     [返回] 结构违规列表
-    最近修改时间: 2026-11-30 用 Go 声明替代文本解析。
+    最近修改时间: 2026-12-09 helper 辅助函数不再计为入口。
     """
     errors = []
     files = {item["location"]["file"] for item in declarations}
     for file in sorted(files):
         units = [item for item in declarations if item["location"]["file"] == file]
-        entries = [item for item in units if not re.search(r"_v[0-9]+$", item["name"])]
+        entries = [item for item in units if not re.search(r"_v[0-9]+$", item["name"])
+                   and not helper_declared(item)]
         versions = [item for item in units if re.search(r"_v[0-9]+$", item["name"])]
         header = (root / file).read_text(encoding="utf-8").splitlines()[:10]
         if len(entries) > 1 and not re.search(r"exemption:\s*\[?single-file\]?\s+\S", "\n".join(header)):

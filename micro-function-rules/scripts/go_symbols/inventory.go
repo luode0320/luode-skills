@@ -27,6 +27,7 @@ type scan struct {
 	Declarations  []declaration    `json:"declarations"`
 	Uses          map[string][]use `json:"uses"`
 	Globals       map[string][]use `json:"globals"`
+	GlobalWrites  map[string][]use `json:"global_writes"`
 	InterfaceUses map[string][]use `json:"interface_uses"`
 	Reflection    []string         `json:"reflection"`
 }
@@ -47,7 +48,7 @@ func inventory(root string) (scan, error) {
 	if err != nil {
 		return scan{}, err
 	}
-	result := scan{Module: w.module, Packages: len(w.packages), Uses: make(map[string][]use), Globals: make(map[string][]use), InterfaceUses: make(map[string][]use), Reflection: []string{}}
+	result := scan{Module: w.module, Packages: len(w.packages), Uses: make(map[string][]use), Globals: make(map[string][]use), GlobalWrites: make(map[string][]use), InterfaceUses: make(map[string][]use), Reflection: []string{}}
 	// 2. 收集生产声明及其直接类型引用。
 	for _, pkg := range w.packages {
 		checked, err := w.checkPackage(pkg)
@@ -59,7 +60,10 @@ func inventory(root string) (scan, error) {
 		for _, file := range checked.files {
 			for _, imp := range file.Imports {
 				if imp.Path.Value == `"reflect"` {
-					result.Reflection = append(result.Reflection, w.fileSet.Position(imp.Pos()).Filename)
+					position := w.fileSet.Position(imp.Pos())
+					if relative, relErr := filepath.Rel(w.root, position.Filename); relErr == nil {
+						result.Reflection = append(result.Reflection, filepath.ToSlash(relative))
+					}
 				}
 			}
 			for _, node := range file.Decls {
@@ -99,6 +103,7 @@ func (collector declarationCollector) collect(node ast.Decl) {
 			item.Version = w.symbol(target)
 		}
 		result.Declarations = append(result.Declarations, item)
+		collector.collectGlobalWrites(fn.Body, use{Origin: origin, Caller: caller})
 	}
 	// 2. 保留类型直接绑定，并标识运行时可能派发到具体方法的引用。
 	ast.Inspect(node, func(current ast.Node) bool {
@@ -117,7 +122,7 @@ func (collector declarationCollector) collect(node ast.Decl) {
 		if ok && target.Pkg() != nil {
 			if receiver := target.Signature().Recv(); receiver != nil && types.IsInterface(receiver.Type()) {
 				position := w.fileSet.Position(identifier.Pos())
-				key := target.Pkg().Path() + "." + target.Name()
+				key := w.symbol(target)
 				result.InterfaceUses[key] = append(result.InterfaceUses[key], use{
 					Caller: caller, Origin: origin, Location: location{File: origin.File, Line: position.Line, Column: position.Column},
 				})

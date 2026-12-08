@@ -9,29 +9,10 @@ import (
 	"go/format"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"os"
 	"path/filepath"
-	"strconv"
-	"strings"
 )
-
-// alias 查找导入路径对应的包别名。
-// [参数] file：Go 文件；path：导入路径。
-// [返回] 别名。
-// 最近修改时间：2026-11-30 核对入口包。
-func alias(file *ast.File, path string) string {
-	for _, item := range file.Imports {
-		value, _ := strconv.Unquote(item.Path.Value)
-		if value == path {
-			if item.Name != nil {
-				return item.Name.Name
-			}
-			parts := strings.Split(path, "/")
-			return parts[len(parts)-1]
-		}
-	}
-	return ""
-}
 
 // call 检查入口调用并提取常量实参。
 // [参数] expr：调用表达式；wanted：目标入口。
@@ -47,7 +28,12 @@ func call(expr ast.Expr, wanted target) ([]string, bool) {
 		return nil, false
 	}
 	id, ok := selector.X.(*ast.Ident)
-	if !ok || id.Name != wanted.pkg || selector.Sel.Name != wanted.name {
+	if !ok {
+		return nil, false
+	}
+	pkg, ok := wanted.info.Uses[id].(*types.PkgName)
+	function, valid := wanted.info.Uses[selector.Sel].(*types.Func)
+	if !ok || !valid || pkg.Imported().Path() != wanted.path || function.Pkg() == nil || function.Pkg().Path() != wanted.path || function.Name() != wanted.name {
 		return nil, false
 	}
 	args := []string{}
@@ -83,7 +69,7 @@ func validTest(fn *ast.FuncDecl, wanted target) bool {
 	if fn.Body == nil || len(fn.Body.List) != 1 || fn.Type.Params == nil || len(fn.Type.Params.List) != 1 || len(fn.Type.Params.List[0].Names) != 1 {
 		return false
 	}
-	arg := fn.Type.Params.List[0].Names[0].Name
+	arg := wanted.info.Defs[fn.Type.Params.List[0].Names[0]]
 	check, ok := fn.Body.List[0].(*ast.IfStmt)
 	if !ok || check.Init != nil || check.Else != nil || len(check.Body.List) != 1 {
 		return false
@@ -111,7 +97,8 @@ func validTest(fn *ast.FuncDecl, wanted target) bool {
 		return false
 	}
 	id, ok := selector.X.(*ast.Ident)
-	return ok && id.Name == arg && (selector.Sel.Name == "Fatal" || selector.Sel.Name == "Fatalf" || selector.Sel.Name == "Error" || selector.Sel.Name == "Errorf")
+	method, valid := wanted.info.Uses[selector.Sel].(*types.Func)
+	return ok && valid && wanted.info.Uses[id] == arg && method.Pkg() != nil && method.Pkg().Path() == "testing" && (method.Name() == "Fatal" || method.Name() == "Fatalf" || method.Name() == "Error" || method.Name() == "Errorf")
 }
 
 // validMain 判断样本是否直接输出目标入口。
@@ -119,7 +106,7 @@ func validTest(fn *ast.FuncDecl, wanted target) bool {
 // [返回] 标准化实参与是否可证明。
 // 最近修改时间：2026-11-30 检查输出依赖。
 func validMain(fn *ast.FuncDecl, wanted target) ([]string, bool) {
-	if fn.Body == nil || len(fn.Body.List) != 1 || wanted.formatter == "" {
+	if fn.Body == nil || len(fn.Body.List) != 1 {
 		return nil, false
 	}
 	stmt, ok := fn.Body.List[0].(*ast.ExprStmt)
@@ -135,7 +122,12 @@ func validMain(fn *ast.FuncDecl, wanted target) ([]string, bool) {
 		return nil, false
 	}
 	id, ok := selector.X.(*ast.Ident)
-	if !ok || id.Name != wanted.formatter || (selector.Sel.Name != "Print" && selector.Sel.Name != "Println") {
+	if !ok {
+		return nil, false
+	}
+	pkg, ok := wanted.info.Uses[id].(*types.PkgName)
+	function, valid := wanted.info.Uses[selector.Sel].(*types.Func)
+	if !ok || !valid || pkg.Imported().Path() != "fmt" || function.Pkg() == nil || function.Pkg().Path() != "fmt" || (function.Name() != "Print" && function.Name() != "Println") {
 		return nil, false
 	}
 	return call(outer.Args[0], wanted)
@@ -161,22 +153,23 @@ func main() {
 	matches := 0
 	var args []string
 	for _, path := range files {
-		f, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.ParseComments)
+		fileset := token.NewFileSet()
+		f, err := parser.ParseFile(fileset, path, nil, parser.ParseComments)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "解析失败")
 			os.Exit(1)
 		}
-		pkg := alias(f, *importPath)
 		for _, decl := range f.Decls {
 			fn, ok := decl.(*ast.FuncDecl)
 			if !ok || fn.Name.Name != *name {
 				continue
 			}
-			if pkg == "" || pkg == "." || pkg == "_" {
-				fmt.Fprintln(os.Stderr, "入口包无法确定")
+			info, err := checkTypes(fileset, f)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "无法确定证据文件类型:", err)
 				os.Exit(1)
 			}
-			wanted := target{pkg: pkg, name: *entry, formatter: alias(f, "fmt")}
+			wanted := target{path: *importPath, name: *entry, info: info}
 			valid := *mode == "test" && validTest(fn, wanted) && validCategory(f, categoryCheck{test: fn, category: *category})
 			if *mode == "main" {
 				args, valid = validMain(fn, wanted)

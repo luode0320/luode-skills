@@ -53,7 +53,13 @@ func loadWorkspace(root string) (*workspace, error) {
 	if err != nil {
 		return nil, fmt.Errorf("读取 Go 模块失败：%w", err)
 	}
-	command := exec.Command("go", "list", "-deps", "-export", "-json", "./...")
+	moduleName := strings.TrimSpace(string(name))
+	packages, err := productionPackages(absolute, moduleName)
+	if err != nil {
+		return nil, err
+	}
+	args := append([]string{"list", "-deps", "-export", "-json"}, packages...)
+	command := exec.Command("go", args...)
 	command.Dir = absolute
 	command.Stderr = os.Stderr
 	output, err := command.StdoutPipe()
@@ -63,7 +69,7 @@ func loadWorkspace(root string) (*workspace, error) {
 	if err := command.Start(); err != nil {
 		return nil, err
 	}
-	w := &workspace{root: absolute, module: strings.TrimSpace(string(name)), exports: map[string]string{}, fileSet: token.NewFileSet()}
+	w := &workspace{root: absolute, module: moduleName, exports: map[string]string{}, fileSet: token.NewFileSet()}
 	decodeErr := w.readPackages(json.NewDecoder(output))
 	if decodeErr != nil {
 		output.Close()
@@ -103,8 +109,7 @@ func (w *workspace) readPackages(decoder *json.Decoder) error {
 		if pkg.Export != "" {
 			w.exports[pkg.ImportPath] = pkg.Export
 		}
-		relative := strings.TrimPrefix(pkg.ImportPath, w.module+"/")
-		if !pkg.DepOnly && relative != "test" && relative != "skills" && !strings.HasPrefix(relative, "test/") && !strings.HasPrefix(relative, "skills/") {
+		if !pkg.DepOnly && isProductionPackage(w.module, pkg.ImportPath) {
 			w.packages = append(w.packages, pkg)
 		}
 	}
@@ -115,7 +120,7 @@ func (w *workspace) readPackages(decoder *json.Decoder) error {
 // [返回] 文件 AST、类型信息及错误。
 // 最近修改时间：2026-11-26 为跨包同名和方法引用提供类型证据。
 func (w *workspace) checkPackage(pkg goPackage) (checkedPackage, error) {
-	checked := checkedPackage{info: &types.Info{Defs: map[*ast.Ident]types.Object{}, Uses: map[*ast.Ident]types.Object{}}}
+	checked := checkedPackage{info: &types.Info{Defs: map[*ast.Ident]types.Object{}, Uses: map[*ast.Ident]types.Object{}, Types: map[ast.Expr]types.TypeAndValue{}, Selections: map[*ast.SelectorExpr]*types.Selection{}}}
 	for _, name := range append(pkg.GoFiles, pkg.CgoFiles...) {
 		file, err := parser.ParseFile(w.fileSet, filepath.Join(pkg.Dir, name), nil, parser.ParseComments|parser.SkipObjectResolution)
 		if err != nil {
