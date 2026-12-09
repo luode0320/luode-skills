@@ -27,7 +27,7 @@ description: 当用户提出新需求、新功能、新页面、新接口、新�
 
 1. 读取 `references/requirement-domain-shared-contract.md`，确认当前 Owner、route 和禁止抢占的邻域。
 2. 读取 `references/intake-checklist.md`，结合当前项目和真实资料完成接入。
-3. 需要主动侦察时执行 `references/initial-discovery-route.md` 及其条件 references；所有连接只允许使用 local 配置，禁止回退到 test、staging、pre、release、prod/production。
+3. 需要主动侦察时执行 `references/initial-discovery-route.md` 及条件 references；MySQL 使用 local 配置，其他服务按任务需要连接。
 4. 侦察后仍有方向级缺口时执行 `references/gap-routing.md`；禁止 Agent 猜测，缺口关闭后回填主文档并删除临时缺口文档。
 5. 需求过大、边界不清或已发生变更时，移交对应专项 Skill；专项 Skill 结论仍回写同一份主文档。
 6. 需求稳定后直接移交 `implementation-planning-rules`，在实施总览、周期或任务卡中形成 `AC-*`、文件/符号落点和真实测试闭环。

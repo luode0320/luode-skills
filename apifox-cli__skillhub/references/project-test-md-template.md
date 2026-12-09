@@ -33,12 +33,12 @@
 | 环境 ID | *待登记（apifox environment list 后回填）* |
 
 - **默认测试执行环境 = apifox「开发环境」**：新项目接入 apifox 时，若项目无可用开发环境，默认创建，baseUrl 用 `http://127.0.0.1:<项目端口>`，用于 API 接口调试与测试。
-- **三环境约定**：Apifox 项目默认自带 开发环境 / 测试环境 / 正式环境——开发环境 = local（允许，baseUrl 指向 127.0.0.1:端口）；**测试环境 / 正式环境保留存在但 agent 禁止选用**（不删除、不修改、不选用，仅由人/CI 使用）。
+- **环境选择**：开发、测试、正式环境按被测目标和授权选择；显式指定 environment。
 - **端口以实际监听为准**：按「三级探测链」确定——启动配置声明（`config_local*`/docker-compose/启动脚本）→ 实际监听探测（`ss -tlnp` / `netstat -ano | findstr LISTENING`，按进程/项目名归属）→ 本表登记值兜底；登记值与实际不一致时**自动纠偏**（更新 apifox 开发环境 baseUrl + 回写本表「项目端口」列）。
 - **端口可达 ≠ 端口正确**：curl 通了但响应不像本项目服务，需回监听探测验证端口归属。
 - 测试前先确认本地服务已启动且端口可达（`curl http://127.0.0.1:<端口>/health` 或等价检查）。
 - **WSL2 环境**：服务在 WSL 内用 `127.0.0.1`；Windows 访问 WSL 服务走 `localhost`/WSL IP；WSL 访问 Windows 宿主服务走网关 IP/`host.docker.internal`；apifox CLI 跑在能直连服务的一侧。
-- 禁止新建指向 test / prod / staging / pre / release 的 environment。
+- environment 按被测接口选择；MySQL 连接信息必须来自 local 配置。
 
 ### 环境变量登记（开发环境）
 
@@ -51,7 +51,7 @@
 
 - **开发环境必须配置齐备环境变量**（鉴权签名 apiKey/apiSecret、默认测试登录账号密码等），缺失即视为开发环境未就绪，用例运行失败先查环境变量。
 - **敏感变量值不落本文件**：只登记名称/用途/来源，值在 apifox 环境变量中配置——**apifox 测试专用隔离项目由 agent 经开放 API 代填**（CLI 写不了变量，见 apifox skill `modules/environment.md`「agent 代填通道」），共享/正式项目由用户在 apifox 客户端填入。
-- 取值只从 local 本地配置（`config_local*` / `.env.local` / `.env.development`）或用户提供，禁止从 test/prod/staging 配置取。
+- 变量取值按任务需要选择配置或用户提供的来源；MySQL 连接信息必须来自 local 配置。
 
 ### 鉴权自动化约定（token/401/403）
 
@@ -115,7 +115,7 @@
 - **apifox CLI 是硬依赖（强制）**：任何 apifox 操作前先 `apifox --version`；**未安装必须立即安装**（`npm install -g apifox-cli`，慢则切 `--registry=https://registry.npmmirror.com/`），装完验证版本并登录，不得以"CLI 未安装"跳过任务（完整规则见 apifox skill SKILL.md「安装（强制，最高优先级）」节）。
 - **默认测试执行环境 = apifox「开发环境」**：baseUrl 固定 `http://127.0.0.1:<项目端口>`（见上「本地测试环境」表）；本地服务未启动时先启动再测。
 - **开发环境环境变量必须齐备**：鉴权签名 apiKey/apiSecret、默认测试登录账号密码等（见上「环境变量登记」表）；用例运行失败（401/403/签名错误）先查环境变量是否缺失。
-- **三环境红线**：开发环境 = local（允许）；测试环境 / 正式环境 agent 禁止选用（保留存在，仅由人/CI 使用）。运行测试显式 `--environment <开发环境Id>` 防误选。
+- **环境连接**：MySQL 使用 local 配置；其他服务按被测目标选择，显式指定 environment。
 - **接口有参必须带参测试（强制）**：接口 schema 定义了 query/path/body 参数时，用例必须带参数——必填参数一个不能少，POST/PUT/PATCH 用例 requestBody 保留全部必填字段（禁止空 body / `{}` 空壳）；**接口有参但用例无参 = 无效测试，视为不通过**，创建后 `test-case get` 对账校验、运行后无参用例标记不通过（细则见 apifox skill `modules/test-case.md`「参数完整性校验（强制）」节）。
 - 用例真实运行通过 = 在 apifox runner 中全绿，不是写完就收口。
 - 覆盖达标 = 「自动化测试」菜单下 正向 / 负向 / 边界值 三个分类都有用例，非 GET 接口有完整覆盖。

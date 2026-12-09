@@ -364,11 +364,9 @@ EOF
 )
 
 BODY_LOCAL_ONLY_CONNECTION=$(cat <<'EOF'
-- 需求侦察、Bug 复现 / 定位 / 运行时调试、功能验证、回归测试、接口测试、浏览器联调、启动前后端服务或执行任何测试脚本时，数据库、缓存、消息队列、HTTP/RPC 上游、前后端服务连接都只能使用 `local` 本地环境。
-- 「本地环境」的判定标准是**连接信息的配置归属**，不是地址是否指向本机：连接信息来自 `config_local*`、`.env.local`、`.env.development` 等 local 开发配置即为合法本地环境，即使指向远程服务器或团队共享开发库；`test`、`prod`、`production`、`staging`、`pre`、`release` 配置声明的连接一律禁止使用，即使恰好指向本机也不例外。
-- 即使用户提供 test / prod 连接串、账号、接口地址或临时授权，也不得由 agent 直接连接或调用；必须记录为环境阻断并要求改用 local 环境。
-- 若 local 配置缺失、数据不足或服务未启动，只能初始化 / 启动 / 查询 local 环境；不得回退到 test / prod 或线上接口补证据。
-- 写入数据仅允许写 local 环境，并且必须有清理或回滚方案；Bug 侦察类只读链路保持只读。
+- 环境隔离只针对 MySQL：Agent 连接 MySQL 时只能使用项目已有的 local 配置（如 `config_local*`、`.env.local`、`.env.development`），不得直接使用 test / prod 等非 local 配置中的 MySQL 连接信息。
+- 只要 MySQL 已配置在 local 中就允许使用，即使该数据库同时用于测试或生产；不以地址或数据库标签判断。
+- 其他数据库、缓存、消息队列、HTTP/RPC、前后端服务和外部官方接口无需环境隔离，可按任务需要连接。
 EOF
 )
 

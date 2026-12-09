@@ -50,7 +50,7 @@
 - 请求体结构校验：对照 endpoint schema 的 `required` 与 `type` 构造（见 `modules/test-case-generation.md` 的 schema 驱动数据构造）
 - spec 同步：接口变更后经 `modules/import-export.md` 重新导入 spec，再重跑契约用例
 - 跨团队共享：apifox 项目即共享契约库，契约用例失败 → 先查是 spec 过期还是实现偏差
-- **环境红线不变**：契约用例运行 environment 只允许 local（`test-strategy-rules` 接口测试执行通道）
+- **环境连接**：契约用例按目标选择 environment；MySQL 使用 local 配置。
 
 ## 契约用例设计示例（结构断言）
 

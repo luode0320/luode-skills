@@ -19,26 +19,26 @@
 
 ### 环境红线不变（强制）
 
-- **被测服务 environment 白名单（强制）**：本地测试与接口级测试的被测服务启动环境**只允许 `local` 与 `apifox`** 两个环境（对应 `config/yaml/config.local.yaml` 与 `config/yaml/config.apifox.yaml`）；**选择优先级按项目配置决定**——项目**存在 apifox 环境配置（`config/yaml/config.apifox.yaml`，含同仓 `backend/config/yaml/config.apifox.yaml`）时默认使用 `apifox` 环境**（被测服务 `-env apifox` 启动）；项目**没有 apifox 环境配置时默认使用 `local` 环境**；`test` / `prod` / `staging` / `pre` / `release` 等非 local 环境**一律禁止**用于本地测试与接口测试。
-- apifox environment 的 baseUrl 只允许指向 **local**（localhost / 本地开发配置声明的服务），禁止指向 `test` / `prod` / `staging` / `pre` / `release`；判定标准仍是「配置归属」而非物理地址，与「本地环境配置发现与连接」一致。
-- 运行测试显式带 `--environment <localhost环境Id>`，避免默认环境漂移。
+- 被测服务环境按任务选择；若服务使用 MySQL，连接信息必须来自项目 local 配置。
+- apifox environment 的 baseUrl 按被测接口选择，外部官方接口和远程服务不因环境名称被阻断。
+- 运行测试显式带 `--environment <环境Id>`，避免默认环境漂移。
 
 ### 前置条件
 
 - 被测服务必须在本地启动且端口可访问（先做可达检查再执行用例）。
-- 被测服务以 `config/yaml/config.apifox.yaml` 启动（无则从 `config.local.yaml` 复制生成），且**库分离校验通过**：apifox 的 MySQL 库名约定为 `apifox`（开发人员手动创建配置），与 `config.local.yaml` 相同必须阻断，等用户部署 apifox 测试专用库后再继续（见 `apifox-cli__skillhub/modules/environment.md`）。
-- 数据构造以 **local 数据库为数据基准**（见 `apifox-cli__skillhub/modules/test-data-and-judgement.md`）：**apifox 库无数据且 local 有 → 优先从 local 库单向灌数据到 apifox 测试库**（local 只读源、脱敏、可追溯）；**apifox 与 local 都无数据 → apifox 自造测试数据**；禁止连非 local 服务取数。**模型测试宽权限场景**（建表/复杂数据构造/大范围写操作）：项目已有 apifox 环境配置时，允许 apifox 环境自建 **`tmp` 前缀临时库**测试使用，**测试完成必须删除**；正常库（非 `tmp` 前缀，含 apifox 库/local 库）**禁止删除**（见 `apifox-cli__skillhub/modules/environment.md`「临时库特权」）。
+- 被测服务的 MySQL 连接信息必须来自 local 配置，不因未配置独立 apifox 库而阻断。
+- 数据构造按任务选择来源，涉及 MySQL 时遵循 local 配置来源规则；测试写入须有清理或回滚方案。
 
 ### 标准执行链路
 
 ```text
 1. 本地启动被测服务，确认端口可访问
 2. 解析 apifox「AI 团队」项目 projectId（.apifox/settings.json 或 apifox project list）
-3. 确认/创建 localhost environment（baseUrl=http://localhost:<port>）
+3. 确认或创建指向目标接口的 environment
 4. （项目级）project-interface-baseline-rules 刷新接口基线
 5. endpoint 定位；不存在 → api-sync-to-apifox 模块先同步
 6. 生成/选择 test-case（category → cli-schema get/validate → create）
-7. test-case run <caseId> --project <projectId> --environment <localhostEnv>
+7. test-case run <caseId> --project <projectId> --environment <environmentId>
 8. 按 test-data-and-judgement.md 判定 PASS/EXPECTED_FAIL/UNEXPECTED_FAIL/PENDING
 9. 用例保留在 apifox（通过即落地），必要时并入 test-suite 回归
 10. 结论写回 doc/5-tests/ 测试主文档（内联 caseId/报告链接），必要时回写接口基线
@@ -55,7 +55,7 @@
   3. 真实运行结果，按**断言总数 / 失败数**口径给出（不用勾叉计数，理由见 `apifox-cli__skillhub/modules/testing-pitfalls.md` 陷阱 12-1）；
   4. 写接口的数据清理复核结论（残留条数 + 全表行数对照）。
 - **本地测试结果不能顶替上述任何一项**：本地脚本断言数可以一并列出，但必须与 apifox 证据分列，禁止合并成一个「测试全过」的笼统结论。
-- **允许的例外**：接口无法在 local 环境达成前置条件（上游不可达、依赖外部签名等）时，按环境阻断如实登记（哪几条、阻断原因、补跑命令），**不得默认视为已覆盖**；例外只针对具体用例，不豁免整轮。
+- 接口所需依赖不可达或凭据缺失时，如实登记具体阻断，不得视为已覆盖。
 
 ### 结论留痕
 

@@ -42,7 +42,7 @@ python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only
 | 接口级 | `references/api-test-channel.md` | 有 method + path、经 HTTP 调用的接口 |
 | 页面前端级 | `references/ui-test-channel.md` | 页面、组件、路由、用户交互路径 |
 
-- 接口级统一在 apifox「AI 团队」项目真实运行并落地用例，environment 只允许 `local`；本地脚本覆盖不构成豁免。
+- 接口级统一在 apifox「AI 团队」项目真实运行并落地用例；环境按任务选择，MySQL 遵循本地配置规则；本地脚本覆盖不构成豁免。
 - 页面前端级必须用真实浏览器完成至少一条用户路径的点击与交互，断言结果并留证；接口全绿不能替代前端点击。
 - 同一轮可能同时含三层：按对象分类各层执行，证据分列，任一层不得顶替另一层。
 - 三层之外的条件化补充：`references/integration-test-rules.md`（项目联调）、`references/doc-stage-test-requirement.md`（写需求/实施/Bug 文档时预埋测试要求）、`references/test-sample-distribution.md`（读写接口的样本分布要求，禁伪造数据当通过）。

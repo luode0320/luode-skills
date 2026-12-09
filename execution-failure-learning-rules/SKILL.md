@@ -26,7 +26,7 @@ description: 当 Agent 执行 CLI、API、MCP、浏览器、安装器、生成�
 
 ## 强制边界
 
-- 证据、复现和验证只能使用 `local` 配置；不得连接或写入 test、staging、pre、release、prod/production 环境。local 配置指配置归属，不以地址是否为 localhost 判断。
+- 证据、复现和验证涉及 MySQL 时只使用 local 配置；其他服务按任务需要连接，并遵守授权与外部副作用边界。
 - API key、token、密码、私钥、完整鉴权响应、用户私有输入、原始图片和未经脱敏的本机路径不得进入案例。
 - 业务或产品 Bug 交给 `bug-*`；代码异常处理设计交给 `error-handling-rules`；需求/规则缺口交给 `skill-absorption-rules`；跨项目稳定知识才交给 `knowledge-flow`。不要把这些问题伪装成执行案例。
 - 预期负向测试、用户取消、明确权限阻断、一次性网络抖动和未经复验的猜测不晋级；可记录为当轮诊断，但不得写成可执行案例。

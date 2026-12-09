@@ -31,7 +31,7 @@ description: 当 Bug 修复后需要验证是否真的修好、是否引入副�
 3. 确认修复后主现象是否消失、异常路径是否符合预期。
 4. 检查是否出现新的明显副作用或未覆盖分支。
 5. 形成通过、驳回或待补测结论；只有 Bug 的关闭所必需验证无法继续且没有替代验证、或修复后出现必须回改的真实问题时，才按 `../artifact-delivery-gate-rules/references/task-blocker-closure-contract.md` 在 Bug 主文档创建或引用去重的 `BLK-*`，写明修复计划和重验入口。
-6. 若验证依赖自动化测试或本地环境连接：验证对象是接口时，走 apifox 真实测试（按 `test-strategy-rules` 的《接口测试执行通道（强制）》在 apifox「AI 团队」对应项目执行并落地用例，environment 指向 localhost）；代码级验证走本地测试。只能使用 `local` 环境信息，禁止改动 `test` 配置，禁止连接 `test` / `prod` / `staging` 环境数据库、缓存、消息队列、HTTP/RPC 上游或其他非 local 服务。
+6. 若验证依赖自动化测试或环境连接：接口走 apifox 真实测试并落地用例；MySQL 使用 local 配置，其他服务按任务需要连接。
 
 ## 默认执行流程
 

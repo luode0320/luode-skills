@@ -80,7 +80,7 @@ description: 当用户描述报错、异常行为、结果不符、线上问题�
 
 ## 条件路由：runtime-diagnostics
 
-当静态定位不足、需要观察状态变化、时序、输入输出、调用栈或关键分支时，唯一进入 `bug-intake-rules` 的 `runtime-diagnostics` 路由。路由选择最小必要的诊断断言、可回收临时 debug 日志或运行时观察；全部连接只能来自 local 配置，临时诊断资产必须记录、清理并回流到当前 Bug 主文档。
+当静态定位不足、需要观察状态变化、时序、输入输出、调用栈或关键分支时，进入 `runtime-diagnostics` 路由。MySQL 使用 local 配置，其他服务按任务需要连接；临时诊断资产必须记录、清理并回流到当前 Bug 主文档。
 
 读取 `references/runtime-diagnostics.md` 及其命名空间资源，明确进入条件、观察假设、退出条件、收缩结论与后续流转；不得把临时断言、临时日志或断点残留为正式业务逻辑。
 

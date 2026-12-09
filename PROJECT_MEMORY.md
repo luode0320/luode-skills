@@ -1,3 +1,9 @@
+## 环境连接边界（2026-12-09）
+
+- MySQL 连接信息只使用项目 local 配置；只要 local 已配置，即使指向测试或生产共用数据库也允许使用，按配置来源而非物理地址或库标签判断。
+- 缓存、消息队列、HTTP/RPC、前后端服务和外部官方接口不受 MySQL 的 local 来源限制；涉及副作用仍遵循独立授权与数据保护规则。
+- 权威规则：`test-strategy-rules/references/local-environment-connection.md`；根规则和生成模板同步维护。
+
 ## 目录用法索引规则
 
 - 稳定决策：package-structure-rules 是目录用法索引的唯一 Owner，通过 Catalog 条目的 related_skills、usage_recipes、package_alias、example_scope 字段关联专业 skill 和 recipe 示例。

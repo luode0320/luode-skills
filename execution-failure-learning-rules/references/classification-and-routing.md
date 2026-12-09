@@ -69,5 +69,5 @@ Windows PowerShell 的 `CommandNotFoundException`、`command-not-found`、`not r
 - 当前失败发生在 provisioning 还是 runtime？如果组件已配置并进入任务执行，不能继续沿用安装类 owner。
 - 是否存在匹配的 `active` 案例，且环境、工具/模型版本、输入特征和适用边界均满足？
 - 案例的预防动作是否与当前用户目标和当前轮授权一致？不确定时不要套用。
-- local 配置是否明确？如果只能使用 test/prod 信息，立即阻断并报告环境边界。
+- MySQL local 配置是否明确？如只能使用非 local MySQL 信息，记录环境阻断；其他服务按任务需要连接。
 - 预检改变参数或路径后，是否仍能用原成功标准验证？

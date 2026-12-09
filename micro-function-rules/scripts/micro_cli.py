@@ -135,7 +135,7 @@ def build_parser():
     p_check.add_argument("--base", default="HEAD", help="只增不改检查的 git 基线引用(默认 HEAD)")
     p_check.add_argument("--detect-new", action="store_true", help="改为候选新项目机器判定(不校验门禁)")
     p_check.add_argument("--evidence", action="append", default=[], help="函数单元执行证据 JSON，可多次指定")
-    p_check.add_argument("--local-verified", action="store_true", help="确认测试及样本仅使用 local 环境")
+    p_check.add_argument("--local-verified", action="store_true", help="确认测试及样本的 MySQL 使用 local 配置，其他依赖符合授权")
     p_check.set_defaults(func=cmd_check)
 
     p_init = sub.add_parser("init", help="幂等写入微函数标记到目标项目规则文件")

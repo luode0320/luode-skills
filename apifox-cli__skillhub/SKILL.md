@@ -107,7 +107,7 @@ apifox whoami
 | 接口、endpoint、Schema、目录/文件夹、安全方案、展示与阅读中文规范（API路径英文、名称/目录/文档/参数/响应统一简体中文）、字段说明铁律（参数/响应/头部必须有中文 description）、folder 选择规范（创建即归类，禁止停在「默认模块/接口」平铺层，禁止英文目录）、硬动作 A1 创建后立即 endpoint get 审计字段说明与中文规范 | `modules/api-design.md` | endpoint, schema, response-component, security-scheme, folder |
 | 接口归类与持续整理、接口堆在默认模块未按业务归类、folder 目录组织、禁止英文文件夹、接口迁移/合并/拆分/归档、定期归类审计、硬动作 A11 创建/导入后立即校验 folder 归类与中文命名 | `modules/api-folder-organization.md` | folder, endpoint 归类维护 |
 | Mock 期望、Mock 创建/更新/删除、Mock 自动同步（测试前检查覆盖度/测试后对齐真实数据/接口 schema 变更后同步更新）、Mock 兜底创建、Mock 条件匹配、Mock 质量门禁、接口测试返回 404 先查 Mock | `modules/mock.md` | mock, mock expectation, Mock 期望, Mock 同步 |
-| 环境、变量、数据库连接、开发环境环境变量（鉴权签名/登录账号/token）、本地服务端口探测三级链与自动纠偏、WSL2 跨系统网络访问、硬动作 A2 创建/更新环境后立即探测、`config/yaml/config.apifox.yaml` 本地测试配置（无则从 local 复制且 MySQL 库必须独立、库名约定 apifox 由开发人员手动配置、与 local 相同即阻断；环境白名单仅 local 与 apifox，**有 apifox 配置默认用 apifox、无则 local、禁其他环境**；apifox 以 local 库数据为基准（apifox 库无数据且 local 有 → 优先从 local 单向灌入；双无 → apifox 自造测试数据）；**临时库特权：项目已有 apifox 配置时，模型测试宽权限场景允许自建 `tmp` 前缀临时库，测完必删，正常库禁删**）、服务重启与关停核验（包装式启动杀父进程不释放端口，"端口通了"≠新实例在跑） | `modules/environment.md` | environment, variables, database-connection, config.apifox |
+| 环境、变量、数据库连接、鉴权参数、端口探测与服务生命周期；MySQL 连接信息必须来自 local 配置，其他服务按任务需要连接 | `modules/environment.md` | environment, variables, database-connection |
 | 分支、合并、merge request、AI 分支、pick-to | `modules/branch.md` | branch, merge-request |
 | 测试用例创建/更新/运行、测试数据、处理器/断言字段、参数完整性校验（接口有参必须带参，无参=无效）、JSON 格式化 T-1（requestBody.data 必须 pretty-print）、Mock 真实性 T-2（200 示例禁止 `{}` 空壳）、**调试用例请求示例 T-3（接口树下的用例 body 空、点开只有空壳、example 该放哪一层）**、双重闸门 A7（CLI 操作层）、header-only 接口空 body 例外（schema 无必填 + 维度全在请求头时 `{}` 是真实契约）、**两类用例是两套资源（`api.cases[]` DEBUG_CASE vs `apiTestCaseCollection`，CLI 只能写后者）** | `modules/test-case.md` | test-case, test-data |
 | **调试用例/接口用例专项（接口树下 `api.cases[]` DEBUG_CASE：覆盖度铁律「每个有 body 接口 ≥1 非空 DEBUG_CASE」、创建/维护/批量工具链（match-name 重导）、字段规范 categoryId=0/type=DEBUG_CASE/ordering 副作用、失败排查 8 级）** | `modules/debug-case.md` | 调试用例、接口用例、接口树下用例、DEBUG_CASE |
@@ -214,7 +214,7 @@ apifox <command> <subcommand> --help
 
 **权限豁免（apifox 测试专用项目，强制）**：
 
-> 当操作目标属于「apifox 测试专用团队/项目」——即用户**单独为 apifox 测试创建**的隔离团队与项目（非正式接口文档库、非团队共享生产文档）——该团队/项目内**全部资源操作默认放开、不逐次确认**，含平台资源增删改查（接口/用例/环境/Mock/目录）与破坏性操作（删除/归档/覆盖导入/批量更新）。豁免边界（不因豁免而放开）：local 库只读、正常库（非 `tmp` 前缀）禁删、test/prod/staging 禁碰；**密钥类变量值在隔离体内低敏**——apifox 测试专用项目/环境是用户单独创建的隔离体，agent 可经 Apifox 开放 API 代填环境变量（`PUT /api/v1/projects/{projectId}/environments/{id}`，见 `modules/environment.md`「agent 代填通道」），脱敏红线收窄为**值不扩散到仓库文档/git/聊天摘要/PROJECT_TEST.md**；本地配置写入、项目绑定、P0 受限/豁免登记、Runner 创建等**非破坏性**确认项仍按各自规则执行。
+> apifox 测试专用团队/项目内操作遵循用户授权及资源管理规则；MySQL 使用 local 配置，凭据不得输出到过程日志、文档或回复。
 
 **事项级确认（具体操作前）**：
 
@@ -244,7 +244,7 @@ apifox <command> <subcommand> --help
 | 1 | 目标接口存在且方法/路径明确 | 先 `endpoint list` / `endpoint get` 定位，无接口不建用例 |
 | 2 | 接口契约可用（OpenAPI/现有 endpoint，含请求/响应结构） | 先经 `api-sync-to-apifox.md` 同步契约，空 schema 不建 |
 | 3 | 覆盖度口径明确（本任务覆盖哪些接口、正/负/边界、是否含接口树下 DEBUG_CASE） | 先对齐 `test-case-generation.md` 规则 B + `debug-case.md` 覆盖度铁律 |
-| 4 | 执行环境明确（local 环境白名单，非受限/豁免） | 先登记 `test-selection-policy.md` 三档策略 |
+| 4 | 执行环境明确、MySQL 来源符合 local 规则 | 先登记 `test-selection-policy.md` 三档策略 |
 | 5 | 验收方式明确（怎么判定通过：断言字段/回读校验/运行通过） | 先定义断言与回读口径再动手 |
 
 **新增 / 维护二分**：

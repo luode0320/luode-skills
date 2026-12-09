@@ -54,33 +54,13 @@ Mock 是独立于环境的功能，需要在接口层级配置 Mock 规则或期
 
 ### Apifox 本地测试配置（config/yaml/config.apifox.yaml，强制）
 
-> 本地接口测试的**服务侧配置统一来源**是项目 `config/yaml/config.apifox.yaml`（同仓后端 `backend/config/yaml/config.apifox.yaml`），被测服务以 `-env apifox` 启动加载它；不再散读 `config_local*` / `.env.local` 猜测端口与数据源。
+接口测试按目标选择服务和 Apifox environment；服务涉及 MySQL 时连接信息必须来自项目 local 配置，其他依赖可按任务需要连接。local 配置指向测试库或生产库时也可使用，不要求单独创建 apifox 库。
 
-- **生成规则**：项目无 `config.apifox.yaml` 时，从 `config.local.yaml` **复制**生成，业务配置保持一致；生成前先确认，生成后登记到 `PROJECT_TEST.md`「本地测试环境」表。
-- **数据库分离（强制阻断）**：`config.apifox.yaml` 的 MySQL 数据库必须使用**独立的 apifox 测试专用库**，**库名约定为 `apifox`，由开发人员手动创建并配置**。配置后必须先校验：**apifox 库名与 `config.local.yaml` 的库名相同 → 阻断**测试流程，等待用户部署 apifox 测试专用库并回填配置后再继续；禁止用 local 同一库跑接口测试（会污染本地开发数据）。
-- **表结构基准（local → apifox，强制）**：apifox 测试专用库是独立新库，可能**连表都没有**。**无条件信任 local 库是稳定基准**（表一定存在、数据可能没有）：**测试前主动对账一次表清单**，apifox 缺表 → 从 local 库 `SHOW CREATE TABLE` 抄表结构迁移建表，粒度仅「表 + 索引 + 唯一约束」（物理外键本禁、触发器/视图/存储过程默认不用）；local 无表或迁移失败 → 标记「有问题，无法测试」并阻断。细节见 `modules/test-data-and-judgement.md` 第〇节。
-- **数据基准（local → apifox，强制）**：apifox 测试专用库是独立新库，**以 local 数据库数据为基准**——local 库通常同步正式环境线上数据（测试更准确）；「默认 apifox 环境」仅指被测服务启动环境，**不代表禁止使用 local 配置/数据**。**apifox 库无数据且 local 库有数据 → 优先从 local 库单向灌数据到 apifox 测试库**（默认路径，不限于旧接口）；**apifox 与 local 都无数据 → apifox 自行创造测试数据**。local 库只读源（仅 SELECT）、脱敏、记录来源/条数/时间，见 `modules/test-data-and-judgement.md`；**禁止反向回灌**，禁止从 test/prod/staging 取数灌入。
-- **临时库特权（apifox 环境可自建，强制）**：**前提是项目已提供 apifox 环境配置**（有 `config/yaml/config.apifox.yaml` + 对应 apifox 测试专用库）。模型测试需要**宽泛权限**（建表/复杂数据构造/大范围写操作等超出 apifox 专用库约束的场景）时，**允许 apifox 环境自行新建临时库测试使用**：
-  - **命名标识（强制）**：临时库名必须以 **`tmp` 前缀**标识（如 `tmp_<测试用途>`），用于与正常库区分；非 `tmp` 前缀的库一律视为正常库。
-  - **生命周期（建→用→删，强制）**：临时库**测试完成后必须删除**（`DROP DATABASE` 清理），不得遗留；删除动作记录到 `PROJECT_TEST.md`（库名/用途/删除时间）。
-  - **删除边界（强制）**：只有 **`tmp` 前缀的临时库**允许删除；**正常库（非 `tmp` 前缀，含 apifox 测试专用库、local 库）一律不允许删除**——即使 apifox 环境具备连接权限，也不得删除正常库。
-  - 与库分离不冲突：库分离管「apifox 专用库 ≠ local 库」；临时库是在 apifox 专用库之外**额外创建的生命周期库**，用完即删，不影响 apifox 库与 local 库。
-- 端口探测、环境变量取值、数据源连接均以 `config.apifox.yaml` 为准；`test` / `prod` / `staging` 配置一律不用于本地测试（环境红线不变）。
-- **环境选择（强制，优先级默认值）**：模型测试/接口级测试的**默认启动环境按项目配置决定**——项目**存在 `config/yaml/config.apifox.yaml`（含同仓 `backend/config/yaml/config.apifox.yaml`）时默认使用 `apifox` 环境**（被测服务 `-env apifox` 启动）；项目**没有 apifox 环境配置时默认使用 `local` 环境**（`config.local.yaml`）；除 `local` 与 `apifox` 之外的环境（`test` / `prod` / `staging` / `pre` / `release` 等）**一律禁止**用于被测服务启动与测试执行。
-- apifox 环境属接口测试专用，与 `local`/`test`/`prod` 既有语义无关；目录树落点见 `package-structure-rules/references/configuration-layout.md`。
+测试写入遵循任务授权和数据保护规则，须准备清理或回滚方案；外部有副作用的操作遵循独立授权边界。
 
 ### Apifox 三环境约定（开发/测试/正式）
 
-Apifox 新建项目默认自带三个环境：**开发环境（Development）、测试环境（Test）、正式环境（Production）**。规则如下：
-
-| 环境 | agent 是否可选 | baseUrl 约定 | 说明 |
-|------|---------------|--------------|------|
-| **开发环境（Development）** | ✅ **默认测试执行环境** | `http://127.0.0.1:<项目端口>` | API 调试与接口级测试的唯一允许环境，等同于"local" |
-| 测试环境（Test） | ❌ **禁止选用** | 指向 test 服务 | 已存在但 agent 不得选择；仅由人/CI 使用 |
-| 正式环境（Production） | ❌ **禁止选用** | 指向 prod 服务 | 已存在但 agent 不得选择；仅由人/CI 使用 |
-
-- **开发环境即 local 环境**：baseUrl 固定指向 `http://127.0.0.1:<项目端口>`（或 `http://localhost:<port>`），环境名沿用 Apifox 自带的「开发环境」即可，无需改名为 local
-- **测试/正式环境保留但不碰**：不删除、不修改、不选用；运行测试时显式 `--environment <开发环境Id>` 防止误选
+开发、测试、正式环境可按目标和授权选择；环境名或 baseUrl 不是禁止调用的依据。显式指定 `--environment`，避免误选。
 
 ### 默认创建/确认开发环境（强制）
 
@@ -198,7 +178,7 @@ Apifox 新建项目默认自带三个环境：**开发环境（Development）、
 | Windows 宿主 | WSL 内跑 apifox CLI | `http://<网关 IP>:<端口>`（`ip route show \| grep default` 取网关）或 `http://host.docker.internal:<端口>` | WSL2 NAT 下不能从 WSL 直连宿主 `127.0.0.1` |
 
 - **判定顺序**：先确认被测服务在哪一侧启动（`ss -tlnp` / `netstat` 查监听），再选对应地址；地址不通按上表换地址，**不要无脑改端口**
-- apifox「开发环境」baseUrl 填「能直连被测服务的地址」（= 端口探测结果 + 上表地址路径），环境仍只允许 local
+- apifox environment 的 baseUrl 应指向实际被测服务，按目标和授权选择。
 
 ### 开发环境环境变量（强制）
 
@@ -216,9 +196,9 @@ Apifox 新建项目默认自带三个环境：**开发环境（Development）、
 
 **取值来源（强制）**：
 
-- 签名密钥、登录账号密码等**只从项目本地测试配置取**：优先 `config/yaml/config.apifox.yaml`（本地接口测试专用配置，无则从 `config.local.yaml` 复制生成），其次 `config_local*`、`.env.local`、`.env.development`、启动脚本，或由用户直接提供
-- **禁止**从 test/prod/staging 配置取环境变量值（与本地环境红线一致）
-- 项目 local 配置缺失时，询问用户提供，不要猜测或编造密钥
+- 签名密钥和登录账号按目标服务及授权选择来源，不得猜测或回显。
+- 环境变量按目标服务和任务授权选择来源，MySQL 连接信息必须来自 local 配置。
+- 所需凭据缺失时先检查可用配置或询问用户，不得猜测或编造。
 
 **敏感变量处理（按 apifox 环境隔离等级分流，强制）**：
 
@@ -229,7 +209,7 @@ Apifox 新建项目默认自带三个环境：**开发环境（Development）、
   - `PROJECT_TEST.md` 只登记**变量名 + 用途 + 来源**，不登记值（见模板「环境变量登记」表）
   - **值由用户在 apifox 客户端自行填入，agent 不代填**（把密钥/token 输入任何字段属禁止操作，apifox 又是云端 SaaS）。agent 只负责：向用户说明需要哪个变量名与用途、在用例里写好运行时取值的脚本（`pm.environment.get("<变量名>")`）、把变量名登记进 `PROJECT_TEST.md`
 - **隔离档（apifox 测试专用隔离项目，环境本身隔离、密钥低敏）**：**agent 可直接代填**，不要求用户手动操作——从项目 local 测试配置/用户提供取值，经 **Apifox 开放 API** 写入环境变量（见下「agent 代填通道」）；代填后回读核对变量名与用途，值可在必要输出中出现（如向用户确认已填入），但 `PROJECT_TEST.md` 登记表仍只登记名称/用途/来源（防文档漂移与 git 扩散）
-- 两档通用：取值来源只从 local 测试配置或用户提供（禁止 test/prod/staging，见上「取值来源」）；签名脚本内不写死密钥，`pm.environment.get()` 运行时取
+- 两档通用：按目标服务选择变量来源；签名脚本不写死密钥，运行时读取。
 - **CLI 读写不到环境变量（2026-08-21 实测 apifox-cli 2.2.9，两档都适用）**：`environment get` 只返回 `id/name/projectId/baseUrls/parameters`；带 `variables` 的 `environment update` 会返回 `success=true` 但回读恒为 `null`。**代填/核对统一走开放 API，不要用 CLI**，也不要因为回读为空就反复重试（详见 `modules/test-auth.md`「两条 CLI 事实」）
 
 **agent 代填通道（Apifox 开放 API，仅隔离档；共享项目禁止）**：
@@ -252,31 +232,27 @@ Apifox 新建项目默认自带三个环境：**开发环境（Development）、
 
 ### 运行环境红线
 
-- **被测服务 environment 白名单只允许 `local` 与 `apifox`**，**选择优先级按项目配置决定**：项目有 `config/yaml/config.apifox.yaml` 配置 → **默认使用 `apifox` 环境**（`-env apifox` 启动）；无 apifox 环境配置 → 使用 `local`；`test` / `prod` / `staging` / `pre` / `release` 一律禁止
-- 禁止新建指向 `test` / `prod` / `staging` / `pre` / `release` 的 environment，禁止把 baseUrl 指向非 local 服务（判定标准是配置归属，与 `test-strategy-rules` 的本地环境红线一致）
-- 禁止选用项目已存在的「测试环境」「正式环境」执行接口级测试——即使它们 baseUrl 恰好指向本机，也以**环境名/配置归属**判定（`test`/`prod` 归属一律禁止）
-- 运行测试显式带 `--environment <开发环境Id>`，避免默认环境漂移
-- 数据构造以 **local 数据库为数据基准**（来源优先级见 `modules/test-data-and-judgement.md`）：**apifox 库无数据且 local 有 → 优先从 local 库单向灌数据到 apifox 测试库**（local 只读源、脱敏、可追溯）；**apifox 与 local 都无数据 → apifox 自造测试数据**；不得连非 local 服务取数
-- **临时库特权（apifox 环境，强制）**：仅当项目已有 apifox 环境配置时，模型测试宽权限场景允许 apifox 环境自建 `tmp` 前缀临时库，**测试完成必须删除**；正常库（非 `tmp` 前缀，含 apifox 库/local 库）**禁止删除**（见「Apifox 本地测试配置」节）
+- MySQL 连接信息必须来自项目 local 配置；其他服务和官方接口按任务需要连接。
+- 运行测试显式指定目标环境；有副作用的操作遵循独立授权和数据保护规则。
 
 ## 不可违反规则
 
 1. 敏感变量（apiSecret/密码/token）值默认不出现在最终回复、日志、聊天摘要或 `PROJECT_TEST.md` 中，只登记名称/用途/来源；**apifox 测试专用隔离项目**（密钥低敏）agent 可代填并可在必要输出中出现，但 `PROJECT_TEST.md` 仍只登记名称/用途/来源（防 git 扩散）
 2. 运行测试建议显式指定 `--environment`，避免默认环境变化
 3. 不要在未确认环境的情况下执行有副作用的操作
-4. 接口级测试 environment 只允许指向**开发环境**（baseUrl `http://127.0.0.1:<项目端口>`），禁止选用「测试环境」「正式环境」及任何非 local 服务
-5. 项目无可用开发环境时必须**默认创建**（baseUrl `http://127.0.0.1:<项目端口>`），不得改用其他环境替代
-6. 项目已存在的「测试环境」「正式环境」保留不碰：不删除、不修改、不选用
+4. 接口级测试 environment 按被测接口选择，MySQL 使用 local 配置。
+5. 本地被测服务需要开发环境时可配置对应 baseUrl。
+6. 测试和正式环境按任务目标和授权选择，避免误改已有配置。
 7. 开发环境必须**配置齐备环境变量**（鉴权签名 apiKey/apiSecret、默认测试登录账号密码等），缺失即视为开发环境未就绪，用例运行失败先查环境变量而非只查接口；**变量值由谁填按隔离等级分流**——apifox 测试专用隔离项目 agent 经开放 API 代填（见「agent 代填通道」），共享/正式项目由用户在客户端填入；**CLI 两档都不能读写变量**（CLI 无此能力，代填/核对走开放 API）
-8. 环境变量取值只从 local 本地配置或用户提供，禁止从 test/prod/staging 配置取
+8. 环境变量来源按目标服务确定，MySQL 连接信息必须来自 local 配置。
 9. 测试前必须按「本地服务端口探测」三级链验证**实际监听端口**，禁止直接使用 `PROJECT_TEST.md` 静态登记端口开测
 10. 登记端口与实际监听端口不一致时**必须自动纠偏**（更新 apifox 开发环境 baseUrl + 回写 `PROJECT_TEST.md`），不得带错端口继续测试
 11. 端口可达 ≠ 端口正确：curl 通过但响应不像本项目服务时，必须回到监听探测验证端口归属
-12. 被测服务以 `config/yaml/config.apifox.yaml` 启动（无则从 `config.local.yaml` 复制生成）；**apifox 的 MySQL 库名约定为 `apifox`（开发人员手动创建配置），与 `config.local.yaml` 相同必须阻断**，等用户部署 apifox 测试专用库后再继续，禁止用 local 同一库跑接口测试
-13. 被测服务 environment 白名单只允许 `local` 与 `apifox`，**选择优先级按项目配置决定**：项目有 `config/yaml/config.apifox.yaml` 配置 → 默认使用 `apifox` 环境（`-env apifox` 启动）；无 apifox 环境配置 → 使用 `local`；禁止使用 `test` / `prod` / `staging` / `pre` / `release` 等非 local 环境启动被测服务或执行测试
-14. 数据准备以 **local 库为数据基准**：**apifox 库无数据且 local 有数据 → 优先从 local 单向灌入 apifox 测试库**；**apifox 与 local 都无数据 → apifox 自行创造测试数据**；local 库只读（仅 SELECT，禁止写入/删除），禁止反向回灌，禁止从 test/prod/staging 取数灌入；灌入数据必须脱敏并记录来源库/表、条数、时间
+12. 被测服务使用的 MySQL 连接信息必须来自 local 配置，不要求独立 apifox 库。
+13. 被测服务环境按目标选择，MySQL 连接信息必须来自 local 配置。
+14. 数据按任务准备，写入须有清理或回滚方案。
 15. 重启或关停被测服务必须按「服务重启与关停核验」三步核验（真实进程名结束 → 端口含副端口无监听 → 无残留进程），并确认改动真的生效；**"端口通了"不等于"新实例在跑"**，包装式启动（`go run` / `nodemon` / `--reload` / `mvn spring-boot:run`）杀父进程不释放端口，用例照样能全绿却测的是旧实例
-16. **临时库特权只属于 apifox 环境且必须满足前提**：项目已有 apifox 环境配置（`config/yaml/config.apifox.yaml` + apifox 测试专用库）时，模型测试宽权限场景允许自建 **`tmp` 前缀**临时库，**测试完成后必须删除**；**正常库（非 `tmp` 前缀，含 apifox 测试专用库与 local 库）一律禁止删除**，不得以「有连接权限」「测试需要」为由删除正常库
-17. **表结构以 local 库为稳定基准（强制）**：**测试前主动对账一次表清单**，apifox 测试库缺表 → 从 local 库 `SHOW CREATE TABLE` 抄表结构迁移建表（粒度仅「表 + 索引 + 唯一约束」，物理外键本禁、触发器/视图/存储过程默认不用）；local 无表或迁移失败 → 标记「有问题，无法测试」并阻断，不得因缺表接受伪通过
-18. **apifox 测试专用项目权限豁免（强制）**：apifox 测试专用团队/项目是**隔离测试体**，其内**平台资源**增删改查（接口/用例/环境/Mock/目录）与破坏性操作（删除/归档/覆盖导入/批量更新），以及**被测数据层**（隔离 apifox 测试库内增删改查、登录鉴权）均**默认放开、不逐次确认**；但豁免不突破越界红线——local 库只读、正常库（非 `tmp` 前缀）禁删、test/prod/staging 禁碰、敏感脱敏照旧；本地配置写入、项目绑定、P0 受限/豁免登记、Runner 创建等**非破坏性**确认项仍按各自规则执行
+16. 临时库按任务授权和数据保护规则创建与清理，正常库禁止删除。
+17. 测试所需表结构缺失时，根据实际情况记录或修复，不假定一定存在独立 apifox 库。
+18. apifox 测试项目内操作遵循任务授权、MySQL 配置来源、数据保护与凭据不回显规则。
 19. **测试优先可重启（强制）**：测试代码/配置有改动需要重启被测服务时，允许杀死并重启——**无论服务由谁启动**（用户手动/其他会话/本会话）；测试前快照服务指纹（PID+lstart），用例失败先做服务一致性检查，服务被重启导致的失败归因 `ENV_RESTARTED`（可恢复型环境阻断，**不写缺陷**，健康恢复后 rerun 为准），禁止把重启窗口内的失败直接记 Bug（见「测试优先可重启授权」节）

@@ -369,7 +369,7 @@ python skill-dictionary/generate_dictionary.py
 | `browser-use-cloud-rules`     | 仅接 Browser Use Cloud 的云端自主长链、托管并发、地域出口、托管代理、隐身和合规验证码场景；每次 `run_session` / `send_task` 前提醒本机配置 `BROWSER_USE_API_KEY`，检查 Billing、当前动作硬费用上限并取得当次确认，完成后停止遗留 session 并回读实际费用。 |
 | `functional-validation-rules` | 针对当前需求做功能正确性验证，确保主流程闭环。                                 |
 | `test-regression-rules`       | 在 Bug 修复、公共模块修改、原有功能迭代后执行回归测试，防止新旧问题相互影响；接口类回归在 apifox 中执行。 |
-| `project-interface-baseline-rules` | 维护项目级接口事实基线（接口清单、依赖图、参数来源）；接口级测试执行统一走 apifox 测试链路（`apifox-cli__skillhub`：AI 团队项目定位、范围选择、用例生成、数据构造、响应判定），执行入口 `apifox test-case run` / `test-suite run`，环境只允许指向 local。 |
+| `project-interface-baseline-rules` | 维护项目级接口事实基线（接口清单、依赖图、参数来源）；接口级测试执行统一走 apifox 测试链路（`apifox-cli__skillhub`：AI 团队项目定位、范围选择、用例生成、数据构造、响应判定），执行入口 `apifox test-case run` / `test-suite run`，MySQL 使用 local 配置，其他服务按任务需要连接。 |
 
 ### 9. 交付域
 
@@ -1224,3 +1224,4 @@ claude-mem(记忆) :
 2026-12-09 02:28:54 fix: [技能引用] 修正浏览器命令参考死链与两处过期标注
 2026-12-09 02:29:13 docs: [审查报告] 归档 skill 全量审查结论与整改执行状态
 2026-12-09 02:31:01 fix: [字典校验] 修正时间戳归一化跨分钟假报漂移
+2026-12-09 14:30:45 fix: [环境连接规则] 统一 MySQL 本地配置及相关测试约束

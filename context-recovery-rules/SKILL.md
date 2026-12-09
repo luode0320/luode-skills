@@ -18,6 +18,7 @@ description: 会话上下文准备与恢复的唯一 owner。`rule-bootstrap` / 
 唯一入口 `scripts/bootstrap_agents.sh [--repo PATH] [--target default|claude|both]`，幂等创建或同步规则文件与记忆骨架，保护非受管内容。
 
 - 规则文件按当前 AI 选择：Codex 用 `AGENTS.md`，Claude Code 用 `CLAUDE.md`；`--target both` 以 `AGENTS.md` 为唯一正文源。受管章节缺失时追加、已存在时原位更新，确切文字以脚本内 heredoc 为唯一权威源（索引 `references/规则文件模板/agents-md-sections-index.md`）。
+- 环境隔离章节由脚本 `BODY_LOCAL_ONLY_CONNECTION` 维护：仅 MySQL 使用项目已有 local 配置，其他连接无需环境隔离；同步时原位替换旧章节，保留非受管内容。
 - 子目录规则文件含独占一行 `<!-- bootstrap-agents:skip-managed-sections -->` 时跳过；根目录始终同步。`.gitattributes` / `.editorconfig` 缺失时创建最小版本，已存在不覆盖。
 - 记忆文件只管存在性、结构与 UTF-8；容量上限与事实抽取归 `project-memory-rules`，风格归 `project-style-rules`。
 - 必须真实执行脚本并逐文件输出新建 / 更新 / 跳过及原因；脚本失败、部分完成、覆盖非受管内容、`PROJECT_CURRENT.md` 超限均阻断。

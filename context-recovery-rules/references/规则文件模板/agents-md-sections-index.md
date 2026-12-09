@@ -22,7 +22,7 @@
 | 16 | 文件编码与写入规则 | `BODY_CHINESE_ENC` |
 | 17 | 变更最小化 | `BODY_MIN_CHANGE` |
 | 18 | 改bug/补逻辑禁止打补丁且需重构立即提示（强制） | `BODY_NO_PATCH_REFACTOR_PROMPT` |
-| 19 | 本地连接调试测试红线（最高优先级，强制） | `BODY_LOCAL_ONLY_CONNECTION` |
+| 19 | 本地连接调试测试红线（最高优先级，强制） | `BODY_LOCAL_ONLY_CONNECTION`（环境隔离仅针对 MySQL） |
 | 20 | 测试不得污染生产代码红线（最高优先级，强制） | `BODY_TEST_POLLUTION` |
 | 21 | 最小实现优先级阶梯 | `BODY_MINIMAL_LADDER` |
 | 22 | 代码分解与目录内聚规则（强制） | `BODY_CODE_DECOMPOSITION` |

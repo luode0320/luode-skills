@@ -25,14 +25,24 @@ SKIP_MANAGED_SECTIONS_MARKER = "<!-- bootstrap-agents:skip-managed-sections -->"
 
 
 def git_bash_path(path: Path) -> str:
-    """把 Windows 路径转换成 Git Bash 可以执行的盘符路径。"""
+    """把 Windows 路径转换成 Git Bash 盘符路径。
+
+    [参数] path: 待转换的路径。
+    [返回] str：Git Bash 盘符路径。
+    最近修改时间：2026-12-09 14:30:00 补齐路径转换函数注释。
+    """
     resolved = path.resolve()
     return f"/{resolved.drive[0].lower()}{resolved.as_posix()[2:]}"
 
 
 class BootstrapAgentsTests(unittest.TestCase):
     def test_generated_rules_allow_persistence_and_forbid_output_echo(self) -> None:
-        """Bootstrap 必须生成持久化允许与过程性输出脱敏的双边界。"""
+        """验证生成规则允许持久化且禁止过程性输出凭据。
+
+        [参数] 无。
+        [返回] 无。
+        最近修改时间：2026-12-09 14:30:00 补齐规则生成测试注释。
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "project.godot").write_text("[application]\nconfig/name=\"fixture\"\n", encoding="utf-8")
@@ -53,6 +63,34 @@ class BootstrapAgentsTests(unittest.TestCase):
             self.assertIn("有意持久化", agents)
             self.assertIn("过程性输出中回显", agents)
             self.assertNotIn("禁止将真实 API key、token、密码、私钥、连接串原值或其他敏感配置写入代码、文档、日志、输出或 Git 提交", agents)
+
+    def test_existing_environment_rule_is_replaced_and_remains_idempotent(self) -> None:
+        """验证旧项目环境规则替换、手写内容保留及同步幂等。
+
+        [参数] 无。
+        [返回] 无。
+        最近修改时间：2026-12-09 14:30:00 补齐环境规则同步测试注释。
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            original = "# 项目规则\n\n## 本地连接调试测试红线（最高优先级，强制）\n\n- 所有服务只能使用 local。\n\n## 项目手写规则\n\n请保留这条内容。\n"
+            (root / "AGENTS.md").write_text(original, encoding="utf-8")
+            snapshots = []
+            for _ in range(2):
+                result = subprocess.run(
+                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "both"],
+                    capture_output=True, check=False, cwd=ROOT, text=True, encoding="utf-8", env=os.environ.copy(),
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                snapshots.append((root / "AGENTS.md").read_bytes())
+            self.assertEqual(snapshots[0], snapshots[1])
+            agents = snapshots[0].decode("utf-8")
+            self.assertIn("环境隔离只针对 MySQL", agents)
+            self.assertIn("该数据库同时用于测试或生产", agents)
+            self.assertIn("其他数据库、缓存、消息队列", agents)
+            self.assertIn("请保留这条内容。", agents)
+            self.assertNotIn("所有服务只能使用 local。", agents)
+            self.assertEqual(snapshots[0], (root / "CLAUDE.md").read_bytes())
 
     def test_commit_implies_push_extra_is_scoped_to_owner_repo(self) -> None:
         """验证「提交即推送」只注入归属仓库。
