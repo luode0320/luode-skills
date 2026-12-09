@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "projection_origin": "synthesized",
+  "synthesis_mode": "fallback",
+  "state": "active",
+  "plan_key": "SYNTH-FALLBACK/20261013T030850Z",
+  "source_document": "",
+  "plan_fingerprint": "005a1f65a88a289dd97811bda7e99f9cf0d71ba872aceb5584f79b1a6d602dcb",
+  "updated_at": "2026-10-13T03:08:50Z",
+  "steps": [
+    {
+      "id": "START-01",
+      "step": "对照截图确认任务清单只写恢复流程，没有说明正在处理的具体任务",
+      "status": "in_progress"
+    },
+    {
+      "id": "START-02",
+      "step": "追踪恢复清单生成入口，确认通用 RECOVERY 步骤由哪个兜底分支产生",
+      "status": "pending"
+    },
+    {
+      "id": "START-03",
+      "step": "定义任务说明必须包含当前任务对象、要做的动作和可核验结果",
+      "status": "pending"
+    },
+    {
+      "id": "START-04",
+      "step": "调整启动投影和恢复兜底优先级，避免通用步骤遮住已知任务目标",
+      "status": "pending"
+    },
+    {
+      "id": "START-05",
+      "step": "补充投影回归用例，验证具体任务文案保留在生成结果和同步载荷中",
+      "status": "pending"
+    },
+    {
+      "id": "START-06",
+      "step": "运行相关脚本与 Skill 校验，确认隐私和未知来源边界仍受保护",
+      "status": "pending"
+    },
+    {
+      "id": "START-07",
+      "step": "同步规则记录与技能字典，并核对最终变更及交付状态",
+      "status": "pending"
+    }
+  ]
+}
