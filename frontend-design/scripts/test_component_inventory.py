@@ -4,9 +4,12 @@
 
 [用法] python test_component_inventory.py
 [返回] 退出码 0=全部通过；1=存在缺失。
-覆盖：ui 27 控件 + business 20 + charts 6 + layout 6 + workspace 8（本地扩展）+ extend 57（Arco 品类对齐层）
+覆盖：ui 27 控件 + business 20 + charts 6 + layout 6 + workspace 8（本地扩展，另有 AppearanceSettings
+归入外壳语义、物理在工作台层）+ extend 57（Arco 品类对齐层中被本测试显式断言的子集，该目录磁盘实为 84 个）
 + 顶层 2（Icon/NeuralNet）、ui/index.ts 导出契约逐项对齐、composables 14、七层样式、main.ts 引入顺序。
 Arco 覆盖名不手抄：由 references/arco-parity.json 的 ours 派生，逐个断言在任意组件层真实存在。
+最近修改时间：2026-12-10 01:45:00；改动原因：澄清 extend 57 是断言子集而非目录总数（磁盘 84），
+避免后续按 57 反推目录规模；分类全量对账由 check_component_categories.mjs 负责，两者口径不重复。
 最近修改时间：2026-10-15 20:05:00；改动原因：Arco 覆盖名改由清单跨层派生（原实现误要求都落在 extend），并纠正 ui/business 计数口径（原写 28/21，实际 27/20）。
 """
 
@@ -48,6 +51,7 @@ def expect_arco() -> tuple[set[str], int]:
     layout/extend），因此这里只收集名字，由调用方做全目录存在性断言，不假定都在 extend。
     [参数] 无
     [返回] (组件名集合, gap 品类数)；清单缺失或非法时返回空集合与 0
+    最近修改时间: 2026-12-10 03:08:00 补齐函数头元信息，判据未改
     """
     parity = ROOT / "references" / "arco-parity.json"
     if not parity.exists():
@@ -77,11 +81,19 @@ failures: list[str] = []
 
 
 def check(condition: bool, message: str) -> None:
+    """[参数] condition 断言是否成立, message 失败时记入的消息 [返回] 无；只累积失败项。
+
+    最近修改时间: 2026-12-10 03:08:00 补齐函数头元信息，判据未改
+    """
     if not condition:
         failures.append(message)
 
 
 def component_files(dirname: str) -> set[str]:
+    """[参数] dirname 组件层目录名 [返回] 该层 *.vue 去扩展名后的组件名集合。
+
+    最近修改时间: 2026-12-10 03:08:00 补齐函数头元信息，判据未改
+    """
     d = SRC / "components" / dirname
     return {p.stem for p in d.glob("*.vue")}
 
@@ -91,6 +103,7 @@ def all_component_names() -> set[str]:
 
     [参数] 无
     [返回] 各层 *.vue 文件名（去扩展名）的并集
+    最近修改时间: 2026-12-10 03:08:00 补齐函数头元信息，判据未改
     """
     layers = ["ui", "business", "workspace", "extend", "charts", "layout"]
     names = {p.stem for p in (SRC / "components").glob("*.vue")}
@@ -100,6 +113,10 @@ def all_component_names() -> set[str]:
 
 
 def main() -> int:
+    """[参数] 无 [返回] 0 表示清单断言全通过，1 表示存在缺失或漂移。
+
+    最近修改时间: 2026-12-10 03:08:00 补齐函数头元信息，判据未改
+    """
     # 1. 五类组件逐一存在性断言。
     for name in EXPECT_UI:
         check((SRC / "components/ui" / f"{name}.vue").exists(), f"缺少 ui 组件: {name}.vue")

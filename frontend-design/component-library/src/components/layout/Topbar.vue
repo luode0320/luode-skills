@@ -105,7 +105,7 @@ onBeforeUnmount(() => closeMenu())
         <div v-if="menuOpen" ref="pop" class="menu-pop m-float" role="menu" :style="{ top: `${pos.top}px`, right: `${pos.right}px` }">
           <div class="menu-head">
             <div style="font-weight: 680">{{ currentUser?.nickname }}</div>
-            <div class="soft" style="font-size: 12px">@{{ currentUser?.username }}<template v-if="currentUser?.deptName"> · {{ currentUser.deptName }}</template></div>
+            <div class="menu-head-sub soft">@{{ currentUser?.username }}<template v-if="currentUser?.deptName"> · {{ currentUser.deptName }}</template></div>
           </div>
           <button type="button" class="menu-item" role="menuitem" @click="pick('password')"><Icon name="key" :size="16" />修改密码</button>
           <button type="button" class="menu-item" role="menuitem" @click="pick('appearance')"><Icon name="contrast" :size="16" />外观设置</button>
@@ -115,3 +115,9 @@ onBeforeUnmount(() => closeMenu())
     </Teleport>
   </header>
 </template>
+
+<style scoped>
+/* 账号副行：原以内联 font-size: 12px 写在模板里，字号脱离标度且无法随字号档位变化。
+   收到本组件的样式块内统一走 caption 档，深浅主题与三档字号一起生效。 */
+.menu-head-sub { font-size: var(--fs-caption); }
+</style>

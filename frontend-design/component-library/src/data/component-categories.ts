@@ -4,7 +4,7 @@
    参照 Arco Design Vue 官网组件菜单作主干，并保留珍珠玻璃自有扩展类。
    约束：每个组件恰好归入一个子分组，子分组键全局唯一；数据按基础/数据/扩展
    三个文件分放，本文件只做组装与派生索引，新增组件必须同步对应数据文件，
-   由 scripts/check_component_categories.mjs 与磁盘全集双向对账，漂移即 FAIL。
+   由 ../scripts/check_component_categories.mjs（即 frontend-design/scripts/）与磁盘全集双向对账，漂移即 FAIL。
    最近修改时间：2026-10-17 04:25:00；改动原因：删除全仓无消费的 COMPONENT_SUB_GROUP_OF，
    页面归属由 Gallery 直接按路由两段查子分组，不需要第二张反查表。
    ============================================================ */

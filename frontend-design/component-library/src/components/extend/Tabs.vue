@@ -1,7 +1,10 @@
 <script setup lang="ts">
 /* 标签页：横向切换一组视图，line 型用滑动下划线、card 型用底色切换。
-   标签头由本组件渲染，内容区交给 default 插槽配 TabPane，选中态与关闭都由调用方数据驱动。 */
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+   标签头由本组件渲染，内容区交给 default 插槽配 TabPane，选中态与关闭都由调用方数据驱动。
+   position 为 left / right 时标签栏转成纵向列，下划线改走纵向滑动轴；
+   lazyLoad 与 destroyOnHide 通过 provide 下发给 TabPane——面板的挂载时机归面板自己判，
+   本组件只声明策略，避免两处各存一份「是否曾激活」的镜像。 */
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch, type ComputedRef } from 'vue'
 import Icon from '@/components/Icon.vue'
 import { slideThumb } from '@/composables/motion'
 
@@ -14,14 +17,33 @@ export interface TabItem {
   closable?: boolean
 }
 
+/** 标签栏位置：上下为横向标签栏，左右为纵向标签列 */
+export type TabsPosition = 'top' | 'bottom' | 'left' | 'right'
+
+/** 面板挂载策略：TabPane 据此决定渲染与销毁，不再各自读 props */
+export interface TabsContext {
+  activeKey: ComputedRef<string>
+  lazyLoad: ComputedRef<boolean>
+  destroyOnHide: ComputedRef<boolean>
+}
+
 const props = withDefaults(defineProps<{
   modelValue: string
   items: TabItem[]
   type?: 'line' | 'card'
   /** 全局开启关闭按钮，可被单项 closable: false 覆盖 */
   closable?: boolean
+  /** 标签栏位置，默认置顶 */
+  position?: TabsPosition
+  /** 面板首次激活才挂载：没访问过的标签不渲染内容，适合重面板 */
+  lazyLoad?: boolean
+  /** 切走即销毁面板，回来时重新挂载 */
+  destroyOnHide?: boolean
 }>(), {
   type: 'line',
+  position: 'top',
+  lazyLoad: false,
+  destroyOnHide: false,
 })
 
 const emit = defineEmits<{
@@ -33,6 +55,15 @@ const root = ref<HTMLElement | null>(null)
 const thumb = ref<HTMLElement | null>(null)
 let observer: ResizeObserver | null = null
 
+/** [参数] 无 [返回] 标签栏是否为纵向列；纵向时下划线走 y 轴 */
+const vertical = computed(() => props.position === 'left' || props.position === 'right')
+
+provide('xTabs', {
+  activeKey: computed(() => props.modelValue),
+  lazyLoad: computed(() => props.lazyLoad),
+  destroyOnHide: computed(() => props.destroyOnHide),
+} satisfies TabsContext)
+
 /** [参数] 无 [返回] 当前选中项对应的标签按钮，找不到时返回 null */
 function activeTab(): HTMLElement | null {
   const index = props.items.findIndex(item => item.key === props.modelValue)
@@ -42,7 +73,7 @@ function activeTab(): HTMLElement | null {
 /** [参数] instant 是否跳过补间直接落位 [返回] 无；line 型同步下划线位置，card 型不参与 */
 function sync(instant = false) {
   if (props.type !== 'line') return
-  slideThumb(thumb.value, activeTab(), 'x', instant)
+  slideThumb(thumb.value, activeTab(), vertical.value ? 'y' : 'x', instant)
 }
 
 /** [参数] item 被点的标签 [返回] 无；禁用项不响应，正常项上抛选中 key */
@@ -92,11 +123,13 @@ onMounted(() => {
 })
 onBeforeUnmount(() => observer?.disconnect())
 watch(() => props.modelValue, () => nextTick(() => sync()))
+/* 换位置会同时改滑动轴与标签栏方向，等布局落定再对位，否则量到的是旧向几何 */
+watch(() => props.position, () => nextTick(() => { observeAll(); sync(true) }))
 watch(() => props.items.map(item => item.label).join('\u0000'), () => nextTick(() => { observeAll(); sync(true) }))
 </script>
 
 <template>
-  <div class="x-tabs-wrap">
+  <div :class="['x-tabs-wrap', `is-${position}`]">
     <div
       ref="root"
       :class="['x-tabs', `is-${type}`]"
@@ -134,6 +167,11 @@ watch(() => props.items.map(item => item.label).join('\u0000'), () => nextTick((
 
 <style scoped>
 .x-tabs-wrap { display: flex; flex-direction: column; min-width: 0; }
+/* 标签栏位置：底部反转主轴；左右改成行向，标签栏自身再转纵向列。
+   用 flex 的 direction 表达而不是 order/绝对定位，内容区宽度与高度由 flex 自然分配。 */
+.x-tabs-wrap.is-bottom { flex-direction: column-reverse; }
+.x-tabs-wrap.is-left { flex-direction: row; }
+.x-tabs-wrap.is-right { flex-direction: row-reverse; }
 .x-tabs {
   position: relative;
   display: flex;
@@ -154,6 +192,35 @@ watch(() => props.items.map(item => item.label).join('\u0000'), () => nextTick((
   background: var(--blue);
   pointer-events: none;
 }
+/* 纵向标签列：宽度落在可读区间，超高时自身滚动而不撑高页面 */
+.is-left .x-tabs,
+.is-right .x-tabs {
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 132px;
+  max-width: 220px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.is-left .x-tabs.is-line,
+.is-right .x-tabs.is-line {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.is-left .x-tabs.is-line { border-right: 1px solid var(--line-strong); padding-right: 1px; }
+.is-right .x-tabs.is-line { border-left: 1px solid var(--line-strong); padding-left: 1px; }
+/* 纵向下划线取宽度 2px、高度由 slideThumb 沿 y 轴内联写入 */
+.is-left .x-tabs-thumb,
+.is-right .x-tabs-thumb {
+  top: 0;
+  bottom: auto;
+  width: 2px;
+}
+.is-right .x-tabs-thumb { left: auto; right: 0; }
+.is-left .x-tabs-tab,
+.is-right .x-tabs-tab { justify-content: flex-start; }
+.is-left .x-tabs-body,
+.is-right .x-tabs-body { flex: 1; }
 .x-tabs-tab {
   position: relative;
   display: inline-flex;

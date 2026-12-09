@@ -10,8 +10,11 @@ const props = withDefaults(defineProps<{
   items: Array<{ key: string | number; label: string }>
   maxCount?: number
   collapseFrom?: 'start' | 'end'
+  /** 无项时的文案：标签组、筛选条的首屏常为空数据 */
+  emptyText?: string
 }>(), {
   collapseFrom: 'end',
+  emptyText: '暂无数据',
 })
 
 const host = ref<HTMLElement | null>(null)
@@ -96,7 +99,8 @@ const layer = computed(() => floatingLayerFor(host.value))
 </script>
 
 <template>
-  <div ref="host" class="x-overflow" :class="collapseFrom === 'start' && 'is-reverse'">
+  <p v-if="!items.length" class="x-overflow-empty">{{ emptyText }}</p>
+  <div v-else ref="host" class="x-overflow" :class="collapseFrom === 'start' && 'is-reverse'">
     <div class="x-overflow-strip">
       <span v-for="item in visible" :key="item.key" class="x-overflow-item">
         <slot :item="item">{{ item.label }}</slot>
@@ -133,6 +137,11 @@ const layer = computed(() => floatingLayerFor(host.value))
 
 <style scoped>
 .x-overflow { position: relative; min-width: 0; }
+.x-overflow-empty {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--ink-faint);
+}
 .x-overflow-strip { display: flex; align-items: center; gap: 6px; }
 .x-overflow-strip.is-measure {
   position: absolute;

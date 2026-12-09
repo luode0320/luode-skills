@@ -2,7 +2,9 @@
 /* 分栏：一块区域按可拖动的分隔条切成两半，横向出左右、纵向出上下。
    尺寸由 v-model 单向持有，拖动时只 emit，调用方回填后组件才变宽窄，
    因此父级可以随时从外部改比例；双击分隔条复位到 50%。
-   指针事件全程 setPointerCapture，拖出分栏范围也不丢手势。 */
+   指针事件全程 setPointerCapture，拖出分栏范围也不丢手势。
+   分隔条是 role="separator" 且带 aria-valuenow 的可调控件，因此除鼠标外必须支持键盘：
+   方向键按 step 微调、Home/End 到两端、Enter 回中，禁用时整条退出 Tab 序列。 */
 import { computed, ref } from 'vue'
 
 const props = withDefaults(defineProps<{
@@ -10,9 +12,13 @@ const props = withDefaults(defineProps<{
   modelValue?: number
   min?: number
   max?: number
-  /** 单位 px */
+  /** 禁用拖动与键盘调节，分隔条同时退出 Tab 序列 */
+  disabled?: boolean
+  /** 方向键单次调节的像素步长 */
+  step?: number
 }>(), {
   direction: 'horizontal',
+  step: 10,
 })
 
 const emit = defineEmits<{
@@ -38,11 +44,21 @@ function clamp(value: number) {
 }
 
 /**
+ * [参数] value 目标尺寸 [返回] 无；夹紧后同时广播 v-model 与 resize
+ * 拖动、键盘与双击复位共用这一条出口，避免三条路径各写一次 emit
+ */
+function applySize(value: number) {
+  const next = clamp(value)
+  emit('update:modelValue', next)
+  emit('resize', next)
+}
+
+/**
  * [参数] event 按下事件，来源是分隔条
  * [返回] 无。开启拖拽并捕获指针
  */
 function startDrag(event: PointerEvent) {
-  if (event.button !== 0) return
+  if (props.disabled || event.button !== 0) return
   dragging.value = true
   ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
   event.preventDefault()
@@ -55,9 +71,7 @@ function startDrag(event: PointerEvent) {
 function onDrag(event: PointerEvent) {
   if (!dragging.value || !root.value) return
   const rect = root.value.getBoundingClientRect()
-  const next = clamp(isHorizontal.value ? event.clientX - rect.left : event.clientY - rect.top)
-  emit('update:modelValue', next)
-  emit('resize', next)
+  applySize(isHorizontal.value ? event.clientX - rect.left : event.clientY - rect.top)
 }
 
 /**
@@ -75,9 +89,30 @@ function endDrag(event: PointerEvent) {
 function resetToHalf() {
   if (!root.value) return
   const total = isHorizontal.value ? root.value.offsetWidth : root.value.offsetHeight
-  const next = clamp(total / 2)
-  emit('update:modelValue', next)
-  emit('resize', next)
+  applySize(total / 2)
+}
+
+/**
+ * [参数] event 分隔条上的键盘事件
+ * [返回] 无；方向键沿当前轴增减 step，Home/End 到两端，Enter 回中
+ * 横向分栏只认左右键、纵向只认上下键，避免方向键与本轴不符时出现「按了没反应」
+ */
+function onKeydown(event: KeyboardEvent) {
+  if (props.disabled) return
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    resetToHalf()
+    return
+  }
+  const back = isHorizontal.value ? 'ArrowLeft' : 'ArrowUp'
+  const forward = isHorizontal.value ? 'ArrowRight' : 'ArrowDown'
+  if (![back, forward, 'Home', 'End'].includes(event.key)) return
+  event.preventDefault()
+  const total = (isHorizontal.value ? root.value?.offsetWidth : root.value?.offsetHeight) ?? 0
+  const current = props.modelValue ?? total / 2
+  if (event.key === 'Home') applySize(props.min ?? 0)
+  else if (event.key === 'End') applySize(props.max ?? total)
+  else applySize(current + (event.key === forward ? props.step : -props.step))
 }
 
 /* 无 v-model 时给第一片一个可用的兜底尺寸，有值时严格听调用方的 */
@@ -87,7 +122,10 @@ const firstStyle = computed(() => ({
 </script>
 
 <template>
-  <div ref="root" :class="['x-split', isHorizontal ? 'is-horizontal' : 'is-vertical', dragging && 'is-dragging']">
+  <div
+    ref="root"
+    :class="['x-split', isHorizontal ? 'is-horizontal' : 'is-vertical', dragging && 'is-dragging', disabled && 'is-disabled']"
+  >
     <div class="x-split-part is-first" :style="firstStyle">
       <slot :name="isHorizontal ? 'left' : 'top'" />
     </div>
@@ -98,14 +136,15 @@ const firstStyle = computed(() => ({
       :aria-valuenow="modelValue"
       :aria-valuemin="min"
       :aria-valuemax="max"
-      aria-label="拖动调整分栏比例"
-      tabindex="0"
+      :aria-disabled="disabled || undefined"
+      :tabindex="disabled ? -1 : 0"
+      aria-label="拖动或按方向键调整分栏比例"
       @pointerdown="startDrag"
       @pointermove="onDrag"
       @pointerup="endDrag"
       @pointercancel="endDrag"
       @dblclick="resetToHalf"
-      @keydown.enter.prevent="resetToHalf"
+      @keydown="onKeydown"
     >
       <span class="x-split-grip" aria-hidden="true" />
     </div>
@@ -136,6 +175,9 @@ const firstStyle = computed(() => ({
 .x-split.is-vertical .x-split-bar { height: 6px; cursor: row-resize; }
 .x-split.is-dragging .x-split-bar { background: var(--blue); }
 .x-split-bar:focus-visible { background: var(--blue); }
+/* 禁用态：不给出可拖动的暗示（光标与抓握条同时退掉），键盘也已退出 Tab 序列 */
+.x-split.is-disabled .x-split-bar { cursor: default; background: var(--line); }
+.x-split.is-disabled .x-split-grip { opacity: .28; }
 /* 抓握提示：分隔条正中一小段玻璃条，hover 时点亮成主色 */
 .x-split-grip { border-radius: 9999px; background: var(--ink-faint); opacity: .55; transition: background var(--ease-premium) .24s; }
 .x-split.is-horizontal .x-split-grip { width: 2px; height: 22px; }

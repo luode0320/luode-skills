@@ -15,10 +15,13 @@ const props = withDefaults(defineProps<{
   cancelText?: string
   danger?: boolean
   placement?: 'top' | 'bottom' | 'left' | 'right'
+  /** 禁用触发：不响应点击；打开期间被禁用会立刻按取消收起 */
+  disabled?: boolean
 }>(), {
   okText: '确定',
   cancelText: '取消',
   placement: 'top',
+  disabled: false,
 })
 
 const emit = defineEmits<{
@@ -62,7 +65,7 @@ function place() {
 
 /** [参数] 无 [返回] 无；打开气泡并把定位、外部点击与 Esc 监听接上 */
 async function show() {
-  if (open.value) return
+  if (open.value || props.disabled) return
   open.value = true
   await nextTick()
   place()
@@ -112,6 +115,8 @@ function cancel() {
 
 onBeforeUnmount(hide)
 watch(() => props.placement, () => { if (open.value) nextTick(place) })
+/* 运行中被置为禁用时立刻收起，避免留下一个再也点不动的浮层 */
+watch(() => props.disabled, (off) => { if (off) cancel() })
 </script>
 
 <template>
@@ -120,6 +125,8 @@ watch(() => props.placement, () => { if (open.value) nextTick(place) })
     class="x-pc-trigger"
     aria-haspopup="dialog"
     :aria-expanded="open"
+    :aria-disabled="disabled || undefined"
+    :data-disabled="disabled || undefined"
     @click="open ? cancel() : show()"
   >
     <slot />

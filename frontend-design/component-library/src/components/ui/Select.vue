@@ -9,14 +9,21 @@ export interface SelectOption {
   value: string | number
   /** 树形选项的缩进层级 */
   depth?: number
+  /** 选项分组：连续同组的选项只在组首渲染一次标题，标题本身不可选、不参与键盘序号 */
+  group?: string
   disabled?: boolean
   hint?: string
   icon?: string
 }
 type Value = string | number | null | undefined
+/** 选择值的基础类型：多选时 modelValues 是该类型的数组 */
+type SelectValue = string | number
 
 const props = withDefaults(defineProps<{
-  modelValue: Value
+  /** 单选值。多选时改用 modelValues——两条值通道分开，单选调用的类型与行为都不受影响 */
+  modelValue?: Value
+  /** 多选值：与 multiple 配合使用，写回走 update:modelValues */
+  modelValues?: SelectValue[]
   options: Array<SelectOption | string | number>
   placeholder?: string
   filterable?: boolean
@@ -24,11 +31,25 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   invalid?: boolean
   emptyText?: string
+  /** 选项仍在远程取数：面板显示骨架，不误报「无匹配项」 */
+  loading?: boolean
+  /** 多选：点选切换该项，面板不自动收起 */
+  multiple?: boolean
+  /** 多选时最多平铺几个标签，其余折叠成「+N」；置 0 表示全部平铺 */
+  maxTagCount?: number
 }>(), {
+  modelValue: '',
+  modelValues: () => [],
   placeholder: '请选择',
   emptyText: '无匹配项',
+  loading: false,
+  multiple: false,
+  maxTagCount: 2,
 })
-const emit = defineEmits<{ (e: 'update:modelValue', value: Value): void }>()
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: Value): void
+  (e: 'update:modelValues', value: SelectValue[]): void
+}>()
 
 const trigger = ref<HTMLElement | null>(null)
 const menu = ref<HTMLElement | null>(null)
@@ -41,10 +62,51 @@ const listId = `sel-${Math.random().toString(36).slice(2, 8)}`
 
 const normalized = computed<SelectOption[]>(() => props.options.map(o =>
   typeof o === 'object' ? o : { label: String(o), value: o }))
-const current = computed(() => normalized.value.find(o => o.value === props.modelValue))
+
+/** 当前选中值统一成数组：多选读 modelValues，单选读 modelValue，判断逻辑只有一套 */
+const selected = computed<SelectValue[]>(() => {
+  if (props.multiple) return (props.modelValues ?? []).filter((v): v is SelectValue => v != null)
+  const raw = props.modelValue
+  return raw == null ? [] : [raw as SelectValue]
+})
+const selectedOptions = computed(() =>
+  selected.value.map(v => normalized.value.find(o => o.value === v)).filter((o): o is SelectOption => !!o))
+const current = computed(() => selectedOptions.value[0])
+/** 多选标签平铺上限；maxTagCount 为 0 时不折叠 */
+const shownTags = computed(() =>
+  props.maxTagCount > 0 ? selectedOptions.value.slice(0, props.maxTagCount) : selectedOptions.value)
+const hiddenTagCount = computed(() =>
+  props.maxTagCount > 0 ? Math.max(0, selectedOptions.value.length - props.maxTagCount) : 0)
+
+/** [参数] value 选项值 [返回] 该项是否已选 */
+function isSelected(value: SelectValue) {
+  return selected.value.includes(value)
+}
+
 const visible = computed(() => {
   const key = keyword.value.trim().toLowerCase()
   return key ? normalized.value.filter(o => o.label.toLowerCase().includes(key)) : normalized.value
+})
+
+/* 渲染行 = 分组标题行 + 选项行。分组标题只在「连续同组的第一项」前出现，
+   因此过滤后仍能保证标题紧贴它管的那一段选项；index 记的是该选项在 visible
+   里的位置，键盘 activeIndex 与 hover 高亮都按这个序号对齐，标题不占序号。 */
+type SelectRow =
+  | { kind: 'group'; label: string; key: string }
+  | { kind: 'option'; option: SelectOption; index: number }
+
+const rows = computed<SelectRow[]>(() => {
+  const out: SelectRow[] = []
+  visible.value.forEach((option, index) => {
+    const group = option.group?.trim()
+    if (group) {
+      const prev = out[out.length - 1]
+      const prevGroup = prev?.kind === 'group' ? prev.label : prev?.option.group?.trim() ?? ''
+      if (group !== prevGroup) out.push({ kind: 'group', label: group, key: `g-${index}-${group}` })
+    }
+    out.push({ kind: 'option', option, index })
+  })
+  return out
 })
 
 function place() {
@@ -62,7 +124,7 @@ async function show() {
   if (props.disabled || open.value) return
   keyword.value = ''
   open.value = true
-  activeIndex.value = Math.max(0, visible.value.findIndex(o => o.value === props.modelValue))
+  activeIndex.value = Math.max(0, visible.value.findIndex(o => o.value === current.value?.value))
   place()
   await nextTick()
   place()
@@ -82,10 +144,33 @@ function hide(refocus = false) {
   if (refocus) trigger.value?.focus()
 }
 
+/** 单选写回 modelValue 并收起；多选切换该项到 modelValues、面板保持打开以便连续勾选 */
 function pick(option: SelectOption) {
   if (option.disabled) return
+  if (props.multiple) {
+    const next = selected.value.includes(option.value)
+      ? selected.value.filter(v => v !== option.value)
+      : [...selected.value, option.value]
+    emit('update:modelValues', next)
+    return
+  }
   emit('update:modelValue', option.value)
   hide(true)
+}
+
+/** [参数] value 待移除的标签值 [说明] 多选标签上的单个移除，不触发面板开合 */
+function removeTag(value: SelectValue) {
+  if (props.disabled) return
+  emit('update:modelValues', selected.value.filter(v => v !== value))
+}
+
+/** 清空：多选写空数组，单选沿用原有空值约定（数字型给 null，其余给空串） */
+function clearAll() {
+  if (props.multiple) {
+    emit('update:modelValues', [])
+    return
+  }
+  emit('update:modelValue', typeof props.modelValue === 'number' ? null : '')
 }
 
 function onOutside(event: PointerEvent) {
@@ -145,14 +230,30 @@ onBeforeUnmount(() => hide())
     @click="open ? hide() : show()"
     @keydown="onKey"
   >
-    <Icon v-if="current?.icon" :name="current.icon" :size="15" />
-    <span :class="['select-value', !current && 'is-placeholder']">{{ current ? current.label : placeholder }}</span>
+    <Icon v-if="!multiple && current?.icon" :name="current.icon" :size="15" />
+    <span v-if="multiple && selectedOptions.length" class="select-tags">
+      <span v-for="o in shownTags" :key="String(o.value)" class="select-tag">
+        <span class="select-tag-label">{{ o.label }}</span>
+        <span
+          v-if="!disabled"
+          class="select-tag-x"
+          role="button"
+          tabindex="0"
+          :aria-label="`移除 ${o.label}`"
+          @click.stop="removeTag(o.value)"
+          @keydown.enter.stop.prevent="removeTag(o.value)"
+          @keydown.space.stop.prevent="removeTag(o.value)"
+        ><Icon name="x" :size="11" /></span>
+      </span>
+      <span v-if="hiddenTagCount" class="select-tag is-more">+{{ hiddenTagCount }}</span>
+    </span>
+    <span v-else :class="['select-value', !current && 'is-placeholder']">{{ current ? current.label : placeholder }}</span>
     <span
-      v-if="clearable && current && !disabled"
+      v-if="clearable && selectedOptions.length && !disabled"
       class="input-clear"
       role="button"
       aria-label="清空"
-      @click.stop="emit('update:modelValue', typeof modelValue === 'number' ? null : '')"
+      @click.stop="clearAll"
     ><Icon name="x" :size="14" /></span>
     <Icon v-else class="select-caret" name="chevronDown" :size="15" />
   </button>
@@ -171,24 +272,31 @@ onBeforeUnmount(() => hide())
             <input ref="searchInput" v-model="keyword" placeholder="搜索" aria-label="搜索选项" />
           </span>
         </div>
-        <div :id="listId" class="select-options" role="listbox">
-          <div
-            v-for="(o, i) in visible"
-            :key="String(o.value)"
-            role="option"
-            :aria-selected="o.value === modelValue"
-            :aria-disabled="o.disabled || undefined"
-            :class="['select-option', i === activeIndex && 'is-active', o.value === modelValue && 'is-selected', o.disabled && 'is-disabled']"
-            :style="o.depth ? { paddingLeft: `${10 + o.depth * 16}px` } : undefined"
-            @pointerenter="activeIndex = i"
-            @click="pick(o)"
-          >
-            <Icon v-if="o.icon" :name="o.icon" :size="15" style="color: var(--ink-soft)" />
-            <span class="opt-label">{{ o.label }}</span>
-            <span v-if="o.hint" class="faint" style="font-size: 11px">{{ o.hint }}</span>
-            <Icon v-if="o.value === modelValue" name="check" :size="14" />
+        <div :id="listId" class="select-options" role="listbox" :aria-multiselectable="multiple || undefined" :aria-busy="loading || undefined">
+          <div v-if="loading" class="select-loading">
+            <span v-for="i in 3" :key="i" class="skeleton select-skel" :style="{ width: `${78 - i * 14}%` }" />
           </div>
-          <div v-if="!visible.length" class="select-empty">{{ emptyText }}</div>
+          <template v-else>
+            <template v-for="row in rows" :key="row.kind === 'group' ? row.key : String(row.option.value)">
+              <div v-if="row.kind === 'group'" class="select-group" role="presentation">{{ row.label }}</div>
+              <div
+                v-else
+                role="option"
+                :aria-selected="isSelected(row.option.value)"
+                :aria-disabled="row.option.disabled || undefined"
+                :class="['select-option', row.index === activeIndex && 'is-active', isSelected(row.option.value) && 'is-selected', row.option.disabled && 'is-disabled']"
+                :style="row.option.depth ? { paddingLeft: `${10 + row.option.depth * 16}px` } : undefined"
+                @pointerenter="activeIndex = row.index"
+                @click="pick(row.option)"
+              >
+                <Icon v-if="row.option.icon" :name="row.option.icon" :size="15" style="color: var(--ink-soft)" />
+                <span class="opt-label">{{ row.option.label }}</span>
+                <span v-if="row.option.hint" class="select-hint faint">{{ row.option.hint }}</span>
+                <Icon v-if="isSelected(row.option.value)" name="check" :size="14" />
+              </div>
+            </template>
+            <div v-if="!visible.length" class="select-empty">{{ emptyText }}</div>
+          </template>
         </div>
       </div>
     </Transition>

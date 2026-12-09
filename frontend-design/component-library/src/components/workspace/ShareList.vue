@@ -2,6 +2,7 @@
 /* 占比条列表：横向条形 + 数值，用于「数据权限分布」这类按数量排序的构成展示。
    颜色取自 cat-1..5 分类令牌，按序号循环；条形宽度按最大值归一，避免小项不可见。 */
 import { computed } from 'vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 
 export interface ShareItem {
   label: string
@@ -11,8 +12,11 @@ export interface ShareItem {
 const props = withDefaults(defineProps<{
   items: ShareItem[]
   unit?: string
+  /** 无构成数据时的文案 */
+  emptyText?: string
 }>(), {
   unit: '',
+  emptyText: '暂无分布数据',
 })
 
 /* 宽度按最大值归一（不是按总和），让各项相对大小可比 */
@@ -29,7 +33,8 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <ul class="share-list">
+  <EmptyState v-if="!rows.length" :title="emptyText" icon="chart" />
+  <ul v-else class="share-list">
     <li v-for="row in rows" :key="row.label" :class="`cat-${row.cat}`">
       <span class="share-label">{{ row.label }}</span>
       <span class="share-track"><i :style="{ width: `${row.width}%` }" /></span>

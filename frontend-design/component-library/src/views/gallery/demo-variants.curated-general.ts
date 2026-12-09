@@ -6,19 +6,34 @@ import { h } from 'vue'
 import Avatar from '../../components/ui/Avatar.vue'
 import Button from '../../components/ui/Button.vue'
 import type { VariantShape } from './demo-variants.types'
-import { ANCHOR_ITEMS, BREADCRUMB_ITEMS, DROPDOWN_ITEMS, MENU_ITEMS, MENU_NODE_ITEM } from './demo-display-samples'
+import { ANCHOR_ITEMS, BREADCRUMB_ITEMS, DROPDOWN_ITEMS, MENU_ITEMS, MENU_NODE_ITEM, STEP_ITEMS } from './demo-display-samples'
 
 /** 通用、导航与布局类组件的策展变体 */
 export const CURATED_GENERAL: Record<string, VariantShape[]> = {
-  Menu: [
-    /* 基础示例：竖排、选中「用户管理」。折叠态与切换选中项都是点得动的真实差异 */
+  Menu: [    /* 基础示例：竖排、选中「用户管理」。折叠态与切换选中项都是点得动的真实差异 */
     { label: '折叠侧栏', props: { collapsed: true } },
     { label: '选中监控中心', props: { modelValue: MENU_ITEMS[2].key } },
+    /* 权限过滤后整棵菜单可能为空；给一格空态，避免只有空 ul 这一个分支没人验过 */
+    { label: '空菜单', props: { items: [], emptyText: '当前角色未分配菜单' } },
+    /* 分组标题：连续同组只出一条小标题，标题不可点、不占选中位 */
+    {
+      label: '分组标题',
+      props: {
+        modelValue: 'users',
+        items: [
+          { ...MENU_ITEMS[0], group: '账号与权限' },
+          { ...MENU_ITEMS[1], group: '账号与权限' },
+          { ...MENU_ITEMS[2], group: '运行观测' },
+        ],
+      },
+    },
   ],
   SplitPane: [
     /* 基础示例左右各 50%：给初始偏移与可拖拽边界两种真实差异 */
     { label: '左栏 30%', props: { modelValue: 30 } },
     { label: '限定 40~70', props: { min: 40, max: 70, modelValue: 55 } },
+    /* 禁用：分隔条光标退成默认、抓握条变淡，且退出 Tab 序列（Tab 不会再停到它上面） */
+    { label: '禁用拖动', props: { disabled: true, modelValue: 40 } },
   ],
   /* BackTop 会向上找最近的定位祖先停靠：示例卡里落在画布内，不再飘到视口右下角。
      不能改 visibilityHeight（一改就永远不出现），所以按 right / bottom 给出三个不重叠的停靠位 */
@@ -31,6 +46,14 @@ export const CURATED_GENERAL: Record<string, VariantShape[]> = {
     { label: '单项', props: { items: BREADCRUMB_ITEMS.slice(0, 1) } },
     { label: '带图标', props: { items: [{ ...BREADCRUMB_ITEMS[0], icon: 'setting' }] } },
     { label: '四项深层', props: { items: [{ label: '首页', to: '/' }, { label: '系统管理', to: '/system' }, { label: '用户管理', to: '/system/users' }, { label: '编辑账号' }] } },
+    /* 文本分隔符替换默认箭头图标，贴近「/」路径写法 */
+    { label: '斜杠分隔', props: { separator: '/' } },
+  ],
+  LinkText: [
+    /* 基础示例是可用链接；请求中要降级成不可点并前置旋转环，否则用户会连点出重复请求 */
+    { label: '请求中', props: { loading: true } },
+    { label: '禁用', props: { disabled: true } },
+    { label: '带下划线', props: { underline: true } },
   ],
   MenuNode: [
     { label: '折叠态', props: { collapsed: true } },
@@ -153,6 +176,9 @@ export const CURATED_GENERAL: Record<string, VariantShape[]> = {
     { label: '卡片型', props: { type: 'card' } },
     { label: '可关闭', props: { closable: true } },
     { label: '选中明细页', props: { modelValue: 'tab2' } },
+    /* 左侧纵向是后台详情页的高频形态：标签列在左、内容占右侧其余宽度 */
+    { label: '左侧纵向', props: { position: 'left' } },
+    { label: '底部标签栏', props: { position: 'bottom' } },
   ],
   Dropdown: [
     { label: '悬停触发', props: { trigger: 'hover' } },
@@ -189,5 +215,13 @@ export const CURATED_GENERAL: Record<string, VariantShape[]> = {
         default: () => h('div', { style: 'width:420px;height:240px' }, '两轴都溢出的长内容，横竖滑块同时工作。'),
       },
     },
+  ],
+  /* 步骤条的两个边界：当前步处理中（应出旋转环而不是勾）与某步不可回退（点了不动） */
+  Steps: [
+    { label: '当前步处理中', props: { current: 1, loading: true } },
+    { label: '首步禁用', props: { current: 2, items: STEP_ITEMS.map((item, i) => (i === 0 ? { ...item, disabled: true } : item)) } },
+    /* 当前步失败：标记换红底叹号，颜色之外还有第二个信号，不只靠红 */
+    { label: '当前步出错', props: { current: 1, status: 'error' } },
+    { label: '最后一步完成', props: { current: 2, status: 'finish' } },
   ],
 }

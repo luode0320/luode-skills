@@ -522,7 +522,7 @@
       "ours": [
         "Menu"
       ],
-      "note": "菜单分组由 Menu 的 items 层级表达"
+      "note": "菜单分组由 Menu 的 items[].group 声明：连续同组只在组首渲染一条不可点的小标题，折叠态不渲染"
     },
     {
       "arco": "Message",
@@ -559,7 +559,7 @@
       "ours": [
         "Select"
       ],
-      "note": "选项分组由 Select 的 options[].depth 与 disabled 表达"
+      "note": "选项分组由 Select 的 options[].group 声明：标题不参与键盘序号与筛选计数；options[].depth 另管树形缩进，两者不是一回事"
     },
     {
       "arco": "Option",

@@ -38,6 +38,10 @@ export const CURATED_DISPLAY: Record<string, VariantShape[]> = {
     { label: '三列无边框', props: { column: 3, bordered: false } },
     { label: '两列竖排', props: { layout: 'vertical', column: 2 } },
     { label: '两列横排', props: { column: 2 } },
+    /* 空态与加载态是详情页首屏的真实分支：订单还没有字段、接口还在返回，
+       两者都不能退化成一块空白，因此各给一格看得见的差异 */
+    { label: '空字段', props: { data: [], emptyText: '该记录暂无字段' } },
+    { label: '加载中', props: { data: [], loading: true } },
   ],
   Countdown: [
     /* autostart 单独覆盖会把倒数停在与基础示例同一秒上，两格读数一模一样，
@@ -93,6 +97,11 @@ export const CURATED_DISPLAY: Record<string, VariantShape[]> = {
   Timeline: [
     { label: '单项', props: { items: TIMELINE_ITEMS.slice(0, 1) } },
     { label: '彩色节点', props: { items: [{ ...TIMELINE_ITEMS[0], color: 'var(--red)' }] } },
+    /* 审批流与变更记录首屏常为空，这条分支不能只留一条空线 */
+    { label: '空记录', props: { items: [], emptyText: '该单据暂无流转记录' } },
+    /* 末尾进行中：空心脉冲点表达「还没落定」，与已完成项的实心点区分 */
+    { label: '末尾进行中', props: { pending: true } },
+    { label: '进行中自定义文案', props: { pending: '等待二审核' } },
   ],
   TimelineItem: [
     { label: '红点', props: { color: 'var(--red)' } },
@@ -107,6 +116,8 @@ export const CURATED_DISPLAY: Record<string, VariantShape[]> = {
   OverflowList: [
     { label: '全部展开', props: { maxCount: 99 } },
     { label: '单项', props: { items: OVERFLOW_ITEMS.slice(0, 1) } },
+    /* 标签组在筛选无结果时为空：此时 +N 触发器不该出现，只留一句空文案 */
+    { label: '空列表', props: { items: [], emptyText: '未选择任何标签' } },
   ],
   RelationGraph: [
     /* 舞台版（stage）设计给大画布：配到 320 才看得清珍珠球与刻度表盘，

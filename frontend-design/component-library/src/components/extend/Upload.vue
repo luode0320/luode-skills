@@ -1,34 +1,40 @@
 <script setup lang="ts">
-/* 上传：只做前端文件选择与列表管理，不做真实网络上传。
-   选中文件后建一条 ready 记录入列表，列表项展示进度与移除按钮；进度由 autoUpload 模拟推进。 */
-import { computed, ref } from 'vue'
+/* 上传：前端文件选择、列表管理与进度推进，不发起真实网络上传。
+   值通道支持两种用法：传 `fileList` 即受控（组件只回传不落库，配合 v-model:file-list），
+   不传则由组件自持列表 —— 示例页与轻量页面直接可用，不必先在外面搭一层状态。
+   进度按 autoUpload 模拟推进并写回记录，卸载时清掉全部计时器。 */
+import { computed, onBeforeUnmount, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 
 export interface UploadFile {
   uid: string
   name: string
   size?: number
+  /** ready 待处理 / uploading 上传中 / success 完成 / error 失败 */
   status: 'ready' | 'uploading' | 'success' | 'error'
   percent?: number
   url?: string
 }
 
 const props = withDefaults(defineProps<{
+  /** 受控列表：传入即由调用方持有真相，组件只回传新数组 */
   fileList?: UploadFile[]
   accept?: string
   multiple?: boolean
   disabled?: boolean
+  /** 最多保留几条，0 表示不限 */
   limit?: number
   drag?: boolean
+  /** 选中后自动推进模拟进度 */
   autoUpload?: boolean
 }>(), {
-  fileList: () => [],
   limit: 0,
   drag: false,
   autoUpload: false,
 })
 
 const emit = defineEmits<{
+  (e: 'update:fileList', fileList: UploadFile[]): void
   (e: 'change', fileList: UploadFile[]): void
   (e: 'remove', file: UploadFile): void
   (e: 'progress', file: UploadFile, percent: number): void
@@ -37,11 +43,25 @@ const emit = defineEmits<{
 
 const input = ref<HTMLInputElement | null>(null)
 const dragOver = ref(false)
+/** 非受控模式的真相源；受控模式下只作占位，不参与渲染 */
+const inner = ref<UploadFile[]>([])
+/** 进行中的模拟计时器，按 uid 索引，卸载或移除时逐个清掉 */
+const timers = new Map<string, number>()
 
-/* 受控优先：外部传了 fileList 就用它，否则用内部记录 */
-const files = computed<UploadFile[]>(() => props.fileList)
+/* 受控与否只看调用方有没有真的传 fileList：有 prop 就是受控，没传就自己持有 */
+const controlled = computed(() => props.fileList !== undefined)
+const files = computed<UploadFile[]>(() => props.fileList ?? inner.value)
+const reachLimit = computed(() => props.limit > 0 && files.value.length >= props.limit)
 
-const reachLimit = computed(() => props.limit > 0 && props.fileList.length >= props.limit)
+/**
+ * [参数] next 新的完整列表
+ * [返回] 无；受控模式回传调用方，非受控模式写自身状态，两条通道都广播 change
+ */
+function commit(next: UploadFile[]) {
+  if (controlled.value) emit('update:fileList', next)
+  else inner.value = next
+  emit('change', next)
+}
 
 /** [参数] 无 [返回] 无：点击触发隐藏 input 的选文件 */
 function openPicker() {
@@ -75,30 +95,54 @@ function toRecord(file: File): UploadFile {
 
 /**
  * [参数] raw 选中的原始文件数组
- * [返回] 无：过滤后按 limit 截断入列并广播 change
- *        进度推进走 setInterval 模拟，纯前端不发起真实请求
+ * [返回] 无：按 limit 截断入列并广播新列表
+ *        进度推进走定时器模拟，纯前端不发起真实请求
  */
 function intake(raw: File[]) {
-  const next = raw.map(toRecord)
-  const merged = [...props.fileList, ...next].slice(0, props.limit > 0 ? props.limit : undefined)
-  emit('change', merged)
-  if (props.autoUpload) next.forEach(runProgress)
+  const room = props.limit > 0 ? Math.max(0, props.limit - files.value.length) : raw.length
+  const accepted = raw.slice(0, room).map(toRecord)
+  if (!accepted.length) return
+  commit([...files.value, ...accepted])
+  if (props.autoUpload) accepted.forEach(runProgress)
+}
+
+/** [参数] uid 记录标识 [返回] 无：停掉该条记录的模拟计时器并移出索引 */
+function stopTimer(uid: string) {
+  const timer = timers.get(uid)
+  if (timer === undefined) return
+  window.clearInterval(timer)
+  timers.delete(uid)
 }
 
 /**
- * [参数] file 列表记录
- * [返回] 无：逐格推进 percent，走完后置 success 并广播进度与成功
+ * [参数] file 刚入列的记录
+ * [返回] 无：逐格推进 percent，每格写回记录并广播 progress，走完置 success
+ *        写回走 commit，因此受控与非受控两种用法都能看到进度条动起来
  */
 function runProgress(file: UploadFile) {
+  if (timers.has(file.uid)) return
   let percent = 0
   const timer = window.setInterval(() => {
     percent = Math.min(100, percent + 20)
-    emit('progress', file, percent)
+    const current = files.value.find((item) => item.uid === file.uid)
+    /* 记录已被移除或调用方删掉该条：停表，避免继续对着不存在的行推进 */
+    if (!current) {
+      stopTimer(file.uid)
+      return
+    }
+    const next = files.value.map((item) => (
+      item.uid === file.uid
+        ? { ...item, status: (percent >= 100 ? 'success' : 'uploading') as UploadFile['status'], percent }
+        : item
+    ))
+    commit(next)
+    emit('progress', next.find((item) => item.uid === file.uid) ?? current, percent)
     if (percent >= 100) {
-      window.clearInterval(timer)
-      emit('success', file)
+      stopTimer(file.uid)
+      emit('success', next.find((item) => item.uid === file.uid) ?? current)
     }
   }, 220)
+  timers.set(file.uid, timer)
 }
 
 /** [参数] event 选择事件 [返回] 无：取文件列表交给 intake 并复位 input */
@@ -106,6 +150,12 @@ function onPick(event: Event) {
   const list = (event.target as HTMLInputElement).files
   if (list?.length) intake(Array.from(list))
   resetInput()
+}
+
+/** [参数] 无 [返回] 无：拖入高亮只在可用时点亮，禁用与超限不响应 */
+function onDragOver() {
+  if (props.disabled || reachLimit.value) return
+  dragOver.value = true
 }
 
 /** [参数] event 拖拽落点事件 [返回] 无：拖入文件同样走 intake */
@@ -116,12 +166,17 @@ function onDrop(event: DragEvent) {
   if (list?.length) intake(Array.from(list))
 }
 
-/** [参数] 无 [返回] 无：移除一条记录并广播 remove 与 change */
+/** [参数] file 列表记录 [返回] 无：移除一条记录并广播 remove 与 change */
 function remove(file: UploadFile) {
-  const next = props.fileList.filter(f => f.uid !== file.uid)
+  stopTimer(file.uid)
+  commit(files.value.filter((item) => item.uid !== file.uid))
   emit('remove', file)
-  emit('change', next)
 }
+
+onBeforeUnmount(() => {
+  for (const timer of timers.values()) window.clearInterval(timer)
+  timers.clear()
+})
 </script>
 
 <template>
@@ -131,17 +186,19 @@ function remove(file: UploadFile) {
       :class="['x-upload-drop', dragOver && 'is-over', disabled && 'is-disabled']"
       role="button"
       :tabindex="disabled ? -1 : 0"
+      :aria-disabled="disabled || undefined"
       aria-label="点击或拖拽文件到此处"
       @click="openPicker"
       @keydown.enter.prevent="openPicker"
       @keydown.space.prevent="openPicker"
-      @dragover.prevent="dragOver = true"
+      @dragover.prevent="onDragOver"
       @dragleave="dragOver = false"
       @drop.prevent="onDrop"
     >
       <span class="x-upload-ico m-groove"><Icon name="upload" :size="20" /></span>
       <span class="x-upload-main">点击或拖拽文件到此处</span>
       <span v-if="accept" class="x-upload-hint">支持 {{ accept }}</span>
+      <span v-else-if="limit > 0" class="x-upload-hint">最多 {{ limit }} 个文件</span>
     </div>
     <button
       v-else
@@ -204,7 +261,9 @@ function remove(file: UploadFile) {
 }
 .x-upload-drop:hover,
 .x-upload-drop.is-over { border-color: var(--blue); background: var(--blue-soft); }
-.x-upload-drop.is-disabled { cursor: not-allowed; }
+/* 禁用态不跟 hover 点亮：光标已说明不可用，底色再变亮会让人以为仍可投放 */
+.x-upload-drop.is-disabled,
+.x-upload-drop.is-disabled:hover { cursor: not-allowed; border-color: var(--line-strong); background: var(--input-bg); }
 .x-upload-drop:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .x-upload-ico {
   display: inline-flex;

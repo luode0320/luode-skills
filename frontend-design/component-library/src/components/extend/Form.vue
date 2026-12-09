@@ -16,8 +16,17 @@ const props = withDefaults(defineProps<{
   model: Record<string, unknown>
   rules?: Rules<Record<string, unknown>>
   layout?: 'vertical' | 'inline'
+  /** 整表只读：拦截提交，并把该值交回插槽由调用方下发给各控件 */
+  disabled?: boolean
+  /** 控件档位：只改本表内控件高度，不影响页面其他区域 */
+  size?: 'sm' | 'md' | 'lg'
+  /** 校验失败后滚动到首个出错字段，并把焦点交给该字段的控件 */
+  scrollToFirstError?: boolean
 }>(), {
   layout: 'vertical',
+  disabled: false,
+  size: 'md',
+  scrollToFirstError: false,
 })
 
 const emit = defineEmits<{
@@ -26,6 +35,16 @@ const emit = defineEmits<{
 }>()
 
 const errors = ref<FormErrors>({})
+const root = ref<HTMLFormElement | null>(null)
+
+/** [参数] 无 [返回] 无；错误文案由 Field 以 role="alert" 渲染，据此定位字段并交出控制权 */
+function focusFirstError() {
+  const alert = root.value?.querySelector<HTMLElement>('[role="alert"]')
+  if (!alert) return
+  alert.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  const control = alert.closest('.field')?.querySelector<HTMLElement>('input, textarea, select, button, [tabindex]')
+  control?.focus({ preventScroll: true })
+}
 
 /** [参数] 无 [返回] 全部通过为 true；把 validate 的结果同时写入错误态供插槽读取 */
 function runValidate() {
@@ -35,8 +54,12 @@ function runValidate() {
 
 /** [参数] 无 [返回] 无；先校验再决定是否上抛 submit，失败时把错误一并交回调用方 */
 function submit() {
+  if (props.disabled) return
   if (runValidate()) emit('submit')
-  else emit('invalid', errors.value)
+  else {
+    if (props.scrollToFirstError) focusFirstError()
+    emit('invalid', errors.value)
+  }
 }
 
 /** [参数] 无 [返回] 无；清空错误态（表单重置后调用） */
@@ -48,8 +71,16 @@ defineExpose({ validate: runValidate, submit, clear })
 </script>
 
 <template>
-  <form class="form-grid x-form" :class="`is-${layout}`" novalidate @submit.prevent="submit">
-    <slot :errors="errors" :submit="submit" :validate="runValidate" :clear="clear" />
+  <form
+    ref="root"
+    class="form-grid x-form"
+    :class="[`is-${layout}`, `is-size-${size}`]"
+    :data-disabled="disabled || undefined"
+    :aria-disabled="disabled || undefined"
+    novalidate
+    @submit.prevent="submit"
+  >
+    <slot :errors="errors" :submit="submit" :validate="runValidate" :clear="clear" :disabled="disabled" />
   </form>
 </template>
 
@@ -65,4 +96,8 @@ defineExpose({ validate: runValidate, submit, clear })
   align-items: start; /* 避免辅助文案把行顶高，导致两列不对齐 */
   gap: 12px;
 }
+/* 控件档位只在本表内重设 --control-h：字段里的输入框、下拉、按钮都读这一个令牌，
+   在容器上覆盖即可整表对齐，不必给每个控件逐个传 size。md 即基准档，不写规则。 */
+.x-form.is-size-sm { --control-h: var(--control-h-sm); }
+.x-form.is-size-lg { --control-h: var(--control-h-lg); }
 </style>

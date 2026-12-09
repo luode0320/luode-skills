@@ -18,8 +18,14 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   clearable?: boolean
   filter?: (input: string, option: AutoCompleteOption) => boolean
+  /** 候选仍在远程取数：浮层显示骨架，不先报「无匹配项」 */
+  loading?: boolean
+  /** 无候选时的文案 */
+  emptyText?: string
 }>(), {
   placeholder: '',
+  loading: false,
+  emptyText: '无匹配项',
 })
 
 const emit = defineEmits<{
@@ -181,9 +187,12 @@ onBeforeUnmount(() => hide())
         class="x-ac-menu m-float"
         :style="{ top: `${pos.top}px`, left: `${pos.left}px`, width: `${pos.width}px`, zIndex: floatingLayerFor(trigger) }"
       >
-        <div :id="listId" class="x-ac-list" role="listbox">
+        <div :id="listId" class="x-ac-list" role="listbox" :aria-busy="loading || undefined">
+          <div v-if="loading" class="x-ac-loading">
+            <span v-for="i in 3" :key="i" class="skeleton x-ac-skel" />
+          </div>
           <div
-            v-for="(o, i) in matched"
+            v-for="(o, i) in loading ? [] : matched"
             :key="o.value"
             role="option"
             :aria-selected="o.value === modelValue"
@@ -195,7 +204,7 @@ onBeforeUnmount(() => hide())
             <span class="x-ac-label">{{ o.label }}</span>
             <Icon v-if="o.value === modelValue" name="check" :size="14" />
           </div>
-          <div v-if="!matched.length" class="x-ac-empty">无匹配项</div>
+          <div v-if="!loading && !matched.length" class="x-ac-empty">{{ emptyText }}</div>
         </div>
       </div>
     </Transition>
@@ -232,4 +241,9 @@ onBeforeUnmount(() => hide())
 .x-ac-option.is-active { background: var(--hover-bg); }
 .x-ac-option.is-selected { color: var(--blue); font-weight: 620; }
 .x-ac-empty { padding: 14px 10px; font-size: var(--fs-sm); color: var(--ink-soft); text-align: center; }
+/* 候选取数中：骨架条沿用全局微光底，宽度递减模拟候选长短不一 */
+.x-ac-loading { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+.x-ac-skel { height: 12px; border-radius: var(--r-xs); }
+.x-ac-skel:nth-child(2) { width: 78%; }
+.x-ac-skel:nth-child(3) { width: 56%; }
 </style>

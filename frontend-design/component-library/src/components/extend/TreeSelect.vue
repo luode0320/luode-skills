@@ -26,9 +26,15 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   clearable?: boolean
   multiple?: boolean
+  /** 远程树取数中：面板内铺骨架，不显示「暂无数据」 */
+  loading?: boolean
+  /** 无节点时的文案 */
+  emptyText?: string
 }>(), {
   modelValue: null,
   placeholder: '请选择',
+  loading: false,
+  emptyText: '暂无数据',
 })
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: TreeSelectValue): void }>()
@@ -215,7 +221,10 @@ onBeforeUnmount(() => hide())
           role="tree"
           :style="{ top: `${pos.top}px`, left: `${pos.left}px`, width: `${pos.width}px`, zIndex: floatingLayerFor(trigger) }"
         >
-          <p v-if="!rows.length" class="x-tree-empty">暂无数据</p>
+          <div v-if="loading" class="x-tree-loading" aria-busy="true">
+            <span v-for="i in 3" :key="i" class="skeleton x-tree-skel" :style="{ width: `${74 - i * 14}%` }" />
+          </div>
+          <p v-else-if="!rows.length" class="x-tree-empty">{{ emptyText }}</p>
           <div
             v-for="row in rows"
             :key="row.node.key"
@@ -277,4 +286,7 @@ onBeforeUnmount(() => hide())
 .x-tree-arrow.is-blank { width: 13px; }
 .x-tree-title { flex: 1; min-width: 0; }
 .x-tree-empty { margin: 0; padding: 20px 10px; text-align: center; font-size: var(--fs-body); color: var(--ink-faint); }
+/* 面板内骨架：行高与真实树行对齐，逐行收窄表示层级深度 */
+.x-tree-loading { display: flex; flex-direction: column; gap: 12px; padding: 12px 10px; }
+.x-tree-skel { height: 13px; border-radius: var(--r-xs); }
 </style>

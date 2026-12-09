@@ -33,6 +33,8 @@ run "demo_variants_check"        node  scripts/check_demo_variants.mjs
 run "demo_events_check"          node  scripts/build_demo_events.mjs --check
 run "a11y_wiring_selftest"       python scripts/check_a11y_wiring.py --selftest
 run "a11y_wiring"                python scripts/check_a11y_wiring.py
+run "state_wiring_selftest"      python scripts/check_state_wiring.py --selftest
+run "state_wiring"               python scripts/check_state_wiring.py
 run "font_overrides_check"       python -X utf8 -B scripts/build_font_overrides.py --check
 run "accent_palettes_check"      python -X utf8 -B scripts/build_accent_palette.py --check
 run "motion_overrides_check"     python -X utf8 -B scripts/build_motion_overrides.py --check

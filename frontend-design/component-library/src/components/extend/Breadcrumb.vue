@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /* 面包屑：展示层级路径，末项是当前页，前面的项只有给了 to 才可点。
-   分隔符统一用 chevronRight 图标，避免调用方自己拼字符。 */
+   分隔符默认用 chevronRight 图标，避免调用方自己拼字符；
+   需要「/」「>」这类文本分隔时传 separator 覆盖，图标让位给文本。 */
 import Icon from '@/components/Icon.vue'
 
 export interface CrumbItem {
@@ -10,14 +11,21 @@ export interface CrumbItem {
   icon?: string
 }
 
-defineProps<{ items: CrumbItem[] }>()
+withDefaults(defineProps<{
+  items: CrumbItem[]
+  /** 文本分隔符；不传时用右箭头图标 */
+  separator?: string
+}>(), {
+  separator: '',
+})
 </script>
 
 <template>
   <nav class="x-crumb" aria-label="面包屑">
     <template v-for="(item, i) in items" :key="`${item.label}-${i}`">
-      <span v-if="i > 0" class="x-crumb-sep" aria-hidden="true">
-        <Icon name="chevronRight" :size="13" />
+      <span v-if="i > 0" class="x-crumb-sep" :aria-hidden="separator ? undefined : true">
+        <template v-if="separator">{{ separator }}</template>
+        <Icon v-else name="chevronRight" :size="13" />
       </span>
       <span v-if="i === items.length - 1" class="x-crumb-now" aria-current="page">
         <Icon v-if="item.icon" :name="item.icon" :size="14" />

@@ -17,6 +17,8 @@ export const CURATED_SHELL: Record<string, VariantShape[]> = {
     { label: '大头像', props: { avatarSize: 48 } },
     { label: '全部三条', props: { items: ACTIVITY_ITEMS } },
     { label: '小头像', props: { avatarSize: 24 } },
+    /* 工作台「最近动态」在筛选无结果时必然为空，空态要能读出来 */
+    { label: '空动态', props: { items: [], emptyText: '所选时段暂无动态' } },
   ],
   AppShell: [
     { label: '画布 320 高', canvas: 320 },
@@ -86,6 +88,8 @@ export const CURATED_SHELL: Record<string, VariantShape[]> = {
     { label: '两条分享', props: { items: SHARE_ITEMS.slice(0, 2) } },
     { label: '全部四项', props: { items: SHARE_ITEMS } },
     { label: '单项分享', props: { items: SHARE_ITEMS.slice(0, 1) } },
+    /* 占比条在无构成数据时既不该画空轨道，也不该出现 0% 标签 */
+    { label: '空分布', props: { items: [] } },
   ],
   ShortcutGrid: [
     { label: '两宫格', props: { items: SHORTCUT_ITEMS.slice(0, 2) } },

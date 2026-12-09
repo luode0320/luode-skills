@@ -15,8 +15,8 @@ component-library/
 │   ├── components/
 │   │   ├── ui/          27 个基础控件（Button/DataTable/Modal/Drawer/Select…）
 │   │   ├── business/    20 个业务组件（ListPage/BoardView/PermissionMatrix…）
-│   │   ├── workspace/   8 个本地扩展版式组件（BentoGrid/BentoCard/Band/ShareList…）
-│   │   ├── extend/      78 个本地扩展组件：Arco 品类对齐（Tabs/Steps/Upload/Tooltip…）
+│   │   ├── workspace/   9 个本地扩展版式组件（BentoGrid/BentoCard/Band/ShareList…）
+│   │   ├── extend/      84 个本地扩展组件：Arco 品类对齐（Tabs/Steps/Upload/Tooltip…）
 │   │   ├── charts/      6 个自研图表（TrendChart/BarChart/TickRing/HeatGrid/Swimlane/RelationGraph）
 │   │   ├── layout/      6 个外壳组件（AppShell/Sidebar/Topbar/CommandPalette…）
 │   │   ├── Icon.vue / NeuralNet.vue
@@ -39,12 +39,24 @@ component-library/
 
 ## 组件目录索引与示例页
 
-- **选组件先查 `../references/component-catalog.md`**：全部 152 个组件的引入路径、props、事件、插槽、导出类型、用法骨架与参考实现位置，由 `../scripts/build_component_catalog.mjs` 从源码自动生成；机器可读版为 `../references/component-catalog.json`。
+- **选组件先查 `../references/component-catalog.md`**：全部 154 个组件的引入路径、props、事件、插槽、导出类型、用法骨架与参考实现位置，由 `../scripts/build_component_catalog.mjs` 从源码自动生成；机器可读版为 `../references/component-catalog.json`。
+
+**分层导出约定**（barrel 只收基础件，重型版式件走直路径）：
+
+| 目录 | barrel | 收进 barrel 的判据 | 未收进的例子 |
+|---|---|---|---|
+| `ui/` | `index.ts` | 页面级基础控件；App 级宿主除外 | `ToastHost`、`ConfirmHost` 由 `App.vue` 直接挂载，不进 barrel |
+| `business/` | `index.ts` | 表单、选择器、列表页等「页面骨架里反复出现」的件 | `BoardView`、`PermissionMatrix`、`PermissionTrace`、`MenuStarMap`、`OrgCanvas`、`PostLadder`、`DictSwatchbook`、`GeneratorPipeline`、`AskDock` 是整块版式或画布，页面一律 `import X, { type Y } from '@/components/business/X.vue'` |
+| `workspace/` | `index.ts` | 本地扩展层整层 barrel，9 个全部导出 | 无 |
+| `extend/` | 无 barrel | 品类扩展件按需直路径引入，避免把 84 个组件打进同一 chunk | 全部 |
+| `charts/`、`layout/` | 无 barrel | 图表与外壳按页面直接引入 | 全部 |
+
+判据是**首屏代价**：整块画布与外壳一旦进入 barrel，任何引用该 barrel 的页面都会把它们带进初始 chunk。重型件走直路径同时能引到具名类型（`BoardColumn`、`MatrixRole` 等），barrel 无法转出这些类型。
 - **人工核对真实渲染**：`npm run dev` 后登录后台，进入侧栏「组件库」分组，路由 `/gallery/<分类键>`（general/layout/navigation/inputs/display/feedback/charts/business/workspace/shell）。示例页本身就是后台页面——走真实 `AppShell` 壳层、真实动态路由与权限，不再另开独立 html 入口。逐卡显示组件名、仓库内路径与挂载状态；必填 props 与插槽样本由 `src/views/gallery/demo-props.ts`、`demo-slots.ts` 提供，保证 slot 驱动组件（Button/Tag/Field/Panel/Band/BentoCard…）也能看到真实外观而不是空白卡片。
 - **分类导航**：分类集合与顺序取自单一真相源 `src/data/component-categories.ts`，菜单条目由 `mock/server.mjs` 从同一模块生成，页面按路由路径末段取当前分类；三处共用一份数据，新增分类只改数据源。搜索框按组件名与路径实时过滤。
 - 组件全集靠 `entries.ts` 的 `import.meta.glob('../../components/**/*.vue')` 从磁盘发现，页面不维护第二份清单；`use-live-props.ts` 把每个组件的样本 props 提升为可回写状态，受控组件在页面上真能被点动（浅响应，避免深响应把嵌套 ref 拆包）。
 - 三类需要交互才可见的组件在卡内有专门入口：弹层类（Modal/Drawer/FormDialog/GeneratorPipeline/AppearanceDialog/CommandPalette/PasswordDialog）用「预览弹层」按钮开合；全局宿主（ToastHost/ConfirmHost）用「触发宿主」按钮调用；画布类（NeuralNet/Sidebar/AskDock）由示例页给定位定高容器，页面在前台时正常绘制（上游帧循环在标签页隐藏时主动停帧，属预期）。
-- 组件契约变化后重跑 `node ../scripts/build_component_catalog.mjs`，并用 `--check` 校验索引与磁盘同步；收口前跑 `node ../../frontend-design/scripts/check_admin_component_coverage.mjs`（必须 `ADMIN_COVERAGE: PASS`，152 个组件全部在后台可达）。
+- 组件契约变化后重跑 `node ../scripts/build_component_catalog.mjs`，并用 `--check` 校验索引与磁盘同步；收口前跑 `node ../../frontend-design/scripts/check_admin_component_coverage.mjs`（必须 `ADMIN_COVERAGE: PASS`，154 个组件全部在后台可达）。
 
 
 ## 使用方式
@@ -89,6 +101,49 @@ npm run dev        # http://localhost:5173，登录页任意账号密码可进�
 
 示例变体由 `../scripts/build_demo_variants.mjs` 从组件契约派生。同名 prop 在不同组件里量纲不同时，必须在脚本的 `NUMBER_VARIANTS_BY_COMPONENT` 里给出该组件自己的值域，否则会派生出越界示例（曾把 168px 的刻度环缩成 16px、把 44px 图标塞进 32px 按钮）。改完组件 props 后的生成顺序固定为：`build_component_catalog.mjs` → `build_demo_variants.mjs`，顺序颠倒会沿用旧契约。
 
+## 单值 / 多值组件：两条值通道分开
+
+多值组件不要把同一个 prop 的类型扩成「标量或数组」：那会让所有既有单选调用点的 `v-model` 类型推断一起变宽，为了通过类型检查就得回头改调用方——甚至改到上游冻结文件上。本地的做法是**单值通道与多值通道分开**：
+
+| 组件 | 单值 | 多值 | 说明 |
+| --- | --- | --- | --- |
+| `Select` | `v-model`（`modelValue`） | `v-model:model-values`（`modelValues` + `multiple`） | 多选时面板不自动收起，选中项在触发区平铺，超出 `maxTagCount` 折叠为「+N」 |
+| `InputTag` | — | `v-model`（`modelValue: string[]`） | `readonly` 保留外观与可选文本，`allowClear` 在尾部一键清空 |
+| `Transfer` | — | `v-model`（`modelValue: Array<string\|number>`） | 勾选是本地临时态，只有点箭头才动值 |
+
+多选用法：`<Select v-model:model-values="picked" multiple :options="opts" />`。单选 `<Select v-model="one" />` 与改造前完全一致。
+
+## 容器级策略：由容器声明、子件自行判定
+
+`Tabs` 的 `position` / `lazyLoad` / `destroyOnHide`、`Form` 的 `size` / `scrollToFirstError` 都是**容器级**能力，落地方式有两条约定：
+
+- **能靠令牌下发的就不发 prop**：`Form` 的 `size` 只在 `<form>` 上重设 `--control-h`，字段里的输入框、下拉、按钮都读同一个令牌，不必逐控件传 `size`。
+- **需要子件配合的走 provide**：`Tabs` 把 `lazyLoad` / `destroyOnHide` 放进 `xTabs` 上下文，`TabPane` 自己判「是否曾激活」，容器侧不另存一份镜像。`TabPane` 显式传 `active` 或脱离 `Tabs` 单独使用时，退回原有「只切可见性不销毁」。
+
+`Tree` 的字段映射用 `fieldNames`（`{ key, label, children }`）：声明了就递归归一化，未声明则直接透传原数组，不做无谓的对象重建。
+
+## 选项分组与自持状态（2026-12 补齐）
+
+Arco 用独立子组件承载「分组」与「列表项」（`Select.Optgroup`、`Menu.ItemGroup`），本库不建子组件，改成**在既有数据数组上多一个字段**：少一层组件树，调用方也不必记两套导入。
+
+| 组件 | 分组写法 | 行为 |
+| --- | --- | --- |
+| `Select` | `options[].group` | 连续同组只在组首出一条标题；标题不参与 `activeIndex`，方向键不会停在它上面；过滤后标题跟着它管的那一段走 |
+| `Menu` | `items[].group` | 同上；折叠态（`collapsed`）不渲染标题，避免图标栏被文字撑开 |
+
+标题一律 `pointer-events: none` + `role="presentation"`：它是一段说明，不是一条可选项。**不要把标题塞进 `items` / `options` 当一条 `disabled` 选项**——那样它会被键盘跳过、被筛选命中、被算进「共 N 项」，三处计数全错。
+
+`Upload` 的值通道按「有没有传 `fileList`」分流，与 `Select` 的双值通道是同一思路：
+
+| 用法 | 写法 | 真相在谁手里 |
+| --- | --- | --- |
+| 受控 | `v-model:file-list="files"` | 调用方；组件只回传 `update:fileList` 与 `change` |
+| 非受控 | 不传 `fileList` | 组件自身；选文件、移除、进度推进都由组件写回 |
+
+只 emit `change` 而不提供 `update:fileList` 会让「示例页 / 轻量页」直接变成死控件：组件回传的新数组没人接，列表永远停在初始值。**凡是「组件自己会产生新数组」的 prop，都必须给出同名 `update:` 事件**，这是 `STATE_WIRING` 的判据之一。
+
+`SplitPane` 的分隔条是 `role="separator"` 且带 `aria-valuenow`，因此它必须可调：方向键按 `step`（默认 10px）增减、`Home/End` 到两端、`Enter` 回中；`disabled` 时整条退出 Tab 序列（`tabindex="-1"` + `aria-disabled`），光标与抓握条同时退掉。**只把 `aria-valuenow` 写上却不响应方向键，等于告诉读屏「这里可调」然后让它按不动。**
+
 ## 表单词汇：外壳变体与成组控件
 
 `.input-shell` 是输入控件的唯一外壳词汇。边框、背景、焦点环全归外壳一层，内层 `input / textarea` 在冻结层里已经 `border: 0` + `outline: none`（`components.css` 119–131 行），所以**任何新变体只调几何，不要给内层补边框、圆角或阴影**——那会立刻变成两层描边，用户看到的是「药丸套药丸」。
@@ -132,6 +187,18 @@ npm run dev        # http://localhost:5173，登录页任意账号密码可进�
 
 ## 空态与内容宽度
 
+**边界态三件套**：数据驱动组件统一用同一组 prop 名，不要各自发明（本节列出 2026-12 已统一的组件，新增组件请照此命名）。
+
+| prop | 语义 | 必答事项 |
+|---|---|---|
+| `loading?: boolean` | 数据仍在取，**不是**没有数据 | 铺骨架而非空文案；根元素挂 `aria-busy`；骨架行高与真实行对齐，宽度递减表示层级 |
+| `emptyText?: string` | 数据取到了但为空 | 默认给业务中文（`暂无数据` 一类），调用方可覆盖；两侧语义不同时用元组（`Transfer.emptyText: [string, string]`） |
+| `disabled?: boolean` | 只读 / 不可操作 | 拦行为 + `aria-disabled` + 输出 `data-disabled`；打开中被禁用要立刻收起浮层 |
+
+已按此口径统一的组件：`Steps`（含 `StepItem.disabled` 与当前步 `loading`）、`Form`、`Mention`、`Popconfirm`、`Descriptions`、`Timeline`、`Menu`、`OverflowList`、`Tree`、`TreeSelect`、`Cascader`、`CascaderPanel`、`AutoComplete`、`Transfer`、`Select`、`ActivityList`、`ShareList`。
+
+**不适用**的组件不要硬加：纯容器（`InputGroup`、`ButtonGroup`、`Field`、`TabPane`）只做排布，禁用由子控件承载；纯 slot 容器（`Carousel`）无法区分「还没挂载」与「真的为空」，空态由调用方决定是否渲染；`ImagePreviewGroup` 已用 `current` 判空，不需要第二个开关。
+
 **空态不画灰盒子**。`.empty`（冻结层 `components.css` 629–648 行）已经是留白式：居中、44px 上下留白、`--ink-soft` 文字，配 `.empty-ico` 的描边图标。不要给它加虚线边框、凹槽底色或内阴影——「虚线 + 灰底」在用户眼里是「这里有内容但没加载出来」，而不是「这里现在没有内容」。这条是反例基线，复盘自一次后台组件返工：那边把空态做成虚线凹槽，截图反馈的第一句就是「像坏了的占位框」。
 
 **内容宽度默认通栏**。`.page`（冻结层 `layout.css` 249–259 行）没有 `max-width`，视口多宽内容就多宽。表格列少、读数卡少的页面在 1900+ 视口下会右侧空出一整条，读起来还要横着扫。需要收就加类：
@@ -172,7 +239,7 @@ npm run dev        # http://localhost:5173，登录页任意账号密码可进�
 
 **与 `--fs-control-*` 的区别**：那组是「控件档位」（`xs / sm / md / lg`，配 `size` prop，经 `controlVars()` 转成 `--ctl-fs`），管同一个控件在不同尺寸下的字号；`--fs-caption / sm / body / lg / title` 是「文本角色」，管这段文字在信息层级里属于哪一档。两者数值有重叠但语义不同，不要混用。
 
-**组件内字号已并入标度**：`extend/` 层 110 处 `<style scoped>` 字号已改为 `var(--fs-*)`，与页面级共用同一套档位，切换字号时组件内部同步跟随。剩余 6 处分落在 `layout/`、`business/`、`ui/`，属上游冻结文件不可改，且都是 11–12px 的辅助文字，影响面很小。
+**组件内字号已并入标度**：`extend/` 层的 `<style scoped>` 字号已全部改为 `var(--fs-*)`，与页面级共用同一套档位，切换字号时组件内部同步跟随；模板里也不再出现内联 `font-size`。剩余 4 处裸字号（`business/DictSwatchbook`、`business/GeneratorPipeline`、`layout/Sidebar`）落在上游逐字节冻结文件里，改一处就会破坏还原度基线，只能记录不能修，且都是 11–12px 的辅助文字，影响面很小。`Topbar` 虽然也在基线清单里，但它是 `LOCAL_MANAGED` 的受管例外，账号副行已改走 `--fs-caption`。
 
 ## 主色色板
 
@@ -555,6 +622,7 @@ import { overlayMenuEnter, overlayMenuLeave } from '@/composables/morph'
 | 下拉 / 级联 / 组合框 | `Cascader`、`Select`、`TreeSelect`、`AutoComplete` | 焦点始终留在触发器（`role="combobox"`），用 `aria-activedescendant` 指向当前项；**不给每个选项加 `tabindex`**，否则一列十几项会把 Tab 序列撑爆 |
 | 选项卡 / 单选组 | `Tabs`、`AppearanceSettings` | roving tabindex：组内只有当前项 `tabindex="0"`，其余 `-1`，方向键移动并把焦点带过去 |
 | 可点列表项 | `Steps` | 保留 `<ol>/<li>` 列表语义，只给可点项补 `tabindex` 与 Enter/Space，**不换成 `role="button"`**（换了就等于 `<ol>` 不再有列表项） |
+| 可调控件 | `SplitPane` | 分隔条是 `role="separator"`：方向键按 `step` 调节、`Home/End` 到两端、`Enter` 回中；`disabled` 时 `tabindex="-1"` 退出 Tab 序列 |
 
 键位约定：`ArrowDown/Up` 在当前列移动（跳过 `disabled`）、`ArrowRight` 进入下级、`ArrowLeft` 退回上级、`Home/End` 到首末项、`Enter/Space` 落定、`Esc` 收起并把焦点还给触发器。所有可聚焦项必须有 `:focus-visible` 焦点环，`Steps` 实测 `2px solid`。
 
@@ -568,8 +636,8 @@ import { overlayMenuEnter, overlayMenuLeave } from '@/composables/morph'
 
 改完跑 `python ../scripts/_verify_keyboard.py`（需先启动本地开发服务）：实测 `Steps` 可聚焦步骤数与 Enter 切换、`Cascader` 的开关 / 上下 / 进退 / 焦点归还，任一项不达标即 FAIL。
 
-两个静态守卫（已转录进 `_sweep.sh`，改动组件后随手跑）：
-
+三个静态守卫（已转录进 `_sweep.sh`，改动组件后随手跑）：
 - `python ../scripts/check_component_contracts.py` → `CONTRACTS: PASS`。死契约扫描：声明了却从未使用的 `props` / `emits`。计数前会把类型字面量与 `withDefaults` 默认值对象整块遮蔽——否则只在默认值里回过一次名的 prop 会被误判成「已使用」，这是这类扫描最主要的漏报源。`--selftest` 断言「死 prop / 只在默认值出现的 prop / 死 emit」三类必报、正常组件零误报。
 - `python ../scripts/check_a11y_wiring.py` → `A11Y_WIRING: PASS`。接线扫描：未在 `defineEmits` 里声明就派发的事件、绑了 `@click` 却键盘到不了的元素。豁免口径写在同一文件的 `exempt_reason()` 里，与本节逐条对应，改豁免要两边一起改。`--selftest` 断言七类豁免零上抛。
+- `python ../scripts/check_state_wiring.py` → `STATE_WIRING: PASS`。状态可见性扫描（只扫可写层，冻结组件不参与）：声明了 `loading` 却只剩 `:loading="loading"` 透传、模板内联或样式块里 10–15px 的裸字号。这两类缺陷的共同点是「关上示例页也看不出来」——loading 是死参数、字号不随档位变，因此只能靠静态判据守着。`--selftest` 断言三类必报、令牌字号与注释里的旧取值零误报。
 - 新增或改动组件时的逐项清单见 `../references/component-checklist.md`（形态选型、契约、样式、示例、无障碍、收口命令）。

@@ -19,6 +19,8 @@
 - [ ] props 有默认值时用 `withDefaults`，默认值必须是**自包含字面量**。引用同文件里的常量会在编译期报 `defineProps() cannot reference locally declared variables`，**整个画廊 500**，页面一片空白。
 - [ ] 每个声明的 prop 都真的被用到；不用就删。只在 `withDefaults` 默认值里回过一次名，不算「用到」。
 - [ ] 每个派发的事件都在 `defineEmits` 里声明；声明了的事件都要真的派发。
+- [ ] 声明了 `loading` 就必须有**自身**的加载分支：只写 `:loading="loading"` 透传给子组件而自身不渲染任何加载态，等于死参数（`STATE_WIRING` 会判 `LOADING_NO_UI`）。
+- [ ] 状态类 prop 要能被示例验证：`loading` / `disabled` / `emptyText` 各至少有一组能看见差异的示例，别只验证默认态。
 - [ ] 新增 / 删除 prop 后按序重跑三连（顺序不能反，后一个读前一个的产物）：
 
 ```bash
@@ -31,7 +33,7 @@ node scripts/build_demo_events.mjs                # 事件表
 
 - [ ] 样式只写在组件自身 `<style scoped>` 里。`src/styles/*.css` 是上游冻结面，一个字节都不能改。
 - [ ] 颜色只引用 `src/styles/tokens.css` 的变量，**禁止硬编码色值**。两个已知例外：`ColorPicker`（色板本身就是十六进制）与 `AppearanceSettings` 的主题缩略图（必须脱离当前主题取色，否则深色下三张卡糊成黑白两团）。
-- [ ] 字号只用五档令牌 `--fs-caption / --fs-sm / --fs-body / --fs-lg / --fs-title`，不写裸 `font-size: 13px`。裸写会被 `FONT_OVERRIDES` 判失配。
+- [ ] 字号只用五档令牌 `--fs-caption / --fs-sm / --fs-body / --fs-lg / --fs-title`，不写裸 `font-size: 13px`。裸写会被 `FONT_OVERRIDES` 判失配（冻结层）与 `STATE_WIRING` 判 `RAW_FONT_*`（组件内联与样式块）；16px 以上属标题/读数区，不进标度。
 - [ ] 材质复用全局 `.m-*` 类，动效复用 `src/composables/motion.ts` 的 `overlayEnter / overlayLeave / settlePop`。
 - [ ] 浅色与深色各看一遍再收工（`DEMO_HEALTH` 默认只扫浅色，必须显式加 `--theme dark`）。
 
@@ -72,8 +74,12 @@ python scripts/check_component_contracts.py --selftest   # CONTRACTS_SELFTEST: P
 python scripts/check_component_contracts.py              # CONTRACTS: PASS
 python scripts/check_a11y_wiring.py --selftest           # A11Y_WIRING_SELFTEST: PASS
 python scripts/check_a11y_wiring.py                      # A11Y_WIRING: PASS
+python scripts/check_state_wiring.py --selftest          # STATE_WIRING_SELFTEST: PASS
+python scripts/check_state_wiring.py                     # STATE_WIRING: PASS
 python scripts/verify_fidelity.py --offline              # FIDELITY: PASS
 python scripts/test_component_inventory.py               # INVENTORY: PASS
+node   scripts/check_component_categories.mjs            # CATEGORIES: PASS（154 组件恰好归类一次）
+python scripts/check_form_vocabulary.py                  # FORM_VOCABULARY: PASS
 node   scripts/build_component_catalog.mjs --check       # CATALOG: PASS
 node   scripts/check_demo_variants.mjs                   # DEMO_VARIANTS: PASS
 node   scripts/build_demo_events.mjs --check             # DEMO_EVENTS: PASS

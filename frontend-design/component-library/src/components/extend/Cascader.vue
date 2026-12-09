@@ -19,8 +19,14 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   disabled?: boolean
   clearable?: boolean
+  /** 子级仍在远程取数：再次展开的列显示骨架，不误报「暂无数据」 */
+  loading?: boolean
+  /** 无选项时的文案 */
+  emptyText?: string
 }>(), {
   placeholder: '请选择',
+  loading: false,
+  emptyText: '暂无数据',
 })
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: Array<string | number>): void }>()
@@ -267,28 +273,35 @@ onBeforeUnmount(() => hide())
         ref="menu"
         class="x-cas-menu m-float"
         :style="{ top: `${pos.top}px`, left: `${pos.left}px`, zIndex: floatingLayerFor(trigger) }"
+        :aria-busy="loading || undefined"
       >
-        <div v-for="(col, depth) in columns" :key="depth" class="x-cas-col" role="listbox">
-          <div
-            v-for="(o, oi) in col"
-            :id="`x-cas-opt-${depth}-${oi}`"
-            :key="o.value"
-            role="option"
-            :aria-selected="draft[depth] === o.value"
-            :aria-disabled="o.disabled || undefined"
-            :class="[
-              'x-cas-option',
-              draft[depth] === o.value && 'is-active',
-              o.disabled && 'is-disabled',
-              focus.depth === depth && focus.index === oi && 'is-focus',
-            ]"
-            @click="pick(o, depth)"
-          >
-            <span class="x-cas-label">{{ o.label }}</span>
-            <Icon v-if="o.children?.length" name="chevronRight" :size="14" />
-            <Icon v-else-if="draft[depth] === o.value" name="check" :size="14" />
-          </div>
+        <div v-if="loading" class="x-cas-loading">
+          <span v-for="i in 4" :key="i" class="skeleton x-cas-skel" />
         </div>
+        <p v-else-if="!options.length" class="x-cas-empty">{{ emptyText }}</p>
+        <template v-else>
+          <div v-for="(col, depth) in columns" :key="depth" class="x-cas-col" role="listbox">
+            <div
+              v-for="(o, oi) in col"
+              :id="`x-cas-opt-${depth}-${oi}`"
+              :key="o.value"
+              role="option"
+              :aria-selected="draft[depth] === o.value"
+              :aria-disabled="o.disabled || undefined"
+              :class="[
+                'x-cas-option',
+                draft[depth] === o.value && 'is-active',
+                o.disabled && 'is-disabled',
+                focus.depth === depth && focus.index === oi && 'is-focus',
+              ]"
+              @click="pick(o, depth)"
+            >
+              <span class="x-cas-label">{{ o.label }}</span>
+              <Icon v-if="o.children?.length" name="chevronRight" :size="14" />
+              <Icon v-else-if="draft[depth] === o.value" name="check" :size="14" />
+            </div>
+          </div>
+        </template>
       </div>
     </Transition>
   </Teleport>
@@ -328,4 +341,21 @@ onBeforeUnmount(() => hide())
 .x-cas-option.is-disabled { color: var(--ink-faint); cursor: not-allowed; }
 /* 键盘光标与「已选中」是两件事：选中靠底色+主色，光标靠内描边，叠在一起也分得清 */
 .x-cas-option.is-focus { box-shadow: inset 0 0 0 2px var(--blue); }
+/* 首屏加载与空数据：两者都不该长出列宽，统一按单列排布 */
+.x-cas-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 152px;
+  padding: 10px;
+}
+.x-cas-skel { height: 13px; border-radius: var(--r-xs); }
+.x-cas-empty {
+  margin: 0;
+  width: 152px;
+  padding: 20px 10px;
+  text-align: center;
+  font-size: var(--fs-body);
+  color: var(--ink-faint);
+}
 </style>

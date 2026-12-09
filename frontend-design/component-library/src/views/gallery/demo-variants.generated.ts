@@ -413,6 +413,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "clearable": true
       },
       "source": "boolean"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "AvatarGroup": [
@@ -621,6 +628,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "clearable": true
       },
       "source": "boolean"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "CascaderPanel": [
@@ -637,6 +651,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "columnWidth": 180
       },
       "source": "number"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "CheckboxGroup": [
@@ -844,6 +865,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "layout": "vertical"
       },
       "source": "enum"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "Divider": [
@@ -922,6 +950,27 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
       "label": "layout=inline",
       "props": {
         "layout": "inline"
+      },
+      "source": "enum"
+    },
+    {
+      "label": "开启 disabled",
+      "props": {
+        "disabled": true
+      },
+      "source": "boolean"
+    },
+    {
+      "label": "size=sm",
+      "props": {
+        "size": "sm"
+      },
+      "source": "enum"
+    },
+    {
+      "label": "size=lg",
+      "props": {
+        "size": "lg"
       },
       "source": "enum"
     }
@@ -1148,6 +1197,20 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "disabled": true
       },
       "source": "boolean"
+    },
+    {
+      "label": "开启 readonly",
+      "props": {
+        "readonly": true
+      },
+      "source": "boolean"
+    },
+    {
+      "label": "开启 allowClear",
+      "props": {
+        "allowClear": true
+      },
+      "source": "boolean"
     }
   ],
   "LinkText": [
@@ -1199,6 +1262,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "type": "danger"
       },
       "source": "enum"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "Mention": [
@@ -1215,6 +1285,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "rows": 5
       },
       "source": "number"
+    },
+    {
+      "label": "开启 disabled",
+      "props": {
+        "disabled": true
+      },
+      "source": "boolean"
     }
   ],
   "Menu": [
@@ -1317,6 +1394,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "placement": "right"
       },
       "source": "enum"
+    },
+    {
+      "label": "开启 disabled",
+      "props": {
+        "disabled": true
+      },
+      "source": "boolean"
     }
   ],
   "Popover": [
@@ -1758,6 +1842,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "direction": "vertical"
       },
       "source": "enum"
+    },
+    {
+      "label": "开启 disabled",
+      "props": {
+        "disabled": true
+      },
+      "source": "boolean"
     }
   ],
   "Steps": [
@@ -1779,6 +1870,27 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
       "label": "direction=vertical",
       "props": {
         "direction": "vertical"
+      },
+      "source": "enum"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
+    },
+    {
+      "label": "status=error",
+      "props": {
+        "status": "error"
+      },
+      "source": "enum"
+    },
+    {
+      "label": "status=finish",
+      "props": {
+        "status": "finish"
       },
       "source": "enum"
     }
@@ -1807,6 +1919,27 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "closable": true
       },
       "source": "boolean"
+    },
+    {
+      "label": "position=bottom",
+      "props": {
+        "position": "bottom"
+      },
+      "source": "enum"
+    },
+    {
+      "label": "position=left",
+      "props": {
+        "position": "left"
+      },
+      "source": "enum"
+    },
+    {
+      "label": "position=right",
+      "props": {
+        "position": "right"
+      },
+      "source": "enum"
     }
   ],
   "Textarea": [
@@ -1916,6 +2049,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "disabled": true
       },
       "source": "boolean"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "Tree": [
@@ -1946,6 +2086,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "showLine": false
       },
       "source": "boolean"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "TreeNode": [],
@@ -1972,6 +2119,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
           11,
           12
         ]
+      },
+      "source": "boolean"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
       },
       "source": "boolean"
     }
@@ -2468,6 +2622,20 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "invalid": true
       },
       "source": "boolean"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
+    },
+    {
+      "label": "开启 multiple",
+      "props": {
+        "multiple": true
+      },
+      "source": "boolean"
     }
   ],
   "SpecPlate": [],
@@ -2733,7 +2901,9 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
     "offsetTop": 0
   },
   "AutoComplete": {
-    "placeholder": ""
+    "placeholder": "",
+    "loading": false,
+    "emptyText": "无匹配项"
   },
   "AvatarGroup": {
     "diameter": 32
@@ -2747,7 +2917,9 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
     "max": 99,
     "tone": "danger"
   },
-  "Breadcrumb": {},
+  "Breadcrumb": {
+    "separator": ""
+  },
   "ButtonGroup": {
     "size": "md",
     "direction": "horizontal"
@@ -2777,11 +2949,15 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
     "current": 0
   },
   "Cascader": {
-    "placeholder": "请选择"
+    "placeholder": "请选择",
+    "loading": false,
+    "emptyText": "暂无数据"
   },
   "CascaderPanel": {
     "columnWidth": 152,
-    "maxHeight": 300
+    "maxHeight": 300,
+    "loading": false,
+    "emptyText": "暂无数据"
   },
   "CheckboxGroup": {
     "direction": "horizontal"
@@ -2822,7 +2998,9 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
   "Descriptions": {
     "column": 3,
     "bordered": false,
-    "layout": "horizontal"
+    "layout": "horizontal",
+    "loading": false,
+    "emptyText": "暂无数据"
   },
   "Divider": {
     "direction": "horizontal",
@@ -2839,7 +3017,10 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
     "disabled": false
   },
   "Form": {
-    "layout": "vertical"
+    "layout": "vertical",
+    "disabled": false,
+    "size": "md",
+    "scrollToFirstError": false
   },
   "GridCol": {
     "span": 24
@@ -2893,10 +3074,13 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
   },
   "Mention": {
     "trigger": "@",
-    "rows": 3
+    "rows": 3,
+    "disabled": false,
+    "emptyText": "无匹配项"
   },
   "Menu": {
-    "mode": "vertical"
+    "mode": "vertical",
+    "emptyText": "暂无菜单"
   },
   "MenuNode": {},
   "MonthPicker": {
@@ -2907,12 +3091,14 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
     "showIcon": true
   },
   "OverflowList": {
-    "collapseFrom": "end"
+    "collapseFrom": "end",
+    "emptyText": "暂无数据"
   },
   "Popconfirm": {
     "okText": "确定",
     "cancelText": "取消",
-    "placement": "top"
+    "placement": "top",
+    "disabled": false
   },
   "Popover": {
     "trigger": "hover",
@@ -2970,17 +3156,23 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
     "size": "md"
   },
   "SplitPane": {
-    "direction": "horizontal"
+    "direction": "horizontal",
+    "step": 10
   },
   "Steps": {
-    "direction": "horizontal"
+    "direction": "horizontal",
+    "loading": false,
+    "status": "process"
   },
   "StyledScrollbar": {
     "direction": "vertical"
   },
   "TabPane": {},
   "Tabs": {
-    "type": "line"
+    "type": "line",
+    "position": "top",
+    "lazyLoad": false,
+    "destroyOnHide": false
   },
   "Textarea": {
     "modelValue": "",
@@ -2993,7 +3185,9 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
     "format": "HH:mm:ss"
   },
   "Timeline": {
-    "mode": "left"
+    "mode": "left",
+    "emptyText": "暂无记录",
+    "pending": false
   },
   "TimelineItem": {
     "label": "",
@@ -3005,18 +3199,25 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
     "placement": "top",
     "delay": 120
   },
-  "Transfer": {},
+  "Transfer": {
+    "loading": false
+  },
   "Tree": {
     "checkable": false,
     "selectable": true,
     "multiple": false,
+    "checkStrictly": false,
     "defaultExpandAll": false,
     "showLine": false,
-    "filterText": ""
+    "filterText": "",
+    "loading": false,
+    "emptyText": "暂无数据"
   },
   "TreeNode": {},
   "TreeSelect": {
-    "placeholder": "请选择"
+    "placeholder": "请选择",
+    "loading": false,
+    "emptyText": "暂无数据"
   },
   "Trigger": {
     "placement": "bottom",
@@ -3106,8 +3307,12 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
   "SectionLabel": {},
   "Segmented": {},
   "Select": {
+    "modelValue": "",
     "placeholder": "请选择",
-    "emptyText": "无匹配项"
+    "emptyText": "无匹配项",
+    "loading": false,
+    "multiple": false,
+    "maxTagCount": 2
   },
   "SpecPlate": {},
   "StatusTag": {
@@ -3122,7 +3327,8 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
   },
   "ToastHost": {},
   "ActivityList": {
-    "avatarSize": 30
+    "avatarSize": 30,
+    "emptyText": "暂无动态"
   },
   "AppearanceSettings": {},
   "Band": {
@@ -3138,7 +3344,8 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
   },
   "ReadoutStrip": {},
   "ShareList": {
-    "unit": ""
+    "unit": "",
+    "emptyText": "暂无分布数据"
   },
   "ShortcutGrid": {}
 }

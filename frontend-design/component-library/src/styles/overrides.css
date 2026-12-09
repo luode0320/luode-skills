@@ -561,6 +561,104 @@
   margin-inline: auto;
 }
 
+/* ── 下拉取数态：远程选项未到达时的骨架行 ─────────────────────────────
+   冻结层的 .select-empty 只表达「查无此项」，没有表达「还在查」。两者混用会让
+   用户以为筛选条件写错了，于是反复改关键词。这里补一组纯新增的可选类：
+   .select-loading 占据 .select-options 的滚动态，骨架高度与 .select-option 的
+   行高对齐、宽度递减，读起来是候选还没长出来，而不是三条随机灰条。
+   冻结层规则一个字节没动，也没有任何既有组件引用它们，现网渲染零变化。 */
+.select-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 10px;
+}
+
+.select-skel {
+  height: 12px;
+  border-radius: var(--r-xs);
+}
+
+/* ── 下拉选项分组：连续同组选项的组标题 ───────────────────────────────
+   Arco 的 Select.Optgroup 用独立子组件承载分组标题，本库不建子组件，改由
+   options[].group 声明：标题行不参与键盘序号、不可点选，只做视觉分段。
+   冻结层的 .select-option 是等高铁行，标题行必须比它更矮更轻，否则读起来
+   像一条可选中的选项；左右内边距与选项文字对齐，标题才像「管着下面几行」。 */
+.select-group {
+  padding: 6px 10px 4px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--ink-faint);
+  user-select: none;
+}
+
+/* 选项右侧的补充说明：原来写在模板内联样式里，字号落在标度外（11px）。
+   收进覆盖层统一走 caption 档，深浅主题与字号三档一起生效。
+   横向位置交给 .opt-label 的 flex:1，这里不再叠 margin，免得两套定位打架。 */
+.select-hint {
+  font-size: var(--fs-caption);
+  flex: none;
+}
+
+/* ── 多选标签：选中项在触发区平铺，超出 maxTagCount 折叠为「+N」 ─────────
+   冻结层的 .select-trigger 按「单行文本 + 右侧箭头」排布，没有为多值预留横向流；
+   这里用纯新增类补一条可换行的标签行，行高与 .select-value 对齐。
+   触发区高度自适应：标签多到换行时由 min-height 让位，不挤压右侧清空/箭头。
+   冻结层规则零改动，单选路径不引用这些类，现网渲染不变。 */
+.select-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.select-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 1px 5px 1px 7px;
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+  color: var(--ink);
+  font-size: var(--fs-control-sm);
+  line-height: 18px;
+}
+
+.select-tag-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-tag-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  flex: none;
+}
+
+.select-tag-x:hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+}
+
+.select-tag.is-more {
+  padding-inline: 6px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
 /* BEGIN GENERATED: motion language overrides */
 /* 由 scripts/build_motion_overrides.py 从冻结样式机械派生，请勿手改。
    冻结层有 96 段 transition 仍跑在浏览器默认 ease 上；这里按「属性优先、选择器兜底」

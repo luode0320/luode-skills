@@ -19,10 +19,16 @@ const props = withDefaults(defineProps<{
   column?: number
   bordered?: boolean
   layout?: 'horizontal' | 'vertical'
+  /** 字段仍在取数：按当前列数铺骨架格，不留空白区 */
+  loading?: boolean
+  /** data 为空时的文案 */
+  emptyText?: string
 }>(), {
   column: 3,
   bordered: false,
   layout: 'horizontal',
+  loading: false,
+  emptyText: '暂无数据',
 })
 
 /* span 需夹到列数内，否则跨列超出会让整行塌陷；模板沙箱不含 Math，故在此算好 */
@@ -30,6 +36,9 @@ const items = computed(() => props.data.map((item) => ({
   ...item,
   colSpan: Math.min(Math.max(item.span ?? 1, 1), props.column),
 })))
+
+/** [参数] 无 [返回] 骨架占位格数：铺满一整行，避免骨架自身缺角 */
+const skeletonCount = computed(() => Math.max(1, props.column))
 </script>
 
 <template>
@@ -38,7 +47,19 @@ const items = computed(() => props.data.map((item) => ({
       <h3 v-if="title" class="x-desc-title">{{ title }}</h3>
       <div v-if="$slots.extra" class="x-desc-extra"><slot name="extra" /></div>
     </header>
-    <dl class="x-desc-body" :style="{ gridTemplateColumns: `repeat(${column}, minmax(0, 1fr))` }">
+    <dl
+      v-if="loading"
+      class="x-desc-body"
+      :style="{ gridTemplateColumns: `repeat(${column}, minmax(0, 1fr))` }"
+      aria-busy="true"
+    >
+      <div v-for="i in skeletonCount" :key="i" class="x-desc-item">
+        <span class="skeleton x-desc-skel-label" />
+        <span class="skeleton x-desc-skel-value" />
+      </div>
+    </dl>
+    <p v-else-if="!items.length" class="x-desc-empty">{{ emptyText }}</p>
+    <dl v-else class="x-desc-body" :style="{ gridTemplateColumns: `repeat(${column}, minmax(0, 1fr))` }">
       <div
         v-for="(item, i) in items"
         :key="`${item.label}-${i}`"
@@ -84,4 +105,17 @@ const items = computed(() => props.data.map((item) => ({
 /* 横排带边框时把标签列刷成浅槽底，与值列拉开层次 */
 .x-desc.is-bordered.is-horizontal .x-desc-item { grid-template-columns: minmax(72px, auto) 1fr; gap: 14px; align-items: stretch; }
 .x-desc.is-bordered.is-horizontal .x-desc-label { align-self: stretch; display: flex; align-items: center; }
+
+/* 骨架与空态：骨架沿用全局 .skeleton 微光底，只按标签/值的宽度差调粗细 */
+.x-desc-skel-label { width: 46px; height: 13px; }
+.x-desc-skel-value { width: 72%; height: 13px; }
+.x-desc-empty {
+  margin: 0;
+  padding: 22px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  text-align: center;
+  font-size: var(--fs-body);
+  color: var(--ink-faint);
+}
 </style>

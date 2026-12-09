@@ -1,6 +1,8 @@
 <script setup lang="ts">
 /* 标签输入：回车把当前文本收成标签，退格在空输入时删末尾，标签上的叉逐个移除。
-   max 限制标签总数，allowDuplicate 控制是否允许重复值。 */
+   max 限制标签总数，allowDuplicate 控制是否允许重复值。
+   readonly 与 disabled 的区别：只读保留正常外观、文本仍可选中复制，只是不能增删；
+   禁用会整体灰化并退出交互。 */
 import { computed, nextTick, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 import { collapseOut } from '@/composables/morph'
@@ -11,6 +13,10 @@ const props = withDefaults(defineProps<{
   max?: number
   disabled?: boolean
   allowDuplicate?: boolean
+  /** 只读：保留外观与可选文本，但不能新增或移除标签 */
+  readonly?: boolean
+  /** 有标签时在尾部显示一键清空 */
+  allowClear?: boolean
 }>(), {
   placeholder: '',
 })
@@ -27,8 +33,12 @@ const tags = computed(() => props.modelValue ?? [])
 /** [返回] 是否已达标签数量上限 */
 const full = computed(() => props.max !== undefined && tags.value.length >= props.max)
 
+/** [返回] 是否禁止改动标签集合 */
+const locked = computed(() => Boolean(props.disabled || props.readonly))
+
 /** [返回] 无 */
 function commit() {
+  if (locked.value) { draft.value = ''; return }
   const value = draft.value.trim()
   if (!value || full.value) { draft.value = ''; return }
   if (!props.allowDuplicate && tags.value.includes(value)) { draft.value = ''; return }
@@ -38,12 +48,20 @@ function commit() {
 
 /** [参数] event 键盘事件 [返回] 无 */
 function onKey(event: KeyboardEvent) {
+  if (locked.value) return
   if (event.key === 'Enter') {
     event.preventDefault()
     commit()
   } else if (event.key === 'Backspace' && !draft.value && tags.value.length) {
     remove(tags.value.length - 1)
   }
+}
+
+/** [返回] 无；一键清空全部标签，走与单个移除相同的收拢动效口径 */
+async function clearAll() {
+  if (locked.value || !tags.value.length) return
+  await collapseOut(root.value?.querySelector('.x-tag') ?? null)
+  emit('update:modelValue', [])
 }
 
 /** [参数] index 被移除标签的下标 [返回] 无 */
@@ -67,11 +85,16 @@ function focusInput() {
 </script>
 
 <template>
-  <span ref="root" :class="['input-shell', 'x-tags', disabled && 'is-disabled']" @click="focusInput">
+  <span
+    ref="root"
+    :class="['input-shell', 'x-tags', disabled && 'is-disabled', readonly && 'is-readonly']"
+    :aria-readonly="readonly || undefined"
+    @click="focusInput"
+  >
     <span v-for="(tag, i) in tags" :key="`${tag}-${i}`" class="tag x-tag">
       {{ tag }}
       <span
-        v-if="!disabled"
+        v-if="!disabled && !readonly"
         class="x-tag-x"
         role="button"
         :aria-label="`移除 ${tag}`"
@@ -81,11 +104,19 @@ function focusInput() {
     <input
       ref="input"
       v-model="draft"
-      :placeholder="tags.length ? '' : placeholder"
+      :placeholder="tags.length || readonly ? '' : placeholder"
       :disabled="disabled || full"
+      :readonly="readonly"
       @keydown="onKey"
       @blur="commit"
     />
+    <span
+      v-if="allowClear && tags.length && !disabled && !readonly"
+      class="input-clear"
+      role="button"
+      aria-label="清空全部标签"
+      @click.stop="clearAll"
+    ><Icon name="x" :size="13" /></span>
   </span>
 </template>
 
@@ -99,6 +130,9 @@ function focusInput() {
   cursor: text;
 }
 .x-tags input { flex: 1; min-width: 60px; height: 26px; }
+/* 只读不灰化：它表达「值不能改」而不是「控件不可用」，语义靠无叉号与不可输入传达 */
+.x-tags.is-readonly { cursor: default; }
+.x-tags.is-readonly input { cursor: default; }
 .x-tag { height: 24px; }
 .x-tag-x {
   display: inline-flex;

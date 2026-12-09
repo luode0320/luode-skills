@@ -29,7 +29,7 @@
 | Ruler | 数据展示 | 基础控件 | `@/components/ui/Ruler.vue` | — | 刻度尺：细刻度 + 主刻度标签，marker 为 0–1 的当前位置（一根亮刻度） |
 | SectionLabel | 数据展示 | 基础控件 | `@/components/ui/SectionLabel.vue` | — | 区块标题：横带分层与仪器化面板的中文小标题（不再使用英文眉标与编号） |
 | Segmented | 导航 | 基础控件 | `@/components/ui/Segmented.vue` | modelValue, options | 容器或任一选项尺寸变化都重新对位：拉伸布局里网页字体加载完成只改选项宽度，不改容器宽度 |
-| Select | 数据输入 | 基础控件 | `@/components/ui/Select.vue` | modelValue, options | 树形选项的缩进层级 |
+| Select | 数据输入 | 基础控件 | `@/components/ui/Select.vue` | options | 树形选项的缩进层级 |
 | SpecPlate | 数据展示 | 基础控件 | `@/components/ui/SpecPlate.vue` | rows | 规格铭牌：深色玻璃小板，等宽键值行。只读读数，不带可点的样子 |
 | StatusTag | 通用 | 基础控件 | `@/components/ui/StatusTag.vue` | status | — |
 | Switch | 数据输入 | 基础控件 | `@/components/ui/Switch.vue` | modelValue | — |
@@ -131,7 +131,7 @@
 | SplitPane | 布局 | Arco 品类对齐（本地扩展） | `@/components/extend/SplitPane.vue` | — | 分栏：一块区域按可拖动的分隔条切成两半，横向出左右、纵向出上下。 |
 | Steps | 导航 | Arco 品类对齐（本地扩展） | `@/components/extend/Steps.vue` | current, items | 步骤条：横向或纵向的工序进度，已完成打勾、当前高亮、未开始置灰。 |
 | StyledScrollbar | 布局 | Arco 品类对齐（本地扩展） | `@/components/extend/StyledScrollbar.vue` | — | 自定义滚动条：滚动容器保持原生 overflow / 键盘 / 触控板行为，只额外画一条浮动滑块压在上面。 |
-| TabPane | 导航 | Arco 品类对齐（本地扩展） | `@/components/extend/TabPane.vue` | — | 标签面板：Tabs 内容区的单页容器，active 为真才显示，切换只切可见性不销毁内容。 |
+| TabPane | 导航 | Arco 品类对齐（本地扩展） | `@/components/extend/TabPane.vue` | — | 标签面板：Tabs 内容区的单页容器。默认只切可见性不销毁内容， |
 | Tabs | 导航 | Arco 品类对齐（本地扩展） | `@/components/extend/Tabs.vue` | modelValue, items | 标签页：横向切换一组视图，line 型用滑动下划线、card 型用底色切换。 |
 | Textarea | 数据输入 | Arco 品类对齐（本地扩展） | `@/components/extend/Textarea.vue` | — | 多行文本域：在 TextInput 的 multiline 之外补两项真实能力——自动高度与字数统计。 |
 | TimePicker | 数据输入 | Arco 品类对齐（本地扩展） | `@/components/extend/TimePicker.vue` | — | 时间选择：触发区 + 下拉面板，面板里时 / 分两列滚动选择，底部提供「此刻」快捷。 |
@@ -144,7 +144,7 @@
 | TreeSelect | 数据输入 | Arco 品类对齐（本地扩展） | `@/components/extend/TreeSelect.vue` | data | 树选择：触发区点开一个下拉树面板，支持层级缩进、展开折叠、单选与多选。 |
 | Trigger | 反馈 | Arco 品类对齐（本地扩展） | `@/components/extend/Trigger.vue` | — | 触发器：通用「定位 + 显隐」底层原语，Dropdown / Popover 这类浮层都由它派生。 |
 | Typography | 通用 | Arco 品类对齐（本地扩展） | `@/components/extend/Typography.vue` | — | 排版：按 type / heading 决定语义标签，叠加加粗、高亮、下划线、删除线、行内代码、省略、复制等修饰。 |
-| Upload | 数据输入 | Arco 品类对齐（本地扩展） | `@/components/extend/Upload.vue` | — | 上传：只做前端文件选择与列表管理，不做真实网络上传。 |
+| Upload | 数据输入 | Arco 品类对齐（本地扩展） | `@/components/extend/Upload.vue` | — | 上传：前端文件选择、列表管理与进度推进，不发起真实网络上传。 |
 | VerificationCode | 数据输入 | Arco 品类对齐（本地扩展） | `@/components/extend/VerificationCode.vue` | — | 验证码输入：定长数字格，逐格输入自动跳格，退格回跳，支持整串粘贴。 |
 | Watermark | 数据展示 | Arco 品类对齐（本地扩展） | `@/components/extend/Watermark.vue` | — | 水印：用 canvas 把文字 / 图片绘成 dataURL，作为背景图平铺在内容之上。 |
 | WeekPicker | 数据输入 | Arco 品类对齐（本地扩展） | `@/components/extend/WeekPicker.vue` | — | 周选择：列出 ISO 周（周一开头，第 1 周含当年首个周四），每行显示周序号与起止日期。 |
@@ -315,7 +315,7 @@
 
 **插槽**：`default`
 
-**参考实现**：`src/components/business/PostLadder.vue`、`src/components/extend/DataList.vue`、`src/components/extend/Transfer.vue`、`src/components/ui/DataTable.vue`、`src/views/Dashboard.vue`、`src/views/gallery/Gallery.vue`、`src/views/NoAccess.vue`、`src/views/NotFound.vue`
+**参考实现**：`src/components/business/PostLadder.vue`、`src/components/extend/DataList.vue`、`src/components/extend/Transfer.vue`、`src/components/ui/DataTable.vue`、`src/components/workspace/ActivityList.vue`、`src/components/workspace/ShareList.vue`、`src/views/Dashboard.vue`、`src/views/gallery/Gallery.vue`
 
 
 #### Field
@@ -548,12 +548,13 @@
 树形选项的缩进层级
 
 ```vue
-<Select modelValue="文本" :options="[]" />
+<Select :options="[]" />
 ```
 
 | prop | 类型 | 必填 | 默认 |
 | --- | --- | --- | --- |
-| modelValue | `string \| number \| null \| undefined` | 是 | — |
+| modelValue | `string \| number \| null \| undefined` | 否 | '' |
+| modelValues | `SelectValue[]` | 否 | () => [] |
 | options | `Array<SelectOption \| string \| number>` | 是 | — |
 | placeholder | `string` | 否 | '请选择' |
 | filterable | `boolean` | 否 | — |
@@ -561,8 +562,11 @@
 | disabled | `boolean` | 否 | — |
 | invalid | `boolean` | 否 | — |
 | emptyText | `string` | 否 | '无匹配项' |
+| loading | `boolean` | 否 | false |
+| multiple | `boolean` | 否 | false |
+| maxTagCount | `number` | 否 | 2 |
 
-**事件**：`update:modelValue`(Value)
+**事件**：`update:modelValue`(Value)、`update:modelValues`(SelectValue[])
 
 **导出类型**：`SelectOption`
 
@@ -1086,6 +1090,7 @@
 | --- | --- | --- | --- |
 | items | `ActivityItem[]` | 是 | — |
 | avatarSize | `number` | 否 | 30 |
+| emptyText | `string` | 否 | '暂无动态' |
 
 **导出类型**：`ActivityItem`
 
@@ -1197,6 +1202,7 @@
 | --- | --- | --- | --- |
 | items | `ShareItem[]` | 是 | — |
 | unit | `string` | 否 | '' |
+| emptyText | `string` | 否 | '暂无分布数据' |
 
 **导出类型**：`ShareItem`
 
@@ -1290,6 +1296,8 @@
 | disabled | `boolean` | 否 | — |
 | clearable | `boolean` | 否 | — |
 | filter | `(input: string, option: AutoCompleteOption) => boolean` | 否 | — |
+| loading | `boolean` | 否 | false |
+| emptyText | `string` | 否 | '无匹配项' |
 
 **事件**：`update:modelValue`(string)、`select`(string)
 
@@ -1359,6 +1367,7 @@
 | prop | 类型 | 必填 | 默认 |
 | --- | --- | --- | --- |
 | items | `CrumbItem[]` | 是 | — |
+| separator | `string` | 否 | '' |
 
 **导出类型**：`CrumbItem`
 
@@ -1490,6 +1499,8 @@
 | placeholder | `string` | 否 | '请选择' |
 | disabled | `boolean` | 否 | — |
 | clearable | `boolean` | 否 | — |
+| loading | `boolean` | 否 | false |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **事件**：`update:modelValue`(Array<string \| number>)
 
@@ -1510,6 +1521,8 @@
 | modelValue | `Array<string \| number>` | 否 | () => [] |
 | columnWidth | `number` | 否 | 152 |
 | maxHeight | `number` | 否 | 300 |
+| loading | `boolean` | 否 | false |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **事件**：`update:modelValue`(Array<string \| number>)、`change`(Array<string \| number>)
 
@@ -1709,6 +1722,8 @@
 | column | `number` | 否 | 3 |
 | bordered | `boolean` | 否 | false |
 | layout | `'horizontal' \| 'vertical'` | 否 | 'horizontal' |
+| loading | `boolean` | 否 | false |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **插槽**：`extra`、`(动态透传)`
 
@@ -1798,7 +1813,7 @@
 表单容器：把「数据模型 + 校验规则 + 错误态 + 提交」这一套编排收到一处。
 
 ```vue
-<Form model="文本" layout="vertical">内容</Form>
+<Form model="文本" layout="vertical" size="sm">内容</Form>
 ```
 
 | prop | 类型 | 必填 | 默认 |
@@ -1806,6 +1821,9 @@
 | model | `Record<string, unknown>` | 是 | — |
 | rules | `Rules<Record<string, unknown>>` | 否 | — |
 | layout | `'vertical' \| 'inline'` | 否 | 'vertical' |
+| disabled | `boolean` | 否 | false |
+| size | `'sm' \| 'md' \| 'lg'` | 否 | 'md' |
+| scrollToFirstError | `boolean` | 否 | false |
 
 **事件**：`submit`(—)、`invalid`(FormErrors)
 
@@ -2027,6 +2045,8 @@
 | max | `number` | 否 | — |
 | disabled | `boolean` | 否 | — |
 | allowDuplicate | `boolean` | 否 | — |
+| readonly | `boolean` | 否 | — |
+| allowClear | `boolean` | 否 | — |
 
 **事件**：`update:modelValue`(string[])
 
@@ -2046,6 +2066,7 @@
 | disabled | `boolean` | 否 | — |
 | underline | `boolean` | 否 | — |
 | type | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | 否 | 'primary' |
+| loading | `boolean` | 否 | — |
 
 **插槽**：`default`
 
@@ -2065,6 +2086,8 @@
 | trigger | `string` | 否 | '@' |
 | placeholder | `string` | 否 | — |
 | rows | `number` | 否 | 3 |
+| disabled | `boolean` | 否 | false |
+| emptyText | `string` | 否 | '无匹配项' |
 
 **事件**：`update:modelValue`(string)
 
@@ -2085,6 +2108,7 @@
 | modelValue | `string` | 否 | — |
 | collapsed | `boolean` | 否 | — |
 | mode | `'vertical' \| 'horizontal'` | 否 | 'vertical' |
+| emptyText | `string` | 否 | '暂无菜单' |
 
 **事件**：`update:modelValue`(string)
 
@@ -2164,6 +2188,7 @@
 | items | `Array<{ key: string \| number; label: string }>` | 是 | — |
 | maxCount | `number` | 否 | — |
 | collapseFrom | `'start' \| 'end'` | 否 | 'end' |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **插槽**：`default`
 
@@ -2184,6 +2209,7 @@
 | cancelText | `string` | 否 | '取消' |
 | danger | `boolean` | 否 | — |
 | placement | `'top' \| 'bottom' \| 'left' \| 'right'` | 否 | 'top' |
+| disabled | `boolean` | 否 | false |
 
 **事件**：`ok`(—)、`confirm`(—)、`cancel`(—)
 
@@ -2462,6 +2488,8 @@
 | modelValue | `number` | 否 | — |
 | min | `number` | 否 | — |
 | max | `number` | 否 | — |
+| disabled | `boolean` | 否 | — |
+| step | `number` | 否 | 10 |
 
 **事件**：`update:modelValue`(number)、`resize`(number)
 
@@ -2473,7 +2501,7 @@
 步骤条：横向或纵向的工序进度，已完成打勾、当前高亮、未开始置灰。
 
 ```vue
-<Steps :current="0" :items="[]" direction="horizontal" />
+<Steps :current="0" :items="[]" direction="horizontal" status="process" />
 ```
 
 | prop | 类型 | 必填 | 默认 |
@@ -2482,6 +2510,8 @@
 | items | `StepItem[]` | 是 | — |
 | direction | `'horizontal' \| 'vertical'` | 否 | 'horizontal' |
 | clickable | `boolean` | 否 | — |
+| loading | `boolean` | 否 | false |
+| status | `'process' \| 'error' \| 'finish'` | 否 | 'process' |
 
 **事件**：`change`(number)
 
@@ -2508,7 +2538,7 @@
 
 #### TabPane
 
-标签面板：Tabs 内容区的单页容器，active 为真才显示，切换只切可见性不销毁内容。
+标签面板：Tabs 内容区的单页容器。默认只切可见性不销毁内容，
 
 ```vue
 <TabPane>内容</TabPane>
@@ -2530,7 +2560,7 @@
 标签页：横向切换一组视图，line 型用滑动下划线、card 型用底色切换。
 
 ```vue
-<Tabs modelValue="文本" :items="[]" type="line">内容</Tabs>
+<Tabs modelValue="文本" :items="[]" type="line" position="top">内容</Tabs>
 ```
 
 | prop | 类型 | 必填 | 默认 |
@@ -2539,12 +2569,15 @@
 | items | `TabItem[]` | 是 | — |
 | type | `'line' \| 'card'` | 否 | 'line' |
 | closable | `boolean` | 否 | — |
+| position | `'top' \| 'bottom' \| 'left' \| 'right'` | 否 | 'top' |
+| lazyLoad | `boolean` | 否 | false |
+| destroyOnHide | `boolean` | 否 | false |
 
 **事件**：`update:modelValue`(string)、`close`(string)
 
 **插槽**：`default`
 
-**导出类型**：`TabItem`
+**导出类型**：`TabItem`、`TabsPosition`、`TabsContext`
 
 
 #### Textarea
@@ -2603,6 +2636,8 @@
 | items | `TimelineEntry[]` | 是 | — |
 | mode | `'left' \| 'right' \| 'alternate'` | 否 | 'left' |
 | reverse | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无记录' |
+| pending | `boolean \| string` | 否 | false |
 
 **导出类型**：`TimelineEntry`
 
@@ -2661,6 +2696,8 @@
 | titles | `[string, string]` | 否 | () => ['待选', '已选'] |
 | searchable | `boolean` | 否 | — |
 | disabled | `boolean` | 否 | — |
+| loading | `boolean` | 否 | false |
+| emptyText | `[string, string]` | 否 | () => ['无匹配项', '暂无已选项'] |
 
 **事件**：`update:modelValue`(Array<string \| number>)、`change`(any[])
 
@@ -2677,18 +2714,24 @@
 
 | prop | 类型 | 必填 | 默认 |
 | --- | --- | --- | --- |
-| data | `TreeNode[]` | 是 | — |
+| data | `TreeRawNode[]` | 是 | — |
+| fieldNames | `TreeFieldNames` | 否 | undefined |
 | modelValue | `TreeKey[]` | 否 | () => [] |
 | checkable | `boolean` | 否 | false |
 | selectable | `boolean` | 否 | true |
 | multiple | `boolean` | 否 | false |
+| checkStrictly | `boolean` | 否 | false |
 | defaultExpandAll | `boolean` | 否 | false |
+| defaultExpandedKeys | `TreeKey[]` | 否 | () => [] |
+| expandedKeys | `TreeKey[]` | 否 | undefined |
 | showLine | `boolean` | 否 | false |
 | filterText | `string` | 否 | '' |
+| loading | `boolean` | 否 | false |
+| emptyText | `string` | 否 | '暂无数据' |
 
-**事件**：`update:modelValue`(TreeKey[])、`select`(TreeKey)、`check`(TreeKey[])、`expand`(TreeKey[])
+**事件**：`update:modelValue`(TreeKey[])、`update:expandedKeys`(TreeKey[])、`select`(TreeKey)、`check`(TreeKey[])、`expand`(TreeKey[])
 
-**导出类型**：`TreeNode`、`TreeKey`、`TreeCheckState`、`TreeContext`
+**导出类型**：`TreeNode`、`TreeRawNode`、`TreeFieldNames`、`TreeKey`、`TreeCheckState`、`TreeContext`
 
 
 #### TreeNode
@@ -2724,6 +2767,8 @@
 | disabled | `boolean` | 否 | — |
 | clearable | `boolean` | 否 | — |
 | multiple | `boolean` | 否 | — |
+| loading | `boolean` | 否 | false |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **事件**：`update:modelValue`(TreeSelectValue)
 
@@ -2780,7 +2825,7 @@
 
 #### Upload
 
-上传：只做前端文件选择与列表管理，不做真实网络上传。
+上传：前端文件选择、列表管理与进度推进，不发起真实网络上传。
 
 ```vue
 <Upload />
@@ -2788,7 +2833,7 @@
 
 | prop | 类型 | 必填 | 默认 |
 | --- | --- | --- | --- |
-| fileList | `UploadFile[]` | 否 | () => [] |
+| fileList | `UploadFile[]` | 否 | — |
 | accept | `string` | 否 | — |
 | multiple | `boolean` | 否 | — |
 | disabled | `boolean` | 否 | — |
@@ -2796,7 +2841,7 @@
 | drag | `boolean` | 否 | false |
 | autoUpload | `boolean` | 否 | false |
 
-**事件**：`change`(UploadFile[])、`remove`(UploadFile)、`progress`(UploadFile)、`success`(UploadFile)
+**事件**：`update:fileList`(UploadFile[])、`change`(UploadFile[])、`remove`(UploadFile)、`progress`(UploadFile)、`success`(UploadFile)
 
 **导出类型**：`UploadFile`
 

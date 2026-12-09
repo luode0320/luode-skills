@@ -18,9 +18,15 @@ const props = withDefaults(defineProps<{
   titles?: [string, string]
   searchable?: boolean
   disabled?: boolean
+  /** 数据仍在取：两侧列表铺骨架，不先报「无匹配项」 */
+  loading?: boolean
+  /** 两侧空态文案：左「待选」，右「已选」 */
+  emptyText?: [string, string]
 }>(), {
   modelValue: () => [],
   titles: () => ['待选', '已选'],
+  loading: false,
+  emptyText: () => ['无匹配项', '暂无已选项'],
 })
 
 const emit = defineEmits<{
@@ -148,18 +154,25 @@ function move(direction: 'left' | 'right') {
         <Icon name="search" :size="14" />
         <input v-model="leftKeyword" placeholder="搜索" aria-label="搜索待选" />
       </div>
-      <ul class="x-transfer-list">
-        <li v-for="item in leftVisible" :key="item.key" class="x-transfer-item">
-          <Checkbox
-            :model-value="leftChecked.includes(item.key)"
-            :disabled="disabled || item.disabled"
-            :label="item.label"
-            @update:model-value="onCheck($event, item, 'left')"
-          />
-        </li>
-        <li v-if="!leftVisible.length" class="x-transfer-blank">
-          <EmptyState title="无匹配项" icon="search" />
-        </li>
+      <ul class="x-transfer-list" :aria-busy="loading || undefined">
+        <template v-if="loading">
+          <li v-for="i in 3" :key="`l${i}`" class="x-transfer-item">
+            <span class="skeleton x-transfer-skel" :style="{ width: `${76 - i * 12}%` }" />
+          </li>
+        </template>
+        <template v-else>
+          <li v-for="item in leftVisible" :key="item.key" class="x-transfer-item">
+            <Checkbox
+              :model-value="leftChecked.includes(item.key)"
+              :disabled="disabled || item.disabled"
+              :label="item.label"
+              @update:model-value="onCheck($event, item, 'left')"
+            />
+          </li>
+          <li v-if="!leftVisible.length" class="x-transfer-blank">
+            <EmptyState :title="emptyText[0]" icon="search" />
+          </li>
+        </template>
       </ul>
       <footer class="x-transfer-foot">
         <button type="button" class="x-transfer-link" :disabled="disabled" @click="toggleAll('left', 'all')">全选</button>
@@ -199,18 +212,25 @@ function move(direction: 'left' | 'right') {
         <Icon name="search" :size="14" />
         <input v-model="rightKeyword" placeholder="搜索" aria-label="搜索已选" />
       </div>
-      <ul class="x-transfer-list">
-        <li v-for="item in rightVisible" :key="item.key" class="x-transfer-item">
-          <Checkbox
-            :model-value="rightChecked.includes(item.key)"
-            :disabled="disabled || item.disabled"
-            :label="item.label"
-            @update:model-value="onCheck($event, item, 'right')"
-          />
-        </li>
-        <li v-if="!rightVisible.length" class="x-transfer-blank">
-          <EmptyState title="暂无已选项" icon="file" />
-        </li>
+      <ul class="x-transfer-list" :aria-busy="loading || undefined">
+        <template v-if="loading">
+          <li v-for="i in 3" :key="`r${i}`" class="x-transfer-item">
+            <span class="skeleton x-transfer-skel" :style="{ width: `${76 - i * 12}%` }" />
+          </li>
+        </template>
+        <template v-else>
+          <li v-for="item in rightVisible" :key="item.key" class="x-transfer-item">
+            <Checkbox
+              :model-value="rightChecked.includes(item.key)"
+              :disabled="disabled || item.disabled"
+              :label="item.label"
+              @update:model-value="onCheck($event, item, 'right')"
+            />
+          </li>
+          <li v-if="!rightVisible.length" class="x-transfer-blank">
+            <EmptyState :title="emptyText[1]" icon="file" />
+          </li>
+        </template>
       </ul>
       <footer class="x-transfer-foot">
         <button type="button" class="x-transfer-link" :disabled="disabled" @click="toggleAll('right', 'all')">全选</button>
@@ -260,6 +280,8 @@ function move(direction: 'left' | 'right') {
 }
 .x-transfer-item:hover { background: var(--hover-bg); }
 .x-transfer-blank { list-style: none; }
+/* 骨架条与真实条目同高，两侧不会因为加载而塌高一截 */
+.x-transfer-skel { height: 12px; border-radius: var(--r-xs); }
 .x-transfer-foot {
   display: flex;
   gap: 12px;

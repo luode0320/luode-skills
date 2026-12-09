@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: 创建具有鲜明风格、达到生产级质量的前端界面。当用户要求构建 Web 组件、页面或前端应用，或进行前端 UI、组件、样式调整、界面 Bug 修复时优先使用。中后台 / 管理端默认使用内置珍珠玻璃组件库（152 个 Vue 组件 + 七层令牌样式，字节级还原基线守卫，组件目录索引可一键查用；全部用法示例内置后台路由 /gallery，按「父分类 + 子组件分类」两级菜单导航），选组件前先查 `references/component-catalog.md`。生成有创意、打磨精细的代码，避免千篇一律的 AI 模板化审美。触发词：前端设计、页面设计、UI 设计、组件设计、界面样式、前端审美、网页设计、设计风格、组件库、珍珠玻璃、后台管理界面、组件目录、找组件、字体加载失败、字体乱码。
+description: 创建具有鲜明风格、达到生产级质量的前端界面。当用户要求构建 Web 组件、页面或前端应用，或进行前端 UI、组件、样式调整、界面 Bug 修复时优先使用。中后台 / 管理端默认使用内置珍珠玻璃组件库（154 个 Vue 组件 + 七层令牌样式，字节级还原基线守卫，组件目录索引可一键查用；全部用法示例内置后台路由 /gallery，按「父分类 + 子组件分类」两级菜单导航），选组件前先查 `references/component-catalog.md`。生成有创意、打磨精细的代码，避免千篇一律的 AI 模板化审美。触发词：前端设计、页面设计、UI 设计、组件设计、界面样式、前端审美、网页设计、设计风格、组件库、珍珠玻璃、后台管理界面、组件目录、找组件、字体加载失败、字体乱码。
 license: Complete terms in LICENSE.txt
 metadata:
   version: "2.2.0"
@@ -45,8 +45,8 @@ metadata:
 | --- | --- | --- |
 | 基础控件 | `component-library/src/components/ui/` | 27 个：Button/IconButton/TextInput/Select/Checkbox/Switch/Segmented/Tag/StatusTag/Avatar/Panel/DataTable/Pagination/Modal/Drawer/Field/EmptyState/Metric/Odometer/SectionLabel/SpecPlate/DeltaPill/Ruler/HoverCard/PageHeader/ToastHost/ConfirmHost |
 | 业务组件 | `component-library/src/components/business/` | 20 个：ListPage/FormDialog/SearchForm/BoardView/PermissionMatrix/PermissionTree/PermissionTrace/MenuStarMap/OrgCanvas/PostLadder/DictSwatchbook/DictTag/DictSelect/DeptTree/DeptSelect/UserSelect/GeneratorPipeline/InsightPanel/AskDock/PermissionButton |
-| 工作台版式 | `component-library/src/components/workspace/` | 8 个（本地扩展）：BentoGrid/BentoCard/Band/ReadoutStrip/KeyValueReadout/ShareList/ActivityList/ShortcutGrid |
-| Arco 品类对齐 | `component-library/src/components/extend/` | 本地扩展 82 个：把品类广度补齐到 Arco Design Vue 同等水平（Tabs/Steps/Upload/Tooltip/Dropdown/TreeSelect/Transfer/DatePicker/Calendar/Timeline/Watermark/InputPassword/Descriptions/Form/Textarea…），**品类**覆盖状态见 `references/arco-parity.json`（74 品类）+ `references/arco-categories.json`，**组件粒度**覆盖状态见 `references/arco-component-parity.json`（131 导出名）+ `references/arco-components.json` |
+| 工作台版式 | `component-library/src/components/workspace/` | 9 个（本地扩展）：BentoGrid/BentoCard/Band/ReadoutStrip/KeyValueReadout/ShareList/ActivityList/ShortcutGrid/AppearanceSettings（AppearanceSettings 语义上归「外壳与系统 → 系统对话框」，物理文件在工作台层） |
+| Arco 品类对齐 | `component-library/src/components/extend/` | 本地扩展 84 个：把品类广度补齐到 Arco Design Vue 同等水平（Tabs/Steps/Upload/Tooltip/Dropdown/TreeSelect/Transfer/DatePicker/Calendar/Timeline/Watermark/InputPassword/Descriptions/Form/Textarea…），**品类**覆盖状态见 `references/arco-parity.json`（74 品类）+ `references/arco-categories.json`，**组件粒度**覆盖状态见 `references/arco-component-parity.json`（131 导出名）+ `references/arco-components.json` |
 | 自研图表 | `component-library/src/components/charts/` | 6 个：TrendChart/BarChart/TickRing/HeatGrid/Swimlane/RelationGraph（零图表库） |
 | 外壳 | `component-library/src/components/layout/` | 6 个：AppShell/Sidebar/Topbar/CommandPalette/AppearanceDialog/PasswordDialog |
 | 根级 | `component-library/src/components/` | 2 个：Icon/NeuralNet |
@@ -85,8 +85,9 @@ metadata:
   - 两份 Arco 真相源均从 npm 包 `@arco-design/web-vue@2.58.0` 的 `es/index.js` 派生、文件内 `extract_command` 可复现重建：`references/arco-categories.json`（74 个品类目录）与 `references/arco-components.json`（131 个导出组件名）；不手抄清单
   - `node frontend-design/scripts/check_component_categories.mjs` → 必须 `CATEGORIES: PASS`（分类真相源 `component-categories.ts` 与磁盘 `.vue` 双向对账：覆盖、唯一、无幽灵、分类数≥8；直接 import 生产模块，不重解析源文件，源文件结构漂移即判失败）
   - `node frontend-design/scripts/build_component_catalog.mjs --check` → 必须 `CATALOG: PASS`（组件契约与目录索引同步，签名含分类，分类漂移即 STALE）
-  - `node frontend-design/scripts/check_admin_component_coverage.mjs` → 必须 `ADMIN_COVERAGE: PASS`（后台组件覆盖率：以 `src/views/**` + `src/App.vue` + `src/router/**` 为入口做真实 import/模板引用闭包，152 个组件必须全部可达；只 import 不渲染不计入，防止一行批量导入刷满覆盖率；`import.meta.glob` 按实际匹配集计入，变异自测已验证收窄 glob 会真实掉覆盖率）
+  - `node frontend-design/scripts/check_admin_component_coverage.mjs` → 必须 `ADMIN_COVERAGE: PASS`（后台组件覆盖率：以 `src/views/**` + `src/App.vue` + `src/router/**` 为入口做真实 import/模板引用闭包，154 个组件必须全部可达；只 import 不渲染不计入，防止一行批量导入刷满覆盖率；`import.meta.glob` 按实际匹配集计入，变异自测已验证收窄 glob 会真实掉覆盖率）
   - `python frontend-design/scripts/check_form_vocabulary.py` → 必须 `FORM_VOCABULARY: PASS`（覆盖层里那三块本地补齐的表单词汇——成组数字带单位、文件选择、危险区域——必须齐备；词汇不许外溢到七个冻结层；外壳变体的内层 input 不许补 border/背景，否则就是「药丸套药丸」；`.empty` 不许退回虚线灰盒、`.page.is-contained` 不许缺 `margin-inline:auto`。词汇无组件引用，删掉不会有别的测试红，只能靠这道守着；`--selftest` 反向变异四条已验证）
+  - `python frontend-design/scripts/check_state_wiring.py` → 必须 `STATE_WIRING: PASS`（状态可见性：可写层组件声明了 `loading` 就必须有自身加载分支，不能只剩 `:loading="loading"` 透传；模板内联与样式块里不许出现 10–15px 裸字号。这两类缺陷在页面上看不出来——loading 是死参数、字号不随档位变，只能静态守；上游冻结组件不参与，`--selftest` 三正一负已验证）
   - `cd component-library && npm run build` → 必须 vue-tsc 类型检查 + 构建成功
   - `cd component-library && npm run test:unit` → 上游单测必须全绿
 - 上游升级：重新冻结 commit → 运行 `python frontend-design/scripts/verify_fidelity.py --write-baseline` 刷新基线，并同步更新本文件顶部的 commit 号。
@@ -144,8 +145,8 @@ metadata:
 
 ## 职责边界与引用
 
-- **珍珠玻璃组件库**（中后台默认组件库：151 组件 + 七层令牌样式 + mock 运行时 + 还原度守卫）→ `component-library/`（来源与许可见 `component-library/README.md`；设计规范见 `component-library/DESIGN.md`；守卫脚本在 `scripts/`）
-- **组件目录索引**（151 组件契约与用法速查，按 Arco 语义分类与物理目录双维度导航，选组件的第一入口）→ `references/component-catalog.md` / `references/component-catalog.json`（生成器 `scripts/build_component_catalog.mjs`）
+- **珍珠玻璃组件库**（中后台默认组件库：154 组件 + 七层令牌样式 + mock 运行时 + 还原度守卫）→ `component-library/`（来源与许可见 `component-library/README.md`；设计规范见 `component-library/DESIGN.md`；守卫脚本在 `scripts/`）
+- **组件目录索引**（154 组件契约与用法速查，按 Arco 语义分类与物理目录双维度导航，选组件的第一入口）→ `references/component-catalog.md` / `references/component-catalog.json`（生成器 `scripts/build_component_catalog.mjs`）
 - **组件库示例页**（后台内的组件用法目录，人工核对全部组件真实渲染与挂载状态）→ 后台「组件库」分组，路由 `/gallery/<分类键>`，源码 `component-library/src/views/gallery/`；独立 html 入口已退役，示例统一在真实后台壳层与真实路由内呈现
 - **Apple 流体交互设计**（弹簧物理参数、毛玻璃材质、动效降级、交互校验）→ `references/apple-fluid-design.md`
 - **设计偏好学习**（从历史交互积累用户视觉品味）→ `frontend-ui-visual-rules/references/visual-preference-learning.md`

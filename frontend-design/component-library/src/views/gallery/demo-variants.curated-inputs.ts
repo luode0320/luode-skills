@@ -56,6 +56,9 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
       label: '只填姓名',
       props: { model: { name: '罗德', phone: '' } },
     },
+    /* 控件档位只重设本表内的 --control-h，与页面其他区域无关，并排可见 30px 与 36px 的高差 */
+    { label: '紧凑档位', props: { size: 'sm' } },
+    { label: '宽松档位', props: { size: 'lg' } },
   ],
   /* 文本/搜索类：基础格都已 clearable，机械派生覆盖 disabled / clearable，
      这里补空值占位与另一组候选，让输入框在收起态也能看出差别 */
@@ -66,6 +69,13 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
   Cascader: [
     { label: '未选占位', props: { modelValue: [], placeholder: '请选择部门层级' } },
     { label: '选中分公司', props: { modelValue: [2, 21] } },
+    /* 空候选：部门树被权限裁空时列出「暂无可选层级」，而不是一块空白面板 */
+    { label: '无层级（空态）', props: { options: [], emptyText: '当前范围没有可选层级' } },
+  ],
+  TreeSelect: [
+    /* 数据范围为空的账号是真实存在的分支：展开后面板要给出文案，不能只剩一片空白 */
+    { label: '空树（展开可见空态）', props: { data: [], emptyText: '当前角色未分配数据范围' } },
+    { label: '禁用', props: { disabled: true } },
   ],
   Checkbox: [
     { label: '未勾选', props: { modelValue: false } },
@@ -74,8 +84,9 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
   Mention: [
     { label: '单行高', props: { rows: 1, modelValue: '@林可 ' } },
     { label: '提及两人', props: { modelValue: '@罗德 @林可 ' } },
-  ],
-  InputNumber: [
+    /* 只读态：输入框灰化且不再弹出候选，与普通禁用输入框的读法一致 */
+    { label: '只读', props: { disabled: true, modelValue: '@罗德 ' } },
+  ],  InputNumber: [
     { label: '禁用', props: { disabled: true } },
     { label: '两位小数', props: { precision: 2, step: 0.01, modelValue: 12.34 } },
     { label: '空值占位', props: { modelValue: null, placeholder: '输入数量' } },
@@ -92,11 +103,17 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
     { label: '四个标签换行', props: { modelValue: ['系统管理', '监控管理', '系统工具', '审计日志'] } },
     { label: '空值带占位', props: { modelValue: [], placeholder: '输入后回车添加标签' } },
     { label: '单个标签', props: { modelValue: ['系统管理'] } },
+    /* 只读保留正常外观与可选文本，禁用才整体灰化——两者并排才能看出差别 */
+    { label: '只读不放叉号', props: { readonly: true, modelValue: ['系统管理', '监控管理'] } },
+    { label: '一键清空全部', props: { allowClear: true, modelValue: ['系统管理', '监控管理', '系统工具'] } },
   ],
   CascaderPanel: [
     { label: '窄列宽', props: { columnWidth: 100 } },
     { label: '宽列宽', props: { columnWidth: 180 } },
     { label: '限高滚动', props: { maxHeight: 96, columnWidth: 140 } },
+    /* 面板是内联的，空态与加载态在卡内直接可见；浮层式 Cascader 走同一渲染口径 */
+    { label: '空选项', props: { options: [], emptyText: '该层级暂无可选项' } },
+    { label: '加载中', props: { options: [], loading: true } },
   ],
   VerificationCode: [
     { label: '四位', props: { length: 4, modelValue: '1234' } },
@@ -105,13 +122,21 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
   Upload: [
     { label: '限制三个', props: { limit: 3 } },
     { label: '仅收图片', props: { accept: 'image/*' } },
-    { label: '手动上传', props: { autoUpload: false } },
+    /* 选中后自动推进：进度条与「上传中 / 完成」状态由组件自身写回，不需要调用方再搭状态 */
+    { label: '自动推进进度', props: { autoUpload: true, multiple: true } },
+    /* 拖拽区是另一条入口：拖入文件与点击选择走同一条入列逻辑 */
+    { label: '拖拽区', props: { drag: true, multiple: true, accept: 'image/*' } },
+    /* 传 undefined 等于不传 fileList：组件自持列表，调用方不必先搭一层状态 */
+    { label: '组件自持列表', props: { fileList: undefined } },
   ],
   Transfer: [
     { label: '自定义标题', props: { titles: ['待授权', '已授权'] } },
     { label: '全部已选', props: { modelValue: [1, 2, 3] } },
     { label: '可搜索', props: { searchable: true } },
     { label: '禁用', props: { disabled: true } },
+    /* 两侧的分支不同：待选区空说明候选没了，已选区空说明还没挑，文案必须分开 */
+    { label: '空待选', props: { data: [], modelValue: [] } },
+    { label: '加载中', props: { loading: true } },
   ],
   GridCol: [
     { label: '偏移六列', props: { span: 12, offset: 6 } },
@@ -180,5 +205,71 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
     { label: '默认收起', props: { defaultExpandAll: false } },
     { label: '按关键词过滤', props: { filterText: '研发' } },
     { label: '单选不勾选', props: { checkable: false, multiple: false } },
+    /* 远程树的两个真实分支：数据未到（骨架）与数据为空（文案），派生只给了 loading: true 一格 */
+    { label: '空节点', props: { data: [], emptyText: '该分支下暂无子节点' } },
+    /* 后端树常是 id / name / children，用 fieldNames 直接喂原始结构，不必逐层 map */
+    {
+      label: '后端字段名映射',
+      props: {
+        fieldNames: { key: 'id', label: 'name' },
+        defaultExpandAll: true,
+        data: [
+          { id: 'g1', name: '总部', children: [{ id: 'g1a', name: '研发中心' }, { id: 'g1b', name: '产品中心' }] },
+          { id: 'g2', name: '分公司', children: [{ id: 'g2a', name: '华东大区' }] },
+        ],
+      },
+    },
+    /* 父子不联动：权限树里「授了父菜单不连带全部子按钮」是常态 */
+    { label: '父子不联动勾选', props: { checkable: true, checkStrictly: true, modelValue: [1] } },
+    { label: '只展开总部', props: { defaultExpandAll: false, defaultExpandedKeys: [1] } },
+  ],
+  Select: [
+    /* 多选：后台筛选常一次选多个状态。标签平铺后触发区换行，是单选样本里看不到的形态 */
+    {
+      label: '多选平铺两个',
+      props: {
+        multiple: true,
+        maxTagCount: 3,
+        modelValues: ['1', '0'],
+        options: [
+          { label: '启用', value: '1' },
+          { label: '停用', value: '0' },
+          { label: '待审核', value: '2' },
+          { label: '已冻结', value: '3' },
+        ],
+      },
+    },
+    {
+      label: '超出折叠为 +N',
+      props: {
+        multiple: true,
+        maxTagCount: 1,
+        modelValues: ['1', '0', '2', '3'],
+        options: [
+          { label: '启用', value: '1' },
+          { label: '停用', value: '0' },
+          { label: '待审核', value: '2' },
+          { label: '已冻结', value: '3' },
+        ],
+      },
+    },
+    /* 分组：连续同组选项在组首出一条小标题，标题不可选、不占键盘序号。
+       展开面板才看得到，因此格内提示必须写明「点开看分组标题」。 */
+    {
+      label: '分组选项（展开可见）',
+      props: {
+        modelValue: 'sys-user',
+        options: [
+          { label: '用户管理', value: 'sys-user', group: '系统设置' },
+          { label: '角色管理', value: 'sys-role', group: '系统设置' },
+          { label: '字典管理', value: 'sys-dict', group: '系统设置' },
+          { label: '内容审核', value: 'cms-audit', group: '内容运营' },
+          { label: '栏目配置', value: 'cms-channel', group: '内容运营' },
+          { label: '消息推送', value: 'msg-push', group: '运营工具' },
+        ],
+      },
+    },
+    /* 远程候选为空是常见分支：没有这一格，空态文案改坏了也没人发现 */
+    { label: '无候选（空态）', props: { options: [], emptyText: '当前角色没有可分配的数据源' } },
   ],
 }

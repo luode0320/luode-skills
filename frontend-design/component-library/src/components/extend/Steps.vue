@@ -6,6 +6,8 @@ import { computed } from 'vue'
 export interface StepItem {
   title: string
   desc?: string
+  /** 该步骤不可回退：仍在进度条上显示，但不响应点击与键盘落定 */
+  disabled?: boolean
 }
 
 const props = withDefaults(defineProps<{
@@ -13,18 +15,33 @@ const props = withDefaults(defineProps<{
   items: StepItem[]
   direction?: 'horizontal' | 'vertical'
   clickable?: boolean
+  /** 当前步骤仍在处理中：标记换成旋转环，表示「已到达但未完成」 */
+  loading?: boolean
+  /** 当前步骤的状态：error 转红（提交失败等），finish 视同已完成，默认 process */
+  status?: 'process' | 'error' | 'finish'
 }>(), {
   direction: 'horizontal',
+  loading: false,
+  status: 'process',
 })
 
 const emit = defineEmits<{ (e: 'change', index: number): void }>()
 
-const stateOf = computed(() => props.items.map((_, i) => (
-  i < props.current ? 'done' : i === props.current ? 'active' : 'wait'
-)))
+const stateOf = computed(() => props.items.map((_, i) => {
+  if (i < props.current) return 'done'
+  if (i > props.current) return 'wait'
+  return props.status === 'error' ? 'error' : props.status === 'finish' ? 'done' : 'active'
+}))
+
+/** [参数] index 步骤序号 [返回] 该步骤是否可落定：可点、不越界、未禁用、非处理中 */
+function reachable(index: number) {
+  if (!props.clickable || index > props.current) return false
+  if (props.items[index]?.disabled) return false
+  return !(props.loading && index === props.current)
+}
 
 function pick(index: number) {
-  if (props.clickable && index <= props.current) emit('change', index)
+  if (reachable(index)) emit('change', index)
 }
 </script>
 
@@ -33,15 +50,24 @@ function pick(index: number) {
     <li
       v-for="(item, i) in items"
       :key="item.title"
-      :class="['x-step', `is-${stateOf[i]}`, clickable && i <= current && 'is-clickable']"
-      :aria-current="stateOf[i] === 'active' ? 'step' : undefined"
-      :tabindex="clickable && i <= current ? 0 : undefined"
+      :class="[
+        'x-step',
+        `is-${stateOf[i]}`,
+        reachable(i) && 'is-clickable',
+        item.disabled && 'is-disabled',
+        loading && stateOf[i] === 'active' && 'is-loading',
+      ]"
+      :aria-current="stateOf[i] === 'active' || stateOf[i] === 'error' ? 'step' : undefined"
+      :aria-disabled="item.disabled || undefined"
+      :tabindex="reachable(i) ? 0 : undefined"
       @click="pick(i)"
       @keydown.enter.prevent="pick(i)"
       @keydown.space.prevent="pick(i)"
     >
       <span class="x-step-mark">
-        <span class="x-step-no">{{ i + 1 }}</span>
+        <span v-if="stateOf[i] === 'error'" class="x-step-bang" aria-hidden="true">!</span>
+        <span v-else-if="!(loading && stateOf[i] === 'active')" class="x-step-no">{{ i + 1 }}</span>
+        <span v-else class="x-step-spin" aria-hidden="true" />
         <svg class="x-step-check" viewBox="0 0 24 24" aria-hidden="true">
           <path d="m6.8 12.4 3.6 3.6 6.8-7.4" />
         </svg>
@@ -137,6 +163,15 @@ function pick(index: number) {
   color: var(--plate-ink);
   box-shadow: var(--e-accent);
 }
+/* 出错：与危险语义同一口径的红底红字，标记内换成叹号——颜色之外必须有第二个信号 */
+.x-step.is-error .x-step-mark {
+  background: var(--red-soft);
+  border-color: transparent;
+  color: var(--red-text);
+}
+.x-step.is-error .x-step-title { color: var(--red-text); }
+.x-step.is-error .x-step-desc { color: var(--red-text); opacity: .78; }
+.x-step-bang { font-size: var(--fs-body); font-weight: 760; line-height: 1; }
 .x-step-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 3px; }
 .x-step-title { font-size: var(--fs-body); font-weight: 620; color: var(--ink-muted); }
 .x-step.is-active .x-step-title { color: var(--ink); }
@@ -144,10 +179,28 @@ function pick(index: number) {
 .x-step-desc { font-size: var(--fs-caption); color: var(--ink-faint); }
 .x-step.is-clickable { cursor: pointer; }
 .x-step.is-clickable:hover .x-step-title { color: var(--blue); }
-/* 可点步骤补了 tabindex 就必须有焦点环，否则键盘用户看不到自己停在哪一格 */
+/* 禁用步骤：结构与连接线照常保留，只把标记与文字降到不可操作对比度 */
+.x-step.is-disabled .x-step-mark { background: var(--groove-bg); border-color: var(--line-strong); color: var(--ink-faint); }
+.x-step.is-disabled .x-step-title { color: var(--ink-faint); }
+.x-step.is-disabled.is-clickable { cursor: not-allowed; }
+.x-step.is-disabled.is-clickable:hover .x-step-title { color: var(--ink-faint); }
+/* 当前步骤处理中：环从 --line-strong 起笔、蓝色段匀速推进，与「结」语态区分开 */
+.x-step-spin {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--plate-ink);
+  animation: x-step-spin .8s linear infinite;
+}
+@keyframes x-step-spin { to { transform: rotate(360deg); } }
 .x-step.is-clickable:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
   border-radius: var(--r-sm);
+}
+/* 减少动态效果时直接停在可读终态，不留半截旋转 */
+@media (prefers-reduced-motion: reduce) {
+  .x-step-spin { animation: none; border-top-color: var(--line-strong); }
 }
 </style>

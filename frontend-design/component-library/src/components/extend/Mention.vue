@@ -17,9 +17,15 @@ const props = withDefaults(defineProps<{
   trigger?: string
   placeholder?: string
   rows?: number
+  /** 只读：输入框不可编辑，已展开的候选同时收起 */
+  disabled?: boolean
+  /** 候选为空时的文案 */
+  emptyText?: string
 }>(), {
   trigger: '@',
   rows: 3,
+  disabled: false,
+  emptyText: '无匹配项',
 })
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: string): void }>()
@@ -92,6 +98,7 @@ function onOutside(event: PointerEvent) {
 
 /** [参数] value 当前文本 [参数] caret 光标位置 [返回] 无 */
 function detect(value: string, caret: number) {
+  if (props.disabled) { hide(); return }
   const head = value.slice(0, caret)
   const index = head.lastIndexOf(props.trigger)
   if (index < 0) { hide(); return }
@@ -147,13 +154,14 @@ onBeforeUnmount(() => hide())
 </script>
 
 <template>
-  <div ref="root" class="x-mention">
+  <div ref="root" :class="['x-mention', disabled && 'is-disabled']" :aria-disabled="disabled || undefined">
     <span class="input-shell is-multiline x-mention-shell">
       <textarea
         ref="area"
         :value="modelValue ?? ''"
         :placeholder="placeholder"
         :rows="rows"
+        :disabled="disabled"
         @input="onInput"
         @keydown="onKey"
         @blur="hide"
@@ -181,7 +189,7 @@ onBeforeUnmount(() => hide())
               <span class="x-mention-label">{{ o.label }}</span>
               <span class="x-mention-value faint">{{ o.value }}</span>
             </div>
-            <div v-if="!matched.length" class="x-mention-empty">无匹配项</div>
+            <div v-if="!matched.length" class="x-mention-empty">{{ emptyText }}</div>
           </div>
         </div>
       </Transition>
@@ -218,4 +226,7 @@ onBeforeUnmount(() => hide())
 .x-mention-value { font-size: var(--fs-caption); }
 .x-mention-option.is-active { background: var(--hover-bg); }
 .x-mention-empty { padding: 14px 10px; font-size: var(--fs-sm); color: var(--ink-soft); text-align: center; }
+/* 禁用态：textarea 自己带 disabled 属性，这里只压一层整块底色提示「整块不可用」 */
+.x-mention.is-disabled :deep(textarea) { color: var(--ink-faint); cursor: not-allowed; }
+.x-mention.is-disabled .x-mention-shell { background: var(--groove-bg); }
 </style>

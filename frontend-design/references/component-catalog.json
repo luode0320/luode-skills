@@ -97,7 +97,6 @@
         "src/components/extend/QuarterPicker.vue",
         "src/components/extend/RangePicker.vue",
         "src/components/extend/Result.vue",
-        "src/components/extend/Steps.vue",
         "src/components/extend/Tabs.vue",
         "src/components/extend/TimePicker.vue",
         "src/components/extend/Transfer.vue",
@@ -1701,6 +1700,18 @@
           "type": "(input: string, option: AutoCompleteOption) => boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'无匹配项'"
         }
       ],
       "emits": [
@@ -1719,7 +1730,7 @@
       ],
       "usage": "<AutoComplete :options=\"[]\" />",
       "used_by": [],
-      "fingerprint": "d36a052ce0be339f"
+      "fingerprint": "7c1be5090672c868"
     },
     {
       "name": "AvatarGroup",
@@ -1868,6 +1879,12 @@
           "type": "CrumbItem[]",
           "optional": false,
           "default": null
+        },
+        {
+          "name": "separator",
+          "type": "string",
+          "optional": true,
+          "default": "''"
         }
       ],
       "emits": [],
@@ -1879,7 +1896,7 @@
       "used_by": [
         "src/views/gallery/Gallery.vue"
       ],
-      "fingerprint": "c4c8418a93a1ad29"
+      "fingerprint": "eb0f300684c42f4e"
     },
     {
       "name": "ButtonGroup",
@@ -2169,6 +2186,18 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [
@@ -2183,7 +2212,7 @@
       ],
       "usage": "<Cascader :options=\"[]\" />",
       "used_by": [],
-      "fingerprint": "bb2824e15548453b"
+      "fingerprint": "f9abcb4c91ad9abc"
     },
     {
       "name": "CascaderPanel",
@@ -2216,6 +2245,18 @@
           "type": "number",
           "optional": true,
           "default": "300"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [
@@ -2234,7 +2275,7 @@
       ],
       "usage": "<CascaderPanel :options=\"[]\" />",
       "used_by": [],
-      "fingerprint": "aef572754e24e7bf"
+      "fingerprint": "8c1ceb10aa22ee95"
     },
     {
       "name": "CheckboxGroup",
@@ -2738,6 +2779,18 @@
           "type": "'horizontal' | 'vertical'",
           "optional": true,
           "default": "'horizontal'"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [],
@@ -2750,7 +2803,7 @@
       ],
       "usage": "<Descriptions :data=\"[]\" layout=\"horizontal\" />",
       "used_by": [],
-      "fingerprint": "b285d4a17b758d3f"
+      "fingerprint": "8b86527151a47930"
     },
     {
       "name": "Divider",
@@ -2945,6 +2998,24 @@
           "type": "'vertical' | 'inline'",
           "optional": true,
           "default": "'vertical'"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg'",
+          "optional": true,
+          "default": "'md'"
+        },
+        {
+          "name": "scrollToFirstError",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
         }
       ],
       "emits": [
@@ -2963,9 +3034,9 @@
       "types": [
         "FormErrors"
       ],
-      "usage": "<Form model=\"文本\" layout=\"vertical\">内容</Form>",
+      "usage": "<Form model=\"文本\" layout=\"vertical\" size=\"sm\">内容</Form>",
       "used_by": [],
-      "fingerprint": "eaba903081bf8be5"
+      "fingerprint": "b45d4daa4c378e9d"
     },
     {
       "name": "GridCol",
@@ -3536,6 +3607,18 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "readonly",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "allowClear",
+          "type": "boolean",
+          "optional": true,
+          "default": null
         }
       ],
       "emits": [
@@ -3548,7 +3631,7 @@
       "types": [],
       "usage": "<InputTag />",
       "used_by": [],
-      "fingerprint": "827aad5d5fb5ea60"
+      "fingerprint": "b977b2ff8eb03b6b"
     },
     {
       "name": "LinkText",
@@ -3587,6 +3670,12 @@
           "type": "'default' | 'primary' | 'success' | 'warning' | 'danger'",
           "optional": true,
           "default": "'primary'"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
         }
       ],
       "emits": [],
@@ -3596,7 +3685,7 @@
       "types": [],
       "usage": "<LinkText target=\"_blank\" type=\"default\">内容</LinkText>",
       "used_by": [],
-      "fingerprint": "e2006c529f6d87b7"
+      "fingerprint": "419b9f28d1fd92df"
     },
     {
       "name": "Mention",
@@ -3635,6 +3724,18 @@
           "type": "number",
           "optional": true,
           "default": "3"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'无匹配项'"
         }
       ],
       "emits": [
@@ -3649,7 +3750,7 @@
       ],
       "usage": "<Mention :options=\"[]\" />",
       "used_by": [],
-      "fingerprint": "e31308dfa47c51bd"
+      "fingerprint": "ae54db0754652b7f"
     },
     {
       "name": "Menu",
@@ -3682,6 +3783,12 @@
           "type": "'vertical' | 'horizontal'",
           "optional": true,
           "default": "'vertical'"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无菜单'"
         }
       ],
       "emits": [
@@ -3696,7 +3803,7 @@
       ],
       "usage": "<Menu :items=\"[]\" mode=\"vertical\" />",
       "used_by": [],
-      "fingerprint": "edc3d25709e0df85"
+      "fingerprint": "d5a4cb2389a7e657"
     },
     {
       "name": "MenuNode",
@@ -3874,6 +3981,12 @@
           "type": "'start' | 'end'",
           "optional": true,
           "default": "'end'"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [],
@@ -3883,7 +3996,7 @@
       "types": [],
       "usage": "<OverflowList :items=\"[]\" collapseFrom=\"start\">内容</OverflowList>",
       "used_by": [],
-      "fingerprint": "2f2a85bd0c8c42b1"
+      "fingerprint": "5476014a1da3ad36"
     },
     {
       "name": "Popconfirm",
@@ -3928,6 +4041,12 @@
           "type": "'top' | 'bottom' | 'left' | 'right'",
           "optional": true,
           "default": "'top'"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
         }
       ],
       "emits": [
@@ -3950,7 +4069,7 @@
       "types": [],
       "usage": "<Popconfirm placement=\"top\">内容</Popconfirm>",
       "used_by": [],
-      "fingerprint": "c8dde80f84234e74"
+      "fingerprint": "2ec369b1505c629b"
     },
     {
       "name": "Popover",
@@ -4651,6 +4770,18 @@
           "type": "number",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "optional": true,
+          "default": "10"
         }
       ],
       "emits": [
@@ -4670,7 +4801,7 @@
       "types": [],
       "usage": "<SplitPane direction=\"horizontal\" />",
       "used_by": [],
-      "fingerprint": "ede5f4c377a3e3be"
+      "fingerprint": "fbeb692854098495"
     },
     {
       "name": "Steps",
@@ -4703,6 +4834,18 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "status",
+          "type": "'process' | 'error' | 'finish'",
+          "optional": true,
+          "default": "'process'"
         }
       ],
       "emits": [
@@ -4715,9 +4858,9 @@
       "types": [
         "StepItem"
       ],
-      "usage": "<Steps :current=\"0\" :items=\"[]\" direction=\"horizontal\" />",
+      "usage": "<Steps :current=\"0\" :items=\"[]\" direction=\"horizontal\" status=\"process\" />",
       "used_by": [],
-      "fingerprint": "b60b4d8224f847eb"
+      "fingerprint": "41ce12bf3505812c"
     },
     {
       "name": "StyledScrollbar",
@@ -4767,7 +4910,7 @@
       "category": "navigation",
       "path": "src/components/extend/TabPane.vue",
       "import": "@/components/extend/TabPane.vue",
-      "description": "标签面板：Tabs 内容区的单页容器，active 为真才显示，切换只切可见性不销毁内容。",
+      "description": "标签面板：Tabs 内容区的单页容器。默认只切可见性不销毁内容，",
       "props": [
         {
           "name": "name",
@@ -4830,6 +4973,24 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "position",
+          "type": "'top' | 'bottom' | 'left' | 'right'",
+          "optional": true,
+          "default": "'top'"
+        },
+        {
+          "name": "lazyLoad",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "destroyOnHide",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
         }
       ],
       "emits": [
@@ -4846,11 +5007,13 @@
         "default"
       ],
       "types": [
-        "TabItem"
+        "TabItem",
+        "TabsPosition",
+        "TabsContext"
       ],
-      "usage": "<Tabs modelValue=\"文本\" :items=\"[]\" type=\"line\">内容</Tabs>",
+      "usage": "<Tabs modelValue=\"文本\" :items=\"[]\" type=\"line\" position=\"top\">内容</Tabs>",
       "used_by": [],
-      "fingerprint": "20366e7c4403ec00"
+      "fingerprint": "fb70afcbd4d85264"
     },
     {
       "name": "Textarea",
@@ -5009,6 +5172,18 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无记录'"
+        },
+        {
+          "name": "pending",
+          "type": "boolean | string",
+          "optional": true,
+          "default": "false"
         }
       ],
       "emits": [],
@@ -5018,7 +5193,7 @@
       ],
       "usage": "<Timeline :items=\"[]\" mode=\"left\" />",
       "used_by": [],
-      "fingerprint": "c221bcb4f87a7a64"
+      "fingerprint": "81e2a1ac394e2927"
     },
     {
       "name": "TimelineItem",
@@ -5151,6 +5326,18 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "emptyText",
+          "type": "[string, string]",
+          "optional": true,
+          "default": "() => ['无匹配项', '暂无已选项']"
         }
       ],
       "emits": [
@@ -5169,7 +5356,7 @@
       ],
       "usage": "<Transfer :data=\"[]\" />",
       "used_by": [],
-      "fingerprint": "e9b220660b43adb2"
+      "fingerprint": "8460a095a8d70eae"
     },
     {
       "name": "Tree",
@@ -5181,9 +5368,15 @@
       "props": [
         {
           "name": "data",
-          "type": "TreeNode[]",
+          "type": "TreeRawNode[]",
           "optional": false,
           "default": null
+        },
+        {
+          "name": "fieldNames",
+          "type": "TreeFieldNames",
+          "optional": true,
+          "default": "undefined"
         },
         {
           "name": "modelValue",
@@ -5210,10 +5403,28 @@
           "default": "false"
         },
         {
+          "name": "checkStrictly",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
           "name": "defaultExpandAll",
           "type": "boolean",
           "optional": true,
           "default": "false"
+        },
+        {
+          "name": "defaultExpandedKeys",
+          "type": "TreeKey[]",
+          "optional": true,
+          "default": "() => []"
+        },
+        {
+          "name": "expandedKeys",
+          "type": "TreeKey[]",
+          "optional": true,
+          "default": "undefined"
         },
         {
           "name": "showLine",
@@ -5226,11 +5437,27 @@
           "type": "string",
           "optional": true,
           "default": "''"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [
         {
           "name": "update:modelValue",
+          "payload": "TreeKey[]"
+        },
+        {
+          "name": "update:expandedKeys",
           "payload": "TreeKey[]"
         },
         {
@@ -5249,13 +5476,15 @@
       "slots": [],
       "types": [
         "TreeNode",
+        "TreeRawNode",
+        "TreeFieldNames",
         "TreeKey",
         "TreeCheckState",
         "TreeContext"
       ],
       "usage": "<Tree :data=\"[]\" />",
       "used_by": [],
-      "fingerprint": "972b87772a679208"
+      "fingerprint": "a2ea2f945fe7897d"
     },
     {
       "name": "TreeNode",
@@ -5336,6 +5565,18 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [
@@ -5351,7 +5592,7 @@
       ],
       "usage": "<TreeSelect :data=\"[]\" />",
       "used_by": [],
-      "fingerprint": "fc34583df7ff8ce8"
+      "fingerprint": "f4076ab298e7a676"
     },
     {
       "name": "Trigger",
@@ -5502,13 +5743,13 @@
       "category": "inputs",
       "path": "src/components/extend/Upload.vue",
       "import": "@/components/extend/Upload.vue",
-      "description": "上传：只做前端文件选择与列表管理，不做真实网络上传。",
+      "description": "上传：前端文件选择、列表管理与进度推进，不发起真实网络上传。",
       "props": [
         {
           "name": "fileList",
           "type": "UploadFile[]",
           "optional": true,
-          "default": "() => []"
+          "default": null
         },
         {
           "name": "accept",
@@ -5549,6 +5790,10 @@
       ],
       "emits": [
         {
+          "name": "update:fileList",
+          "payload": "UploadFile[]"
+        },
+        {
           "name": "change",
           "payload": "UploadFile[]"
         },
@@ -5571,7 +5816,7 @@
       ],
       "usage": "<Upload />",
       "used_by": [],
-      "fingerprint": "631634a333531cd7"
+      "fingerprint": "b66878d367a4489b"
     },
     {
       "name": "VerificationCode",
@@ -6374,6 +6619,8 @@
         "src/components/extend/DataList.vue",
         "src/components/extend/Transfer.vue",
         "src/components/ui/DataTable.vue",
+        "src/components/workspace/ActivityList.vue",
+        "src/components/workspace/ShareList.vue",
         "src/views/Dashboard.vue",
         "src/views/gallery/Gallery.vue",
         "src/views/NoAccess.vue",
@@ -6953,8 +7200,14 @@
         {
           "name": "modelValue",
           "type": "string | number | null | undefined",
-          "optional": false,
-          "default": null
+          "optional": true,
+          "default": "''"
+        },
+        {
+          "name": "modelValues",
+          "type": "SelectValue[]",
+          "optional": true,
+          "default": "() => []"
         },
         {
           "name": "options",
@@ -6997,26 +7250,48 @@
           "type": "string",
           "optional": true,
           "default": "'无匹配项'"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "maxTagCount",
+          "type": "number",
+          "optional": true,
+          "default": "2"
         }
       ],
       "emits": [
         {
           "name": "update:modelValue",
           "payload": "Value"
+        },
+        {
+          "name": "update:modelValues",
+          "payload": "SelectValue[]"
         }
       ],
       "slots": [],
       "types": [
         "SelectOption"
       ],
-      "usage": "<Select modelValue=\"文本\" :options=\"[]\" />",
+      "usage": "<Select :options=\"[]\" />",
       "used_by": [
         "src/components/business/DeptSelect.vue",
         "src/components/business/DictSelect.vue",
         "src/components/business/UserSelect.vue",
         "src/components/ui/Pagination.vue"
       ],
-      "fingerprint": "c9899811d1c0830e"
+      "fingerprint": "e86572ed69cb6b61"
     },
     {
       "name": "SpecPlate",
@@ -7303,6 +7578,12 @@
           "type": "number",
           "optional": true,
           "default": "30"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无动态'"
         }
       ],
       "emits": [],
@@ -7312,7 +7593,7 @@
       ],
       "usage": "<ActivityList :items=\"[]\" />",
       "used_by": [],
-      "fingerprint": "945a9d663a73a32c"
+      "fingerprint": "4536cc3fe6b24a63"
     },
     {
       "name": "AppearanceSettings",
@@ -7507,6 +7788,12 @@
           "type": "string",
           "optional": true,
           "default": "''"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无分布数据'"
         }
       ],
       "emits": [],
@@ -7516,7 +7803,7 @@
       ],
       "usage": "<ShareList :items=\"[]\" />",
       "used_by": [],
-      "fingerprint": "ed6e4cf70661f8e4"
+      "fingerprint": "2cbe3eae4afa9e41"
     },
     {
       "name": "ShortcutGrid",

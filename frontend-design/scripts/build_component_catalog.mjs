@@ -177,6 +177,8 @@ function renderMarkdown(catalog) {
       lines.push('')
     }
   }
+  // 组件块末尾的空行会被带到文件末尾，落成「EOF 空行」；收尾时统一剪掉，只保留一个换行。
+  while (lines.length && lines[lines.length - 1] === '') lines.pop()
   return lines.join('\n') + '\n'
 }
 

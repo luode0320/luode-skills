@@ -24,10 +24,16 @@ const props = withDefaults(defineProps<{
   columnWidth?: number
   /** 每列最大高度（px），超出纵向滚动 */
   maxHeight?: number
+  /** 远程取数中：面板内铺首列骨架 */
+  loading?: boolean
+  /** 无选项时的文案 */
+  emptyText?: string
 }>(), {
   modelValue: () => [],
   columnWidth: 152,
   maxHeight: 300,
+  loading: false,
+  emptyText: '暂无数据',
 })
 
 const emit = defineEmits<{
@@ -69,28 +75,34 @@ function pick(option: CascaderPanelOption, depth: number) {
 </script>
 
 <template>
-  <div class="x-cascader-panel" role="group" aria-label="级联选择">
-    <div
-      v-for="(column, depth) in columns"
-      :key="depth"
-      class="x-cascader-col"
-      role="listbox"
-      :style="columnStyle"
-    >
-      <div
-        v-for="option in column"
-        :key="option.value"
-        role="option"
-        :aria-selected="modelValue[depth] === option.value"
-        :aria-disabled="option.disabled || undefined"
-        :class="['x-cascader-option', modelValue[depth] === option.value && 'is-active', option.disabled && 'is-disabled']"
-        @click="pick(option, depth)"
-      >
-        <span class="x-cascader-label">{{ option.label }}</span>
-        <Icon v-if="option.children?.length" name="chevronRight" :size="14" class="x-cascader-caret" />
-        <Icon v-else-if="modelValue[depth] === option.value" name="check" :size="14" />
-      </div>
+  <div class="x-cascader-panel" role="group" aria-label="级联选择" :aria-busy="loading || undefined">
+    <div v-if="loading" :style="columnStyle" class="x-cascader-col x-cascader-loading">
+      <span v-for="i in 4" :key="i" class="skeleton x-cascader-skel" />
     </div>
+    <p v-else-if="!options.length" :style="columnStyle" class="x-cascader-empty">{{ emptyText }}</p>
+    <template v-else>
+      <div
+        v-for="(column, depth) in columns"
+        :key="depth"
+        class="x-cascader-col"
+        role="listbox"
+        :style="columnStyle"
+      >
+        <div
+          v-for="option in column"
+          :key="option.value"
+          role="option"
+          :aria-selected="modelValue[depth] === option.value"
+          :aria-disabled="option.disabled || undefined"
+          :class="['x-cascader-option', modelValue[depth] === option.value && 'is-active', option.disabled && 'is-disabled']"
+          @click="pick(option, depth)"
+        >
+          <span class="x-cascader-label">{{ option.label }}</span>
+          <Icon v-if="option.children?.length" name="chevronRight" :size="14" class="x-cascader-caret" />
+          <Icon v-else-if="modelValue[depth] === option.value" name="check" :size="14" />
+        </div>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -123,4 +135,14 @@ function pick(option: CascaderPanelOption, depth: number) {
 .x-cascader-option:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .x-cascader-label { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .x-cascader-caret { flex: none; color: var(--ink-faint); }
+/* 加载与空态都占一列宽，保证面板高度不跳变 */
+.x-cascader-loading { display: flex; flex-direction: column; gap: 12px; padding: 10px; }
+.x-cascader-skel { height: 13px; border-radius: var(--r-xs); }
+.x-cascader-empty {
+  margin: 0;
+  padding: 20px 10px;
+  text-align: center;
+  font-size: var(--fs-body);
+  color: var(--ink-faint);
+}
 </style>
