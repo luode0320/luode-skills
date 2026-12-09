@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-09 02:30:21",
+  "generated_at": "2026-12-09 14:29:53",
   "repo_root": "D:\\谷歌云盘\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -9,7 +9,7 @@ window.SKILL_DICTIONARY = {
     "planned_missing": 8,
     "seed_total": 132,
     "doc_total": 12,
-    "references_total": 1013,
+    "references_total": 1014,
     "agents_total": 73
   },
   "downloaded_seeds": {
@@ -7945,7 +7945,8 @@ window.SKILL_DICTIONARY = {
           "references": [
             "work-report-summary-rules/references/projects.json",
             "work-report-summary-rules/references/report-format.md",
-            "work-report-summary-rules/references/uncommitted-worktree.md"
+            "work-report-summary-rules/references/uncommitted-worktree.md",
+            "work-report-summary-rules/references/weekly-report-archive.md"
           ],
           "agents": [
             "work-report-summary-rules/agents/openai.yaml"
@@ -16251,7 +16252,8 @@ window.SKILL_DICTIONARY = {
       "references": [
         "work-report-summary-rules/references/projects.json",
         "work-report-summary-rules/references/report-format.md",
-        "work-report-summary-rules/references/uncommitted-worktree.md"
+        "work-report-summary-rules/references/uncommitted-worktree.md",
+        "work-report-summary-rules/references/weekly-report-archive.md"
       ],
       "agents": [
         "work-report-summary-rules/agents/openai.yaml"

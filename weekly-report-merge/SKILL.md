@@ -30,6 +30,7 @@ description: 合并生成研发周报的最终 docx 交付物。当用户要求"
 3. **组织 report.json**：按 `references/format.md` 结构化。复用本次已核实的 TAPD 进度证据，未核实时先按周报格式模板查询。对可核实项目填百分比及分子分母，兼容单份来源及旧周报。
 4. **生成 docx**：运行 `scripts/build_report_docx.py report.json 输出.docx`。
 5. **回读校验**：用 python-docx 核对标题后的第一节是当前开发迭代进度，核实各项目的百分比或待确认状态，并检查表格与项目名。
+6. **归档最终稿**：合并稿回读通过后，用最终 `report.json` 整理同内容、同章节顺序的 UTF-8 Markdown，按[内网归档流程](../work-report-summary-rules/references/weekly-report-archive.md)上传并核对，交付内网链接和本地 docx。草稿、仅本地或暂缓上传按归档流程处理。
 
 ## 输出格式（docx 章节顺序，固定）
 
