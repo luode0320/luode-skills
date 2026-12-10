@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import type { ControlSize } from '@/utils/controlSize'
 import Icon from '@/components/Icon.vue'
 import { overlayMenuEnter, overlayMenuLeave } from '@/composables/morph'
 import { floatingLayerFor } from '@/composables/focus'
@@ -15,6 +16,17 @@ export interface SelectOption {
   hint?: string
   icon?: string
 }
+/** 字段名映射：对象的键名与内部结构不一致时声明，免去调用方逐条 map */
+export interface SelectFieldNames {
+  label?: string
+  value?: string
+  disabled?: string
+  group?: string
+}
+
+/** 后端原始对象形状：键名由 fieldNames 决定，组件只按映射读值 */
+type RawOption = Record<string, any>
+
 type Value = string | number | null | undefined
 /** 选择值的基础类型：多选时 modelValues 是该类型的数组 */
 type SelectValue = string | number
@@ -37,6 +49,12 @@ const props = withDefaults(defineProps<{
   multiple?: boolean
   /** 多选时最多平铺几个标签，其余折叠成「+N」；置 0 表示全部平铺 */
   maxTagCount?: number
+  /** 控件档位：四档全部走 --control-h-* 与 --fs-control-*，不接受像素入参 */
+  size?: ControlSize
+  /** 后端字段名映射：把对象数组直接喂进来时，按这三项读标签、值与禁用态 */
+  fieldNames?: SelectFieldNames
+  /** 快捷字段名：等价于 fieldNames.value，用于「对象数组 + 指定值字段」的极简写法 */
+  valueKey?: string
 }>(), {
   modelValue: '',
   modelValues: () => [],
@@ -45,6 +63,7 @@ const props = withDefaults(defineProps<{
   loading: false,
   multiple: false,
   maxTagCount: 2,
+  size: 'md',
 })
 const emit = defineEmits<{
   (e: 'update:modelValue', value: Value): void
@@ -60,8 +79,32 @@ const activeIndex = ref(-1)
 const pos = ref({ top: 0, left: 0, width: 0 })
 const listId = `sel-${Math.random().toString(36).slice(2, 8)}`
 
-const normalized = computed<SelectOption[]>(() => props.options.map(o =>
-  typeof o === 'object' ? o : { label: String(o), value: o }))
+/**
+ * 选项归一：字符串 / 数字直接当值；对象按 fieldNames 或原生键名读。
+ * [参数] 无
+ * [返回] 内部统一结构，后续选中、过滤、分组都只认这一份
+ * 最近修改时间：2026-12-10 21:20:00；改动原因：补后端字段名映射，对象数组不必先逐条 map。
+ */
+const normalized = computed<SelectOption[]>(() => props.options.map(o => {
+  if (typeof o !== 'object' || o === null) return { label: String(o), value: o as SelectValue }
+  const raw = o as RawOption
+  const keys = {
+    label: props.fieldNames?.label,
+    value: props.fieldNames?.value ?? props.valueKey,
+    disabled: props.fieldNames?.disabled,
+    group: props.fieldNames?.group,
+  }
+  // 没有映射时按内部原生键名读，行为与补映射之前完全一致
+  if (!keys.label && !keys.value && !keys.disabled && !keys.group) return raw as SelectOption
+  const value = keys.value ? raw[keys.value] : raw.value
+  return {
+    ...raw,
+    label: String(keys.label ? raw[keys.label] : raw.label ?? value ?? ''),
+    value: value as SelectValue,
+    disabled: keys.disabled ? Boolean(raw[keys.disabled]) : raw.disabled,
+    group: keys.group ? raw[keys.group] : raw.group,
+  }
+}))
 
 /** 当前选中值统一成数组：多选读 modelValues，单选读 modelValue，判断逻辑只有一套 */
 const selected = computed<SelectValue[]>(() => {
@@ -221,7 +264,7 @@ onBeforeUnmount(() => hide())
   <button
     ref="trigger"
     type="button"
-    :class="['input-shell', 'select-trigger', invalid && 'is-invalid', disabled && 'is-disabled']"
+    :class="['input-shell', 'select-trigger', size !== 'md' && `is-${size}`, invalid && 'is-invalid', disabled && 'is-disabled']"
     :disabled="disabled"
     role="combobox"
     aria-haspopup="listbox"
@@ -302,3 +345,16 @@ onBeforeUnmount(() => hide())
     </Transition>
   </Teleport>
 </template>
+
+<style scoped>
+/* 档位只改令牌与字号：触发器高度读的就是 --control-h，重声明令牌即整控件收放。
+   md 是基线（上游 --control-h），不写覆盖；xs / sm / lg 各自对齐 --control-h-* 与 --fs-control-*。 */
+.select-trigger.is-xs { --control-h: var(--control-h-xs); font-size: var(--fs-control-xs); }
+.select-trigger.is-sm { --control-h: var(--control-h-sm); font-size: var(--fs-control-sm); }
+.select-trigger.is-lg { --control-h: var(--control-h-lg); font-size: var(--fs-control-lg); }
+/* 值与占位文案此前写死 --fs-body，档位切换只改得动外壳高度、改不动字，故随档位一起收放 */
+.select-trigger.is-xs .select-value, .select-trigger.is-xs .select-tag { font-size: var(--fs-control-xs); }
+.select-trigger.is-sm .select-value, .select-trigger.is-sm .select-tag { font-size: var(--fs-control-sm); }
+.select-trigger.is-lg .select-value, .select-trigger.is-lg .select-tag { font-size: var(--fs-control-lg); }
+</style>
+

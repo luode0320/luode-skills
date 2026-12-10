@@ -85,6 +85,13 @@ LOCAL_MANAGED = {
     "src/components/extend/Spin.vue",
     "src/components/layout/Topbar.vue",
     "src/components/layout/CommandPalette.vue",
+    # Arco 能力对齐：Tag/StatusTag/DictTag 补 size（与 Form/ButtonGroup 同一套 --control-h-* 档位），
+    # StatusTag/DictTag 补 loading（状态未判定时先转圈，不先报一个可能翻转的值）；
+    # DataTable 补 bordered（嵌在面板里时收掉外框，避免与面板边线叠成双层框）。
+    # 这些都是 Arco 官方 props 语义，必须改模板与 scoped 样式，行级缝隙承载不了。
+    "src/components/ui/StatusTag.vue",
+    "src/components/business/DictTag.vue",
+    "src/components/ui/DataTable.vue",
 }
 
 # 上游仓库根、按同路径收录进组件库的文件（设计契约与许可证）。

@@ -5,6 +5,8 @@
    本文件补空值占位与多值状态等真实可见差异，并合并重复的对象字面量键。 */
 import { h } from 'vue'
 import Radio from '../../components/extend/Radio.vue'
+import StatusTag from '../../components/ui/StatusTag.vue'
+import SelectComp from '../../components/ui/Select.vue'
 import TextInput from '../../components/ui/TextInput.vue'
 import type { VariantShape } from './demo-variants.types'
 
@@ -78,6 +80,20 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
     /* 数据范围为空的账号是真实存在的分支：展开后面板要给出文案，不能只剩一片空白 */
     { label: '空树（展开可见空态）', props: { data: [], emptyText: '当前角色未分配数据范围' } },
     { label: '禁用', props: { disabled: true } },
+    /* 后端直出 { id, name, children }：靠 fieldNames 映射，选中值仍是 id */
+    {
+      label: '后端字段映射',
+      props: {
+        modelValue: 22,
+        fieldNames: { key: 'id', title: 'name' },
+        data: [
+          { id: 2, name: '研发中心', children: [{ id: 21, name: '前端组' }, { id: 22, name: '后端组' }] },
+          { id: 3, name: '财务部' },
+        ] as never,
+      },
+    },
+    /* 校验不通过：触发器红描边，与 Select / DatePicker 同一套语义 */
+    { label: '校验不通过', props: { invalid: true, placeholder: '该字段必填' } },
   ],
   Checkbox: [
     { label: '未勾选', props: { modelValue: false } },
@@ -229,6 +245,41 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
     { label: '只展开总部', props: { defaultExpandAll: false, defaultExpandedKeys: [1] } },
   ],
   Select: [
+    /* 嵌在表单网格里：下拉与字段标签、同行状态标签一起出现，
+       才是后台表单里的真实占比，单独一个下拉看不出列宽与对齐。
+       注意：示例宿主以默认插槽渲染，本格只走 slots；同时给 props 会被默认插槽整段覆盖，
+       卡里就只剩一个下拉、看不到字段标签。 */
+    {
+      label: '表单网格内嵌',
+      slots: {
+        default: () => h('div', { style: 'display:grid;gap:8px;width:100%' }, [
+          h('span', { style: 'font-size:var(--fs-caption);color:var(--ink-soft)' }, '所属部门'),
+          h(SelectComp, { modelValue: '2', size: 'sm', options: [
+            { label: '研发中心', value: '1' },
+            { label: '财务部', value: '2' },
+          ] }),
+          h('div', { style: 'display:flex;align-items:center;gap:8px' }, [
+            h('span', { style: 'font-size:var(--fs-caption);color:var(--ink-soft)' }, '状态'),
+            h(StatusTag, { status: 1, size: 'sm' }),
+          ]),
+        ]),
+      },
+    },
+    /* 档位：与 Form 同口径只重设 --control-h 与字号，与基础格并排可见高度与字号的差 */
+    { label: '紧凑档位', props: { size: 'sm', modelValue: '1' } },
+    /* 后端直出对象数组：键名是 id / name，靠 fieldNames 映射，调用方不必先逐条 map */
+    {
+      label: '后端字段映射',
+      props: {
+        modelValue: 2,
+        fieldNames: { label: 'name', value: 'id' },
+        options: [
+          { id: 1, name: '研发中心' },
+          { id: 2, name: '财务部' },
+          { id: 3, name: '法务部' },
+        ],
+      },
+    },
     /* 多选：后台筛选常一次选多个状态。标签平铺后触发区换行，是单选样本里看不到的形态 */
     {
       label: '多选平铺两个',

@@ -2,6 +2,9 @@
    与 base、generated 归并后每个组件 ≥3 组可用示例。
    最近修改时间：2026-12-10 14:30:00；改动原因：补齐 DeptTree / PermissionMatrix 的加载态与空态示例，
    与同族 PermissionTree / BoardView 的边界能力对齐。 */
+import { h } from 'vue'
+import Panel from '../../components/ui/Panel.vue'
+import DataTableComp from '../../components/ui/DataTable.vue'
 import type { VariantShape } from './demo-variants.types'
 import {
   BOARD_COLUMNS, DICT_TYPES, GEN_TABLE, LADDER_POSTS, MATRIX_ROLES, MENU_TREE,
@@ -57,6 +60,9 @@ export const CURATED_BUSINESS: Record<string, VariantShape[]> = {
     { label: '空值', props: { value: null } },
     { label: '启用', props: { value: '1' } },
     { label: '数值型停用', props: { value: 0 } },
+    /* 字典仍在取数：标签转圈，不先把「—」当成真实空值报出去 */
+    { label: '字典加载中', props: { value: '1', loading: true } },
+    { label: '小档', props: { value: '1', size: 'sm' } },
   ],
   GeneratorPipeline: [
     { label: '第二步', props: { step: 2, table: GEN_TABLE } },
@@ -79,6 +85,26 @@ export const CURATED_BUSINESS: Record<string, VariantShape[]> = {
     { label: '空数据', props: { data: [], emptyText: '暂无记录' } },
     { label: '不可选', props: { selectable: false } },
     { label: '宽表横向滚动', props: { minWidth: 640 } },
+    /* 嵌在面板里：去掉外框与竖线，避免与面板边线叠成双层框（Arco Table 的 bordered=false） */
+    {
+      label: '嵌面板无外框',
+      props: { bordered: false },
+      slots: {
+        default: () => h(Panel, { title: '账号清单', meta: '共 2 条' }, {
+          default: () => h(DataTableComp, {
+            bordered: false,
+            columns: [
+              { key: 'name', title: '账号' },
+              { key: 'dept', title: '部门' },
+            ],
+            data: [
+              { id: 1, name: '罗德', dept: '研发中心' },
+              { id: 2, name: '林可', dept: '财务部' },
+            ],
+          }),
+        }),
+      },
+    },
   ],
   MenuStarMap: [
     { label: '单目录', props: { tree: MENU_TREE.slice(0, 1) } },

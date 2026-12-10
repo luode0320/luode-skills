@@ -2,6 +2,7 @@
 /* 日期选择：用原生 Date 自绘月历网格，支持上下月切换、选日、今天与选中高亮。
    对外输出 YYYY-MM-DD 字符串；format 仅用于触发器上的显示文案。 */
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import type { ControlSize } from '@/utils/controlSize'
 import Icon from '@/components/Icon.vue'
 import { overlayMenuEnter, overlayMenuLeave } from '@/composables/morph'
 import { floatingLayerFor } from '@/composables/focus'
@@ -12,9 +13,16 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   clearable?: boolean
   format?: string
+  /** 控件档位：触发器高度与字号随档位收放，四档全走 --control-h-* */
+  size?: ControlSize
+  /** 校验不通过：触发器加红描边，与 Select / TextInput 的 invalid 同一套语义 */
+  invalid?: boolean
+  /** 只读：可以打开面板查看与翻月，但不写回值 */
+  readonly?: boolean
 }>(), {
   placeholder: '请选择日期',
   format: 'YYYY-MM-DD',
+  size: 'md',
 })
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: string): void }>()
@@ -77,8 +85,9 @@ function shiftMonth(step: number) {
   view.value = new Date(view.value.getFullYear(), view.value.getMonth() + step, 1)
 }
 
-/** [参数] date 被点中的日期 [返回] 无 */
+/** [参数] date 被点中的日期 [返回] 无：只读时只看不写，面板保持打开便于继续浏览 */
 function pick(date: Date) {
+  if (props.readonly) return
   emit('update:modelValue', toIso(date))
   hide(true)
 }
@@ -136,6 +145,7 @@ function onOutside(event: PointerEvent) {
 
 /** [返回] 无 */
 function clear() {
+  if (props.readonly) return
   emit('update:modelValue', '')
   trigger.value?.focus()
 }
@@ -147,7 +157,7 @@ onBeforeUnmount(() => hide())
   <button
     ref="trigger"
     type="button"
-    :class="['input-shell', 'x-date', disabled && 'is-disabled']"
+    :class="['input-shell', 'x-date', size !== 'md' && `is-${size}`, invalid && 'is-invalid', readonly && 'is-readonly', disabled && 'is-disabled']"
     :disabled="disabled"
     aria-haspopup="dialog"
     :aria-expanded="open"
@@ -156,7 +166,7 @@ onBeforeUnmount(() => hide())
     <Icon name="clock" :size="15" />
     <span :class="['x-date-value', !display && 'is-placeholder']">{{ display || placeholder }}</span>
     <span
-      v-if="clearable && display && !disabled"
+      v-if="clearable && display && !disabled && !readonly"
       class="input-clear"
       role="button"
       aria-label="清空"
@@ -201,8 +211,22 @@ onBeforeUnmount(() => hide())
 
 <style scoped>
 .x-date { width: 100%; cursor: pointer; text-align: left; color: var(--ink); }
+/* 档位：触发器高度读 --control-h，字号读 --fs-control-*；md 是基线（上游 --control-h 36px）。
+   面板宽度随档位微调，否则 lg 档的格子在 272px 里会挤成竖条。 */
+.x-date.is-xs { --control-h: var(--control-h-xs); font-size: var(--fs-control-xs); }
+.x-date.is-sm { --control-h: var(--control-h-sm); font-size: var(--fs-control-sm); }
+.x-date.is-lg { --control-h: var(--control-h-lg); font-size: var(--fs-control-lg); }
+
+/* 只读：仍可打开查看，但描边与光标不再暗示「可改」 */
+.x-date.is-readonly { cursor: default; }
+.x-date.is-readonly .x-date-caret { opacity: .5; }
 .x-date-value { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-body); }
 .x-date-value.is-placeholder { color: var(--ink-faint); }
+/* 档位字号必须写在 .x-date-value 之后：它上面那条把字号写死成 --fs-body，
+   先写的档位规则会被同优先级更靠后的声明覆盖，档位只改得动高度、改不动字。 */
+.x-date.is-xs .x-date-value { font-size: var(--fs-control-xs); }
+.x-date.is-sm .x-date-value { font-size: var(--fs-control-sm); }
+.x-date.is-lg .x-date-value { font-size: var(--fs-control-lg); }
 .x-date-caret { color: var(--ink-soft); flex: none; }
 .x-date-menu { position: fixed; z-index: 120; width: 272px; padding: 10px; border-radius: var(--r-md); }
 .x-date-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 8px; }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { ControlSize } from '@/utils/controlSize'
 import Icon from '@/components/Icon.vue'
 import Select from './Select.vue'
 
@@ -9,8 +10,11 @@ const props = withDefaults(defineProps<{
   pageSize: number
   sizes?: number[]
   disabled?: boolean
+  /** 控件档位：页码按钮与每页条数下拉同步收放，四档全走 --control-h-* */
+  size?: ControlSize
 }>(), {
   sizes: () => [10, 20, 50, 100],
+  size: 'md',
 })
 
 const emit = defineEmits<{
@@ -46,11 +50,11 @@ function go(value: number) {
 </script>
 
 <template>
-  <nav :class="['pager', disabled && 'is-disabled']" aria-label="分页" :aria-disabled="disabled || undefined">
+  <nav :class="['pager', size !== 'md' && `is-${size}`, disabled && 'is-disabled']" aria-label="分页" :aria-disabled="disabled || undefined">
     <div class="pager-info">共 <b class="tnum">{{ total }}</b> 条<template v-if="total">，当前 <b class="tnum">{{ start }}–{{ end }}</b></template></div>
     <div class="pager-ctrl">
       <div style="width: 112px; margin-right: 6px">
-        <Select :model-value="pageSize" :options="sizeOptions" :disabled="disabled" @update:model-value="emit('update:pageSize', Number($event))" />
+        <Select :model-value="pageSize" :options="sizeOptions" :disabled="disabled" :size="size" @update:model-value="emit('update:pageSize', Number($event))" />
       </div>
       <button type="button" class="pg-btn" :disabled="disabled || page <= 1" aria-label="上一页" @click="go(page - 1)">
         <Icon name="chevronLeft" :size="15" />
@@ -72,3 +76,13 @@ function go(value: number) {
     </div>
   </nav>
 </template>
+
+<style scoped>
+/* 页码按钮高度与下拉同步：四档只换令牌，md 是基线（上游 30px 的 .pg-btn 不动）。
+   字号随档位收放，否则高度变了字没变，按钮会显得空。 */
+.pager.is-xs :deep(.pg-btn) { min-width: 24px; height: var(--control-h-xs); font-size: var(--fs-control-xs); }
+.pager.is-sm :deep(.pg-btn) { min-width: 26px; height: var(--control-h-sm); font-size: var(--fs-control-sm); }
+.pager.is-lg :deep(.pg-btn) { min-width: 36px; height: var(--control-h-lg); font-size: var(--fs-control-lg); }
+.pager.is-xs .pager-info,
+.pager.is-sm .pager-info { font-size: var(--fs-caption); }
+</style>

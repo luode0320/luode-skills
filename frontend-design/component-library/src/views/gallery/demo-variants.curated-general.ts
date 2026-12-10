@@ -87,11 +87,16 @@ export const CURATED_GENERAL: Record<string, VariantShape[]> = {
     { label: '成功调带圆点', props: { tone: 'ok', dot: true } },
     { label: '无圆点中性', props: { tone: 'neutral', dot: false } },
     { label: '加载中', props: { tone: 'info', loading: true } },
+    /* 档位：只收放字号与内距，标签高度仍由行高决定，不会让行内标签与基线错位 */
+    { label: '小档（字号收紧）', props: { tone: 'ok', size: 'sm' } },
+    { label: '大档（字号放宽）', props: { tone: 'neutral', size: 'lg' } },
   ],
   StatusTag: [
     { label: '停用态', props: { status: 0 } },
     { label: '自定义文案', props: { status: 1, on: '在线', off: '离线' } },
     { label: '布尔真值', props: { status: true, on: '启用中', off: '已停用' } },
+    { label: '状态判定中', props: { status: 0, loading: true } },
+    { label: '小档', props: { status: 1, size: 'sm' } },
   ],
   /* Avatar 只有 name / size 两项：机械派生已给两档尺寸，再补名字长度差异
      （中文取后两字、英文取首字母，两种命名规则的呈现完全不同） */

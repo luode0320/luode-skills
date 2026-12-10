@@ -36,6 +36,12 @@ export const CURATED_DATETIME: Record<string, VariantShape[]> = {
   DatePicker: [
     { label: '空值占位', props: { modelValue: '', placeholder: '选择生效日期' } },
     { label: '另一位日期', props: { modelValue: '2026-01-01' } },
+    /* 档位：触发器高度与字号一起收放，与基础格并排可见 30px 与 36px 的高差 */
+    { label: '紧凑档位', props: { modelValue: '2026-03-05', size: 'sm' } },
+    /* 校验不通过：红描边，与 Select / TextInput 的 invalid 同一套语义 */
+    { label: '校验不通过', props: { modelValue: '', invalid: true, placeholder: '日期必填' } },
+    /* 只读：可打开面板查看与翻月，但点选不写回，也不给清空入口 */
+    { label: '只读', props: { modelValue: '2026-03-05', readonly: true } },
   ],
   TimePicker: [
     { label: '空值占位', props: { modelValue: '', placeholder: '选择执行时刻' } },

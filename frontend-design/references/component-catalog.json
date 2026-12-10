@@ -489,6 +489,18 @@
           "type": "string | number | null | undefined",
           "optional": false,
           "default": null
+        },
+        {
+          "name": "size",
+          "type": "ControlSize",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
         }
       ],
       "emits": [],
@@ -496,7 +508,7 @@
       "types": [],
       "usage": "<DictTag type=\"文本\" value=\"文本\" />",
       "used_by": [],
-      "fingerprint": "63570fa26c2cc5c7"
+      "fingerprint": "656689782e6eab17"
     },
     {
       "name": "FormDialog",
@@ -2872,6 +2884,24 @@
           "type": "string",
           "optional": true,
           "default": "'YYYY-MM-DD'"
+        },
+        {
+          "name": "size",
+          "type": "ControlSize",
+          "optional": true,
+          "default": "'md'"
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "readonly",
+          "type": "boolean",
+          "optional": true,
+          "default": null
         }
       ],
       "emits": [
@@ -2884,7 +2914,7 @@
       "types": [],
       "usage": "<DatePicker />",
       "used_by": [],
-      "fingerprint": "f869f8c759aef2bf"
+      "fingerprint": "07c24c09a93d087b"
     },
     {
       "name": "Descriptions",
@@ -5721,6 +5751,36 @@
           "type": "string",
           "optional": true,
           "default": "'暂无数据'"
+        },
+        {
+          "name": "size",
+          "type": "ControlSize",
+          "optional": true,
+          "default": "'md'"
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "filterable",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "fieldNames",
+          "type": "TreeFieldNames",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "maxTagCount",
+          "type": "number",
+          "optional": true,
+          "default": "2"
         }
       ],
       "emits": [
@@ -5732,11 +5792,12 @@
       "slots": [],
       "types": [
         "TreeNode",
+        "TreeFieldNames",
         "TreeSelectValue"
       ],
       "usage": "<TreeSelect :data=\"[]\" />",
       "used_by": [],
-      "fingerprint": "f4076ab298e7a676"
+      "fingerprint": "80566f747e2eba69"
     },
     {
       "name": "Trigger",
@@ -6541,7 +6602,7 @@
       "category": "display",
       "path": "src/components/ui/DataTable.vue",
       "import": "@/components/ui/DataTable.vue",
-      "description": "树形表格：按 children 展开，首列带缩进与展开按钮",
+      "description": "表格外框由样式层的 .table-wrap 画，bordered=false 时只收起外框与单元格竖线，",
       "props": [
         {
           "name": "columns",
@@ -6602,6 +6663,12 @@
           "type": "number",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "bordered",
+          "type": "boolean",
+          "optional": true,
+          "default": "true"
         }
       ],
       "emits": [
@@ -6623,7 +6690,7 @@
       ],
       "usage": "<DataTable :columns=\"[]\" :data=\"[]\" />",
       "used_by": [],
-      "fingerprint": "6cca3dcd4474d971"
+      "fingerprint": "6dfedc8568110b6f"
     },
     {
       "name": "DeltaPill",
@@ -6763,7 +6830,6 @@
       "types": [],
       "usage": "<EmptyState>内容</EmptyState>",
       "used_by": [
-        "src/components/business/PostLadder.vue",
         "src/components/extend/DataList.vue",
         "src/components/extend/Transfer.vue",
         "src/components/ui/DataTable.vue",
@@ -7140,7 +7206,7 @@
       "category": "navigation",
       "path": "src/components/ui/Pagination.vue",
       "import": "@/components/ui/Pagination.vue",
-      "description": "跳转到指定页码，越界时钳制在首末页之间。",
+      "description": "控件档位：页码按钮与每页条数下拉同步收放，四档全走 --control-h-*",
       "props": [
         {
           "name": "total",
@@ -7171,6 +7237,12 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "size",
+          "type": "ControlSize",
+          "optional": true,
+          "default": "'md'"
         }
       ],
       "emits": [
@@ -7189,7 +7261,7 @@
       "used_by": [
         "src/components/business/ListPage.vue"
       ],
-      "fingerprint": "7aeb6b38247f3908"
+      "fingerprint": "9db6758fef07eac3"
     },
     {
       "name": "Panel",
@@ -7422,6 +7494,24 @@
           "type": "number",
           "optional": true,
           "default": "2"
+        },
+        {
+          "name": "size",
+          "type": "ControlSize",
+          "optional": true,
+          "default": "'md'"
+        },
+        {
+          "name": "fieldNames",
+          "type": "SelectFieldNames",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "valueKey",
+          "type": "string",
+          "optional": true,
+          "default": null
         }
       ],
       "emits": [
@@ -7436,7 +7526,8 @@
       ],
       "slots": [],
       "types": [
-        "SelectOption"
+        "SelectOption",
+        "SelectFieldNames"
       ],
       "usage": "<Select :options=\"[]\" />",
       "used_by": [
@@ -7445,7 +7536,7 @@
         "src/components/business/UserSelect.vue",
         "src/components/ui/Pagination.vue"
       ],
-      "fingerprint": "e86572ed69cb6b61"
+      "fingerprint": "738b3ddc70d0ccf3"
     },
     {
       "name": "SpecPlate",
@@ -7481,7 +7572,7 @@
       "category": "general",
       "path": "src/components/ui/StatusTag.vue",
       "import": "@/components/ui/StatusTag.vue",
-      "description": "",
+      "description": "状态仍在判定中：标签把圆点换成转圈，不先报一个可能翻转的状态",
       "props": [
         {
           "name": "status",
@@ -7500,6 +7591,18 @@
           "type": "string",
           "optional": true,
           "default": "'停用'"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": "false"
+        },
+        {
+          "name": "size",
+          "type": "ControlSize",
+          "optional": true,
+          "default": null
         }
       ],
       "emits": [],
@@ -7510,7 +7613,7 @@
         "src/components/business/DictSwatchbook.vue",
         "src/components/business/PostLadder.vue"
       ],
-      "fingerprint": "b63a8afe5e594ccb"
+      "fingerprint": "453889e86cc8522c"
     },
     {
       "name": "Switch",
@@ -7568,7 +7671,7 @@
       "category": "general",
       "path": "src/components/ui/Tag.vue",
       "import": "@/components/ui/Tag.vue",
-      "description": "语义色只有四种；字典里的历史色值就近归档",
+      "description": "控件档位：标签字号与内距随档位收放，高度仍由内容行高决定",
       "props": [
         {
           "name": "tone",
@@ -7587,6 +7690,12 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "size",
+          "type": "ControlSize",
+          "optional": true,
+          "default": null
         }
       ],
       "emits": [],
@@ -7602,7 +7711,7 @@
         "src/components/workspace/ActivityList.vue",
         "src/views/Dashboard.vue"
       ],
-      "fingerprint": "a6a95d0399fc56fa"
+      "fingerprint": "d6dc956d894b9311"
     },
     {
       "name": "TextInput",

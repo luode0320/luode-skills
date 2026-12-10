@@ -13,7 +13,7 @@
 | Button | 通用 | 基础控件 | `@/components/ui/Button.vue` | — | — |
 | Checkbox | 数据输入 | 基础控件 | `@/components/ui/Checkbox.vue` | modelValue | — |
 | ConfirmHost | 反馈 | 基础控件 | `@/components/ui/ConfirmHost.vue` | — | — |
-| DataTable | 数据展示 | 基础控件 | `@/components/ui/DataTable.vue` | columns, data | 树形表格：按 children 展开，首列带缩进与展开按钮 |
+| DataTable | 数据展示 | 基础控件 | `@/components/ui/DataTable.vue` | columns, data | 表格外框由样式层的 .table-wrap 画，bordered=false 时只收起外框与单元格竖线， |
 | DeltaPill | 数据展示 | 基础控件 | `@/components/ui/DeltaPill.vue` | value | 环比胶囊：上升青柠、下降红、持平中性；上一周期为 0（fresh）时显示「新增」中性态，不给出误导的百分比 |
 | Drawer | 反馈 | 基础控件 | `@/components/ui/Drawer.vue` | open | 共享元素来处：传入选择器（如 'tr'），打开时从最近一次被点的该元素生长成抽屉 |
 | EmptyState | 数据展示 | 基础控件 | `@/components/ui/EmptyState.vue` | — | — |
@@ -24,16 +24,16 @@
 | Modal | 反馈 | 基础控件 | `@/components/ui/Modal.vue` | open | 点击遮罩是否关闭（表单弹窗默认不关，避免误触丢失输入） |
 | Odometer | 数据展示 | 基础控件 | `@/components/ui/Odometer.vue` | value | 逐位滚动读数（结 Crystallize）：每一位是一条 0–9 的竖带，只有变化的位会滚。 |
 | PageHeader | 导航 | 基础控件 | `@/components/ui/PageHeader.vue` | title | 页面头：大标题 + 说明；右侧放规格铭牌（#spec）与主操作（默认插槽）。位置信息由顶栏面包屑承担，不再放英文眉标 |
-| Pagination | 导航 | 基础控件 | `@/components/ui/Pagination.vue` | total, page, pageSize | 跳转到指定页码，越界时钳制在首末页之间。 |
+| Pagination | 导航 | 基础控件 | `@/components/ui/Pagination.vue` | total, page, pageSize | 控件档位：页码按钮与每页条数下拉同步收放，四档全走 --control-h-* |
 | Panel | 布局 | 基础控件 | `@/components/ui/Panel.vue` | — | — |
 | Ruler | 数据展示 | 基础控件 | `@/components/ui/Ruler.vue` | — | 刻度尺：细刻度 + 主刻度标签，marker 为 0–1 的当前位置（一根亮刻度） |
 | SectionLabel | 数据展示 | 基础控件 | `@/components/ui/SectionLabel.vue` | — | 区块标题：横带分层与仪器化面板的中文小标题（不再使用英文眉标与编号） |
 | Segmented | 导航 | 基础控件 | `@/components/ui/Segmented.vue` | modelValue, options | 容器或任一选项尺寸变化都重新对位：拉伸布局里网页字体加载完成只改选项宽度，不改容器宽度 |
 | Select | 数据输入 | 基础控件 | `@/components/ui/Select.vue` | options | 树形选项的缩进层级 |
 | SpecPlate | 数据展示 | 基础控件 | `@/components/ui/SpecPlate.vue` | rows | 规格铭牌：深色玻璃小板，等宽键值行。只读读数，不带可点的样子 |
-| StatusTag | 通用 | 基础控件 | `@/components/ui/StatusTag.vue` | status | — |
+| StatusTag | 通用 | 基础控件 | `@/components/ui/StatusTag.vue` | status | 状态仍在判定中：标签把圆点换成转圈，不先报一个可能翻转的状态 |
 | Switch | 数据输入 | 基础控件 | `@/components/ui/Switch.vue` | modelValue | — |
-| Tag | 通用 | 基础控件 | `@/components/ui/Tag.vue` | — | 语义色只有四种；字典里的历史色值就近归档 |
+| Tag | 通用 | 基础控件 | `@/components/ui/Tag.vue` | — | 控件档位：标签字号与内距随档位收放，高度仍由内容行高决定 |
 | TextInput | 数据输入 | 基础控件 | `@/components/ui/TextInput.vue` | — | — |
 | ToastHost | 反馈 | 基础控件 | `@/components/ui/ToastHost.vue` | — | 提示牌堆：最新一条在最前，较早的缩小叠在后面；悬停展开成列表并暂停计时。 |
 | AskDock | 业务组件 | 业务组件 | `@/components/business/AskDock.vue` | — | 问答坞：输入问题或点预设，问题逐字打出（蓄 Charge）→ 答案卡级联浮现（结 Crystallize）。 |
@@ -235,7 +235,7 @@
 
 #### DataTable
 
-树形表格：按 children 展开，首列带缩进与展开按钮
+表格外框由样式层的 .table-wrap 画，bordered=false 时只收起外框与单元格竖线，
 
 ```vue
 <DataTable :columns="[]" :data="[]" />
@@ -253,6 +253,7 @@
 | tree | `boolean` | 否 | — |
 | expandDepth | `number` | 否 | 1 |
 | minWidth | `number` | 否 | — |
+| bordered | `boolean` | 否 | true |
 
 **事件**：`update:selected`((string \| number)[])、`row-click`(Row)
 
@@ -315,7 +316,7 @@
 
 **插槽**：`default`
 
-**参考实现**：`src/components/business/PostLadder.vue`、`src/components/extend/DataList.vue`、`src/components/extend/Transfer.vue`、`src/components/ui/DataTable.vue`、`src/components/workspace/ActivityList.vue`、`src/components/workspace/ShareList.vue`、`src/views/Dashboard.vue`、`src/views/gallery/Gallery.vue`
+**参考实现**：`src/components/extend/DataList.vue`、`src/components/extend/Transfer.vue`、`src/components/ui/DataTable.vue`、`src/components/workspace/ActivityList.vue`、`src/components/workspace/ShareList.vue`、`src/views/Dashboard.vue`、`src/views/gallery/Gallery.vue`、`src/views/NoAccess.vue`
 
 
 #### Field
@@ -458,7 +459,7 @@
 
 #### Pagination
 
-跳转到指定页码，越界时钳制在首末页之间。
+控件档位：页码按钮与每页条数下拉同步收放，四档全走 --control-h-*
 
 ```vue
 <Pagination :total="0" :page="0" :pageSize="0" />
@@ -471,6 +472,7 @@
 | pageSize | `number` | 是 | — |
 | sizes | `number[]` | 否 | () => [10, 20, 50, 100] |
 | disabled | `boolean` | 否 | — |
+| size | `ControlSize` | 否 | 'md' |
 
 **事件**：`update:page`(number)、`update:pageSize`(number)
 
@@ -568,10 +570,13 @@
 | loading | `boolean` | 否 | false |
 | multiple | `boolean` | 否 | false |
 | maxTagCount | `number` | 否 | 2 |
+| size | `ControlSize` | 否 | 'md' |
+| fieldNames | `SelectFieldNames` | 否 | — |
+| valueKey | `string` | 否 | — |
 
 **事件**：`update:modelValue`(Value)、`update:modelValues`(SelectValue[])
 
-**导出类型**：`SelectOption`
+**导出类型**：`SelectOption`、`SelectFieldNames`
 
 **参考实现**：`src/components/business/DeptSelect.vue`、`src/components/business/DictSelect.vue`、`src/components/business/UserSelect.vue`、`src/components/ui/Pagination.vue`
 
@@ -592,6 +597,8 @@
 
 #### StatusTag
 
+状态仍在判定中：标签把圆点换成转圈，不先报一个可能翻转的状态
+
 ```vue
 <StatusTag :status="0" />
 ```
@@ -601,6 +608,8 @@
 | status | `number \| boolean` | 是 | — |
 | on | `string` | 否 | '正常' |
 | off | `string` | 否 | '停用' |
+| loading | `boolean` | 否 | false |
+| size | `ControlSize` | 否 | — |
 
 **参考实现**：`src/components/business/DictSwatchbook.vue`、`src/components/business/PostLadder.vue`
 
@@ -627,7 +636,7 @@
 
 #### Tag
 
-语义色只有四种；字典里的历史色值就近归档
+控件档位：标签字号与内距随档位收放，高度仍由内容行高决定
 
 ```vue
 <Tag>内容</Tag>
@@ -638,6 +647,7 @@
 | tone | `string` | 否 | — |
 | dot | `boolean` | 否 | — |
 | loading | `boolean` | 否 | — |
+| size | `ControlSize` | 否 | — |
 
 **插槽**：`default`
 
@@ -816,6 +826,8 @@
 | --- | --- | --- | --- |
 | type | `string` | 是 | — |
 | value | `string \| number \| null \| undefined` | 是 | — |
+| size | `ControlSize` | 否 | — |
+| loading | `boolean` | 否 | — |
 
 
 #### FormDialog
@@ -1721,6 +1733,9 @@
 | disabled | `boolean` | 否 | — |
 | clearable | `boolean` | 否 | — |
 | format | `string` | 否 | 'YYYY-MM-DD' |
+| size | `ControlSize` | 否 | 'md' |
+| invalid | `boolean` | 否 | — |
+| readonly | `boolean` | 否 | — |
 
 **事件**：`update:modelValue`(string)
 
@@ -2787,10 +2802,15 @@
 | multiple | `boolean` | 否 | — |
 | loading | `boolean` | 否 | false |
 | emptyText | `string` | 否 | '暂无数据' |
+| size | `ControlSize` | 否 | 'md' |
+| invalid | `boolean` | 否 | — |
+| filterable | `boolean` | 否 | — |
+| fieldNames | `TreeFieldNames` | 否 | — |
+| maxTagCount | `number` | 否 | 2 |
 
 **事件**：`update:modelValue`(TreeSelectValue)
 
-**导出类型**：`TreeNode`、`TreeSelectValue`
+**导出类型**：`TreeNode`、`TreeFieldNames`、`TreeSelectValue`
 
 
 #### Trigger

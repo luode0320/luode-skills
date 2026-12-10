@@ -5,6 +5,9 @@ import Checkbox from './Checkbox.vue'
 import EmptyState from './EmptyState.vue'
 import { revealRows } from '@/composables/motion'
 
+/* 表格外框由样式层的 .table-wrap 画，bordered=false 时只收起外框与单元格竖线，
+   行分隔线保留——去掉行线会让密集数字行读串行。 */
+
 export interface Column {
   key: string
   title: string
@@ -27,11 +30,14 @@ const props = withDefaults(defineProps<{
   /** 树形表格默认展开到第几层（0 = 全部收起） */
   expandDepth?: number
   minWidth?: number
+  /** 描边：默认保留外框与行分隔线，false 时只留行分隔（嵌在面板里不产生双层框） */
+  bordered?: boolean
 }>(), {
   rowKey: 'id',
   selected: () => [],
   emptyText: '暂无数据',
   expandDepth: 1,
+  bordered: true,
 })
 
 const emit = defineEmits<{
@@ -118,7 +124,7 @@ defineExpose({ expandAll, collapseAll })
 </script>
 
 <template>
-  <div class="table-wrap">
+  <div :class="['table-wrap', !bordered && 'is-borderless']">
     <table class="table" :style="minWidth ? { minWidth: `${minWidth}px` } : undefined" :aria-busy="loading">
       <thead>
         <tr>
@@ -174,3 +180,18 @@ defineExpose({ expandAll, collapseAll })
     </table>
   </div>
 </template>
+
+<style scoped>
+/* bordered=false：只收掉外框与竖线，保留行分隔。
+   上游 .table th 自带上下两条 1px 描边，表格嵌在 .panel 里时与面板边线叠成双层框，
+   这正是 Arco Table 的 bordered=false 语义（列竖线一并去掉，横向仍需能读出列归属）。 */
+/* exemption: 仅覆盖描边开关这一种形态，不参与其它样式层级 */
+.table-wrap.is-borderless :deep(.table th) {
+  border-top-color: transparent;
+}
+.table-wrap.is-borderless :deep(.table td),
+.table-wrap.is-borderless :deep(.table th) {
+  border-left: 0;
+  border-right: 0;
+}
+</style>

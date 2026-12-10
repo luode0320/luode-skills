@@ -5,6 +5,7 @@
    一直按数组读写并用 as any 绕过校验，调用方传数组会触发 Vue 的 prop 类型告警，
    现把数组形态写进公开契约，去掉两处 as any。 */
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import type { ControlSize } from '@/utils/controlSize'
 import Icon from '@/components/Icon.vue'
 import { overlayMenuEnter, overlayMenuLeave } from '@/composables/morph'
 import { floatingLayerFor } from '@/composables/focus'
@@ -14,6 +15,14 @@ export interface TreeNode {
   title: string
   disabled?: boolean
   children?: TreeNode[]
+}
+
+/** 字段名映射：后端常见 id / name / children，默认按 key / title / children 读 */
+export interface TreeFieldNames {
+  key?: string
+  title?: string
+  children?: string
+  disabled?: string
 }
 
 /** 选中值：单选是单个 key，多选是 key 数组，未选是 null */
@@ -30,17 +39,53 @@ const props = withDefaults(defineProps<{
   loading?: boolean
   /** 无节点时的文案 */
   emptyText?: string
+  /** 控件档位：触发器高度与字号随档位收放 */
+  size?: ControlSize
+  /** 校验不通过：触发器加红描边，与 Select / DatePicker 同一套语义 */
+  invalid?: boolean
+  /** 面板内过滤：有值时才渲染搜索框，命中节点保留其祖先路径 */
+  filterable?: boolean
+  /** 后端字段名映射：把 { id, name, children } 结构直接喂进来 */
+  fieldNames?: TreeFieldNames
+  /** 多选时触发器上最多平铺几个标签，其余折叠成「等 N 项」 */
+  maxTagCount?: number
 }>(), {
   modelValue: null,
   placeholder: '请选择',
   loading: false,
   emptyText: '暂无数据',
+  size: 'md',
+  maxTagCount: 2,
 })
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: TreeSelectValue): void }>()
 
 const trigger = ref<HTMLElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
+/* 过滤词：只做本地匹配，命中节点保留整条祖先链，否则子节点被留下却看不见路径 */
+const keyword = ref('')
+
+/**
+ * 树数据归一：给了 fieldNames 才按映射重写，没给就原样使用内部的 key / title / children 结构。
+ * [参数] 无
+ * [返回] 内部结构的树，后续展开、选中、过滤都只认这一份
+ * 最近修改时间：2026-12-10 21:35:00；改动原因：补后端字段名映射，避免调用方逐层 map。
+ */
+const treeData = computed<TreeNode[]>(() => {
+  const keys = props.fieldNames
+  if (!keys) return props.data
+  const walk = (list: TreeNode[]): TreeNode[] => list.map(node => {
+    const raw = node as unknown as Record<string, any>
+    const children = keys.children ? raw[keys.children] : raw.children
+    return {
+      key: keys.key ? raw[keys.key] : raw.key,
+      title: String(keys.title ? raw[keys.title] : raw.title ?? ''),
+      disabled: keys.disabled ? Boolean(raw[keys.disabled]) : raw.disabled,
+      children: Array.isArray(children) && children.length ? walk(children) : undefined,
+    }
+  })
+  return walk(props.data)
+})
 const open = ref(false)
 const pos = ref({ top: 0, left: 0, width: 0 })
 /* 已展开节点的 key 集合 */
@@ -66,8 +111,28 @@ const rows = computed(() => {
       if (node.children?.length && expanded.value.has(node.key)) walk(node.children, depth + 1, node.key)
     })
   }
-  walk(props.data, 0, null)
+  walk(treeData.value, 0, null)
   return out
+})
+
+/**
+ * 过滤后的可见行：命中节点与其全部祖先保留，祖先强制展开以便看到命中项。
+ * [参数] 无
+ * [返回] 与 rows 同结构，供模板与键盘顺序共用
+ */
+const filteredRows = computed(() => {
+  const key = keyword.value.trim().toLowerCase()
+  if (!key) return rows.value
+  const keep = new Map<string | number, number>()
+  const mark = (node: TreeNode, depth: number): boolean => {
+    const children = node.children ?? []
+    let hit = String(node.title).toLowerCase().includes(key)
+    children.forEach(child => { if (mark(child, depth + 1)) hit = true })
+    if (hit) keep.set(node.key, depth)
+    return hit
+  }
+  treeData.value.forEach(node => mark(node, 0))
+  return rows.value.filter(row => keep.has(row.node.key) || keep.has(row.parentKey as string | number))
 })
 
 /**
@@ -86,7 +151,7 @@ function nodeOf(key: string | number) {
     }
     return undefined
   }
-  return find(props.data)
+  return find(treeData.value)
 }
 
 /**
@@ -107,7 +172,8 @@ function place() {
 /** [参数] 无 [返回] 无：开面板、默认展开顶层，并绑定关外监听 */
 async function show() {
   if (props.disabled || open.value) return
-  if (!expanded.value.size) props.data.slice(0, 4).forEach(n => expanded.value.add(n.key))
+  keyword.value = ''
+  if (!expanded.value.size) treeData.value.slice(0, 4).forEach(n => expanded.value.add(n.key))
   open.value = true
   place()
   await nextTick()
@@ -166,7 +232,9 @@ const summary = computed(() => {
   const keys = selectedKeys.value
   if (!keys.length) return ''
   const labels = keys.map(k => nodeOf(k)?.title).filter(Boolean) as string[]
-  return labels.length > 2 ? `${labels.slice(0, 2).join('、')} 等 ${labels.length} 项` : labels.join('、')
+  // maxTagCount 为 0 表示全部平铺；其余折叠成「等 N 项」，与 ui/Select 的多选标签口径一致
+  if (!props.maxTagCount || labels.length <= props.maxTagCount) return labels.join('、')
+  return `${labels.slice(0, props.maxTagCount).join('、')} 等 ${labels.length} 项`
 })
 
 /** [参数] event 键盘事件 [返回] 无：下拉打开 / 关闭与上下移动焦点 */
@@ -194,7 +262,7 @@ onBeforeUnmount(() => hide())
     <button
       ref="trigger"
       type="button"
-      :class="['input-shell', 'x-tree-trigger', disabled && 'is-disabled']"
+      :class="['input-shell', 'x-tree-trigger', size !== 'md' && `is-${size}`, invalid && 'is-invalid', disabled && 'is-disabled']"
       :disabled="disabled"
       aria-haspopup="tree"
       :aria-expanded="open"
@@ -221,12 +289,18 @@ onBeforeUnmount(() => hide())
           role="tree"
           :style="{ top: `${pos.top}px`, left: `${pos.left}px`, width: `${pos.width}px`, zIndex: floatingLayerFor(trigger) }"
         >
+          <div v-if="filterable" class="x-tree-search">
+            <span class="input-shell">
+              <Icon name="search" :size="14" />
+              <input v-model="keyword" placeholder="搜索节点" aria-label="搜索节点" />
+            </span>
+          </div>
           <div v-if="loading" class="x-tree-loading" aria-busy="true">
             <span v-for="i in 3" :key="i" class="skeleton x-tree-skel" :style="{ width: `${74 - i * 14}%` }" />
           </div>
-          <p v-else-if="!rows.length" class="x-tree-empty">{{ emptyText }}</p>
+          <p v-else-if="!filteredRows.length" class="x-tree-empty">{{ emptyText }}</p>
           <div
-            v-for="row in rows"
+            v-for="row in filteredRows"
             :key="row.node.key"
             role="treeitem"
             :aria-level="row.depth + 1"
@@ -259,6 +333,17 @@ onBeforeUnmount(() => hide())
 .x-tree-trigger { width: 100%; cursor: pointer; justify-content: space-between; text-align: left; color: var(--ink); }
 .x-tree-value { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-body); }
 .x-tree-value.is-placeholder { color: var(--ink-faint); }
+/* 档位：触发器高度读 --control-h，字号读 --fs-control-*；md 是基线，不写覆盖。
+   字体规则必须写在 .x-tree-value 之后，否则被它写死的 --fs-body 覆盖。 */
+.x-tree-trigger.is-xs { --control-h: var(--control-h-xs); }
+.x-tree-trigger.is-sm { --control-h: var(--control-h-sm); }
+.x-tree-trigger.is-lg { --control-h: var(--control-h-lg); }
+.x-tree-trigger.is-xs .x-tree-value { font-size: var(--fs-control-xs); }
+.x-tree-trigger.is-sm .x-tree-value { font-size: var(--fs-control-sm); }
+.x-tree-trigger.is-lg .x-tree-value { font-size: var(--fs-control-lg); }
+/* 过滤框：与面板同宽，底部分隔线与选项区断开 */
+.x-tree-search { padding: 4px 4px 8px; }
+.x-tree-search .input-shell { height: 32px; }
 .x-tree-caret { color: var(--ink-soft); flex: none; }
 .x-tree-panel {
   max-height: 280px;
