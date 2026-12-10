@@ -1,6 +1,6 @@
 ---
 name: go-http-timeout-hardening
-description: 当排查「请求挂死 N 分钟才失败」「上游无响应」「网关/代理层超时」类问题，或需要为 Go HTTP 客户端补超时兜底时触发。核心前提：Go 的 http.Transport.ResponseHeaderTimeout 默认 0 = 无限等待，http.DefaultTransport 根本不设该字段，http.Client.Timeout 默认 0 = 端到端不限制。因此「没有超时配置」是默认状态，不是异常状态。本 Skill 提供分层诊断法、统一注入点定位法、以及三个必踩陷阱（nil transport 回落全局需克隆、配置项需指针类型区分未配置与显式禁用、自定义 RoundTripper 无法承载该字段）。
+description: 当排查「请求挂死 N 分钟才失败」「上游无响应」「网关/代理层超时」类问题，或需要为 Go HTTP 客户端补超时兜底时触发。核心前提：Go 的 http.Transport.ResponseHeaderTimeout 默认 0 = 无限等待，http.DefaultTransport 根本不设该字段，http.Client.Timeout 默认 0 = 端到端不限制。因此「没有超时配置」是默认状态，不是异常状态。本 Skill 提供分层诊断法、统一注入点定位法、以及三个必踩陷阱（nil transport 回落全局需克隆、配置项需指针类型区分未配置与显式禁用、自定义 RoundTripper 无法承载该字段）。只负责 Go HTTP 客户端的超时诊断与兜底注入；网络连通性、DNS 解析与出网故障归 outbound-dns-triage，网关与反向代理侧配置按对应平台文档处理。
 agent_created: true
 ---
 

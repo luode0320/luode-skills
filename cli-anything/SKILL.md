@@ -2,8 +2,10 @@
 name: cli-anything
 display_name: 自然语言转命令工具
 display_name_en: 自然语言转命令工具
-description: 将中文操作意图精准翻译为可执行命令行，内置命令库检索与 JSON 结构化输出，提升终端效率。
-description_zh: 将中文操作意图精准翻译为可执行命令行，内置命令库检索与 JSON 结构化输出，提升终端效率。
+description: >-
+  当用户用中文描述终端操作意图、需要翻译成可执行命令行时触发：文件与目录操作、进程管理、系统服务、网络探测、文本处理、磁盘管理、容器操作、权限管理、包管理等场景问「怎么做」「命令是什么」「帮我写个命令」时使用。内置命令库检索与 JSON 结构化输出，提升终端效率。只负责意图到命令的翻译与命令速查，不负责替代专业工具的深度用法（Bash 脚本细节归 bash、容器编排归 docker、PowerShell 专有语法归 powershell），不负责代替用户执行命令或承担执行副作用。
+description_zh: >-
+  当用户用中文描述终端操作意图、需要翻译成可执行命令行时触发：文件与目录操作、进程管理、系统服务、网络探测、文本处理、磁盘管理、容器操作、权限管理、包管理等场景问「怎么做」「命令是什么」「帮我写个命令」时使用。内置命令库检索与 JSON 结构化输出，提升终端效率。只负责意图到命令的翻译与命令速查，不负责替代专业工具的深度用法（Bash 脚本细节归 bash、容器编排归 docker、PowerShell 专有语法归 powershell），不负责代替用户执行命令或承担执行副作用。
 description_en: Translate Chinese intent into executable shell commands with built-in command lookup and JSON output.
 category: tools
 version: 1.0.0

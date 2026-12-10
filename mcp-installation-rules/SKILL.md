@@ -1,6 +1,6 @@
 ---
 name: mcp-installation-rules
-description: 当用户要求分析项目、检查是否需要安装 MCP、决定浏览器或 Godot 编辑器由哪个工具接管，或前端验证、浏览器联动、Godot 操控需要先判断 Chrome DevTools MCP、Browser Use Cloud MCP、Godot AI MCP 时触发。「谷歌浏览器 MCP / Chrome MCP」统一按 `Chrome DevTools MCP` 处理。负责识别项目标记、给出安装与配置补齐结论，并按 `references/tool-priority.md` 路由：真实 Chrome profile 用 Chrome Plugin，独立调试用 Chrome DevTools MCP，隔离自动化、HAR / diff / trace、Cloud 专属需求各归对应 skill，Cloud 不作故障后备。任何代码仓库默认推荐 CodeGraph 与 codebase-memory-mcp，安装以官方仓库为准。
+description: 当用户要求分析项目、检查是否需要安装 MCP、决定浏览器或 Godot 编辑器由哪个工具接管，或前端验证、浏览器联动、Godot 操控需要先判断 Chrome DevTools MCP、Browser Use Cloud MCP、Godot AI MCP 时触发。「谷歌浏览器 MCP / Chrome MCP」统一按 `Chrome DevTools MCP` 处理。负责识别项目标记、给出安装与配置补齐结论，并按 `references/tool-priority.md` 路由：真实 Chrome profile 用 Chrome Plugin，独立调试用 Chrome DevTools MCP，隔离自动化、HAR / diff / trace、Cloud 专属需求各归对应 skill，Cloud 不作故障后备。任何代码仓库默认推荐 CodeGraph 与 codebase-memory-mcp，安装以官方仓库为准。只负责 MCP 安装判定、项目标记识别与浏览器 / Godot 编辑器接管路由；单纯的前端实现、浏览器自动化执行与 Godot 代码修改不要让本 skill 代替对应主域 skill，skill 生态的发现与安装归 find-skills。
 ---
 
 # MCP 安装判定规则

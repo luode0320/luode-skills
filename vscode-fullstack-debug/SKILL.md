@@ -1,6 +1,6 @@
 ---
 name: vscode-fullstack-debug
-description: 为 Go 后端 + 前端全栈仓库生成/更新 .vscode 调试配置，支持一键启动前后端。当用户提到"在 .vscode 加一个前后端同时启动的任务/配置"、"一键启动前后端"、"添加 vscode 调试配置"、"为项目配置 launch.json/tasks.json"时使用，即使他们没明确说"调试"。
+description: 为 Go 后端 + 前端全栈仓库生成/更新 .vscode 调试配置，支持一键启动前后端。当用户提到"在 .vscode 加一个前后端同时启动的任务/配置"、"一键启动前后端"、"添加 vscode 调试配置"、"为项目配置 launch.json/tasks.json"时使用，即使他们没明确说"调试"。只负责生成与更新 .vscode 下的 launch.json / tasks.json；实际编译启动命令、WSL 工具链路由与宿主侧执行归 wsl-host-agent，代码实现与业务排错归对应业务域 skill。
 ---
 
 # VS Code 全栈调试配置（Go 后端 + 前端）

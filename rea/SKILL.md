@@ -2,8 +2,8 @@
 name: rea
 display_name: REA 逆向工程分析工具
 display_name_en: Reverse Engineer Anything (REA)
-description: 【强制自动触发】当识别到用户需要逆向、逆向工程、反编译、脱壳、代码抽取、ASAR拆包、Electron应用逆向、APK/IPA包体分析、无源码应用功能原理分析、提取Go/Rust/WASM二进制编译器信息与依赖、分析.NET程序集元数据或PCAP/HAR数据包协议时强制自动触发。提供REA逆向分析工作流与CLI命令；本地未安装时引导从官方Releases页面(https://github.com/morluto/rea/releases)安装。
-description_zh: 【强制自动触发】当识别到用户需要逆向、逆向工程、反编译、脱壳、代码抽取、ASAR拆包、Electron应用逆向、APK/IPA包体分析、无源码应用功能原理分析、提取Go/Rust/WASM二进制编译器信息与依赖、分析.NET程序集元数据或PCAP/HAR数据包协议时强制自动触发。提供REA逆向分析工作流与CLI命令；本地未安装时引导从官方Releases页面(https://github.com/morluto/rea/releases)安装。
+description: 【强制自动触发】当识别到用户需要逆向、逆向工程、反编译、脱壳、代码抽取、ASAR拆包、Electron应用逆向、APK/IPA包体分析、无源码应用功能原理分析、提取Go/Rust/WASM二进制编译器信息与依赖、分析.NET程序集元数据或PCAP/HAR数据包协议时强制自动触发。提供REA逆向分析工作流与CLI命令；本地未安装时引导从官方Releases页面(https://github.com/morluto/rea/releases)安装。只负责逆向分析工作流与 REA CLI 调用；有源码项目的常规代码阅读、调用链追踪与架构理解归 codegraph-analysis-rules。
+description_zh: 【强制自动触发】当识别到用户需要逆向、逆向工程、反编译、脱壳、代码抽取、ASAR拆包、Electron应用逆向、APK/IPA包体分析、无源码应用功能原理分析、提取Go/Rust/WASM二进制编译器信息与依赖、分析.NET程序集元数据或PCAP/HAR数据包协议时强制自动触发。提供REA逆向分析工作流与CLI命令；本地未安装时引导从官方Releases页面(https://github.com/morluto/rea/releases)安装。只负责逆向分析工作流与 REA CLI 调用；有源码项目的常规代码阅读、调用链追踪与架构理解归 codegraph-analysis-rules。
 description_en: Automatically triggers when reverse engineering, decompiling, unpacking, ASAR/Electron analysis, APK analysis, inspecting Go/Rust/WASM binaries, or analyzing PCAP captures. Provides REA reverse engineering workflows and CLI guidance; guides installation from GitHub Releases if not installed.
 category: tools
 version: 1.0.0

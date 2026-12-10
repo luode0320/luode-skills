@@ -1,6 +1,6 @@
 ---
 name: find-skills
-description: 当用户提出“我该怎么做 X”“帮我找一个做 X 的 skill”“有没有能做这个的 skill”这类问题，或表达想扩展能力的诉求时，帮助用户发现并安装可用的 agent skill。凡是用户在寻找可能以可安装 skill 形式存在的能力时，都应使用此 skill。
+description: 当用户提出“我该怎么做 X”“帮我找一个做 X 的 skill”“有没有能做这个的 skill”这类问题，或表达想扩展能力的诉求时，帮助用户发现并安装可用的 agent skill。凡是用户在寻找可能以可安装 skill 形式存在的能力时，都应使用此 skill。只负责 skill 生态的发现与安装；Plugin 的安装与启用归 plugin-installation-rules，MCP 服务器的安装与选型归 mcp-installation-rules，自有 skill 的规则调整、合并与拆分归 skill-absorption-rules 与 skill-split-preserve-rules，已安装 skill 的显示名修正归 skill-displayname-patcher。
 ---
 
 # 查找 Skills

@@ -311,3 +311,21 @@
 **同域扫描**：范围 tapd-task-executor、tapd-cli、tapd-openapi；新增内容是个人工作容量与排期裁定，兄弟 Skill 未承载同一规则；发现 0 处重复，清理 0 处，PASS。
 **环境依赖**：N/A + 理由：规则只要求使用用户已连接的日历与 TAPD CLI，不增加环境变量、安装依赖或特定路径。
 **验证**：UTF-8 回读、Skill 结构校验、引用 / 规则一致性与合规门检查。
+
+### 2026-12-10 内部调整（第十三批）：description 补触发条件与排除边界
+
+**通道**：内部更新通道
+**来源**：内部调整：tapd-task-executor，按全仓 description 质量评分（长度 / 触发句式 / 边界声明三维）从最低分补起。
+**暴露的缺口**：原 description 已列出三大意图与关键词，但未写成触发句式，且没有声明与 tapd-env-bootstrap、tapd-addcomment、tapd-cli、tapd-openapi 的职责边界，容易与兄弟 skill 争夺同一请求。
+
+### 裁决与落点
+
+| # | 条目 | 本地现状 | 裁决 | 落点 |
+|---|---|---|---|---|
+| 1 | 补「当用户要求处理自己的 TAPD 任务或缺陷时触发」触发句式 | 仅有意图清单，无显式触发条件 | 合并 | SKILL.md frontmatter description |
+| 2 | 补「只负责任务执行流水线编排」及四个兄弟 skill 的排除边界 | 边界只在正文「触发与依赖」节，未进 description | 合并 | SKILL.md frontmatter description |
+
+**整理去重**：只改 frontmatter description 一处，正文「触发与依赖」节保持原样，不重复定义依赖关系。
+**同域扫描**：范围 tapd-task-executor、tapd-addcomment、tapd-env-bootstrap、tapd-cli、tapd-openapi；新增内容是排除边界，与兄弟 skill 职责不冲突；发现 0 处重复，清理 0 处，PASS。
+**环境依赖**：N/A + 理由：仅改描述文字，不新增环境变量、依赖或路径。
+**验证**：UTF-8 回读、frontmatter 块标量解析正常、description 长度 495 字符在 80–1024 区间、评分 10 → 25。

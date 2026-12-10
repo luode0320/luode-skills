@@ -8,6 +8,9 @@ description: >-
   "直接上传镜像到服务器"、"不经过 Docker Hub"、"上传 tar 部署"、"服务器用上传的
   镜像启动"、"自动构建部署到服务器"、"部署 workflow" 时触发；也用于把现有
   push/pull 模式部署改造成直传模式。触发后读取本 skill 与 assets 模板快速生成。
+  只负责生成部署 workflow 本体；仓库 Secret 四要素与凭据配置归 github-repo-env-config，
+  上传产物清理与 trap 收尾验证归 deploy-upload-artifact-cleanup，版本发布链路
+  （bump/dispatch/资产下载/registry 发布）归 github-release-pipeline。
 ---
 
 # 镜像直传部署 Workflow 生成

@@ -1,6 +1,6 @@
 ---
 name: video-summary
-description: 全网视频深度总结与内容提取。当用户提供任意视频链接（B站 bilibili.com/b23.tv、YouTube youtu.be、抖音、TikTok、Twitter/X、Vimeo、各类网页视频 URL 等）或 BV 号，并要求总结视频、提取字幕、做网课笔记、提炼考点、梳理时间戳大纲或分析视频内容时必须触发。
+description: 全网视频深度总结与内容提取。当用户提供任意视频链接（B站 bilibili.com/b23.tv、YouTube youtu.be、抖音、TikTok、Twitter/X、Vimeo、各类网页视频 URL 等）或 BV 号，并要求总结视频、提取字幕、做网课笔记、提炼考点、梳理时间戳大纲或分析视频内容时必须触发。只负责视频内容的提取与结构化总结；视频生成、视频提示词与成片创作归 doubao-creative-video，影视剧本、分镜与剧情开发归 doubao-creative-drama。
 ---
 
 # 全网视频自动化提取与深度总结 (Video Summary)
