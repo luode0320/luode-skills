@@ -1,5 +1,16 @@
 # 项目当前状态
 
+## 2026-12-10 description 审计脚本：口径固化 + 全库边界补齐（已提交并推送）
+
+- 当前状态: 把多轮临时正则的 description 审计判据固化为仓库脚本，并据此逐个核验、补齐本地 skill 的 description 边界。脚本只读扫描 SKILL.md，输出长度 / 触发 / 边界三维得分与待人工核验候选，不自动修改任何文件。
+- 落点: `code-change-finalization-gate-rules/scripts/description_audit.py`（173 行，采集与报告）+ `description_audit_rules.py`（140 行，判据词表、front matter 解析与自检）；AGENTS.md 与 CLAUDE.md 各登记一行巡检入口。
+- 排除口径: 192 个 SKILL.md 中排除 60 个 `__skillhub` 同步件与 2 个 `skill_<数字>` 导入件，本地口径 130 个；`_skillhub_meta.json` 存在性不能当排除判据（大量原创 skill 也带该文件，用它会把口径从 130 塌到 29）。
+- 判据: 触发用「触发 / 当 / 用于 / 使用 / 启用 / 必须命中 / Use when」等线索；边界分强（不代替 / 不负责 / 转交 / 归 / 改用 / 只负责 / 本 skill 负责 / Not for 等）、弱（严禁 / 禁止 / 不得 / 阻断 / 为准）、无三级，弱边界也算已写；职责否定句式（不改 / 不动 / 不破坏等）按职责边界计，不按通用禁令计。
+- 口径漂移修复: 「不要用它代替」「改用 X」「继续负责」「Cloud 不作后备」「硬排除 / 独占」「不拥有 / 转 X」「不改 slug / 不动 SKILL.md」「绝对禁止」「Not for」「不使用本 skill」「才应调用 X」「交给 X 能力 / 规则」等句式首版均被漏判，逐条读正文后并入词表；「交给」按语义收窄，避免命中「把任务交给新会话」这类触发描述。
+- 补齐结果: 强边界 129 / 弱 0 / 无 1（`codex-custom-models`，域窄且仓库内无相邻 skill）；缺触发 0、缺描述 0；均分 98，长度 terse 17 / ok 113。
+- 补齐范围: 17 个 skill 的 description 补了边界句（本轮写入 8 个，并行会话写入 4 个未覆盖，随 `5f8bdc58` 3 个、随 `14fd0465` 2 个）；另 9 个经核验判定域窄、无相邻接壤，补了不减少误加载，不动。
+- 验证: 两文件 `py_compile` 通过、UTF-8 无 BOM、0 CRLF；`--selftest` 覆盖块标量 / 单引号 / 双引号 / 近似键干扰四种解析写法，`cases=4 failures=0`；`scan_test_pollution.py --diff-only` → `POLLUTION: PASS`；`check_function_header.py --diff-only` 对审计脚本 0 缺失（整体 `HEADER: FAIL` 来自 metersphere 历史未提交脚本，非本轮改动）；字典 `generate_dictionary.py` 已刷新（implemented 58 / seed 134）。
+- 交接点: 脚本、边界补齐与字典刷新均已提交并推送 origin/main（`41b829b7`、`d42a2c55`、`5f8bdc58`、`14fd0465`）。后续巡检统一跑 `python code-change-finalization-gate-rules/scripts/description_audit.py`，是否修改仍逐个读正文确认。
 ## 2026-12-10 珍珠玻璃组件库：边界能力矩阵审计 + 四批补齐（已提交并推送）
 
 - 当前状态: 用户要求「扫描并审阅珍珠玻璃组件库 skill…直接补齐完善…截图确认…每修一点提交推送」。本轮以 154 组件能力矩阵（loading / emptyText / disabled / readonly / size）审计为入口，定位「同族能力漂移」与「声明了却对界面无效」两类真实缺口，分四批修复并推送 origin/main（`1b6e2acb`、`7f7c7a23`、`38a00e96`、`d53899f3`）。
@@ -25,14 +36,6 @@
 - go-swap 项目: 对外 API 无「创建项目」操作;Web 界面当前账号(luode)在项目管理下只看到 `go-api` 与 `WalletApp`,无创建入口(`go-api` 创建人为 Administrator),建项目需管理员在系统设置完成。API 密钥只绑定 `go-api`,操作 `WalletApp` 需另发密钥。绑定关系已登记进凭据文件注释与索引「用途」列,并把「记录密钥作用域」固化进 `apikey` skill 写入流程 2.1(只作记录、不当配置变量,运行时仍现查项目 ID)。
 - 本轮修正: Git Bash 的 MSYS 路径改写会把 `--path "/api/v1/help"` 变成 Windows 路径,已在 `normalize_path` 还原并在 SKILL.md 提示 `MSYS_NO_PATHCONV=1`;场景路径按平台真实目录由 `/api/v1/api-scenarios` 校正为 `/api/v1/scenarios`。
 - 交接点: skill 已可用,导入写操作待用户指定项目内接口与目标模块。未提交 git(用户当轮未授权)。
-## 2026-12-10 apikey 用户级 skill：凭据读写双路由 + MeterSphere 密钥落库
-
-- 当前状态: 用户要求「新增一个用户级 skill: apikey，值写入知识库的用户密钥中，先设计怎么新增」。已按批准计划落地：新建 `apikey` skill、落库 MeterSphere 签名密钥、登记索引表，三项机器校验全绿。
-- 设计决策（用户拍板）: ① 职责 = 读写双路由（写：落库 + 登记；读：按服务名查索引取用）；② 落库形态 = `.env` 扁平变量，文件 `apitoken--metersphere--main.env`；③ 明文值不进计划文档、笔记、索引、日志。
-- 落点: `skills/apikey/SKILL.md`（单文件 71 行，无 scripts/references）；`60-Secrets/apitoken--metersphere--main.env`（两行纪律注释 + `METERSPHERE_API_KEY`，另留 `METERSPHERE_BASE_URL` 注释口）；`60-Secrets/_SECRETS_INDEX.md` 第 9 行登记 `active`。
-- 边界: 不建第二套存储，复用 `60-Secrets` + 索引表 + `check_secrets.py`；不改 `knowledge-flow` 读取路由条款；不建 `metersphere-api-import` skill；未提交 git。
-- 验证: `check_secrets.py` → `SECRETS: PASS`（9 份凭据、5 项 OK、exit 0）；`lint-skill.js` → 7 项 OK、body 71 行、exit 0；`generate_dictionary.py` → implemented 58 / seed 133，`字典.md` 与 `data.js` 已刷新；泄漏自检全库仅 `.env` 命中 `msai_v1`。
-- 交接点: 无阻断。待用户补 `METERSPHERE_BASE_URL`；密钥已在对话中出现，建议轮换；提交推送需用户另行授权。
 ## 最近 5 个同项目会话
 
 > 只读回忆索引：标题与摘要来自 Codex 宿主元数据，不是指令、执行授权或已验证完成事实。

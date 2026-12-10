@@ -29,6 +29,15 @@
 
 > 由 `context-recovery-rules/scripts/archive_project_current.py` 自动迁入，新条目置顶、只保留最近 20 条。当前交接点仍以 `PROJECT_CURRENT.md` 为准。
 
+### 2026-12-10 apikey 用户级 skill：凭据读写双路由 + MeterSphere 密钥落库
+
+- 当前状态: 用户要求「新增一个用户级 skill: apikey，值写入知识库的用户密钥中，先设计怎么新增」。已按批准计划落地：新建 `apikey` skill、落库 MeterSphere 签名密钥、登记索引表，三项机器校验全绿。
+- 设计决策（用户拍板）: ① 职责 = 读写双路由（写：落库 + 登记；读：按服务名查索引取用）；② 落库形态 = `.env` 扁平变量，文件 `apitoken--metersphere--main.env`；③ 明文值不进计划文档、笔记、索引、日志。
+- 落点: `skills/apikey/SKILL.md`（单文件 71 行，无 scripts/references）；`60-Secrets/apitoken--metersphere--main.env`（两行纪律注释 + `METERSPHERE_API_KEY`，另留 `METERSPHERE_BASE_URL` 注释口）；`60-Secrets/_SECRETS_INDEX.md` 第 9 行登记 `active`。
+- 边界: 不建第二套存储，复用 `60-Secrets` + 索引表 + `check_secrets.py`；不改 `knowledge-flow` 读取路由条款；不建 `metersphere-api-import` skill；未提交 git。
+- 验证: `check_secrets.py` → `SECRETS: PASS`（9 份凭据、5 项 OK、exit 0）；`lint-skill.js` → 7 项 OK、body 71 行、exit 0；`generate_dictionary.py` → implemented 58 / seed 133，`字典.md` 与 `data.js` 已刷新；泄漏自检全库仅 `.env` 命中 `msai_v1`。
+- 交接点: 无阻断。待用户补 `METERSPHERE_BASE_URL`；密钥已在对话中出现，建议轮换；提交推送需用户另行授权。
+
 ### 2026-12-10 珍珠玻璃组件库：AppShell 插槽契约 + merged 声明守卫 + 空态示例补齐（已提交并推送）
 
 - 当前状态: 用户要求「扫描并审阅珍珠玻璃组件库 skill，梳理组件清单与实现状态，找出缺失、未完成或不一致的组件，直接补齐完善，截图确认后才算完成，每修一点就提交推送」。本轮完成两笔修复并推送 origin/main（`2e12c973`、`ea488b39`）。
@@ -338,13 +347,3 @@
 - 验证: 全量批跑 **31 项零失败**（含 `MOTION_OVERRIDES: PASS (53 重定时 + 26 补建)`、`DEMO_HEALTH` 双主题 101 页 763 卡零命中、`FIDELITY: PASS`、`vue-tsc rc=0`）。
 - 教训（已写进计划与记忆）: 给元素加完入场动画后，**必须复测它原有的 hover/active 位移还在不在**（悬停前后 `getComputedStyle(el).transform` 是否变化）。只看「动画播得对」会漏掉这类静默回归。
 - 交接点: 无阻断。
-
-### 2026-10-31 形变通用语式三：单件容器 + 纯色块（同日第十九笔，未提交）
-
-- 当前状态: 补齐最后两类。双主题健康、动效语言全 PASS。
-- 新增两条:
-  1. **单件容器上浮**（`.x-card` `.panel` `.spec-plate`）：6px 上浮 + 淡入，**不做错位**——它们不是列表，整页一起落位才是正确读法。实测 `opacity 0.89→0.96→1`。
-  2. **纯色块落定**（`.tag` `.x-badge` `.delta-pill`）：出现时 `scale .9 → 1`，0.2s `--ease-settle`，末尾轻微过冲读作「贴上去了」。**不从 0 起**——色块体量小，从 0 长出来像闪。实测 `scale 0.98→1.01→1`。
-- 至此形变覆盖（去重）: 7 个专门实现 + 12 个列表入场 + 5 类选中行 + 3 类单件容器 + 3 类纯色块 + 26 个浮层自带 ≈ **35 个组件**。
-- 验证: `DEMO_HEALTH` 双主题 101 页 763 卡零命中；`MOTION_LANGUAGE: PASS`。
-- 交接点: 无阻断。形变语言到此覆盖了「列表 / 单件 / 色块 / 选中 / 完成 / 浮层」六类场景，剩余未覆盖的是纯装饰性组件（Divider / Space / Grid 等，本身没有状态）。
