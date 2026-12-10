@@ -65,6 +65,8 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
   AutoComplete: [
     { label: '空值占位', props: { modelValue: '', placeholder: '输入姓名首字' } },
     { label: '已选林可', props: { modelValue: '林可' } },
+    /* 候选被权限裁空：面板给出文案而不是一块空白 */
+    { label: '无候选（空态）', props: { modelValue: '', options: [], emptyText: '没有匹配的账号' } },
   ],
   Cascader: [
     { label: '未选占位', props: { modelValue: [], placeholder: '请选择部门层级' } },
@@ -86,6 +88,8 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
     { label: '提及两人', props: { modelValue: '@罗德 @林可 ' } },
     /* 只读态：输入框灰化且不再弹出候选，与普通禁用输入框的读法一致 */
     { label: '只读', props: { disabled: true, modelValue: '@罗德 ' } },
+    /* 无候选：任职范围内查不到人时面板给文案，与「输入为空」是两条分支 */
+    { label: '无候选（空态）', props: { modelValue: '@', options: [], emptyText: '没有可提及的人' } },
   ],  InputNumber: [
     { label: '禁用', props: { disabled: true } },
     { label: '两位小数', props: { precision: 2, step: 0.01, modelValue: 12.34 } },

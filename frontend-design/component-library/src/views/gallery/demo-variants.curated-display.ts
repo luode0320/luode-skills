@@ -50,6 +50,16 @@ export const CURATED_DISPLAY: Record<string, VariantShape[]> = {
     { label: '分秒格式', props: { remaining: 95, format: 'mm:ss' } },
     { label: '纯秒数', props: { remaining: 300, format: 'ss' } },
   ],
+  /* 图表空态：接口未返回数据时不能只留一块空画布，四个直角坐标/环形图表各给一格可见文案 */
+  BarChart: [
+    { label: '空数据', props: { values: [], emptyText: '所选区间没有数据' } },
+  ],
+  TrendChart: [
+    { label: '空数据', props: { values: [], emptyText: '所选区间没有趋势数据' } },
+  ],
+  TickRing: [
+    { label: '空读数', props: { value: null, emptyText: '指标暂未上报' } },
+  ],
   HeatGrid: [
     { label: '加载态', props: { loading: true } },
     { label: '空数据', props: { cells: [] } },
@@ -71,6 +81,8 @@ export const CURATED_DISPLAY: Record<string, VariantShape[]> = {
     { label: '紧凑', props: { compact: true } },
     { label: '限两道', props: { maxLanes: 2 } },
     { label: '限一道', props: { maxLanes: 1 } },
+    /* 排产为空是首屏常态：没有泳道时给文案，不留一条空轴 */
+    { label: '空泳道', props: { lanes: [], emptyText: '当前排产区间没有任务' } },
   ],
   /* 反馈类：Spin 的 wrapper 会把内容包进遮罩层，与裸转圈是两种形态；
      Modal / Drawer 的宽度档位由派生器按弹层专属档给出，这里补遮罩关闭与标题差异 */
@@ -124,6 +136,8 @@ export const CURATED_DISPLAY: Record<string, VariantShape[]> = {
        小画布下节点会被压到 28×18；light 版另给两档画布高度 */
     { label: '舞台视图', props: { variant: 'stage' }, canvas: 320 },
     { label: '画布 400 高', canvas: 400 },
+    /* 关系数据为空时画布只剩底纹：必须给出空态文案，否则看起来像渲染失败 */
+    { label: '空节点', props: { nodes: [], emptyText: '该对象暂无关联关系' } },
   ],
   Watermark: [
     { label: '图片水印', props: { image: IMAGE_SRC } },

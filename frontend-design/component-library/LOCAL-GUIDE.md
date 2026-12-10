@@ -144,6 +144,15 @@ Arco 用独立子组件承载「分组」与「列表项」（`Select.Optgroup`�
 
 `SplitPane` 的分隔条是 `role="separator"` 且带 `aria-valuenow`，因此它必须可调：方向键按 `step`（默认 10px）增减、`Home/End` 到两端、`Enter` 回中；`disabled` 时整条退出 Tab 序列（`tabindex="-1"` + `aria-disabled`），光标与抓握条同时退掉。**只把 `aria-valuenow` 写上却不响应方向键，等于告诉读屏「这里可调」然后让它按不动。**
 
+`AppShell` 的内容区与页脚改走插槽，不再只有写死的 `router-view`：
+
+| 插槽 | 行为 |
+| --- | --- |
+| 默认插槽 | 传了就接管内容区；不传时回落到后台默认的 `router-view` |
+| `footer` | 传了才渲染，作为外壳第 3 行贴底；`workspace` 同时切到 `has-footer` 的三行网格 |
+
+Arco 的 `Layout.Content` / `Layout.Footer` 在清单里一直是 `merged` 到 `AppShell`，但外壳此前两者都没有，属于「清单写着有、代码里没有」。**清单里写「由某插槽承担」，组件就必须真的有这个插槽**；`MERGED_CLAIMS` 会按登记断言逐条核验，调用方按清单接线不会再拿到一个被静默忽略的 slot。
+
 ## 表单词汇：外壳变体与成组控件
 
 `.input-shell` 是输入控件的唯一外壳词汇。边框、背景、焦点环全归外壳一层，内层 `input / textarea` 在冻结层里已经 `border: 0` + `outline: none`（`components.css` 119–131 行），所以**任何新变体只调几何，不要给内层补边框、圆角或阴影**——那会立刻变成两层描边，用户看到的是「药丸套药丸」。

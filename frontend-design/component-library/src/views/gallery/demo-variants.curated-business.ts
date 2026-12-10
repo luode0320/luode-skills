@@ -18,6 +18,8 @@ export const CURATED_BUSINESS: Record<string, VariantShape[]> = {
     { label: '不可拖拽', props: { draggable: false } },
     { label: '单列看板', props: { columns: BOARD_COLUMNS.slice(0, 1) } },
     { label: '两列看板', props: { columns: BOARD_COLUMNS.slice(0, 2) } },
+    /* 流程未配置看板列时整块为空，必须给文案而不是留一片空白 */
+    { label: '空看板', props: { columns: [], emptyText: '该流程尚未配置看板列' } },
   ],
   DeptTree: [
     { label: '选市场', props: { modelValue: 12 } },
@@ -77,11 +79,15 @@ export const CURATED_BUSINESS: Record<string, VariantShape[]> = {
     { label: '单目录', props: { tree: MENU_TREE.slice(0, 1) } },
     { label: '平铺无层级', props: { tree: MENU_TREE.map((m) => ({ ...m, children: [] })) } },
     { label: '仅监控目录', props: { tree: MENU_TREE.filter((m) => m.id === 2) } },
+    /* 菜单被权限裁空：星系画布要给文案，不能只留一圈底纹 */
+    { label: '空星系', props: { tree: [], emptyText: '该角色尚未分配菜单' } },
   ],
   OrgCanvas: [
     { label: '未选中', props: { selectedId: null } },
     { label: '选市场部', props: { selectedId: 12 } },
     { label: '选总部', props: { selectedId: 1 } },
+    /* 新租户还没建组织架构：画布给文案而不是空框 */
+    { label: '空组织', props: { tree: [], emptyText: '暂无组织架构数据' } },
   ],
   PermissionMatrix: [
     { label: '只读', props: { editable: false } },
@@ -97,6 +103,8 @@ export const CURATED_BUSINESS: Record<string, VariantShape[]> = {
     { label: '多选两个', props: { modelValue: [11, 12] } },
     { label: '未勾选', props: { modelValue: [] } },
     { label: '全选目录', props: { modelValue: MENU_TREE.map((m) => m.id) } },
+    /* 未分配任何菜单的角色是真实分支：权限树要给文案 */
+    { label: '空权限', props: { menus: [], emptyText: '该角色暂无菜单权限' } },
   ],
   PostLadder: [
     /* loading 在本组件没有可见分支（只有 !loading && !steps.length 才渲染空态），
