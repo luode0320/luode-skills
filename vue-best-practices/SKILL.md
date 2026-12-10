@@ -1,6 +1,6 @@
 ---
 name: vue-best-practices
-description: Vue.js 任务必须命中本 skill。默认推荐使用 Composition API + `script setup` + TypeScript。覆盖 Vue 3、SSR、Volar、vue-tsc。凡是 Vue、`.vue`、Vue Router、Pinia 或 Vite + Vue 相关工作都应加载。除非项目明确要求 Options API，否则始终优先 Composition API。
+description: Vue.js 任务必须命中本 skill。默认推荐使用 Composition API + `script setup` + TypeScript。覆盖 Vue 3、SSR、Volar、vue-tsc。覆盖 Vue 本体：响应式、组件、composables、Pinia 状态、Vite 构建配置、SSR 与 vue-tsc 类型检查。除非项目明确要求 Options API，否则始终优先 Composition API。只负责 Vue 本体最佳实践；Vue Router 的导航守卫、路由参数与路由生命周期坑点归 vue-router-best-practices，组件拆分、props/emits 与状态归属边界归 frontend-component-rules，视觉设计与样式实现归 frontend-design，a11y 与界面规范审查归 web-design-guidelines。
 license: MIT
 metadata:
   author: github.com/vuejs-ai

@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: 创建具有鲜明风格、达到生产级质量的前端界面。当用户要求构建 Web 组件、页面或前端应用，或进行前端 UI、组件、样式调整、界面 Bug 修复时优先使用。中后台 / 管理端默认使用内置珍珠玻璃组件库（154 个 Vue 组件 + 七层令牌样式，字节级还原基线守卫，组件目录索引可一键查用；全部用法示例内置后台路由 /gallery，按「父分类 + 子组件分类」两级菜单导航），选组件前先查 `references/component-catalog.md`。生成有创意、打磨精细的代码，避免千篇一律的 AI 模板化审美。触发词：前端设计、页面设计、UI 设计、组件设计、界面样式、前端审美、网页设计、设计风格、组件库、珍珠玻璃、后台管理界面、组件目录、找组件、字体加载失败、字体乱码。
+description: 创建具有鲜明风格、达到生产级质量的前端界面。当用户要求构建 Web 组件、页面或前端应用，或进行前端 UI、组件、样式调整、界面 Bug 修复时优先使用。中后台 / 管理端默认使用内置珍珠玻璃组件库（154 个 Vue 组件 + 七层令牌样式，字节级还原基线守卫，组件目录索引可一键查用；全部用法示例内置后台路由 /gallery，按「父分类 + 子组件分类」两级菜单导航），选组件前先查 `references/component-catalog.md`。生成有创意、打磨精细的代码，避免千篇一律的 AI 模板化审美。触发词：前端设计、页面设计、UI 设计、组件设计、界面样式、前端审美、网页设计、设计风格、组件库、珍珠玻璃、后台管理界面、组件目录、找组件、字体加载失败、字体乱码。只负责界面设计与样式实现；组件拆分、props/emits/slots 与状态归属归 frontend-component-rules，Vue 框架层写法归 vue-best-practices，React/Next.js 性能模式归 vercel-react-best-practices，Vue Router 坑点归 vue-router-best-practices，a11y 与界面规范审查归 web-design-guidelines。
 license: Complete terms in LICENSE.txt
 metadata:
   version: "2.2.0"

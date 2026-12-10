@@ -1,6 +1,6 @@
 ---
 name: vue-router-best-practices
-description: 处理 Vue Router 4 导航守卫、路由参数变化、路由生命周期、next() 废弃写法等坑点时使用。触发词：导航守卫 / 路由参数 / beforeRouteEnter / next 废弃 / 无限重定向 / 脏数据 / 路由生命周期 / vue-router 坑点 / router-view / hashchange。
+description: 处理 Vue Router 4 导航守卫、路由参数变化、路由生命周期、next() 废弃写法等坑点时使用。触发词：导航守卫 / 路由参数 / beforeRouteEnter / next 废弃 / 无限重定向 / 脏数据 / 路由生命周期 / vue-router 坑点 / router-view / hashchange。只负责路由层坑点；组件内部响应式、状态管理（Pinia）与构建配置归 vue-best-practices，组件拆分与状态归属归 frontend-component-rules，页面视觉与样式归 frontend-design。
 license: MIT
 metadata:
   author: github.com/vuejs-ai

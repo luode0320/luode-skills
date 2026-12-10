@@ -1,6 +1,6 @@
 ---
 name: vercel-react-best-practices
-description: 来自 Vercel Engineering 的 React / Next.js 性能优化指南。适用于编写、评审、重构 React/Next.js 代码时，确保采用高性能实现模式。触发场景包括 React 组件、Next.js 页面、数据获取、包体积优化与性能改进任务。
+description: 来自 Vercel Engineering 的 React / Next.js 性能优化指南。适用于编写、评审、重构 React/Next.js 代码时，确保采用高性能实现模式。触发场景包括 React 组件、Next.js 页面、数据获取、包体积优化与性能改进任务。只负责 React/Next.js 性能实现模式；视觉设计与样式实现归 frontend-design，组件拆分与 props/状态归属归 frontend-component-rules，a11y 与 UX 规范审查归 web-design-guidelines，Vue 生态归 vue-best-practices。
 license: MIT
 metadata:
   author: vercel

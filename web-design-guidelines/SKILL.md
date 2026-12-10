@@ -1,6 +1,6 @@
 ---
 name: web-design-guidelines
-description: "审查 UI 代码是否符合 Web Interface Guidelines（Vercel 规范）：无障碍、焦点状态、表单、动画、排版、内容处理、图片、性能、导航与状态、触摸交互、安全区、深色模式、本地化、水合安全、文案。适用于“帮我审查 UI”“检查可访问性”“设计审计”“UX 评审”“按最佳实践检查网站”“审查组件代码”等请求。触发词：审查 UI、UI 审查、可访问性检查、a11y、设计审计、UX 评审、界面规范、web interface guidelines、无障碍、焦点状态、aria-label、反模式检查。"
+description: "审查 UI 代码是否符合 Web Interface Guidelines（Vercel 规范）：无障碍、焦点状态、表单、动画、排版、内容处理、图片、性能、导航与状态、触摸交互、安全区、深色模式、本地化、水合安全、文案。适用于“帮我审查 UI”“检查可访问性”“设计审计”“UX 评审”“按最佳实践检查网站”“审查组件代码”等请求。触发词：审查 UI、UI 审查、可访问性检查、a11y、设计审计、UX 评审、界面规范、web interface guidelines、无障碍、焦点状态、aria-label、反模式检查。只负责按规范输出审查结论与问题清单，不负责代改代码；样式与界面实现归 frontend-design，组件结构与状态归属归 frontend-component-rules，框架 API 用法归 vue-best-practices / vercel-react-best-practices，性能优化实施归 vercel-react-best-practices。"
 license: MIT
 metadata:
   displayName: "Web 界面规范审查"
