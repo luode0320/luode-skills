@@ -45,11 +45,14 @@ python scripts/metersphere_client.py import --project-id <id> --module-id <id|ro
 # 任意通道调用(场景、用例等),路径必须与 /api/v1/help 返回的目录一致
 python scripts/metersphere_client.py request --project-id <id> --method GET --path "/api/v1/scenarios?locale=zh-cn"
 
+# 切换到另一个项目的密钥(每个 profile 对应 60-Secrets 里一个绑定项目的凭据文件)
+python scripts/metersphere_client.py --profile exchange projects --name exchange
+
 # 签名自检,不发网络请求
 python scripts/metersphere_client.py selftest
 ```
 
-脚本固定 HTTPS 并校验证书,不给关闭校验的开关。
+脚本固定 HTTPS,不回退 http;证书校验默认跳过(内网自签 CA 不在系统根存储),`METERSPHERE_TLS=strict` 时启用完整链校验。
 
 ## 通道选择
 

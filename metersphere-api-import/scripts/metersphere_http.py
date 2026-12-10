@@ -15,8 +15,9 @@ from typing import Any
 
 import metersphere_sign as sign
 
-SECRETS_RELATIVE = os.path.join("60-Secrets", "apitoken--metersphere--main.env")
 DEFAULT_KNOWLEDGE_ROOT = r"D:\谷歌云盘\知识库"
+SECRETS_DIR = "60-Secrets"
+SECRETS_PREFIX = "apitoken--metersphere--"
 TIMEOUT_SECONDS = 30
 
 
@@ -68,20 +69,23 @@ def load_credentials():
     base_url = os.environ.get("METERSPHERE_BASE_URL", "").strip()
     api_key = os.environ.get("METERSPHERE_API_KEY", "").strip()
     if not base_url or not api_key:
-        root = os.environ.get("KNOWLEDGE_ROOT", DEFAULT_KNOWLEDGE_ROOT)
-        stored = read_env_file(os.path.join(root, SECRETS_RELATIVE))
+        stored = read_env_file(secrets_path())
         base_url = base_url or stored.get("METERSPHERE_BASE_URL", "")
         api_key = api_key or stored.get("METERSPHERE_API_KEY", "")
     return Credentials(base_url=base_url.rstrip("/"), api_key=api_key)
 
 
-def _setting(name):
-    """先读环境变量,再回退知识库凭据文件里的同名配置。"""
-    value = os.environ.get(name, "").strip()
-    if value:
-        return value
+def secrets_path():
+    """按当前 profile 解析凭据文件,默认 main,一个 profile 对应一个绑定项目。"""
+    profile = (os.environ.get("METERSPHERE_PROFILE") or "main").strip() or "main"
     root = os.environ.get("KNOWLEDGE_ROOT", DEFAULT_KNOWLEDGE_ROOT)
-    return read_env_file(os.path.join(root, SECRETS_RELATIVE)).get(name, "").strip()
+    return os.path.join(root, SECRETS_DIR, SECRETS_PREFIX + profile + ".env")
+
+
+def _setting(name):
+    """先读环境变量,再回退当前 profile 的凭据文件。"""
+    value = os.environ.get(name, "").strip()
+    return value or read_env_file(secrets_path()).get(name, "").strip()
 
 
 def ssl_context():

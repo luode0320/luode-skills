@@ -8,6 +8,7 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 import sys
 
 import metersphere_http as http
@@ -149,6 +150,7 @@ def cmd_selftest(_credentials, _args):
 def _build_parser():
     """注册全部子命令。"""
     parser = argparse.ArgumentParser(description="MeterSphere 测试平台客户端")
+    parser.add_argument("--profile", default="main", help="凭据 profile,对应 60-Secrets 里的文件后缀")
     sub = parser.add_subparsers(dest="command", required=True)
     p_projects = sub.add_parser("projects", help="按名称查询项目")
     p_projects.add_argument("--name", required=True)
@@ -183,6 +185,7 @@ def _build_parser():
 def main():
     """解析参数并分发,凭据缺失时给出明确指引。"""
     args = _build_parser().parse_args()
+    os.environ["METERSPHERE_PROFILE"] = args.profile
     if args.command == "selftest":
         cmd_selftest(None, args)
         return
