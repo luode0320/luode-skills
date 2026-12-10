@@ -1,6 +1,6 @@
 ---
 name: "spreadsheet"
-description: "Use when tasks involve creating, editing, analyzing, or formatting spreadsheets (`.xlsx`, `.csv`, `.tsv`) with formula-aware workflows, cached recalculation, and visual review."
+description: "Use when tasks involve creating, editing, analyzing, or formatting spreadsheets (`.xlsx`, `.csv`, `.tsv`) with formula-aware workflows, cached recalculation, and visual review. Scope: tabular files only; documents to docx, PDFs to pdf, decks to pptx; in-code data structures and JSON/YAML configuration files are out of scope."
 ---
 
 # Spreadsheet Skill

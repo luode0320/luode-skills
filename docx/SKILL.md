@@ -1,6 +1,6 @@
 ---
 name: "docx"
-description: "Use when the task involves reading, creating, or editing `.docx` documents, especially when formatting or layout fidelity matters; prefer `python-docx` plus the bundled `scripts/render_docx.py` for visual checks."
+description: "Use when the task involves reading, creating, or editing `.docx` documents, especially when formatting or layout fidelity matters; prefer `python-docx` plus the bundled `scripts/render_docx.py` for visual checks. Scope: .docx/.doc Word files only; PDFs belong to pdf, decks to pptx, spreadsheets to spreadsheet, Markdown authoring rules to markdown-document-authoring-rules; for format conversion the final output format picks its skill (a docx-to-pdf delivery is owned by pdf)."
 ---
 
 

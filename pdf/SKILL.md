@@ -1,6 +1,6 @@
 ---
 name: "pdf"
-description: "Use when tasks involve reading, creating, or reviewing PDF files where rendering and layout matter; prefer visual checks by rendering pages (Poppler) and use Python tools such as `reportlab`, `pdfplumber`, and `pypdf` for generation and extraction."
+description: "Use when tasks involve reading, creating, or reviewing PDF files where rendering and layout matter; prefer visual checks by rendering pages (Poppler) and use Python tools such as `reportlab`, `pdfplumber`, and `pypdf` for generation and extraction. Scope: .pdf files only; Word files to docx, decks to pptx, spreadsheets to spreadsheet, Markdown authoring rules to markdown-document-authoring-rules; for format conversion the final output format picks its skill (a docx-to-pdf delivery is owned here)."
 ---
 
 
