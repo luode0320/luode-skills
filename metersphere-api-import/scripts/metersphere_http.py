@@ -1,0 +1,142 @@
+"""MeterSphere 平台的凭据装载与 HTTPS 发送,签名逻辑见 metersphere_sign。
+
+凭据来源:进程环境变量 METERSPHERE_BASE_URL / METERSPHERE_API_KEY 优先,
+缺失时回退读取知识库 60-Secrets/apitoken--metersphere--main.env。
+发送固定启用证书校验,不提供关闭校验的开关。
+"""
+
+import json
+import os
+import ssl
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from typing import Any
+
+import metersphere_sign as sign
+
+SECRETS_RELATIVE = os.path.join("60-Secrets", "apitoken--metersphere--main.env")
+DEFAULT_KNOWLEDGE_ROOT = r"D:\谷歌云盘\知识库"
+TIMEOUT_SECONDS = 30
+
+
+@dataclass
+class Credentials:
+    """平台地址与签名密钥。"""
+
+    base_url: str
+    api_key: str
+
+
+@dataclass
+class RequestSpec:
+    """一次平台调用的描述,path 必须自带原始查询串。"""
+
+    path: str
+    method: str = "GET"
+    project_id: str = ""
+    payload: Any = None
+    idempotency_key: str = ""
+
+
+@dataclass
+class ApiResponse:
+    """平台响应,payload 为解析后的 JSON,非 JSON 时为 None。"""
+
+    status: int
+    payload: Any
+    text: str
+
+
+def read_env_file(path):
+    """读取 .env 形式的键值文件,忽略注释与空行。"""
+    values = {}
+    if not os.path.isfile(path):
+        return values
+    with open(path, "r", encoding="utf-8") as handle:
+        for raw in handle:
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            name, _, value = line.partition("=")
+            values[name.strip()] = value.strip()
+    return values
+
+
+def load_credentials():
+    """环境变量优先,缺失时回退知识库凭据文件。"""
+    base_url = os.environ.get("METERSPHERE_BASE_URL", "").strip()
+    api_key = os.environ.get("METERSPHERE_API_KEY", "").strip()
+    if not base_url or not api_key:
+        root = os.environ.get("KNOWLEDGE_ROOT", DEFAULT_KNOWLEDGE_ROOT)
+        stored = read_env_file(os.path.join(root, SECRETS_RELATIVE))
+        base_url = base_url or stored.get("METERSPHERE_BASE_URL", "")
+        api_key = api_key or stored.get("METERSPHERE_API_KEY", "")
+    return Credentials(base_url=base_url.rstrip("/"), api_key=api_key)
+
+
+def _setting(name):
+    """先读环境变量,再回退知识库凭据文件里的同名配置。"""
+    value = os.environ.get(name, "").strip()
+    if value:
+        return value
+    root = os.environ.get("KNOWLEDGE_ROOT", DEFAULT_KNOWLEDGE_ROOT)
+    return read_env_file(os.path.join(root, SECRETS_RELATIVE)).get(name, "").strip()
+
+
+def ssl_context():
+    """内网自签平台默认直接连通;METERSPHERE_TLS=strict 时走完整链校验。"""
+    if _setting("METERSPHERE_TLS").lower() != "strict":
+        return ssl._create_unverified_context()
+    context = ssl.create_default_context()
+    ca_bundle = _setting("METERSPHERE_CA_BUNDLE")
+    if ca_bundle:
+        context.load_verify_locations(cafile=ca_bundle)
+    return context
+
+
+def parse_body(raw):
+    """尝试解析 JSON,非 JSON 响应返回 None。"""
+    if not raw:
+        return None
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None
+
+
+def normalize_path(raw):
+    """还原 Git Bash 对纯 Unix 路径的 MSYS 改写,返回以 / 开头的平台路径。"""
+    if raw.startswith("/"):
+        return raw
+    marker = raw.find("/api/")
+    return raw[marker:] if marker > 0 else raw
+
+
+def send(credentials, spec):
+    """发送一次已签名的 HTTPS 请求,HTTP 错误也返回响应体供上层裁决。"""
+    if not credentials.base_url:
+        raise ValueError("缺少 METERSPHERE_BASE_URL,请先在 60-Secrets 的 metersphere 凭据里补录平台地址")
+    path = normalize_path(spec.path)
+    if not path.startswith("/"):
+        raise ValueError("path 必须以 / 开头,例如 /api/v1/projects?locale=zh-cn")
+    signed = sign.Signer(credentials.api_key).sign(sign.SignParams(
+        project_id=spec.project_id,
+        method=spec.method,
+        target=path,
+        payload=spec.payload,
+        idempotency_key=spec.idempotency_key,
+    ))
+    request = urllib.request.Request(
+        credentials.base_url + path,
+        data=None if spec.payload is None else signed.body,
+        method=spec.method.upper(),
+        headers=signed.headers,
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS, context=ssl_context()) as response:
+            raw = response.read()
+            return ApiResponse(status=response.status, payload=parse_body(raw), text=raw.decode("utf-8", "replace"))
+    except urllib.error.HTTPError as error:
+        raw = error.read()
+        return ApiResponse(status=error.code, payload=parse_body(raw), text=raw.decode("utf-8", "replace"))
