@@ -94,7 +94,15 @@ PROBE = """() => {
         if (child.closest('table, tr, td, th, thead, tbody, .swim-lane, .pager')) continue
         targets.push(child)
       }
+      // 画布 / 图层容器：子元素全是绝对定位层时，内容按画布坐标摆放，容器只是定位基准，
+      // 本身不承担流式文字排版。此时以容器量文字位置，会把平移出视口的画布坐标当成
+      // 留白缺失（RelationGraph 实测左 -14 / 右 421，截图渲染正常），故整容器跳过。
+      const layeredCanvas = [...box.children].some((child) => {
+        const ccs = getComputedStyle(child)
+        return (ccs.position === 'absolute' || ccs.position === 'fixed') && ccs.display !== 'none'
+      })
       // 控件内部的文字常直接挂在控件下，此时把控件自身作为文本承载者。
+      if (!targets.length && layeredCanvas) continue
       if (!targets.length) targets.push(box)
 
       for (const child of targets) {
@@ -169,7 +177,12 @@ def derive_routes() -> list[str]:
 
 
 def main() -> int:
-    """逐页扫描示例页并汇总贴边命中。"""
+    """逐页扫描示例页并汇总贴边命中。
+
+    [参数] 无（命令行参数 --base / --json 由 argparse 解析）
+    [返回] 退出码：0 无贴边，1 存在贴边或扫描根不可信
+    最近修改时间：2026-12-10 14:05:00；补齐函数头元信息；本轮判据新增画布容器豁免。
+    """
     parser = argparse.ArgumentParser(description="Detect text flush against container inner edges")
     parser.add_argument("--base", default="http://localhost:5173")
     parser.add_argument("--json", action="store_true", help="输出原始 JSON")

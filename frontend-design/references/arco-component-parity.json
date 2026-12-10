@@ -436,7 +436,7 @@
       "ours": [
         "AppShell"
       ],
-      "note": "内容区由 AppShell 的默认插槽承担"
+      "note": "内容区由 AppShell 的默认插槽承担；未传插槽时回落到后台默认的 router-view"
     },
     {
       "arco": "LayoutFooter",
@@ -444,7 +444,7 @@
       "ours": [
         "AppShell"
       ],
-      "note": "页脚由 AppShell 的 footer 插槽承担"
+      "note": "页脚由 AppShell 的 footer 插槽承担；有页脚时外壳网格自动多开一行 auto 行高"
     },
     {
       "arco": "LayoutHeader",

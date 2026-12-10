@@ -3088,8 +3088,10 @@
 #### AppShell
 
 ```vue
-<AppShell />
+<AppShell>内容</AppShell>
 ```
+
+**插槽**：`default`、`footer`、`(动态透传)`
 
 **参考实现**：`src/router/index.ts`
 

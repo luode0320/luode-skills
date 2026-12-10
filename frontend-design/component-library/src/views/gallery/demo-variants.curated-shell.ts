@@ -24,6 +24,15 @@ export const CURATED_SHELL: Record<string, VariantShape[]> = {
     { label: '画布 320 高', canvas: 320 },
     { label: '画布 440 高', canvas: 440 },
     { label: '画布 560 高', canvas: 560 },
+    /* 插槽契约要能看见：默认插槽接管内容区（不传则回落 router-view），footer 插槽按内容贴底 */
+    {
+      label: '内容与页脚插槽',
+      canvas: 320,
+      slots: {
+        default: () => h('div', { style: 'padding:24px' }, '内容区由默认插槽接管，未传插槽时回落 router-view'),
+        footer: () => h('span', '珍珠玻璃外壳 · 页脚插槽'),
+      },
+    },
   ],
   /* 宿主按需裁剪：两格分别对应「业务自己设置页只放字号 + 主色」和「顶栏菜单只放主题 + 密度」
      两种真实接法，与基础示例的「四项全显」构成三格，不是凑数的高度差异。 */

@@ -81,7 +81,7 @@ onBeforeUnmount(() => {
     <div ref="frame" :class="['app-frame', frameClass]">
       <Sidebar @navigate="mobileOpen = false" />
       <div v-if="mobile && mobileOpen" class="rail-scrim" aria-hidden="true" @click="mobileOpen = false" />
-      <div :class="['workspace', { 'is-scrolled': scrolled }]">
+      <div :class="['workspace', { 'is-scrolled': scrolled, 'has-footer': $slots.footer }]">
         <Topbar
           @toggle-rail="toggleRail"
           @command="commandOpen = true"
@@ -90,12 +90,15 @@ onBeforeUnmount(() => {
           @logout="onLogout"
         />
         <main ref="content" class="content" tabindex="-1" @scroll.passive="onContentScroll">
-          <router-view v-slot="{ Component }">
+          <!-- 默认插槽优先：给外部页面用自定义内容替换路由视图，不传则维持后台默认的 router-view -->
+          <slot v-if="$slots.default" />
+          <router-view v-else v-slot="{ Component }">
             <Transition mode="out-in" :css="false" appear @leave="pageLeave" @after-leave="content?.scrollTo({ top: 0 }); scrolled = false" @enter="pageEnter">
               <component :is="Component" :key="route.path" />
             </Transition>
           </router-view>
         </main>
+        <footer v-if="$slots.footer" class="app-footer"><slot name="footer" /></footer>
       </div>
     </div>
     <CommandPalette :open="commandOpen" @close="commandOpen = false" @action="onCommandAction" />
@@ -103,3 +106,20 @@ onBeforeUnmount(() => {
     <PasswordDialog :open="passwordOpen" @close="passwordOpen = false" />
   </div>
 </template>
+
+<style scoped>
+/* 带页脚时多开一行 auto 行高：内容区仍吃 1fr，页脚按自身高度贴底，不挤压滚动区 */
+.workspace.has-footer { grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto; }
+
+/* 页脚与外壳同材质：上边线分隔，文字走五档字号里的说明档，不写死像素 */
+.app-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: var(--fs-caption);
+}
+</style>

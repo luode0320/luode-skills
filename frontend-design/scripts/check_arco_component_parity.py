@@ -15,6 +15,8 @@ import json
 import sys
 from pathlib import Path
 
+from component_lookup import locate
+
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "component-library"
 PARITY = ROOT / "references" / "arco-component-parity.json"
@@ -31,6 +33,7 @@ def load_json(path: Path) -> dict | None:
 
     [参数] path: 清单文件路径
     [返回] dict 清单对象；文件缺失或 JSON 非法时返回 None
+    最近修改时间：2026-12-10 14:05:00；补齐函数头元信息，判据未改。
     """
     if not path.exists():
         print(f"MANIFEST_MISSING: {path}")
@@ -47,13 +50,9 @@ def find_component(name: str) -> bool:
 
     [参数] name: 组件名（PascalCase）或点号路径（如 composables/appearance.ts）
     [返回] 命中任意一层返回 True，否则 False
+    最近修改时间：2026-12-10 14:05:00；定位口径改用共享 component_lookup，避免两处层集合分叉。
     """
-    if "." in name:
-        return (LIB / "src" / name).exists()
-    layers = ["ui", "business", "workspace", "extend", "charts", "layout"]
-    if (LIB / "src" / "components" / f"{name}.vue").exists():
-        return True
-    return any((LIB / "src" / "components" / layer / f"{name}.vue").exists() for layer in layers)
+    return locate(name, LIB) is not None
 
 
 def main() -> int:
@@ -61,6 +60,7 @@ def main() -> int:
 
     [参数] 无
     [返回] 退出码：0 全覆盖，1 存在缺口或登记不一致
+    最近修改时间：2026-12-10 14:05:00；补齐函数头元信息，判据未改。
     """
     manifest = load_json(PARITY)
     reference = load_json(COMPONENTS)

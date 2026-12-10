@@ -6146,13 +6146,17 @@
       "description": "",
       "props": [],
       "emits": [],
-      "slots": [],
+      "slots": [
+        "default",
+        "footer",
+        "(动态透传)"
+      ],
       "types": [],
-      "usage": "<AppShell />",
+      "usage": "<AppShell>内容</AppShell>",
       "used_by": [
         "src/router/index.ts"
       ],
-      "fingerprint": "c66d6774f1cd506b"
+      "fingerprint": "2c266729bd83618d"
     },
     {
       "name": "AppearanceDialog",

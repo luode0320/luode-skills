@@ -19,6 +19,7 @@
 - [ ] props 有默认值时用 `withDefaults`，默认值必须是**自包含字面量**。引用同文件里的常量会在编译期报 `defineProps() cannot reference locally declared variables`，**整个画廊 500**，页面一片空白。
 - [ ] 每个声明的 prop 都真的被用到；不用就删。只在 `withDefaults` 默认值里回过一次名，不算「用到」。
 - [ ] 每个派发的事件都在 `defineEmits` 里声明；声明了的事件都要真的派发。
+- [ ] 在 `arco-component-parity.json` 里标 `merged` 的条目，注记写的覆盖方式必须在实现里成立（props / 插槽 / 关键标识）；新增 merged 条目要同时在 `check_merged_claims.py` 的 `CLAIMS` 登记断言，否则 `MERGED_CLAIMS` 判 `UNREGISTERED`。
 - [ ] 声明了 `loading` 就必须有**自身**的加载分支：只写 `:loading="loading"` 透传给子组件而自身不渲染任何加载态，等于死参数（`STATE_WIRING` 会判 `LOADING_NO_UI`）。
 - [ ] 状态类 prop 要能被示例验证：`loading` / `disabled` / `emptyText` 各至少有一组能看见差异的示例，别只验证默认态。
 - [ ] 新增 / 删除 prop 后按序重跑三连（顺序不能反，后一个读前一个的产物）：
@@ -76,6 +77,8 @@ python scripts/check_a11y_wiring.py --selftest           # A11Y_WIRING_SELFTEST:
 python scripts/check_a11y_wiring.py                      # A11Y_WIRING: PASS
 python scripts/check_state_wiring.py --selftest          # STATE_WIRING_SELFTEST: PASS
 python scripts/check_state_wiring.py                     # STATE_WIRING: PASS
+python scripts/check_merged_claims.py --selftest         # MERGED_CLAIMS_SELFTEST: PASS
+python scripts/check_merged_claims.py                    # MERGED_CLAIMS: PASS
 python scripts/verify_fidelity.py --offline              # FIDELITY: PASS
 python scripts/test_component_inventory.py               # INVENTORY: PASS
 node   scripts/check_component_categories.mjs            # CATEGORIES: PASS（154 组件恰好归类一次）

@@ -64,6 +64,9 @@ LOCAL_MANAGED = {
     "src/components/business/MenuStarMap.vue",
     # 侧栏版本号写死 11px 不随字号档位变，改动落在上游正文行，行级缝隙无法承载，故整文件转受管例外。
     "src/components/layout/Sidebar.vue",
+    # Arco Layout 插槽对齐：清单声明 LayoutContent 走默认插槽、LayoutFooter 走 footer 插槽，
+    # 但外壳此前写死 router-view、两者皆无插槽，属「写着有、代码没有」。补插槽必须改模板，故转受管例外。
+    "src/components/layout/AppShell.vue",
     # 裸字号清理：字典角标与生成器行数原写死 12px / 11.5px，改走五档字号令牌。
     "src/components/business/DictSwatchbook.vue",
     "src/components/business/GeneratorPipeline.vue",
