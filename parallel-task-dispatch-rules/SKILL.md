@@ -100,4 +100,5 @@ description: 【强制自动触发】当任一 skill 已命中并准备进入研
 - 生命周期与终局对账：`references/subagent-lifecycle-and-reconciliation.md`
 - 批量启动 schema：`references/launch-plan-schema.md`
 - 阻断和回退：`references/blockers-and-fallbacks.md`
+- 批量计划输入/输出样例：`references/examples/launch-plan-input.json`、`references/examples/launch-plan-output.json`；分批版见 `references/examples/launch-plan-input-batched.json`、`references/examples/launch-plan-output-batched.json`
 - 批量计划脚本：`scripts/generate_subagent_plan.py`

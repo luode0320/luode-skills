@@ -48,4 +48,5 @@ description: 当用户要求审核某个提交、审核当前改动的代码、�
 ## references
 
 - OCR 审查工作流：`references/ocr-review/review-workflow.md`；路径映射：`references/ocr-review/rule-path-map.md`；语言规则：`references/ocr-review/rule_docs/{语言}.md`。规则源自 <https://github.com/alibaba/open-code-review> 的翻译版吸收。
+- 收口前横切自查（本轮产物是否有计划外残留、交付物是否不干净不同步）：`references/delivery-residue-self-check.md`。
 - 最终条件区块统一读 `../reasoning-summary-structure-rules/references/conditional-sections-rules.md`。

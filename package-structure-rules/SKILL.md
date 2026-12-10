@@ -10,10 +10,10 @@ description: 用于判断前后端同仓、独立后端、独立前端项目中�
 ## 唯一事实源
 
 - 人工可读目录树：`references/project-layout-v2.md`。
-- 机器可读目录事实：`references/placement-catalog.yaml`。
+- 机器可读目录事实：`references/placement-catalog.yaml`（结构定义见 `references/placement-catalog.schema.json`）。
 - 目录查询与检查入口：`scripts/placement_catalog.py`。
 - 查找、复用、引用与依赖方向：`references/lookup-and-reference-contract.md`。
-- 配置、数据库、后端工具包、前端目录分别由对应 reference 细化。
+- 配置、数据库、后端工具包、前端目录分别由对应 reference 细化：数据库与执行脚本见 `references/database-layout.md`，独立前端项目见 `references/frontend-project-layout.md`。
 - 领域实体目录内的文件粒度与 `req`/`resp` 命名：`references/entity-file-naming.md`。
 - 结构体按类型与作用划分的角色谱系、落点与注释口径：`references/struct-role-layering.md`。
 - `.vscode/launch.json` 与 `.vscode/tasks.json` 的分环境启动与编译任务规则：`references/vscode-launch-tasks.md`。

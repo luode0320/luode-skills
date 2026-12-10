@@ -99,6 +99,7 @@ description: 当来源对象（需求或 Bug）的前置条件已收敛，正式
 - 只要当前处于 Plan Mode、需要识别实现层不确定决策点、或在最终计划输出前，必须读 `references/plan-question-coverage.md`。
 - 只有在 判断任务颗粒度、依赖顺序和最小闭环 时，再读 `references/task-granularity-and-order.md`。
 - 只有在 做计划自审 时，再读 `references/plan-review-checklist.md`。
+- 需要对照「实施周期拆成多个最小任务并逐个闭环」的完整示例时读 `references/examples/minimum-task-closure-example.md`。
 - 方案收敛后、正式计划放行前，必须读 `references/plan-devils-advocate-review.md` 做反方批判。
 - 只有在 判断与相邻 skill 的边界或对照正反例 时，再读 `references/plan-boundaries-and-examples.md`。
 - 只有在 维护本 skill 来源或后续继续吸收外部种子 时，再读 `references/source-notes.md`。

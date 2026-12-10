@@ -108,6 +108,12 @@ description: 【强制触发】当前轮用户消息出现 Git 协作动作即�
 - `scripts/pre_commit_gate.sh`
 - `scripts/post_commit_gate.sh`
 - `templates/evidence-template.md`
+
+## 6. 补充参考（按需读取）
+
+- 分支策略、提交拆分铁律与提交消息格式：`references/branch-and-commit.md`
+- 协作正反例（按业务拆分、证据填写、常见误用）：`references/collaboration-examples.md`
+- 同步与 PR 范围边界：`references/sync-and-pr-scope.md`
 - `references/current-turn-authorization.md`
 - `references/commit-scope-and-clean-tree.md`
 - `references/baseline-compile-gate.md`

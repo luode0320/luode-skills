@@ -76,6 +76,7 @@ python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only
 ## references 读取规则
 
 - 默认读 `references/strategy-dimensions.md`；资产治理读 `references/test-asset-governance.md`；资产生命周期读 `references/test-asset-lifecycle.md`。
+- 编写或核验测试主文档、判断文档最小要求时读 `references/doc-minimums.md`。
 - 需要用例设计方法、覆盖维度、黑盒五法与用例质量四性时读 `references/test-case-design-methods.md`；接口级字段模板与 RTM 以 `apifox-cli__skillhub/modules/test-case-from-requirement.md` 为准。
 - 需要风险分层结论时读 `references/risk-based-test-conclusion.md`。
 - 决定测试主文档与多轮拆分方式时读 `../artifact-storage-rules/references/path-map.yaml` 与 `../artifact-storage-rules/references/update-policy.md`。

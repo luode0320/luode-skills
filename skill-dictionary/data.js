@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-10 15:14:10",
+  "generated_at": "2026-12-10 16:46:03",
   "repo_root": "D:\\谷歌云盘\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -9,7 +9,7 @@ window.SKILL_DICTIONARY = {
     "planned_missing": 7,
     "seed_total": 135,
     "doc_total": 12,
-    "references_total": 1014,
+    "references_total": 1034,
     "agents_total": 73
   },
   "downloaded_seeds": {
@@ -468,7 +468,8 @@ window.SKILL_DICTIONARY = {
           "sections": [
             "三条固定判断",
             "容易漏触发的场景",
-            "漏触发防护"
+            "漏触发防护",
+            "参考"
           ],
           "references": [
             "skill-hit-check-rules/references/deferred-gate-registry.md",
@@ -2974,7 +2975,8 @@ window.SKILL_DICTIONARY = {
             "2. 阻断条件（脚本化/回退等价）",
             "3. 统一证据输出（强制）",
             "4. 通过标准",
-            "5. 执行文件"
+            "5. 执行文件",
+            "6. 补充参考（按需读取）"
           ],
           "references": [
             "git-collaboration-rules/references/baseline-compile-gate.md",
@@ -5559,6 +5561,7 @@ window.SKILL_DICTIONARY = {
             "环境预检",
             "执行入口",
             "通道选择",
+            "能力地图与文档",
             "导入接口定义",
             "场景编排",
             "功能用例管理",
@@ -5567,7 +5570,28 @@ window.SKILL_DICTIONARY = {
             "失败处理",
             "Windows 平台注意"
           ],
-          "references": [],
+          "references": [
+            "metersphere-api-import/references/create-definition-module.md",
+            "metersphere-api-import/references/create-scenario.md",
+            "metersphere-api-import/references/create-test-case-module.md",
+            "metersphere-api-import/references/create-test-case.md",
+            "metersphere-api-import/references/delete-scenario.md",
+            "metersphere-api-import/references/delete-test-case.md",
+            "metersphere-api-import/references/get-scenario.md",
+            "metersphere-api-import/references/get-test-case.md",
+            "metersphere-api-import/references/help.md",
+            "metersphere-api-import/references/import-definitions.md",
+            "metersphere-api-import/references/index.md",
+            "metersphere-api-import/references/list-definition-modules.md",
+            "metersphere-api-import/references/list-definitions.md",
+            "metersphere-api-import/references/list-projects.md",
+            "metersphere-api-import/references/list-scenario-modules.md",
+            "metersphere-api-import/references/list-scenarios.md",
+            "metersphere-api-import/references/list-test-case-modules.md",
+            "metersphere-api-import/references/list-test-cases.md",
+            "metersphere-api-import/references/update-scenario.md",
+            "metersphere-api-import/references/update-test-case.md"
+          ],
           "agents": [],
           "has_license": false,
           "focus_points": [
@@ -8963,7 +8987,8 @@ window.SKILL_DICTIONARY = {
       "sections": [
         "三条固定判断",
         "容易漏触发的场景",
-        "漏触发防护"
+        "漏触发防护",
+        "参考"
       ],
       "references": [
         "skill-hit-check-rules/references/deferred-gate-registry.md",
@@ -11373,7 +11398,8 @@ window.SKILL_DICTIONARY = {
         "2. 阻断条件（脚本化/回退等价）",
         "3. 统一证据输出（强制）",
         "4. 通过标准",
-        "5. 执行文件"
+        "5. 执行文件",
+        "6. 补充参考（按需读取）"
       ],
       "references": [
         "git-collaboration-rules/references/baseline-compile-gate.md",
@@ -13946,6 +13972,7 @@ window.SKILL_DICTIONARY = {
         "环境预检",
         "执行入口",
         "通道选择",
+        "能力地图与文档",
         "导入接口定义",
         "场景编排",
         "功能用例管理",
@@ -13954,7 +13981,28 @@ window.SKILL_DICTIONARY = {
         "失败处理",
         "Windows 平台注意"
       ],
-      "references": [],
+      "references": [
+        "metersphere-api-import/references/create-definition-module.md",
+        "metersphere-api-import/references/create-scenario.md",
+        "metersphere-api-import/references/create-test-case-module.md",
+        "metersphere-api-import/references/create-test-case.md",
+        "metersphere-api-import/references/delete-scenario.md",
+        "metersphere-api-import/references/delete-test-case.md",
+        "metersphere-api-import/references/get-scenario.md",
+        "metersphere-api-import/references/get-test-case.md",
+        "metersphere-api-import/references/help.md",
+        "metersphere-api-import/references/import-definitions.md",
+        "metersphere-api-import/references/index.md",
+        "metersphere-api-import/references/list-definition-modules.md",
+        "metersphere-api-import/references/list-definitions.md",
+        "metersphere-api-import/references/list-projects.md",
+        "metersphere-api-import/references/list-scenario-modules.md",
+        "metersphere-api-import/references/list-scenarios.md",
+        "metersphere-api-import/references/list-test-case-modules.md",
+        "metersphere-api-import/references/list-test-cases.md",
+        "metersphere-api-import/references/update-scenario.md",
+        "metersphere-api-import/references/update-test-case.md"
+      ],
       "agents": [],
       "has_license": false,
       "focus_points": [
