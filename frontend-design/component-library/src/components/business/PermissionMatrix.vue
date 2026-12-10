@@ -13,13 +13,18 @@ import type { Menu } from '@/data'
    ============================================================ */
 export interface MatrixRole { id: number; name: string; code?: string; builtin?: boolean; status?: number }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   menus: Menu[]
   roles: MatrixRole[]
   grants: Record<number, number[]>
   editable: boolean
   saving?: boolean
-}>()
+  /** 菜单与角色仍在取数：矩阵显示加载占位，不把未加载误读成「没有可配置菜单」 */
+  loading?: boolean
+  emptyText?: string
+}>(), {
+  emptyText: '暂无菜单数据',
+})
 const emit = defineEmits<{ (e: 'save', changes: Array<{ roleId: number; menuIds: number[] }>): void }>()
 
 const draft = ref<Record<number, Set<number>>>({})
@@ -118,8 +123,13 @@ defineExpose({ dirty: computed(() => changeCount.value > 0), reset })
 </script>
 
 <template>
-  <div class="matrix" :style="{ '--mx-cols': roles.length }" @pointerleave="hoverRow = hoverCol = null">
-    <div class="mx-scroll">
+  <div class="matrix" :style="{ '--mx-cols': roles.length }" :aria-busy="loading || undefined" @pointerleave="hoverRow = hoverCol = null">
+    <div v-if="loading" class="mx-state" role="status">
+      <span class="mx-spinner" aria-hidden="true" />
+      <span>加载中</span>
+    </div>
+    <div v-else-if="!visibleRows.length" class="mx-state">{{ emptyText }}</div>
+    <div v-else class="mx-scroll">
       <div class="mx-grid" role="grid" :aria-rowcount="visibleRows.length + 1" :aria-colcount="roles.length + 1">
         <div class="mx-head" role="row">
           <div class="mx-corner" role="columnheader">
@@ -185,3 +195,25 @@ defineExpose({ dirty: computed(() => changeCount.value > 0), reset })
     </Teleport>
   </div>
 </template>
+
+<style scoped>
+/* 加载与空矩阵占位：矩阵本体是横纵网格，状态块只占一份最小高度，避免横向撑出滚动条 */
+.mx-state {
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.mx-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin .7s linear infinite;
+}
+</style>

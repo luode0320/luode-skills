@@ -335,6 +335,18 @@
           "type": "Dept[]",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无部门'"
         }
       ],
       "emits": [
@@ -347,7 +359,7 @@
       "types": [],
       "usage": "<DeptTree :modelValue=\"0\" />",
       "used_by": [],
-      "fingerprint": "73409d3a5232da88"
+      "fingerprint": "b194e04f1846d5e7"
     },
     {
       "name": "DictSelect",
@@ -981,6 +993,18 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无菜单数据'"
         }
       ],
       "emits": [
@@ -995,7 +1019,7 @@
       ],
       "usage": "<PermissionMatrix :menus=\"[]\" :roles=\"[]\" :grants=\"[]\" editable />",
       "used_by": [],
-      "fingerprint": "292b3be86bc6ba26"
+      "fingerprint": "ec3b4e74ea3562a3"
     },
     {
       "name": "PermissionTrace",

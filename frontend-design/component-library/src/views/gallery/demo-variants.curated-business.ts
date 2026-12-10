@@ -1,7 +1,7 @@
 /* 业务组件类策展变体：机械派生覆盖不到的数据长度、选中态、步骤与加载态差异。
    与 base、generated 归并后每个组件 ≥3 组可用示例。
-   最近修改时间：2026-10-17 11:00:00；改动原因：补部门/字典选择空态、权限矩阵单角色、
-   岗位全量等真实差异，并新增 DeptSelect / DictSelect / FormDialog 策展条目。 */
+   最近修改时间：2026-12-10 14:30:00；改动原因：补齐 DeptTree / PermissionMatrix 的加载态与空态示例，
+   与同族 PermissionTree / BoardView 的边界能力对齐。 */
 import type { VariantShape } from './demo-variants.types'
 import {
   BOARD_COLUMNS, DICT_TYPES, GEN_TABLE, LADDER_POSTS, MATRIX_ROLES, MENU_TREE,
@@ -25,6 +25,9 @@ export const CURATED_BUSINESS: Record<string, VariantShape[]> = {
     { label: '选市场', props: { modelValue: 12 } },
     { label: '未选中', props: { modelValue: null } },
     { label: '选华东', props: { modelValue: 21 } },
+    /* 部门尚未取回：给加载占位，不把「还没加载」显示成「无匹配部门」 */
+    { label: '加载态', props: { modelValue: null, data: [], loading: true } },
+    { label: '空部门', props: { modelValue: null, data: [], emptyText: '暂无部门数据' } },
   ],
   DeptSelect: [
     { label: '未选部门', props: { modelValue: null } },
@@ -93,6 +96,9 @@ export const CURATED_BUSINESS: Record<string, VariantShape[]> = {
     { label: '只读', props: { editable: false } },
     { label: '保存中', props: { saving: true, editable: false } },
     { label: '单角色', props: { roles: MATRIX_ROLES.slice(0, 1) } },
+    /* 菜单与角色仍在取数：显示加载占位，不把未加载误读成「没有可配置菜单」 */
+    { label: '加载态', props: { menus: [], loading: true } },
+    { label: '空矩阵', props: { menus: [], emptyText: '暂无菜单数据' } },
   ],
   PermissionTrace: [
     { label: '画布 320 高', canvas: 320 },

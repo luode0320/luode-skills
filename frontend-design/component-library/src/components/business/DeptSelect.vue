@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import Select from '@/components/ui/Select.vue'
 import { deptTree, ensureDepts, flattenDepts } from '@/composables/dept'
 import type { Dept } from '@/data'
@@ -19,7 +19,12 @@ const props = withDefaults(defineProps<{
 })
 const emit = defineEmits<{ (e: 'update:modelValue', value: number | null): void }>()
 
-onMounted(() => { if (!props.data) return ensureDepts() })
+/* 取数期骨架：部门尚未到位时显示加载态，避免把「还没加载」显示成「无匹配项」 */
+const pending = ref(!props.data && deptTree.value.length === 0)
+onMounted(async () => {
+  if (props.data) return
+  try { await ensureDepts() } finally { pending.value = false }
+})
 
 const options = computed(() => [
   ...(props.rootLabel ? [{ label: props.rootLabel, value: 0 }] : []),
@@ -40,6 +45,8 @@ const options = computed(() => [
     :invalid="invalid"
     :clearable="clearable"
     filterable
+    :loading="pending"
+    empty-text="暂无部门"
     @update:model-value="emit('update:modelValue', $event === '' || $event === null || $event === undefined ? null : Number($event))"
   />
 </template>

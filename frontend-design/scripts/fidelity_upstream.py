@@ -70,6 +70,15 @@ LOCAL_MANAGED = {
     # 裸字号清理：字典角标与生成器行数原写死 12px / 11.5px，改走五档字号令牌。
     "src/components/business/DictSwatchbook.vue",
     "src/components/business/GeneratorPipeline.vue",
+    # 边界能力补齐：DeptTree / PermissionMatrix 原先缺少 loading 与空态，与同族 PermissionTree / BoardView 不一致；
+    # 三个业务下拉在异步取数期间会把「还没加载」显示成「无匹配项」。补加载分支必须改模板，
+    # 行级缝隙承载不了，故转受管例外。dict.ts 同步新增只读加载态通道，与下拉共用同一份缓存与请求。
+    "src/components/business/DeptTree.vue",
+    "src/components/business/PermissionMatrix.vue",
+    "src/components/business/DeptSelect.vue",
+    "src/components/business/UserSelect.vue",
+    "src/components/business/DictSelect.vue",
+    "src/composables/dict.ts",
     "src/components/layout/Topbar.vue",
     "src/components/layout/CommandPalette.vue",
 }

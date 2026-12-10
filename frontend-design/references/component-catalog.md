@@ -757,6 +757,8 @@
 | --- | --- | --- | --- |
 | modelValue | `number \| null` | 是 | — |
 | data | `Dept[]` | 否 | — |
+| loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无部门' |
 
 **事件**：`update:modelValue`(number \| null)
 
@@ -992,6 +994,8 @@
 | grants | `Record<number, number[]>` | 是 | — |
 | editable | `boolean` | 是 | — |
 | saving | `boolean` | 否 | — |
+| loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无菜单数据' |
 
 **事件**：`save`(Array<{ roleId: number; menuIds: number[] }>)
 

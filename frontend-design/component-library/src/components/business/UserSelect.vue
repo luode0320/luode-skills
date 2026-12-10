@@ -17,6 +17,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ (e: 'update:modelValue', value: string | number | null): void }>()
 
 const users = ref<Array<{ id: number; nickname: string; username: string }>>([])
+/* 取数期骨架：用户列表回来前面板显示加载，不误报「无匹配项」 */
+const pending = ref(true)
 
 onMounted(async () => {
   try {
@@ -24,6 +26,8 @@ onMounted(async () => {
     users.value = page.rows.map(u => ({ id: u.id, nickname: u.nickname, username: u.username }))
   } catch {
     users.value = []
+  } finally {
+    pending.value = false
   }
 })
 
@@ -44,6 +48,8 @@ const options = computed(() => {
     :placeholder="placeholder"
     :clearable="clearable"
     filterable
+    :loading="pending"
+    empty-text="暂无用户"
     @update:model-value="emit('update:modelValue', $event === '' ? null : ($event ?? null))"
   />
 </template>
