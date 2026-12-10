@@ -44,6 +44,8 @@ export const CURATED_BUSINESS: Record<string, VariantShape[]> = {
        必须连空数据一起给才出加载态 */
     { label: '加载态', props: { loading: true, types: [] } },
     { label: '单类型', props: { types: DICT_TYPES.slice(0, 1) } },
+    /* 新租户尚未配置字典：非加载态的空数据要给文案，不能留一片空白 */
+    { label: '空字典', props: { types: [], emptyText: '暂无字典数据' } },
   ],
   FormDialog: [
     { label: '超窄弹窗', props: { width: 380 } },
@@ -118,6 +120,8 @@ export const CURATED_BUSINESS: Record<string, VariantShape[]> = {
     { label: '单个岗位', props: { posts: LADDER_POSTS.slice(0, 1) } },
     { label: '两个岗位', props: { posts: LADDER_POSTS.slice(0, 2) } },
     { label: '全部岗位', props: { posts: LADDER_POSTS } },
+    /* 岗位尚未配置：空态文案可配置，不再是写死的一句 */
+    { label: '空岗位', props: { posts: [], emptyText: '该企业还没有配置岗位' } },
   ],
   SearchForm: [
     { label: '加载态', props: { loading: true } },

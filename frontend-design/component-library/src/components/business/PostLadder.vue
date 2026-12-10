@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import RelationGraph, { type GraphLink, type GraphNode } from '@/components/charts/RelationGraph.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
 import StatusTag from '@/components/ui/StatusTag.vue'
 import PermissionButton from './PermissionButton.vue'
 import { systemApi, type UserRow } from '@/api'
@@ -20,8 +19,11 @@ export interface LadderPost { id: number; postName: string; postCode: string; so
 const props = withDefaults(defineProps<{
   posts: LadderPost[]
   loading?: boolean
+  /** 无岗位时的文案：与同族 PermissionTree / BoardView 保持一致的可配置空态 */
+  emptyText?: string
 }>(), {
   loading: false,
+  emptyText: '还没有岗位',
 })
 const emit = defineEmits<{ (e: 'edit', post: LadderPost): void }>()
 
@@ -133,6 +135,7 @@ function onSelect(node: GraphNode) {
       :style="{ minWidth: `${steps.length * 112 + 72}px` }"
       variant="stage"
       label="岗位能量阶梯"
+      :empty-text="emptyText"
       :nodes="scene.nodes"
       :links="scene.links"
       :active-id="active ? `post:${active.id}` : null"
@@ -159,6 +162,5 @@ function onSelect(node: GraphNode) {
       </template>
       <p v-if="steps.length" class="trace-hint">点击台阶查看在岗人员 · 方向键切换</p>
     </RelationGraph>
-    <EmptyState v-if="!loading && !steps.length" class="ladder-empty" title="还没有岗位" icon="post" />
   </div>
 </template>

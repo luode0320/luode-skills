@@ -795,6 +795,7 @@
 | --- | --- | --- | --- |
 | types | `DictTypeRow[]` | 是 | — |
 | loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无字典类型' |
 
 **事件**：`create-item`(DictTypeRow)、`edit-item`(DictTypeRow)、`edit-type`(DictTypeRow)
 
@@ -1047,6 +1048,7 @@
 | --- | --- | --- | --- |
 | posts | `LadderPost[]` | 是 | — |
 | loading | `boolean` | 否 | false |
+| emptyText | `string` | 否 | '还没有岗位' |
 
 **事件**：`edit`(LadderPost)
 

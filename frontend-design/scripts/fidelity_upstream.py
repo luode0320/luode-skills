@@ -68,7 +68,9 @@ LOCAL_MANAGED = {
     # 但外壳此前写死 router-view、两者皆无插槽，属「写着有、代码没有」。补插槽必须改模板，故转受管例外。
     "src/components/layout/AppShell.vue",
     # 裸字号清理：字典角标与生成器行数原写死 12px / 11.5px，改走五档字号令牌。
+    # 空态补齐：字典簿在非加载空数据时整块空白，岗位阶梯空态文案写死，均补可配置 emptyText。
     "src/components/business/DictSwatchbook.vue",
+    "src/components/business/PostLadder.vue",
     "src/components/business/GeneratorPipeline.vue",
     # 边界能力补齐：DeptTree / PermissionMatrix 原先缺少 loading 与空态，与同族 PermissionTree / BoardView 不一致；
     # 三个业务下拉在异步取数期间会把「还没加载」显示成「无匹配项」。补加载分支必须改模板，

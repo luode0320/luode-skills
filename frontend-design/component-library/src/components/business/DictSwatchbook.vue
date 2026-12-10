@@ -20,7 +20,14 @@ import { toastError } from '@/composables/toast'
 export interface DictTypeRow { id: number; dictName: string; dictType: string; status: number; remark?: string }
 export interface DictItem { id: number; label: string; value: string; tone?: string; sort: number; def: boolean; status: number; remark?: string }
 
-const props = defineProps<{ types: DictTypeRow[]; loading?: boolean }>()
+const props = withDefaults(defineProps<{
+  types: DictTypeRow[]
+  loading?: boolean
+  /** 字典类型为空时的文案：新租户尚未配置字典，不能只留一片空白 */
+  emptyText?: string
+}>(), {
+  emptyText: '暂无字典类型',
+})
 const emit = defineEmits<{
   (e: 'create-item', type: DictTypeRow): void
   (e: 'edit-item', type: DictTypeRow, item: DictItem): void
@@ -96,6 +103,7 @@ const sorted = computed(() => props.types)
 <template>
   <div ref="grid" class="swatchbook">
     <p v-if="loading && !types.length" class="band-empty faint">正在加载字典…</p>
+    <p v-else-if="!types.length" class="band-empty faint">{{ emptyText }}</p>
     <article
       v-for="t in sorted"
       :key="t.dictType"

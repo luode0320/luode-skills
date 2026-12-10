@@ -437,6 +437,12 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无字典类型'"
         }
       ],
       "emits": [
@@ -462,7 +468,7 @@
       "used_by": [
         "src/views/system/Dict.vue"
       ],
-      "fingerprint": "ee2a0dc263d37299"
+      "fingerprint": "034646d66e330a9e"
     },
     {
       "name": "DictTag",
@@ -1109,6 +1115,12 @@
           "type": "boolean",
           "optional": true,
           "default": "false"
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'还没有岗位'"
         }
       ],
       "emits": [
@@ -1125,7 +1137,7 @@
       "used_by": [
         "src/views/system/Posts.vue"
       ],
-      "fingerprint": "2cdbf336021ac3be"
+      "fingerprint": "257aeec1bcb6fe29"
     },
     {
       "name": "SearchForm",
