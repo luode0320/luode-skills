@@ -12,3 +12,4 @@
 - **未落盘模板填充**：20 张卡逐字相同的 3 条边界声明与 description 中重复的「时使用。」均不承接；本地创作立场统一由 `references/10-content-safety.md` 表述。
 - **三卡合一**：ink / twinejs / KoboldAI-Client 三张互动叙事卡合并为一份 reference，避免三份重复解释「分支」「选择」「状态」。
 - **环境依赖降级**：pandoc / typst / Sigil 在本机实测缺失，`12-成稿转档与交付.md` 将其列为可选依赖，核心交付物仍是 Markdown 整合稿。
+| 2026-12-10 | 内部调整：novel-writing-expert | 短篇/微型小说体裁、导师式写作指导、触发词收敛 | 用户确认吸收型合并（merge-strategies：B 为 A 子集）。xiaoshuo 六处落盘（三语 description、合并说明、路由表指导行、导师模式段）；删除 novel-writing-expert 整目录；重跑字典。变更对比与同域扫描见本轮收口说明 |

@@ -1,6 +1,6 @@
 ---
 name: agent-sprite-forge-design
-description: 用于在正式生产 2D 游戏素材前完成美术设计收口。吸收 0x0funky/agent-sprite-forge 的 Codex-first 资产设计思路：先检索外部参考候选并让用户选定截图，再判断资产类型、镜头、构图、sheet/layout、分层地图策略和引擎交付方式，最后用图像生成产出设计图预览。适用于角色、怪物、Boss、地图、场景物件、投射物、FX、掉落物、图标等 2D 游戏资产的“先看参考候选、再做设计预览、确认后生产”流程。当用户需要先看方案图、先确认美术方向、先迭代设计稿再落地素材时必须使用。
+description: 用于在正式生产 2D 游戏素材前完成美术设计收口。吸收 0x0funky/agent-sprite-forge 的 Codex-first 资产设计思路：先检索外部参考候选并让用户选定截图，再判断资产类型、镜头、构图、sheet/layout、分层地图策略和引擎交付方式，最后用图像生成产出设计图预览。适用于角色、怪物、Boss、地图、场景物件、投射物、FX、掉落物、图标等 2D 游戏资产的“先看参考候选、再做设计预览、确认后生产”流程。当用户需要先看方案图、先确认美术方向、先迭代设计稿再落地素材时必须使用。只负责 2D 游戏素材的设计阶段（参考候选筛选、资产类型与布局判断、设计图预览），不直接负责最终量产交付；正式生成、去背切帧后处理与 Godot 交接归 game-asset-production-handoff-rules，设计闸门与质量阶梯判定归 game-asset-design-gate-rules，角色动作动画生产归 character-sprite-animation-production。
 ---
 
 # Agent Sprite Forge Design

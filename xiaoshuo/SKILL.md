@@ -2,9 +2,9 @@
 name: xiaoshuo
 display_name: 小说创作
 display_name_en: Novel Writing
-description: 中文小说创作全链路技能。覆盖已有作品导入、拆书分析、设定与一致性、大纲工程、正文技法、续写与同人、互动叙事与分支多结局、去AI味、质量门禁、成稿转档导出（EPUB/PDF/样章）、平台运营与活人感文风。支持原创长篇、网文连载、互动小说与视觉小说脚本、以及以既有作品为参考的同人续写、重写与加料续写。当用户提出写小说、写网文、搭大纲、建设定、人物档案、拆书、续写、同人、改写章节、互动小说、多结局分支、做电子书、导出EPUB或PDF、去AI味、审稿、番茄/起点/七猫投稿、短剧改编评估时使用。
-description_zh: 中文小说创作全链路技能。覆盖已有作品导入、拆书分析、设定与一致性、大纲工程、正文技法、续写与同人、互动叙事与分支多结局、去AI味、质量门禁、成稿转档导出（EPUB/PDF/样章）、平台运营与活人感文风。支持原创长篇、网文连载、互动小说与视觉小说脚本，以及以既有作品为参考的同人续写、重写与加料续写。
-description_en: End-to-end Chinese novel writing skill covering manuscript import, deconstruction, worldbuilding and consistency, outlining, prose craft, continuation and fan fiction, interactive and branching narrative, de-AI revision, quality gates, manuscript export (EPUB/PDF/sample chapters), platform operations and human voice. Also covers fiction writing, web novel serials, interactive fiction scripts, continuation, rewriting and expansion of existing works.
+description: 中文小说创作全链路技能。覆盖已有作品导入、拆书分析、设定与一致性、大纲工程、正文技法、续写与同人、互动叙事与分支多结局、去AI味、质量门禁、成稿转档导出（EPUB/PDF/样章）、平台运营与活人感文风。支持原创长篇、网文连载、短篇小说、微型小说、互动小说与视觉小说脚本、以及以既有作品为参考的同人续写、重写与加料续写；也承接写作指导与瓶颈突破类对话。当用户提出写小说、写网文、搭大纲、建设定、人物档案、拆书、续写、同人、改写章节、互动小说、多结局分支、做电子书、导出EPUB或PDF、去AI味、审稿、番茄/起点/七猫投稿、短剧改编评估时使用。只负责小说与长篇叙事文本的创作全链路；剧本、分镜与影视化开发归 doubao-creative-drama（短剧改编只做可行性评估，不改编剧本），视频生成与视频提示词归 doubao-creative-video，通用文档格式处理与模板制作归 docx、pdf、pptx、spreadsheet，成稿只按本 skill 的转档交付流程输出。
+description_zh: 中文小说创作全链路技能。覆盖已有作品导入、拆书分析、设定与一致性、大纲工程、正文技法、续写与同人、互动叙事与分支多结局、去AI味、质量门禁、成稿转档导出（EPUB/PDF/样章）、平台运营与活人感文风。支持原创长篇、网文连载、短篇小说、微型小说、互动小说与视觉小说脚本，以及以既有作品为参考的同人续写、重写与加料续写；也承接写作指导与瓶颈突破类对话。
+description_en: End-to-end Chinese novel writing skill covering manuscript import, deconstruction, worldbuilding and consistency, outlining, prose craft, continuation and fan fiction, interactive and branching narrative, de-AI revision, quality gates, manuscript export (EPUB/PDF/sample chapters), platform operations and human voice. Also covers fiction writing, web novel serials, short stories and flash fiction, interactive fiction scripts, continuation, rewriting and expansion of existing works, and mentor-style writing coaching.
 version: 1.0.0
 category: creative
 license: MIT
@@ -12,7 +12,7 @@ license: MIT
 
 # 小说创作（xiaoshuo）
 
-中文小说创作的唯一入口。本技能由 7 个写作 skill 与 MuMuAINovel 项目的方法论合并而成，去重后按「一个 reference 一种业务」组织。
+中文小说创作的唯一入口。本技能由 8 个写作 skill（含 2026-12-10 吸收的 novel-writing-expert）与 MuMuAINovel 项目的方法论合并而成，去重后按「一个 reference 一种业务」组织。
 
 ## 核心定位
 
@@ -22,6 +22,8 @@ license: MIT
 
 - **从零原创**：一句话想法 → 设定 → 大纲 → 正文 → 质检。
 - **以既有作品为参考**：导入 → 拆解 → 锚定 canon → 续写/重写/加料。
+
+另设**导师模式**（吸收自 novel-writing-expert）：用户不带具体稿件、只问创作方法、技巧、瓶颈或方向选择时，以导师身份给结构化建议；每条建议回指本 skill 对应专科 reference（大纲问题指 03、文笔与对话问题指 04/06、一致性问题指 02b），不脱离本 skill 方法论泛泛而谈。
 
 ## 路由表（按用户意图选入口）
 
@@ -42,6 +44,7 @@ license: MIT
 | 互动小说、视觉小说、多结局、分支剧情、跑团、游戏叙事 | `references/11-互动叙事.md`（节点表 + 变量表 + 路径测试） |
 | 导出、打包、做成电子书、EPUB、PDF、样章、投稿稿 | `references/12-成稿转档与交付.md` |
 | 不知道从哪开始 | `references/00-workflow.md` |
+| 写作指导、怎么提高文笔、突破瓶颈、技巧学习 | `references/00-workflow.md` 定位阶段 → 按问题读 `04-正文技法.md` / `06-去AI味.md` / `07-质量门禁.md` |
 
 ## 主流程（六阶段，可按需裁剪但不跳序）
 

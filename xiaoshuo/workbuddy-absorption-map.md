@@ -124,3 +124,17 @@
 | 示例 README 命令不可跑 | `sanguo-README.md` 与 `deai-README.md` 里的 `examples/sanguo-demo/` 路径不存在，且用 bash 语法而本机是 PowerShell | 改为可直接粘贴的 PowerShell 归位脚本（把平铺示例复制成 `bible/` + `manuscript/` 两棵树），并新增「前缀 → 归位路径」映射表；标注「整个 `examples/` 直接当 `--ms` 会多出十几条 C11 WARN」 | `examples/sanguo-README.md`、`examples/deai-README.md` |
 | 脚本内旧名残留 | `consistency_audit.py` 三处印 `references/de-ai-flavor.md`（文件已改名） | 全部改为 `references/06-去AI味.md`（L581 / L606 / L638） | `scripts/consistency_audit.py` |
 | 实测验证 | 按 `sanguo-README.md` §2 命令逐行执行 → `consistency_audit.py` 输出 **ERROR 0 / WARN 3**（3 条全 C5 伏笔未回收），与文档声称一致；按 `deai-README.md` 命令执行 → before **ERROR 0 / WARN 7**、after **ERROR 0 / WARN 0**；5 份稿件 `check_prose.py` 复跑 4 通过 1 故意失败；两脚本 `py_compile` 通过；临时目录全部清理（`Test-Path` False） | — | — |
+
+---
+
+## 内部合并：novel-writing-expert 吸收（2026-12-10）
+
+来源：内部调整（`skill-absorption-rules` 内部更新通道 + merge-strategies 吸收型）。用户当轮确认「执行吸收合并」。
+
+净增减预估：**xiaoshuo 新增 6 处落盘、删除 1 个 skill 目录（2 个文件）；无新建 reference**。
+
+| 日期 | 来源 | 条目 | 本地现状 | 裁决 | agent 通用性 | 环境依赖 | 落点 | 整理去重 |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-10 | 内部调整：novel-writing-expert（80 行人设式提示词，无 references/scripts） | 短篇小说、微型小说体裁覆盖 | SKILL.md description 未点名短篇/微型小说 | 合并 | 通用 | N/A：纯描述与路由文字，不引入环境变量或依赖 | SKILL.md description / description_zh / description_en 三处 | 与长篇、网文连载并列一句带过，不新增独立小节 |
+| 2026-12-10 | 同上 | 导师式写作指导互动风格 | 本地只有「不知道从哪开始」一条路由，无指导类场景 | 合并 | 通用 | N/A | SKILL.md description 补「写作指导与瓶颈突破」+ 主线小节后新增导师模式段 + 路由表新增指导行 | 指导场景路由收敛为 1 行，指向既有专科 reference，不复制 novel-writing-expert 的六节能力清单（全部已被 02a/03/04/06/07 覆盖） |
+| 2026-12-10 | 同上 | 触发词「小说/写作/创作/故事/人物/情节/大纲/世界观」 | 与 xiaoshuo 触发范围完全重叠，构成同域抢请求 | 消除（随目录删除） | 通用 | N/A | 删除 novel-writing-expert 整目录 | 触发面收敛到 xiaoshuo 单一入口，消除双入口打架 |
