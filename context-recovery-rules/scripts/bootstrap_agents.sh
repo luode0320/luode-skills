@@ -115,6 +115,18 @@ to_native_path() {
   fi
 }
 
+# to_bash_path
+# [参数] path: Python 输出的原生路径（如 C:/Users/name/repo）
+# [返回] Git Bash 可直接访问的路径；非 Windows 平台原样返回
+# 最近修改时间: 2026-12-10 00:00:00 新增原生路径回转，确保 grep / cp 等 Bash 工具能访问枚举结果
+to_bash_path() {
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -u "$1"
+  else
+    printf '%s' "$1"
+  fi
+}
+
 is_godot_project() {
   if [[ -f "$REPO_DIR/project.godot" ]]; then
     return 0
@@ -175,6 +187,16 @@ BODY_LANGUAGE=$(cat <<'EOF'
 - 【最高优先级，强制】本仓库所有面向用户的自然语言输出——最终回复、中间进度、工具叙述、模型推理 / 思考过程（reasoning）——默认一律使用简体中文。
 - 禁止推理、思考、总结或中间进度漂移到英文、日文或其他语言；代码符号、命令、路径、原始字段名、报错原文等必要技术片段可保留原文，但解释性文字必须使用中文。
 - 发送前自检：一旦发现推理或输出中出现成段非中文自然语言，必须改回简体中文后再输出。
+EOF
+)
+
+BODY_WINDOWS_TEMP_CLEANUP=$(cat <<'EOF'
+- 审批策略为 `never` 时，直接执行 `Remove-Item -Recurse` 可能被执行策略拒绝为 `blocked by policy`；这是 Codex 执行策略限制，不是 PowerShell 或 Windows 故障。
+- `%TEMP%` 直接子目录中的 `Test*`、`codex-*`，以及当前仓库 `test` 直接子目录中的 `codex-mongo-*`，属于已授权清理对象。用户要求清理，或测试任务结束时，不要把“需用户手动清理”作为结论。
+- 先把精确目标路径写入 `C:\Users\Luode\.codex\scripts\cleanup-temp-targets.json`（UTF-8 JSON 字符串数组），再在目标仓库根目录执行固定命令：
+  `& 'C:\Users\Luode\.codex\scripts\cleanup-temp-targets.ps1'`
+- 脚本从当前工作目录识别仓库 `test` 根，只接受上述直接子目录和名称，拒绝根目录、范围外路径及重解析点。没有 30 分钟写入时间门槛，测试刚结束时也可以清理。
+- 执行后逐项 `Test-Path` 回读并汇报成功与失败数量。若固定命令仍被 `blocked by policy` 拦截，检查 Codex 升级后执行器 `pwsh.exe` 路径和 `default.rules` 的精确匹配是否漂移，修复固定 allow 规则并重试一次；不要绕过脚本直接扩大删除范围。
 EOF
 )
 
@@ -851,7 +873,7 @@ resolve_no_auto_commit_body() {
 # sync_agents_file
 # [参数] file: 需要同步受管章节的 AGENTS.md / CLAUDE.md 文件路径
 # [返回] 无
-# 最近修改时间: 2026-10-29 02:04:56 恢复按仓库归属同步 Git 授权正文
+# 最近修改时间: 2026-12-10 14:56:04 同步 Windows 临时目录固定清理通道
 sync_agents_file() {
   local file="$1"
 
@@ -860,6 +882,7 @@ sync_agents_file() {
   fi
 
   sync_section "$file" "语言" "$BODY_LANGUAGE" top
+  sync_section "$file" "Windows 临时目录清理" "$BODY_WINDOWS_TEMP_CLEANUP" top
   sync_section "$file" "适用范围" "$BODY_SCOPE"
   sync_section "$file" "注意" "$BODY_NOTICE"
   sync_section "$file" "Skill 强制自动触发规则（最高优先级）" "$BODY_SKILL_AUTO"
@@ -953,8 +976,50 @@ if [[ "$TARGET" == "both" ]] && ! cmp -s "$REPO_DIR/AGENTS.md" "$REPO_DIR/CLAUDE
   echo "[INFO] 已以 AGENTS.md 同步根 CLAUDE.md"
 fi
 
+# list_subdir_rule_files
+# 枚举子目录中的 AGENTS.md / CLAUDE.md，跳过依赖、构建缓存与版本库目录
+# [参数] 无
+# [返回] 每行输出一个按路径排序的规则文件
+# 最近修改时间: 2026-12-10 00:00:00 改用 Python 枚举，避免 Windows PATH 中同名 find.exe 破坏参数解析
+list_subdir_rule_files() {
+  # shellcheck disable=SC2086
+  $PYTHON_BIN - "$(to_native_path "$REPO_DIR")" <<'PY'
+import os
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1]).resolve()
+excluded_dirs = {
+    "node_modules",
+    ".git",
+    ".venv",
+    "venv",
+    "vendor",
+    "dist",
+    "build",
+    ".next",
+    "target",
+    "__pycache__",
+    ".codegraph",
+}
+matches = []
+for current, dirs, files in os.walk(root):
+    dirs[:] = sorted(name for name in dirs if name not in excluded_dirs)
+    current_path = Path(current)
+    if current_path == root:
+        continue
+    for name in files:
+        if name in {"AGENTS.md", "CLAUDE.md"}:
+            matches.append((current_path / name).as_posix())
+
+for path in sorted(matches):
+    print(path)
+PY
+}
+
 # 6) 同步子目录中所有已存在的 AGENTS.md / CLAUDE.md
 while IFS= read -r extra_file; do
+  extra_file="$(to_bash_path "$extra_file")"
   # 1. 含跳过标记的刻意精简规则文件只提示原因，不写入
   if has_skip_marker "$extra_file"; then
     echo "[INFO] 已跳过: ${extra_file}（原因: 含跳过标记 ${SKIP_MANAGED_SECTIONS_MARKER}，声明为刻意精简的独立规则文件，不同步受管章节）"
@@ -962,8 +1027,4 @@ while IFS= read -r extra_file; do
   fi
   # 2. 其余子目录规则文件照常同步受管章节
   sync_agents_file "$extra_file"
-done < <(find "$REPO_DIR" -mindepth 2 \( -name AGENTS.md -o -name CLAUDE.md \) -type f \
-  -not -path "*/node_modules/*" -not -path "*/.git/*" -not -path "*/.venv/*" \
-  -not -path "*/venv/*" -not -path "*/vendor/*" -not -path "*/dist/*" \
-  -not -path "*/build/*" -not -path "*/.next/*" -not -path "*/target/*" \
-  -not -path "*/__pycache__/*" -not -path "*/.codegraph/*" | sort)
+done < <(list_subdir_rule_files)
