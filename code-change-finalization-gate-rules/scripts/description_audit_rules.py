@@ -31,10 +31,6 @@ CONSTRAINT_HINTS = (
 # 长度分档：(字符上限, 得分, 档名)，上限为 None 表示兜底档
 LENGTH_BANDS = ((80, 0, "too_short"), (200, 70, "terse"), (700, 100, "ok"), (None, 85, "long"))
 
-# 本地原创 skill 之外的同步件判据
-SYNCED_SUFFIX = "__skillhub"
-IMPORTED_DIRECTORY = re.compile(r"^skill_\d+$")
-
 
 def split_front_matter(text: str) -> str | None:
     """取出 SKILL.md 的 YAML front matter 正文。
@@ -118,8 +114,8 @@ def selftest() -> int:
     """校验 description 解析的四种写法。
 
     [参数] 无。
-    [返回] 0 表示全部通过，1 表示存在失败。
-    最近修改时间：2026-12-10 17:50:00，新增解析自检。
+    [返回] 失败用例数，0 表示全部通过。
+    最近修改时间：2026-12-10 19:05:00，改为返回失败数便于与收集层用例汇总。
     """
     # 1. 覆盖块标量折叠、单引号、双引号与近似键干扰。
     cases = (
@@ -135,5 +131,5 @@ def selftest() -> int:
         if actual != expected:
             print(f"[selftest-fail] {expected!r} -> {actual!r}")
             failures += 1
-    print(f"[selftest] cases={len(cases)} failures={failures}")
-    return 0 if failures == 0 else 1
+    print(f"[selftest-parse] cases={len(cases)} failures={failures}")
+    return failures

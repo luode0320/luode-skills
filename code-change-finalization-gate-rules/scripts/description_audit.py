@@ -7,8 +7,9 @@ import json
 import sys
 from pathlib import Path
 
+from description_audit_collect import collect_skills, selftest_exclusion
 from description_audit_rules import (
-    BOUNDARY_PATTERNS, CONSTRAINT_HINTS, IMPORTED_DIRECTORY, SYNCED_SUFFIX, TRIGGER_HINTS,
+    BOUNDARY_PATTERNS, CONSTRAINT_HINTS, TRIGGER_HINTS,
     match_hits, read_description, score_length, selftest, split_front_matter,
 )
 
@@ -49,29 +50,6 @@ def audit_skill(skill_file: Path) -> dict:
         "boundary": boundary,
         "boundary_hits": boundary_hits + constraint_hits,
     }
-
-
-def collect_skills(root: Path) -> tuple[list[Path], list[dict]]:
-    """收集本地原创 SKILL.md 并记录被排除的同步件。
-
-    [参数] root 为仓库根目录。
-    [返回] 待审计文件列表与被排除条目列表。
-    最近修改时间：2026-12-10 17:30:00，新增同步件排除。
-    """
-    # 1. 遍历仓库一层的 skill 目录。
-    candidates = sorted(root.glob("*/SKILL.md"))
-    # 2. __skillhub 同步件与 skill_<数字> 导入件不计入本地口径。
-    kept: list[Path] = []
-    excluded: list[dict] = []
-    for path in candidates:
-        reason = "skillhub-sync" if SYNCED_SUFFIX in path.as_posix() else None
-        if reason is None and IMPORTED_DIRECTORY.match(path.parent.name):
-            reason = "skillhub-import"
-        if reason:
-            excluded.append({"name": path.parent.name, "reason": reason})
-        else:
-            kept.append(path)
-    return kept, excluded
 
 
 def build_report(root: Path) -> dict:
@@ -148,9 +126,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--show-hits", action="store_true", help="逐项展开得分与命中词")
     parser.add_argument("--selftest", action="store_true", help="只跑解析自检")
     args = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    # 2. 自检模式不依赖仓库根，直接返回解析校验结果。
+    # 2. 自检模式不依赖仓库根，汇总解析层与收集层用例结果。
     if args.selftest:
-        return selftest()
+        failures = selftest() + selftest_exclusion()
+        print(f"[selftest] cases=5 failures={failures}")
+        return 0 if failures == 0 else 1
     root = args.root.resolve()
     if not list(root.glob("*/SKILL.md")):
         print(f"[audit-error] 未找到 skill 目录：{root}", file=sys.stderr)

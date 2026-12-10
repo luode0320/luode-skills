@@ -106,6 +106,7 @@
 - 本轮新增或修改 skill 资产（`SKILL.md`、`references`、`scripts`、`agents`）时，收口前命中 `code-change-finalization-gate-rules`；改动 `description`、触发条件或职责边界时追加 `skill-absorption-rules`。
 - 改动 `description` 或新增 / 修改 `##` 级标题后，收口前重跑 `skill-dictionary/generate_dictionary.py` 刷新 `data.js` 与 `字典.md`。
 - 巡检 skill 的 description 质量（长度 / 触发覆盖 / 边界覆盖）时运行 `python code-change-finalization-gate-rules/scripts/description_audit.py`；脚本只读扫描并输出候选清单，是否修改仍逐个读正文确认。
+- 改判据或拆分层后先跑 `python code-change-finalization-gate-rules/scripts/description_audit.py --selftest`，确认解析与排除口径的回归用例全绿；排除口径只看 skill 目录名，仓库路径含 `__skillhub` 不得连带排除本地 skill。
 - 用户说「结束 / 停止 / 到此为止 / 不要继续」时立即停止自动继续和扩散输出，只给最小收口结论；原始目标已完成时直接结束，不输出「下一步建议」「等待用户新指令」等占位文案。
 - `autonomous-execution-rules` 的自动继续只覆盖「完成原始用户目标仍必需的动作」，不把「进一步优化」「未来迭代建议」升级成新目标。
 - 当前运行环境存在 goal / plan / task 状态收口机制且目标已完成时，收口前真实执行对应收口动作，只写完成文案不算结束运行时状态。
