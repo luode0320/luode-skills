@@ -1247,3 +1247,4 @@ claude-mem(记忆) :
 2026-12-10 17:52:00 docs: [前端与UI域] 补齐 5 个 skill 的排除边界声明
 2026-12-10 17:54:00 docs: [文档产出域] 补齐 docx/pdf/pptx/spreadsheet 排除边界
 2026-12-10 17:56:00 docs: [创作与美术域] 补齐边界并将 novel-writing-expert 吸收进 xiaoshuo
+2026-12-10 17:58:00 docs: [系统与运维域] 补齐 Windows 与 Linux 运维 8 个 skill 排除边界

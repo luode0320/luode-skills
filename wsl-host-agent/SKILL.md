@@ -5,7 +5,7 @@ description: >-
   项目通过符号链接挂载进 Windows 工作区、需要编译、起服务、探活、停服，或遇到 Windows go 报
   "Incorrect function"、wsl.exe chdir 失败、nohup 启动后端口没监听、Git Bash 路径被 MSYS 转换、
   WSL 输出 NUL 乱码时触发。核心原则：编辑搜索走 Windows 侧符号链接，构建与运行显式切 WSL 工具链。
-  当用户提到"Windows agent + WSL 项目""符号链接挂载编译""wsl.exe 编译/起服务"时使用。
+  当用户提到"Windows agent + WSL 项目""符号链接挂载编译""wsl.exe 编译/起服务"时使用。只负责 Windows 宿主侧操作 WSL 项目的编译、启动、探活与调试工作流；路径格式互转归 wsl-path-converter__skillhub，WSL 与 Windows 的命令互通与 heredoc/管道坑归 wsl-windows-bridge__skillhub，WSL 侧服务部署归 wsl-service-deploy__skillhub，中文编码与乱码归 windows-encoding-rules，PowerShell 环境准备归 windows-powershell-environment-rules，C 盘与 vhdx 清理归 windows-c-drive-cleanup。
 
 ---
 

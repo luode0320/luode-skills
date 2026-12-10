@@ -9,6 +9,9 @@ description: >-
   完整性校验、中文路径坑（cmd mklink 中文乱码、PowerShell 原生支持）和
   占用排查。当用户提到"挂载到谷歌云盘""目录放到云盘同步""用 junction 挂
   载""云盘目录挂载""把 X 挂到云盘"时使用。
+  只负责 Windows NTFS junction 的挂载、迁移、回滚与完整性校验；中文乱码与文件编码归
+  windows-encoding-rules，目录结构与落点归 package-structure-rules，谷歌云盘客户端自身的
+  同步账号与登录故障不在本 skill 范围。
 ---
 
 # 谷歌云盘目录挂载（NTFS Junction）

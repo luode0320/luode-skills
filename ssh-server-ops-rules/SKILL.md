@@ -10,6 +10,11 @@ description: >-
   无还原点，不改动。** 当用户提到"ssh 连接/执行/上传/下载/监控/服务/日志"、"连一下
   服务器"、"远程服务器"、"服务器运维"、"登录服务器"、"给服务器配密钥"、"服务器上跑
   命令"、"改服务器配置"、"备份/回滚/还原服务器"时触发。
+  只负责 SSH 连接建立、远程命令执行、文件传输与服务器运维动作的安全回滚；
+  网络连通性与 DNS 分层排查归 outbound-dns-triage，配置写入格式安全与写后双回读归
+  config-persistence-safety-rules，部署流水线生成归 docker-direct-deploy、
+  github-release-pipeline，Windows 本地编码与 PowerShell 环境归 windows-encoding-rules、
+  windows-powershell-environment-rules。
 ---
 
 # SSH 远程服务器运维

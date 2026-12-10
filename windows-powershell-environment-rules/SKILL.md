@@ -1,6 +1,6 @@
 ---
 name: windows-powershell-environment-rules
-description: 当 Windows 环境需要检查或准备 PowerShell 专项入口、Windows Terminal 用户级默认 profile、UTF-8 profile 或常用 Windows CLI 工具，或执行过程中出现命令缺失时触发。负责优先使用 PowerShell 7、以 RequiredOnly 完成会话准备、按精确的“每个包源各自包 ID”恢复 command-not-found、返回可机器读取的状态和退出码，并记录脱敏失败案例和用户级 discovered tools；不替换 powershell.exe、不猜测未知包、不改变 WSL 原生命令路径。
+description: 当 Windows 环境需要检查或准备 PowerShell 专项入口、Windows Terminal 用户级默认 profile、UTF-8 profile 或常用 Windows CLI 工具，或执行过程中出现命令缺失时触发。负责优先使用 PowerShell 7、以 RequiredOnly 完成会话准备、按精确的“每个包源各自包 ID”恢复 command-not-found、返回可机器读取的状态和退出码，并记录脱敏失败案例和用户级 discovered tools；不替换 powershell.exe、不猜测未知包、不改变 WSL 原生命令路径。只负责 PowerShell 专项环境准备（pwsh 版本、profile、白名单工具安装与缺失命令恢复）；文件编码与乱码治理归 windows-encoding-rules，普通仓库命令与 WSL 执行路由归 AGENTS.md 的 Windows / WSL 规则，WSL 项目编译与起服务归 wsl-host-agent，C 盘与 vhdx 清理归 windows-c-drive-cleanup。
 ---
 
 # Windows PowerShell 环境准备规则

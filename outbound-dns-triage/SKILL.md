@@ -6,6 +6,9 @@ description: >-
   境外服务器误配国内 DNS、systemd-resolved 停用导致 netplan 不写 /etc/resolv.conf、
   容器内 resolv.conf 指向 127.0.0.53 死桩三个高频根因。当用户提到"服务器不能出网"
   "ping 不通 baidu.com""网络断了""curl 失败""容器内连不上外网""DNS 解析失败"时触发。
+  只负责网络连通性与 DNS 的分层排查修复（接口 → 网关 → 公网 → 端口 → DNS）；
+  SSH 连接、凭证与密钥、远程运维动作归 ssh-server-ops-rules，配置内容写坏、
+  格式塌缩与容器绑定挂载 inode 脱钩归 config-persistence-safety-rules。
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: windows-c-drive-cleanup
-description: 清理 Windows C 盘（临时文件、开发工具缓存、回收站）与压缩 WSL ext4.vhdx 虚拟磁盘。当用户要求"清理 C 盘 / 释放磁盘空间 / C 盘满了 / WSL 占用过大 / vhdx 压缩"时使用。含只读扫描→用户确认→执行的安全流程，以及 luode 本机实测验证过的有效路径与坑点清单。
+description: 清理 Windows C 盘（临时文件、开发工具缓存、回收站）与压缩 WSL ext4.vhdx 虚拟磁盘。当用户要求"清理 C 盘 / 释放磁盘空间 / C 盘满了 / WSL 占用过大 / vhdx 压缩"时使用。含只读扫描→用户确认→执行的安全流程，以及 luode 本机实测验证过的有效路径与坑点清单。只负责 Windows C 盘缓存清理与 WSL ext4.vhdx 压缩；WSL 发行版内的系统清理归 ubuntu-wsl-system-cleanup__skillhub，测试与运行时进程/临时服务清理归 runtime-process-cleanup-rules，部署上传产物清理归 deploy-upload-artifact-cleanup，WSL 项目编译启动归 wsl-host-agent。
 ---
 
 # Windows C 盘清理与 WSL vhdx 压缩
