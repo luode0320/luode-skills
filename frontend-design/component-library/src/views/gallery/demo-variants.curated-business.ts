@@ -122,6 +122,8 @@ export const CURATED_BUSINESS: Record<string, VariantShape[]> = {
     { label: '全部岗位', props: { posts: LADDER_POSTS } },
     /* 岗位尚未配置：空态文案可配置，不再是写死的一句 */
     { label: '空岗位', props: { posts: [], emptyText: '该企业还没有配置岗位' } },
+    /* 岗位数据取数中：loading 接到关系图加载态，不再是无处安放的死参数 */
+    { label: '加载态', props: { posts: [], loading: true } },
   ],
   SearchForm: [
     { label: '加载态', props: { loading: true } },

@@ -136,6 +136,7 @@ function onSelect(node: GraphNode) {
       variant="stage"
       label="岗位能量阶梯"
       :empty-text="emptyText"
+      :loading="loading"
       :nodes="scene.nodes"
       :links="scene.links"
       :active-id="active ? `post:${active.id}` : null"
