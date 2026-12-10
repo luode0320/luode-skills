@@ -1,5 +1,17 @@
 # 项目当前状态
 
+## 2026-12-10 珍珠玻璃组件库：AppShell 插槽契约 + merged 声明守卫 + 空态示例补齐（已提交并推送）
+
+- 当前状态: 用户要求「扫描并审阅珍珠玻璃组件库 skill，梳理组件清单与实现状态，找出缺失、未完成或不一致的组件，直接补齐完善，截图确认后才算完成，每修一点就提交推送」。本轮完成两笔修复并推送 origin/main（`2e12c973`、`ea488b39`）。
+- 审计结论: Arco 2.59.0 的 131 个导出名全覆盖（covered 101 / merged 30 / gap 0），154 个 `.vue` 六级分层与 10 父分类 / 101 子分组对账一致；上一轮 5 笔提交已修完 PermissionButton / Pagination / Switch / Tag 状态能力、图表与看板边界态、冻结层裸字号。本轮真实缺口落在「声明与实现不符」与「验证链失效」，不是组件名缺失。
+- 修复一（闸门假绿，P0）: `_sweep.sh` 把 Python 写死为 `/c/Python314/python.exe`（本机不存在），12 项守卫空跑 rc=127 而汇总仍 `exit 0`。改为自动探测 `python`/`python3`、项目根由脚本位置解析、失败项非零退出；修复后渲染守卫从空跑转为真实执行，查出本机缺 playwright（已装 1.65.3 + chromium）。
+- 修复二（AppShell 虚标，P1）: 清单声明 `LayoutContent` 走默认插槽、`LayoutFooter` 走 footer 插槽，外壳却写死 `router-view`、两者皆无插槽。补默认插槽（不传回落 router-view）与 footer 插槽（`has-footer` 三行网格贴底），登记 `LOCAL_MANAGED`，补 1 格示例，浏览器实测 footer 挂载并截图确认。
+- 修复三（merged 判定靠人工，P1）: 新增 `check_merged_claims.py`（含 `--selftest`），30 条 merged 声明逐条登记可执行断言（file / prop / slot / field），清单新增 merged 未登记断言即 `UNREGISTERED`；抽出 `component_lookup.py` 统一跨层定位，parity 守卫复用。
+- 修复四（content_padding 误报，P2）: 守卫首次真实运行把 RelationGraph 可平移画布判为文字贴边（左 -14 / 右 421），截图证明渲染正常；新增「绝对定位图层容器」豁免后 PASS（844 卡）。
+- 修复五（空态示例缺失，P1）: `emptyText` 已补齐但 11 个组件无空态示例：BarChart / TrendChart / TickRing / RelationGraph / Swimlane / AutoComplete / Mention / BoardView / MenuStarMap / OrgCanvas / PermissionTree，各补 1 格，示例 833 → 844。
+- 验证: `bash frontend-design/scripts/_sweep.sh` 37 项全绿（失败项：无）；`npm run build` 通过；`DEMO_VARIANTS PASS(844)`；`HEADER PASS(18/0/0)`；`POLLUTION PASS`；空态截图 4 张归档 `doc/data/images/` 并逐页核对；dev server 与浏览器组已清理（端口 5173 listening=0）。
+- 遗留: ① 浮层类空态（AutoComplete / Mention / Select / TreeSelect / Cascader）需展开面板才可见，属既有设计选择（多格自动展开会互相遮挡），由格内 label 引导手动展开；② `.system/` 下 3 个文件改动非本轮产生，未纳入提交。
+- 交接点: 无阻断。后续新增 merged 条目必须同步在 `check_merged_claims.py` 的 `CLAIMS` 登记断言，否则闸门判 FAIL。
 ## 2026-12-09 微函数 skill 十二项缺口收口 + AGENTS.md 受管章节接入（已提交并推送）
 
 - 当前状态: 用户先要求「继续优化完善微函数skill」→「都改进了吗?」→「吸收经验并根据git提交skill的规则, 所有文件提交git」。本轮把审计出的 12 项规则缺口全部补齐并实测验证，微函数规则已成为 `AGENTS.md` 受管章节（新写代码/改动/重构的默认形态）。已提交并推送 origin/main（业务 commit `939281e4`、`3fc7adbf`、`b8482912`），工作树清空、本地与远端 0/0 同步。
