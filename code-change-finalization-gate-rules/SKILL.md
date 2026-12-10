@@ -1,6 +1,6 @@
 ---
 name: code-change-finalization-gate-rules
-description: 当用户要求审核某个提交、审核当前改动的代码、审核代码、代码审查或 code review 时触发显式审核。运行 review.sh 逐文件加载 OCR 规则并检查实际代码。审核范围的每个文件都必须记录所用规则、核对条款和结论，回复前实际运行 review.sh verify，确认工具输出 ocr-evidence-ok。亦负责改动最终收口，按本轮改动类型核对 OCR、注释、根 test/ 镜像与命名、生产代码测试污染、真实运行验证（移动 App 含模拟器验收）、6-review 风格回归、测试资产清理、internal/router 风格及用户手改保护。无代码改动的收口核对已命中 skill、执行失败恢复与运行时状态。存在计划内未完成必需项或阻断级缺口时不得宣称完成或已验证可用。
+description: 当用户要求审核某个提交、审核当前改动的代码、审核代码、代码审查或 code review 时触发显式审核。运行 review.sh 逐文件加载 OCR 规则并检查实际代码。审核范围的每个文件都必须记录所用规则、核对条款和结论，回复前实际运行 review.sh verify，确认工具输出 ocr-evidence-ok。亦负责改动最终收口，按本轮改动类型核对 OCR、注释、根 test/ 镜像与命名、生产代码测试污染、真实运行验证（移动 App 含模拟器验收）、6-review 风格回归、测试资产清理、internal/router 风格及用户手改保护。无代码改动的收口核对已命中 skill、执行失败恢复与运行时状态。存在计划内未完成必需项或阻断级缺口时不得宣称完成或已验证可用。只负责按本轮改动类型做收口核验与阻断判定，不代替各域 Owner 的专业结论：注释规则归 comment-rules，测试策略与污染判据归 test-strategy-rules、test-program-rules，风格回归判据归 code-style-consistency-rules，业务实现与功能测试由对应实现域负责；不复制各 Owner 的细则，不加盖发布放行或验收结论。
 ---
 
 # 代码变更最终收口闸门

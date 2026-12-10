@@ -1,6 +1,6 @@
 ---
 name: git-line-ending-hygiene
-description: 当工作树出现大批"改了但看不出改了啥"的文件、git status 动辄几百上千条变更、跨平台（Windows/WSL/Linux）协作后 review 被迫淹没在噪音里时触发。识别纯行尾符（CRLF/LF）污染，用 .gitattributes 固化行尾符，并处理存量已污染文件的归一。核心反直觉点：正确时机下新增 `.gitattributes` 会让存量假 diff **自动消失**，无需 `git add --renormalize`；但若索引中本已存 CRLF，则相反会暴露大量真实 diff。另含从「白名单式」迁移到「全覆盖式」时保留 linguist 等独立配置的要点。
+description: 当工作树出现大批"改了但看不出改了啥"的文件、git status 动辄几百上千条变更、跨平台（Windows/WSL/Linux）协作后 review 被迫淹没在噪音里时触发。识别纯行尾符（CRLF/LF）污染，用 .gitattributes 固化行尾符，并处理存量已污染文件的归一。核心反直觉点：正确时机下新增 `.gitattributes` 会让存量假 diff **自动消失**，无需 `git add --renormalize`；但若索引中本已存 CRLF，则相反会暴露大量真实 diff。另含从「白名单式」迁移到「全覆盖式」时保留 linguist 等独立配置的要点。只负责行尾符诊断与 `.gitattributes` 治理；提交流程与分支协作归 `git-collaboration-rules`，文件编码口径归 `windows-encoding-rules`。
 agent_created: true
 ---
 

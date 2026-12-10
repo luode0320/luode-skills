@@ -1,6 +1,7 @@
 ---
 name: spot-grid-fund-management
-description: 现货网格交易的通用资金管理与开单定额模型（防守深度约束与多币沙盒制）
+description: >-
+  当用户设计或调整现货网格、马丁格尔、定投类策略的资金分配与开单定额时触发：问「单格下多少钱」「本金怎么分」「防守多少层」「多币怎么分资金池」「暴跌后没子弹了」「资金利用率太低」等。适用于加密货币、A股 ETF、美股等所有金融市场的现货网格资金管理。负责防守深度联动定额模型（单格比例 = 网格间距 / 目标防守深度）、多币沙盒隔离、本金变动后的定额重算与换算速查。不负责具体交易所下单执行（归 trade-executor__skillhub），不负责行情分析与技术指标计算（归 quant-analyst__skillhub、backtest-tv-dashboard），不负责回测框架搭建。
 agent_created: true
 ---
 

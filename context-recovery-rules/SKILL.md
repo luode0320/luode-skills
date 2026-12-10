@@ -1,6 +1,7 @@
 ---
 name: context-recovery-rules
-description: 会话上下文准备与恢复的唯一 owner。`rule-bootstrap` / `memory-bootstrap` 路由：新会话第一轮默认触发，`AGENTS.md`、`CLAUDE.md`、`.gitattributes`、`.editorconfig` 或项目记忆四件套（`PROJECT_CURRENT.md`、`PROJECT_MEMORY.md`、`PROJECT_HISTORY.md`，`PROJECT_STYLE.md` 按需）任一缺失或受管章节未同步时幂等补齐，保留用户手写内容。`recent-context-bootstrap` 路由：新会话或上下文压缩后如需近期事实，从近 3 天 `doc/`、git 提交与项目文档补取。同时拥有规则文件与记忆文件的生成脚本。不负责代码风格记忆（归 `project-style-rules`）或跨项目知识沉淀（归 `knowledge-flow`）。
+description: >-
+  当新会话第一轮、上下文压缩后需要恢复，或项目规则与记忆文件（`AGENTS.md`、`CLAUDE.md`、`.gitattributes`、`.editorconfig`、`PROJECT_*` 四件套）缺失或受管章节未同步时触发。会话上下文准备与恢复的唯一 owner。`rule-bootstrap` / `memory-bootstrap` 路由：新会话第一轮默认触发，`AGENTS.md`、`CLAUDE.md`、`.gitattributes`、`.editorconfig` 或项目记忆四件套（`PROJECT_CURRENT.md`、`PROJECT_MEMORY.md`、`PROJECT_HISTORY.md`，`PROJECT_STYLE.md` 按需）任一缺失或受管章节未同步时幂等补齐，保留用户手写内容。`recent-context-bootstrap` 路由：新会话或上下文压缩后如需近期事实，从近 3 天 `doc/`、git 提交与项目文档补取。同时拥有规则文件与记忆文件的生成脚本。不负责代码风格记忆（归 `project-style-rules`）或跨项目知识沉淀（归 `knowledge-flow`）。
 ---
 
 # 上下文准备与恢复
