@@ -139,7 +139,7 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
     { label: '可搜索', props: { searchable: true } },
     { label: '禁用', props: { disabled: true } },
     /* 两侧的分支不同：待选区空说明候选没了，已选区空说明还没挑，文案必须分开 */
-    { label: '空待选', props: { data: [], modelValue: [] } },
+    { label: '空待选', props: { data: [], modelValue: [], emptyText: ['暂无待选权限', '暂无已选权限'] } },
     { label: '加载中', props: { loading: true } },
   ],
   GridCol: [

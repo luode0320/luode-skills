@@ -98,7 +98,7 @@ export const CURATED_SHELL: Record<string, VariantShape[]> = {
     { label: '全部四项', props: { items: SHARE_ITEMS } },
     { label: '单项分享', props: { items: SHARE_ITEMS.slice(0, 1) } },
     /* 占比条在无构成数据时既不该画空轨道，也不该出现 0% 标签 */
-    { label: '空分布', props: { items: [] } },
+    { label: '空分布', props: { items: [], emptyText: '暂无分享数据' } },
   ],
   ShortcutGrid: [
     { label: '两宫格', props: { items: SHORTCUT_ITEMS.slice(0, 2) } },

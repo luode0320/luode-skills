@@ -81,6 +81,8 @@ LOCAL_MANAGED = {
     "src/components/business/UserSelect.vue",
     "src/components/business/DictSelect.vue",
     "src/composables/dict.ts",
+    # 边界能力补齐：Spin 在非包装态 loading 关闭时整块不渲染、插槽内容丢失，补内容分支。
+    "src/components/extend/Spin.vue",
     "src/components/layout/Topbar.vue",
     "src/components/layout/CommandPalette.vue",
 }

@@ -62,7 +62,7 @@ export const CURATED_DISPLAY: Record<string, VariantShape[]> = {
   ],
   HeatGrid: [
     { label: '加载态', props: { loading: true } },
-    { label: '空数据', props: { cells: [] } },
+    { label: '空数据', props: { cells: [], emptyText: '暂无热力数据' } },
     { label: '单格数据', props: { cells: HEAT_CELLS.slice(0, 1) } },
   ],
   ImagePreview: [
@@ -92,7 +92,13 @@ export const CURATED_DISPLAY: Record<string, VariantShape[]> = {
     { label: '走完落定', props: { percent: 100, status: 'success' } },
     { label: '失败态', props: { percent: 62, status: 'error' } },
   ],
+  Skeleton: [
+    /* loading 默认开启时只能看到骨架；关掉后必须给出真实内容，才看得出「内容就绪」这一端 */
+    { label: '内容就绪', props: { loading: false }, slots: { default: () => h('p', {}, '数据已加载完成') } },
+    { label: '多行骨架', props: { rows: 4 } },
+  ],
   Spin: [
+    { label: '内容就绪', props: { loading: false }, slots: { default: () => h('p', {}, '数据已加载完成') } },
     { label: '大号带文案', props: { size: 'lg', tip: '正在加载明细' } },
     { label: '包裹遮罩', props: { wrapper: true, tip: '提交中' }, slots: { default: () => h('p', {}, '被遮罩的内容') } },
   ],

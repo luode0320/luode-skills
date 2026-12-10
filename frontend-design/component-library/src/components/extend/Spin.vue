@@ -28,6 +28,9 @@ withDefaults(defineProps<{
     <span v-if="tip" class="x-spin-tip">{{ tip }}</span>
     <span v-else class="sr-only">加载中</span>
   </div>
+
+  <!-- 非包装态取数结束：此前这里什么都不渲染，插槽内容会随 loading 关闭一起消失 -->
+  <slot v-else />
 </template>
 
 <style scoped>
