@@ -114,8 +114,8 @@ const sorted = computed(() => props.types)
         <template v-for="i in (items[t.dictType] ?? []).slice(0, expanded === t.dictType ? 0 : 8)" :key="i.id">
           <Tag :tone="i.tone" dot :class="{ 'is-off': i.status !== 1 }">{{ i.label }}<Icon v-if="i.def" name="check" :size="11" /></Tag>
         </template>
-        <span v-if="expanded !== t.dictType && (items[t.dictType]?.length ?? 0) > 8" class="faint" style="font-size: 12px">+{{ items[t.dictType]!.length - 8 }}</span>
-        <span v-if="items[t.dictType] && !items[t.dictType].length" class="faint" style="font-size: 12px">还没有字典数据</span>
+        <span v-if="expanded !== t.dictType && (items[t.dictType]?.length ?? 0) > 8" class="faint" style="font-size: var(--fs-sm)">+{{ items[t.dictType]!.length - 8 }}</span>
+        <span v-if="items[t.dictType] && !items[t.dictType].length" class="faint" style="font-size: var(--fs-sm)">还没有字典数据</span>
       </div>
       <div class="swatch-bar" aria-hidden="true">
         <i v-for="d in distribution(items[t.dictType])" :key="d.tone" :class="`tone-${d.tone}`" :style="{ flexGrow: d.share }" />

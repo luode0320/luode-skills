@@ -212,7 +212,7 @@ async function save() {
         <div class="preview-code">
           <div class="preview-head">
             <span class="mono soft ellipsis">{{ activeFile?.path }}</span>
-            <span class="faint tnum" style="font-size: 11.5px; margin-left: auto">{{ lines.length }} 行</span>
+            <span class="faint tnum" style="font-size: var(--fs-caption); margin-left: auto">{{ lines.length }} 行</span>
             <Button size="sm" icon="copy" @click="copyCode">复制</Button>
           </div>
           <pre ref="codeEl" class="code-block pipe-code"><span v-for="(line, i) in lines" :key="`${activePath}-${i}`" class="code-line"><i class="tnum">{{ i + 1 }}</i>{{ line || ' ' }}</span></pre>

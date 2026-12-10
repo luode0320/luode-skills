@@ -72,7 +72,7 @@ watch(() => [navGroups.value, appearance.railCollapsed], () => nextTick(() => sy
     </nav>
 
     <div class="rail-foot">
-      <span class="nav-label faint" style="font-size: 11px; padding: 0 10px">{{ APP.version }}</span>
+      <span class="nav-label faint" style="font-size: var(--fs-caption); padding: 0 10px">{{ APP.version }}</span>
     </div>
   </aside>
 </template>

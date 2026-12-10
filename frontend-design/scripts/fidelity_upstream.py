@@ -62,6 +62,11 @@ LOCAL_MANAGED = {
     "src/components/business/PermissionTree.vue",
     "src/components/business/OrgCanvas.vue",
     "src/components/business/MenuStarMap.vue",
+    # 侧栏版本号写死 11px 不随字号档位变，改动落在上游正文行，行级缝隙无法承载，故整文件转受管例外。
+    "src/components/layout/Sidebar.vue",
+    # 裸字号清理：字典角标与生成器行数原写死 12px / 11.5px，改走五档字号令牌。
+    "src/components/business/DictSwatchbook.vue",
+    "src/components/business/GeneratorPipeline.vue",
     "src/components/layout/Topbar.vue",
     "src/components/layout/CommandPalette.vue",
 }
@@ -100,13 +105,6 @@ SANCTIONED_SEAMS = {
     "src/components/layout/AppearanceDialog.vue": [
         "import AppearanceSettings from '@/components/workspace/AppearanceSettings.vue'",
         "    <AppearanceSettings />",
-    ],
-    # 组件库侧栏要把「父分类标题 + 平铺子项」改成可折叠分组，而 Sidebar.vue 逐字节冻结、
-    # 模板结构无法扩展。做法：本地 GalleryNav 只在画廊路由下接管导航，原有平铺分组
-    # 由覆盖层隐藏（见 overrides.css 的 `:has(> .gn)` 规则）。缝隙之外仍须逐字节等于上游。
-    "src/components/layout/Sidebar.vue": [
-        "import GalleryNav from '@/views/gallery/GalleryNav.vue'",
-        "      <GalleryNav />",
     ],
 }
 
