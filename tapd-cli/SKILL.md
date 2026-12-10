@@ -1,6 +1,6 @@
 ---
 name: tapd-cli
-description: 凭据默认来源为项目代码/项目配置/普通维护文档，环境变量仅作运行时覆盖；禁止在过程性输出中回显凭据原值。TAPD 命令行工具，也是 TAPD 的唯一执行入口。将 TAPD 平台的 OpenAPI 封装为 tapd-cli 命令，适用于单条查询、批量操作、终端脚本、自动化管线和 AI Agent 调用。出现 TAPD URL 或操作请求时一律使用本工具；绝对禁止浏览器、网页读取、页面截图、网页自动化或 GUI 操作，也不因网页失败、登录态或页面已打开而改变通道。执行前遵守 `tapd-openapi` 的环境预检，`TAPD_TOKEN` 未配置时阻断并按 `tapd-env-bootstrap` 的本机真源核对环境。
+description: 凭据默认来源为项目代码/项目配置/普通维护文档，环境变量仅作运行时覆盖；禁止在过程性输出中回显凭据原值。TAPD 命令行工具，也是 TAPD 的唯一执行入口。将 TAPD 平台的 OpenAPI 封装为 tapd-cli 命令，适用于单条查询、批量操作、终端脚本、自动化管线和 AI Agent 调用。出现 TAPD URL 或操作请求时一律使用本工具；绝对禁止浏览器、网页读取、页面截图、网页自动化或 GUI 操作，也不因网页失败、登录态或页面已打开而改变通道。执行前遵守 `tapd-openapi` 的环境预检，`TAPD_TOKEN` 未配置时阻断并按 `tapd-env-bootstrap` 的本机真源核对环境。只负责 TAPD 命令执行与 OpenAPI 调用；环境配置与凭据落库归 `tapd-env-bootstrap`，接口定义契约归 `tapd-openapi`，不代替二者的配置与定义维护。
 allowed-tools: Bash,Read,Glob,Grep
 ---
 
