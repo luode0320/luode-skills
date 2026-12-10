@@ -41,6 +41,7 @@ PROVENANCE = "upstream-git-blob"
 # 再跑 verify_fidelity.py 复核。若非必须，不要往这里继续加 src 文件。
 # Arco 状态能力补齐：Pagination.disabled、Switch.loading、Tag.loading、PermissionButton 图标态 loading。
 # 图表加载/空态补齐：BarChart、TickRing、HeatGrid、TrendChart、Swimlane 新增 loading 与 emptyText。
+# 看板加载/空态补齐：BoardView、PermissionTree、OrgCanvas、MenuStarMap 与 RelationGraph。
 LOCAL_MANAGED = {
     "vite.config.ts",
     "package-lock.json",
@@ -56,6 +57,11 @@ LOCAL_MANAGED = {
     "src/components/charts/HeatGrid.vue",
     "src/components/charts/TrendChart.vue",
     "src/components/charts/Swimlane.vue",
+    "src/components/charts/RelationGraph.vue",
+    "src/components/business/BoardView.vue",
+    "src/components/business/PermissionTree.vue",
+    "src/components/business/OrgCanvas.vue",
+    "src/components/business/MenuStarMap.vue",
     "src/components/layout/Topbar.vue",
     "src/components/layout/CommandPalette.vue",
 }

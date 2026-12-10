@@ -5,10 +5,14 @@ import Checkbox from '@/components/ui/Checkbox.vue'
 import type { Menu } from '@/data'
 
 /* 菜单权限树：目录 / 菜单为树节点（勾选含全部下级），按钮权限渲染为节点下方的标签。 */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   menus: Menu[]
   modelValue: number[]
-}>()
+  loading?: boolean
+  emptyText?: string
+}>(), {
+  emptyText: '暂无数据',
+})
 const emit = defineEmits<{ (e: 'update:modelValue', value: number[]): void }>()
 
 const collapsed = ref(new Set<number>())
@@ -89,6 +93,12 @@ function toggleCollapse(id: number) {
 
 <template>
   <div class="tree" role="tree" aria-label="菜单权限">
+    <div v-if="loading" class="chart-state">
+      <span class="chart-spinner" aria-hidden="true" />
+      <span>加载中</span>
+    </div>
+    <div v-else-if="!menus.length" class="chart-state">{{ emptyText }}</div>
+    <template v-else>
     <div v-for="r in rows" :key="r.node.id" role="treeitem" :aria-expanded="r.hasSubs ? !collapsed.has(r.node.id) : undefined">
       <div class="tree-row" :style="{ paddingLeft: `${4 + r.depth * 20}px`, cursor: 'default' }">
         <button
@@ -115,5 +125,28 @@ function toggleCollapse(id: number) {
         </button>
       </div>
     </div>
+    </template>
   </div>
 </template>
+
+<style scoped>
+/* 加载与无菜单数据占位，保持树的纵向排布 */
+.chart-state {
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.chart-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin .7s linear infinite;
+}
+</style>

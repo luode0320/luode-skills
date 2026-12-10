@@ -72,6 +72,8 @@ const props = withDefaults(defineProps<{
   burstKey?: number | string
   label?: string
   pannable?: boolean
+  loading?: boolean
+  emptyText?: string
 }>(), {
   activeId: null,
   highlight: null,
@@ -83,6 +85,7 @@ const props = withDefaults(defineProps<{
   burstKey: 0,
   label: '关系图',
   pannable: false,
+  emptyText: '暂无数据',
 })
 const emit = defineEmits<{
   (e: 'select', node: GraphNode): void
@@ -439,6 +442,12 @@ const nodeClass = (n: GraphNode) => [
     @pointercancel="onPointerUp"
     @keydown="onRootKey"
   >
+    <div v-if="loading" class="chart-state">
+      <span class="chart-spinner" aria-hidden="true" />
+      <span>加载中</span>
+    </div>
+    <div v-else-if="!nodes.length" class="chart-state">{{ emptyText }}</div>
+    <template v-else>
     <canvas v-if="isStage" ref="stageCanvas" class="rg-stage-canvas" aria-hidden="true" />
     <div ref="layer" class="rg-layer" :style="layerStyle">
       <svg v-if="!isStage" class="rg-links" aria-hidden="true">
@@ -492,5 +501,29 @@ const nodeClass = (n: GraphNode) => [
     <div class="rg-corner is-bl"><slot name="bl" /></div>
     <div class="rg-corner is-br"><slot name="br" /></div>
     <slot />
+    </template>
   </div>
 </template>
+
+<style scoped>
+/* 加载与空节点占位，覆盖整个关系图画布 */
+.chart-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.chart-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin .7s linear infinite;
+}
+</style>

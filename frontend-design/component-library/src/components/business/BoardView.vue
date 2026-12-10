@@ -25,6 +25,7 @@ const props = withDefaults(defineProps<{
   /** 返回 true 表示已移动成功（页面随后刷新数据） */
   onMove?: (payload: { item: T; from: BoardColumn<T>; to: BoardColumn<T> }) => Promise<boolean>
   emptyText?: string
+  loading?: boolean
 }>(), {
   draggable: false,
   emptyText: '暂无',
@@ -196,6 +197,12 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="root" :class="['board', { 'is-draggable': draggable, 'is-busy': busy }]">
+    <div v-if="loading" class="chart-state">
+      <span class="chart-spinner" aria-hidden="true" />
+      <span>加载中</span>
+    </div>
+    <div v-else-if="!columns.length" class="chart-state">{{ emptyText }}</div>
+    <template v-else>
     <section
       v-for="(col, ci) in columns"
       :key="col.key"
@@ -241,5 +248,29 @@ onBeforeUnmount(() => {
         <p v-if="!col.items.length" class="board-empty">{{ emptyText }}</p>
       </div>
     </section>
+    </template>
   </div>
 </template>
+
+<style scoped>
+/* 加载与整板空数据占位，横向仍按看板列区居中 */
+.chart-state {
+  flex: 1;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.chart-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin .7s linear infinite;
+}
+</style>

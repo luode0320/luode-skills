@@ -717,6 +717,7 @@
 | draggable | `boolean` | 否 | false |
 | onMove | `(payload: { item: T; from: BoardColumn<T>; to: BoardColumn<T> }) => Promise<boolean>` | 否 | — |
 | emptyText | `string` | 否 | '暂无' |
+| loading | `boolean` | 否 | — |
 
 **插槽**：`card`
 
@@ -921,6 +922,8 @@
 | prop | 类型 | 必填 | 默认 |
 | --- | --- | --- | --- |
 | tree | `Menu[]` | 是 | — |
+| loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **事件**：`edit`(Menu)、`create`(Menu)
 
@@ -939,6 +942,8 @@
 | --- | --- | --- | --- |
 | tree | `Dept[]` | 是 | — |
 | selectedId | `number \| null` | 是 | — |
+| loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **事件**：`select`(Dept)
 
@@ -1020,6 +1025,8 @@
 | --- | --- | --- | --- |
 | menus | `Menu[]` | 是 | — |
 | modelValue | `number[]` | 是 | — |
+| loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **事件**：`update:modelValue`(number[])
 
@@ -2991,6 +2998,8 @@
 | burstKey | `number \| string` | 否 | 0 |
 | label | `string` | 否 | '关系图' |
 | pannable | `boolean` | 否 | false |
+| loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无数据' |
 | size | `unknown` | 否 | — |
 
 **事件**：`select`(GraphNode)、`back`(—)、`hover`(string \| null)

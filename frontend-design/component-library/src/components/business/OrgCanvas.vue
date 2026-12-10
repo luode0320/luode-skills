@@ -12,10 +12,14 @@ import type { Dept } from '@/data'
    - 单击选中（节点抬起），双击聚焦居中；方向键在选中节点间移动
    分支颜色取分类色，只用于区分一级分支。
    ============================================================ */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   tree: Dept[]
   selectedId: number | null
-}>()
+  loading?: boolean
+  emptyText?: string
+}>(), {
+  emptyText: '暂无数据',
+})
 const emit = defineEmits<{ (e: 'select', dept: Dept): void }>()
 
 const NODE_W = 196
@@ -238,6 +242,12 @@ defineExpose({ fit, focusNode })
     @pointerup="onPointerUp"
     @pointercancel="onPointerUp"
   >
+    <div v-if="loading" class="chart-state">
+      <span class="chart-spinner" aria-hidden="true" />
+      <span>加载中</span>
+    </div>
+    <div v-else-if="!tree.length" class="chart-state">{{ emptyText }}</div>
+    <template v-else>
     <div class="org-dots" aria-hidden="true" />
     <div ref="layer" class="org-layer" :style="{ width: `${layout.width}px`, height: `${layout.height}px` }">
       <svg class="org-links" :width="layout.width" :height="layout.height" aria-hidden="true">
@@ -299,5 +309,29 @@ defineExpose({ fit, focusNode })
       <IconButton name="minus" label="缩小" small @click="zoomAt(1 / 1.2)" />
       <IconButton name="fit" label="适应画布" small @click="fit()" />
     </div>
+    </template>
   </div>
 </template>
+
+<style scoped>
+/* 加载与空组织树占位，铺满画布可视区 */
+.chart-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.chart-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin .7s linear infinite;
+}
+</style>

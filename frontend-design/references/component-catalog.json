@@ -234,6 +234,12 @@
           "type": "string",
           "optional": true,
           "default": "'暂无'"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
         }
       ],
       "emits": [],
@@ -245,7 +251,7 @@
       ],
       "usage": "<BoardView :columns=\"[]\" itemKey=\"文本\" />",
       "used_by": [],
-      "fingerprint": "e344752b713f9d92"
+      "fingerprint": "1f96ca93606547c3"
     },
     {
       "name": "DeptSelect",
@@ -778,6 +784,18 @@
           "type": "Menu[]",
           "optional": false,
           "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [
@@ -796,7 +814,7 @@
       "used_by": [
         "src/views/system/Menus.vue"
       ],
-      "fingerprint": "308b6adebc620222"
+      "fingerprint": "5b88bb7a25e84be7"
     },
     {
       "name": "OrgCanvas",
@@ -817,6 +835,18 @@
           "type": "number | null",
           "optional": false,
           "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [
@@ -836,7 +866,7 @@
       "used_by": [
         "src/views/system/Depts.vue"
       ],
-      "fingerprint": "0b1ef223f9d7e6a9"
+      "fingerprint": "4896613e7420791e"
     },
     {
       "name": "PermissionButton",
@@ -1010,6 +1040,18 @@
           "type": "number[]",
           "optional": false,
           "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [
@@ -1022,7 +1064,7 @@
       "types": [],
       "usage": "<PermissionTree :menus=\"[]\" :modelValue=\"0\" />",
       "used_by": [],
-      "fingerprint": "0abab6c936fcc06b"
+      "fingerprint": "2f5b2622badcb422"
     },
     {
       "name": "PostLadder",
@@ -1324,6 +1366,18 @@
           "default": "false"
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
+        },
+        {
           "name": "size",
           "type": "unknown",
           "optional": true,
@@ -1357,7 +1411,7 @@
       ],
       "usage": "<RelationGraph :nodes=\"[]\" :links=\"[]\" variant=\"light\">内容</RelationGraph>",
       "used_by": [],
-      "fingerprint": "2e82b6af4cfee8b4"
+      "fingerprint": "c3421380f0310979"
     },
     {
       "name": "Swimlane",

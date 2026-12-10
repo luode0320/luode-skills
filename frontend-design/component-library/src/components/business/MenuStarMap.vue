@@ -21,7 +21,13 @@ import type { Menu } from '@/data'
    - 页面：点页面 → 授予它的角色在左、它的按钮在右，脉冲 角色 → 页面 → 按钮；右侧分析栏可直接新增 / 编辑
    孤立页面（无角色授予）与缺权限标识的按钮发红光；左侧「导航预览」即时渲染侧栏样子。
    ============================================================ */
-const props = defineProps<{ tree: Menu[] }>()
+const props = withDefaults(defineProps<{
+  tree: Menu[]
+  loading?: boolean
+  emptyText?: string
+}>(), {
+  emptyText: '暂无数据',
+})
 const emit = defineEmits<{ (e: 'edit', menu: Menu): void; (e: 'create', parent: Menu): void }>()
 const router = useRouter()
 const size = ref({ w: 0, h: 0 })
@@ -370,6 +376,8 @@ const orbits = computed(() => {
     class="starmap"
     variant="stage"
     label="导航星系"
+    :loading="loading"
+    :empty-text="emptyText"
     :nodes="scene.nodes"
     :links="scene.links"
     :active-id="focusId !== null ? `m:${focusId}` : null"

@@ -44,6 +44,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "draggable": false
       },
       "source": "boolean"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "DeptSelect": [
@@ -116,8 +123,24 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
       "source": "boolean"
     }
   ],
-  "MenuStarMap": [],
-  "OrgCanvas": [],
+  "MenuStarMap": [
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
+    }
+  ],
+  "OrgCanvas": [
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
+    }
+  ],
   "PermissionButton": [
     {
       "label": "variant=secondary",
@@ -179,7 +202,15 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
     }
   ],
   "PermissionTrace": [],
-  "PermissionTree": [],
+  "PermissionTree": [
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
+    }
+  ],
   "PostLadder": [
     {
       "label": "开启 loading",
@@ -260,6 +291,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "variant": "stage"
       },
       "source": "enum"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "Swimlane": [
@@ -2892,15 +2930,21 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
     "tableTitle": "数据列表",
     "rowKey": "id"
   },
-  "MenuStarMap": {},
-  "OrgCanvas": {},
+  "MenuStarMap": {
+    "emptyText": "暂无数据"
+  },
+  "OrgCanvas": {
+    "emptyText": "暂无数据"
+  },
   "PermissionButton": {
     "variant": "secondary",
     "size": "md"
   },
   "PermissionMatrix": {},
   "PermissionTrace": {},
-  "PermissionTree": {},
+  "PermissionTree": {
+    "emptyText": "暂无数据"
+  },
   "PostLadder": {
     "loading": false
   },
@@ -2923,7 +2967,8 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
     "networkAlpha": 1,
     "burstKey": 0,
     "label": "关系图",
-    "pannable": false
+    "pannable": false,
+    "emptyText": "暂无数据"
   },
   "Swimlane": {
     "compact": false,
