@@ -86,6 +86,7 @@ export const CURATED_GENERAL: Record<string, VariantShape[]> = {
     { label: '危险调', props: { tone: 'danger' } },
     { label: '成功调带圆点', props: { tone: 'ok', dot: true } },
     { label: '无圆点中性', props: { tone: 'neutral', dot: false } },
+    { label: '加载中', props: { tone: 'info', loading: true } },
   ],
   StatusTag: [
     { label: '停用态', props: { status: 0 } },

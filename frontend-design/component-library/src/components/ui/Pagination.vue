@@ -8,6 +8,7 @@ const props = withDefaults(defineProps<{
   page: number
   pageSize: number
   sizes?: number[]
+  disabled?: boolean
 }>(), {
   sizes: () => [10, 20, 50, 100],
 })
@@ -31,20 +32,27 @@ const nums = computed<(number | '…')[]>(() => {
   return list
 })
 
+/**
+ * 跳转到指定页码，越界时钳制在首末页之间。
+ * [参数] value: 目标页码
+ * [返回] 无
+ * 最近修改时间：2026-12-10 11:08:00；新增禁用态拦截。
+ */
 function go(value: number) {
+  if (props.disabled) return
   const next = Math.min(pages.value, Math.max(1, value))
   if (next !== props.page) emit('update:page', next)
 }
 </script>
 
 <template>
-  <nav class="pager" aria-label="分页">
+  <nav :class="['pager', disabled && 'is-disabled']" aria-label="分页" :aria-disabled="disabled || undefined">
     <div class="pager-info">共 <b class="tnum">{{ total }}</b> 条<template v-if="total">，当前 <b class="tnum">{{ start }}–{{ end }}</b></template></div>
     <div class="pager-ctrl">
       <div style="width: 112px; margin-right: 6px">
-        <Select :model-value="pageSize" :options="sizeOptions" @update:model-value="emit('update:pageSize', Number($event))" />
+        <Select :model-value="pageSize" :options="sizeOptions" :disabled="disabled" @update:model-value="emit('update:pageSize', Number($event))" />
       </div>
-      <button type="button" class="pg-btn" :disabled="page <= 1" aria-label="上一页" @click="go(page - 1)">
+      <button type="button" class="pg-btn" :disabled="disabled || page <= 1" aria-label="上一页" @click="go(page - 1)">
         <Icon name="chevronLeft" :size="15" />
       </button>
       <template v-for="(n, i) in nums" :key="n === '…' ? `d${i}` : n">
@@ -54,10 +62,11 @@ function go(value: number) {
           type="button"
           :class="['pg-btn', 'tnum', n === page && 'is-active m-pill']"
           :aria-current="n === page ? 'page' : undefined"
+          :disabled="disabled"
           @click="go(n)"
         >{{ n }}</button>
       </template>
-      <button type="button" class="pg-btn" :disabled="page >= pages" aria-label="下一页" @click="go(page + 1)">
+      <button type="button" class="pg-btn" :disabled="disabled || page >= pages" aria-label="下一页" @click="go(page + 1)">
         <Icon name="chevronRight" :size="15" />
       </button>
     </div>

@@ -2580,6 +2580,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "pageSize": 20
       },
       "source": "number"
+    },
+    {
+      "label": "开启 disabled",
+      "props": {
+        "disabled": true
+      },
+      "source": "boolean"
     }
   ],
   "Panel": [],
@@ -2647,6 +2654,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "disabled": true
       },
       "source": "boolean"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "Tag": [
@@ -2654,6 +2668,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
       "label": "开启 dot",
       "props": {
         "dot": true
+      },
+      "source": "boolean"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
       },
       "source": "boolean"
     }

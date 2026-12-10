@@ -39,12 +39,17 @@ PROVENANCE = "upstream-git-blob"
 # 代价必须记住：**此文件从此不再与上游比对**。上游若修了 Select 的 bug 或改了交互，
 # 本地不会收到漂移告警。回退方式：把下面这行删掉、恢复 Select.vue 的原始 Transition 属性，
 # 再跑 verify_fidelity.py 复核。若非必须，不要往这里继续加 src 文件。
+# Arco 状态能力补齐：Pagination.disabled、Switch.loading、Tag.loading、PermissionButton 图标态 loading。
 LOCAL_MANAGED = {
     "vite.config.ts",
     "package-lock.json",
     "src/components/ui/Select.vue",
     "src/components/ui/HoverCard.vue",
     "src/components/ui/Modal.vue",
+    "src/components/ui/Pagination.vue",
+    "src/components/ui/Switch.vue",
+    "src/components/ui/Tag.vue",
+    "src/components/business/PermissionButton.vue",
     "src/components/layout/Topbar.vue",
     "src/components/layout/CommandPalette.vue",
 }

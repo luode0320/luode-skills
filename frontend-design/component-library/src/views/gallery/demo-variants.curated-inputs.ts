@@ -198,6 +198,7 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
     { label: '禁用', props: { disabled: true } },
     { label: '关态', props: { modelValue: false } },
     { label: '关态禁用', props: { modelValue: false, disabled: true } },
+    { label: '加载中', props: { modelValue: true, loading: true } },
   ],
   /* Tree 基础格已把 checkable / multiple / defaultExpandAll / showLine 全打开，
      机械派生同值候选被剔除后只剩一条，这里补收起、过滤与单选三态 */

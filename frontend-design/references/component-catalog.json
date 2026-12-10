@@ -6992,7 +6992,7 @@
       "category": "navigation",
       "path": "src/components/ui/Pagination.vue",
       "import": "@/components/ui/Pagination.vue",
-      "description": "",
+      "description": "跳转到指定页码，越界时钳制在首末页之间。",
       "props": [
         {
           "name": "total",
@@ -7017,6 +7017,12 @@
           "type": "number[]",
           "optional": true,
           "default": "() => [10, 20, 50, 100]"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "default": null
         }
       ],
       "emits": [
@@ -7035,7 +7041,7 @@
       "used_by": [
         "src/components/business/ListPage.vue"
       ],
-      "fingerprint": "eac41eb43e0329d0"
+      "fingerprint": "7aeb6b38247f3908"
     },
     {
       "name": "Panel",
@@ -7379,6 +7385,12 @@
           "default": null
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
           "name": "label",
           "type": "string",
           "optional": true,
@@ -7400,7 +7412,7 @@
         "src/components/business/DictSwatchbook.vue",
         "src/components/business/GeneratorPipeline.vue"
       ],
-      "fingerprint": "182e4e498861138d"
+      "fingerprint": "6db98ae8b89f1675"
     },
     {
       "name": "Tag",
@@ -7421,6 +7433,12 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
         }
       ],
       "emits": [],
@@ -7436,7 +7454,7 @@
         "src/components/workspace/ActivityList.vue",
         "src/views/Dashboard.vue"
       ],
-      "fingerprint": "67e103f3aacd3ff7"
+      "fingerprint": "a6a95d0399fc56fa"
     },
     {
       "name": "TextInput",

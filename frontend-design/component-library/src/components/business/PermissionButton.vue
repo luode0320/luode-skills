@@ -25,6 +25,52 @@ const allowed = computed(() => hasPermission(props.perm))
 </script>
 
 <template>
-  <IconButton v-if="allowed && iconOnly" :name="icon ?? 'more'" :label="label ?? ''" :danger="danger" :disabled="disabled" small />
-  <Button v-else-if="allowed" :variant="variant" :icon="icon" :size="size" :danger="danger" :loading="loading" :disabled="disabled"><slot>{{ label }}</slot></Button>
+  <span
+    v-if="allowed && iconOnly"
+    class="perm-icon-btn"
+    :aria-busy="loading || undefined"
+    :aria-disabled="disabled || loading || undefined"
+  >
+    <IconButton
+      :name="icon ?? 'more'"
+      :label="label ?? ''"
+      :danger="danger"
+      :disabled="disabled || loading"
+      small
+    />
+    <span v-if="loading" class="spinner perm-icon-spinner" aria-hidden="true" />
+  </span>
+  <Button
+    v-else-if="allowed"
+    :variant="variant"
+    :icon="icon"
+    :size="size"
+    :danger="danger"
+    :loading="loading"
+    :disabled="disabled"
+    :aria-disabled="disabled || undefined"
+  ><slot>{{ label }}</slot></Button>
 </template>
+
+<style scoped>
+/* 图标态容器：给加载转圈提供定位基准 */
+.perm-icon-btn {
+  position: relative;
+  display: inline-flex;
+}
+
+/* 加载中图标让位给转圈，避免两个图形叠在一起 */
+.perm-icon-btn[aria-busy='true'] :deep(.icon) {
+  opacity: 0;
+}
+
+.perm-icon-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  color: var(--ink-soft);
+}
+</style>

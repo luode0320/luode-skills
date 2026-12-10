@@ -24,7 +24,7 @@
 | Modal | 反馈 | 基础控件 | `@/components/ui/Modal.vue` | open | 点击遮罩是否关闭（表单弹窗默认不关，避免误触丢失输入） |
 | Odometer | 数据展示 | 基础控件 | `@/components/ui/Odometer.vue` | value | 逐位滚动读数（结 Crystallize）：每一位是一条 0–9 的竖带，只有变化的位会滚。 |
 | PageHeader | 导航 | 基础控件 | `@/components/ui/PageHeader.vue` | title | 页面头：大标题 + 说明；右侧放规格铭牌（#spec）与主操作（默认插槽）。位置信息由顶栏面包屑承担，不再放英文眉标 |
-| Pagination | 导航 | 基础控件 | `@/components/ui/Pagination.vue` | total, page, pageSize | — |
+| Pagination | 导航 | 基础控件 | `@/components/ui/Pagination.vue` | total, page, pageSize | 跳转到指定页码，越界时钳制在首末页之间。 |
 | Panel | 布局 | 基础控件 | `@/components/ui/Panel.vue` | — | — |
 | Ruler | 数据展示 | 基础控件 | `@/components/ui/Ruler.vue` | — | 刻度尺：细刻度 + 主刻度标签，marker 为 0–1 的当前位置（一根亮刻度） |
 | SectionLabel | 数据展示 | 基础控件 | `@/components/ui/SectionLabel.vue` | — | 区块标题：横带分层与仪器化面板的中文小标题（不再使用英文眉标与编号） |
@@ -458,6 +458,8 @@
 
 #### Pagination
 
+跳转到指定页码，越界时钳制在首末页之间。
+
 ```vue
 <Pagination :total="0" :page="0" :pageSize="0" />
 ```
@@ -468,6 +470,7 @@
 | page | `number` | 是 | — |
 | pageSize | `number` | 是 | — |
 | sizes | `number[]` | 否 | () => [10, 20, 50, 100] |
+| disabled | `boolean` | 否 | — |
 
 **事件**：`update:page`(number)、`update:pageSize`(number)
 
@@ -612,6 +615,7 @@
 | --- | --- | --- | --- |
 | modelValue | `boolean` | 是 | — |
 | disabled | `boolean` | 否 | — |
+| loading | `boolean` | 否 | — |
 | label | `string` | 否 | — |
 
 **事件**：`update:modelValue`(boolean)
@@ -633,6 +637,7 @@
 | --- | --- | --- | --- |
 | tone | `string` | 否 | — |
 | dot | `boolean` | 否 | — |
+| loading | `boolean` | 否 | — |
 
 **插槽**：`default`
 
