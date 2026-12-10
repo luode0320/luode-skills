@@ -40,6 +40,7 @@ PROVENANCE = "upstream-git-blob"
 # 本地不会收到漂移告警。回退方式：把下面这行删掉、恢复 Select.vue 的原始 Transition 属性，
 # 再跑 verify_fidelity.py 复核。若非必须，不要往这里继续加 src 文件。
 # Arco 状态能力补齐：Pagination.disabled、Switch.loading、Tag.loading、PermissionButton 图标态 loading。
+# 图表加载/空态补齐：BarChart、TickRing、HeatGrid、TrendChart、Swimlane 新增 loading 与 emptyText。
 LOCAL_MANAGED = {
     "vite.config.ts",
     "package-lock.json",
@@ -50,6 +51,11 @@ LOCAL_MANAGED = {
     "src/components/ui/Switch.vue",
     "src/components/ui/Tag.vue",
     "src/components/business/PermissionButton.vue",
+    "src/components/charts/BarChart.vue",
+    "src/components/charts/TickRing.vue",
+    "src/components/charts/HeatGrid.vue",
+    "src/components/charts/TrendChart.vue",
+    "src/components/charts/Swimlane.vue",
     "src/components/layout/Topbar.vue",
     "src/components/layout/CommandPalette.vue",
 }

@@ -2946,6 +2946,8 @@
 | highlight | `number \| null` | 否 | null |
 | height | `number` | 否 | 168 |
 | unit | `string` | 否 | '' |
+| loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **参考实现**：`src/views/Dashboard.vue`
 
@@ -2962,6 +2964,7 @@
 | --- | --- | --- | --- |
 | cells | `HeatCell[]` | 是 | — |
 | loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **参考实现**：`src/views/monitor/LoginLog.vue`
 
@@ -3012,6 +3015,8 @@
 | compact | `boolean` | 否 | false |
 | maxLanes | `number` | 否 | 8 |
 | slowMs | `number` | 否 | 1000 |
+| loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **事件**：`select`({ lane: SwimlaneLane; block: TimelineBlock })
 
@@ -3037,6 +3042,8 @@
 | size | `number` | 否 | 168 |
 | ticks | `number` | 否 | 60 |
 | decimals | `number` | 否 | 1 |
+| loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **参考实现**：`src/views/Dashboard.vue`
 
@@ -3061,6 +3068,8 @@
 | band | `[number, number] \| null` | 否 | null |
 | dots | `boolean` | 否 | true |
 | tone | `'blue' \| 'ink'` | 否 | 'blue' |
+| loading | `boolean` | 否 | — |
+| emptyText | `string` | 否 | '暂无数据' |
 
 **参考实现**：`src/views/Dashboard.vue`、`src/views/monitor/LoginLog.vue`、`src/views/monitor/OperLog.vue`
 

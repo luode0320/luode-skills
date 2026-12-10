@@ -8,7 +8,13 @@ import { buildHeatGrid, type HeatCell, type HeatGridCell } from '@/utils/heatmap
    入场从左上角向右下对角线波纹点亮（导 Conduct）；悬停十字高亮整行整列并显示读数。
    键盘：格子可聚焦，方向键移动。
    ============================================================ */
-const props = defineProps<{ cells: HeatCell[]; loading?: boolean }>()
+const props = withDefaults(defineProps<{
+  cells: HeatCell[]
+  loading?: boolean
+  emptyText?: string
+}>(), {
+  emptyText: '暂无数据',
+})
 
 const DAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
 const data = computed(() => buildHeatGrid(props.cells))
@@ -39,30 +45,59 @@ const label = (c: HeatGridCell) => `${DAYS[c.dow]} ${String(c.hour).padStart(2, 
 
 <template>
   <div ref="root" class="heat" :class="{ 'is-loading': loading }" @pointerleave="hover = null">
-    <div class="heat-hours" aria-hidden="true">
-      <span v-for="h in 24" :key="h" :class="{ 'is-on': hover?.hour === h - 1 }">{{ (h - 1) % 3 === 0 ? String(h - 1).padStart(2, '0') : '' }}</span>
+    <div v-if="loading" class="chart-state">
+      <span class="chart-spinner" aria-hidden="true" />
+      <span>加载中</span>
     </div>
-    <div v-for="(row, dow) in data.grid" :key="dow" class="heat-row" role="row">
-      <span :class="['heat-day', { 'is-on': hover?.dow === dow }]">{{ DAYS[dow] }}</span>
-      <button
-        v-for="cell in row"
-        :key="cell.hour"
-        type="button"
-        :data-cell="`${cell.dow}-${cell.hour}`"
-        :class="['heat-cell', `lv-${cell.level}`, { 'is-risky': cell.risky, 'is-cross': hover && (hover.dow === cell.dow || hover.hour === cell.hour), 'is-hover': hover === cell }]"
-        :aria-label="label(cell)"
-        @pointerenter="hover = cell"
-        @focus="hover = cell"
-        @keydown="onKey($event, cell)"
-      />
-    </div>
-    <div class="heat-foot">
-      <span class="heat-readout" aria-live="polite">
-        <template v-if="hover">{{ label(hover) }}</template>
-        <template v-else-if="data.peak">高峰：{{ DAYS[data.peak.dow] }} {{ String(data.peak.hour).padStart(2, '0') }}:00 · {{ data.peak.total }} 次</template>
-        <template v-else>所选范围内暂无登录</template>
-      </span>
-      <span class="heat-legend" aria-hidden="true">少<i class="lv-1" /><i class="lv-2" /><i class="lv-3" /><i class="lv-4" />多<i class="is-risky" />失败集中</span>
-    </div>
+    <div v-else-if="!cells.length" class="chart-state">{{ emptyText }}</div>
+    <template v-else>
+      <div class="heat-hours" aria-hidden="true">
+        <span v-for="h in 24" :key="h" :class="{ 'is-on': hover?.hour === h - 1 }">{{ (h - 1) % 3 === 0 ? String(h - 1).padStart(2, '0') : '' }}</span>
+      </div>
+      <div v-for="(row, dow) in data.grid" :key="dow" class="heat-row" role="row">
+        <span :class="['heat-day', { 'is-on': hover?.dow === dow }]">{{ DAYS[dow] }}</span>
+        <button
+          v-for="cell in row"
+          :key="cell.hour"
+          type="button"
+          :data-cell="`${cell.dow}-${cell.hour}`"
+          :class="['heat-cell', `lv-${cell.level}`, { 'is-risky': cell.risky, 'is-cross': hover && (hover.dow === cell.dow || hover.hour === cell.hour), 'is-hover': hover === cell }]"
+          :aria-label="label(cell)"
+          @pointerenter="hover = cell"
+          @focus="hover = cell"
+          @keydown="onKey($event, cell)"
+        />
+      </div>
+      <div class="heat-foot">
+        <span class="heat-readout" aria-live="polite">
+          <template v-if="hover">{{ label(hover) }}</template>
+          <template v-else-if="data.peak">高峰：{{ DAYS[data.peak.dow] }} {{ String(data.peak.hour).padStart(2, '0') }}:00 · {{ data.peak.total }} 次</template>
+          <template v-else>所选范围内暂无登录</template>
+        </span>
+        <span class="heat-legend" aria-hidden="true">少<i class="lv-1" /><i class="lv-2" /><i class="lv-3" /><i class="lv-4" />多<i class="is-risky" />失败集中</span>
+      </div>
+    </template>
   </div>
 </template>
+
+<style scoped>
+/* 加载与空数据占位保持热力格原有最小高度，避免整块塌缩 */
+.chart-state {
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.chart-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin .7s linear infinite;
+}
+</style>

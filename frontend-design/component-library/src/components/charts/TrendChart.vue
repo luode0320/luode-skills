@@ -19,6 +19,8 @@ const props = withDefaults(defineProps<{
   /** 节点圆点：自动（点数 ≤ 12 时全部显示，否则只显示末点） */
   dots?: boolean
   tone?: 'blue' | 'ink'
+  loading?: boolean
+  emptyText?: string
 }>(), {
   height: 220,
   unit: '',
@@ -27,6 +29,7 @@ const props = withDefaults(defineProps<{
   tone: 'blue',
   primaryLabel: '数值',
   secondaryLabel: '失败',
+  emptyText: '暂无数据',
 })
 
 const box = ref<HTMLElement | null>(null)
@@ -203,7 +206,12 @@ watch(() => [props.values, props.secondary], morphTo, { immediate: true })
     @pointermove="onMove"
     @pointerleave="onLeave"
   >
-    <svg :width="width" :height="height" role="img" :aria-label="`趋势图，峰值 ${Math.max(0, ...values)}${unit}`">
+    <div v-if="loading" class="chart-state">
+      <span class="chart-spinner" aria-hidden="true" />
+      <span>加载中</span>
+    </div>
+    <div v-else-if="!values.length" class="chart-state">{{ emptyText }}</div>
+    <svg v-else :width="width" :height="height" role="img" :aria-label="`趋势图，峰值 ${Math.max(0, ...values)}${unit}`">
       <defs>
         <linearGradient :id="`tg-${uid}`" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0%" class="trend-stop" stop-opacity=".2" />
@@ -257,3 +265,25 @@ watch(() => [props.values, props.secondary], morphTo, { immediate: true })
     </div>
   </div>
 </template>
+
+<style scoped>
+/* 加载与空数据占满图表高度并居中，高度仍由 height 决定 */
+.chart-state {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.chart-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin .7s linear infinite;
+}
+</style>

@@ -235,6 +235,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "height": 280
       },
       "source": "number"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "HeatGrid": [
@@ -260,6 +267,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
       "label": "开启 compact",
       "props": {
         "compact": true
+      },
+      "source": "boolean"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
       },
       "source": "boolean"
     }
@@ -306,6 +320,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "ticks": 72
       },
       "source": "number"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "TrendChart": [
@@ -343,6 +364,13 @@ export const GENERATED_VARIANTS: Record<string, GeneratedVariant[]> = {
         "tone": "ink"
       },
       "source": "enum"
+    },
+    {
+      "label": "开启 loading",
+      "props": {
+        "loading": true
+      },
+      "source": "boolean"
     }
   ],
   "Affix": [
@@ -2884,9 +2912,12 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
   },
   "BarChart": {
     "height": 168,
-    "unit": ""
+    "unit": "",
+    "emptyText": "暂无数据"
   },
-  "HeatGrid": {},
+  "HeatGrid": {
+    "emptyText": "暂无数据"
+  },
   "RelationGraph": {
     "variant": "light",
     "networkAlpha": 1,
@@ -2897,13 +2928,15 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
   "Swimlane": {
     "compact": false,
     "maxLanes": 8,
-    "slowMs": 1000
+    "slowMs": 1000,
+    "emptyText": "暂无数据"
   },
   "TickRing": {
     "unit": "%",
     "size": 168,
     "ticks": 60,
-    "decimals": 1
+    "decimals": 1,
+    "emptyText": "暂无数据"
   },
   "TrendChart": {
     "secondaryLabel": "失败",
@@ -2911,7 +2944,8 @@ export const DEFAULT_PROPS: Record<string, Record<string, unknown>> = {
     "height": 220,
     "unit": "",
     "dots": true,
-    "tone": "blue"
+    "tone": "blue",
+    "emptyText": "暂无数据"
   },
   "Affix": {},
   "Alert": {

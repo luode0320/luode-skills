@@ -13,11 +13,14 @@ const props = withDefaults(defineProps<{
   size?: number
   ticks?: number
   decimals?: number
+  loading?: boolean
+  emptyText?: string
 }>(), {
   size: 168,
   ticks: 60,
   decimals: 1,
   unit: '%',
+  emptyText: '暂无数据',
 })
 
 const root = ref<SVGSVGElement | null>(null)
@@ -64,18 +67,48 @@ onBeforeUnmount(() => gsap.killTweensOf(root.value?.querySelectorAll('*') ?? [])
 
 <template>
   <div class="tick-ring" :style="{ width: `${size}px`, height: `${size}px` }">
-    <svg ref="root" viewBox="0 0 1 1" :width="size" :height="size" role="img" :aria-label="`${label ?? ''} ${pct}%`">
-      <line
-        v-for="(m, i) in marks"
-        :key="i"
-        :class="['ring-tick', { 'is-on': m.on, 'is-major': m.major }]"
-        :x1="m.x1" :y1="m.y1" :x2="m.x2" :y2="m.y2"
-      />
-      <circle v-if="cap" class="ring-cap" :cx="cap.x" :cy="cap.y" r=".022" />
-    </svg>
-    <div class="tick-ring-center">
-      <span class="tick-ring-value"><Odometer :value="display ?? value" :decimals="decimals" /><sup v-if="unit">{{ unit }}</sup></span>
-      <span v-if="label" class="tick-ring-label">{{ label }}</span>
+    <div v-if="loading" class="chart-state">
+      <span class="chart-spinner" aria-hidden="true" />
+      <span>加载中</span>
     </div>
+    <div v-else-if="value === null || value === undefined" class="chart-state">{{ emptyText }}</div>
+    <template v-else>
+      <svg ref="root" viewBox="0 0 1 1" :width="size" :height="size" role="img" :aria-label="`${label ?? ''} ${pct}%`">
+        <line
+          v-for="(m, i) in marks"
+          :key="i"
+          :class="['ring-tick', { 'is-on': m.on, 'is-major': m.major }]"
+          :x1="m.x1" :y1="m.y1" :x2="m.x2" :y2="m.y2"
+        />
+        <circle v-if="cap" class="ring-cap" :cx="cap.x" :cy="cap.y" r=".022" />
+      </svg>
+      <div class="tick-ring-center">
+        <span class="tick-ring-value"><Odometer :value="display ?? value" :decimals="decimals" /><sup v-if="unit">{{ unit }}</sup></span>
+        <span v-if="label" class="tick-ring-label">{{ label }}</span>
+      </div>
+    </template>
   </div>
 </template>
+
+<style scoped>
+/* 加载与无值占位铺满环形区域，尺寸仍由 size 决定 */
+.chart-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.chart-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin .7s linear infinite;
+}
+</style>

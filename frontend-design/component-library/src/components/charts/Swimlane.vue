@@ -20,11 +20,14 @@ const props = withDefaults(defineProps<{
   compact?: boolean
   maxLanes?: number
   slowMs?: number
+  loading?: boolean
+  emptyText?: string
 }>(), {
   nowSec: null,
   compact: false,
   maxLanes: 8,
   slowMs: 1000,
+  emptyText: '暂无数据',
 })
 const emit = defineEmits<{ (e: 'select', payload: { lane: SwimlaneLane; block: TimelineBlock }): void }>()
 
@@ -115,7 +118,12 @@ onBeforeUnmount(() => window.clearInterval(timer))
       <button type="button" class="swim-corner swim-zoom" :aria-pressed="full" :title="full ? '聚焦到有操作的时段' : '查看全天 00:00–24:00'" @click="full = !full">{{ full ? '全天' : '聚焦' }}</button>
       <Ruler :labels="labels" :marker="now === null ? null : frac(now)" :marker-label="compact ? undefined : nowLabel" :minor="compact ? 6 : 3" />
     </div>
-    <div ref="plot" class="swim-body" @pointerleave="hover = null">
+    <div v-if="loading" class="chart-state">
+      <span class="chart-spinner" aria-hidden="true" />
+      <span>加载中</span>
+    </div>
+    <div v-else-if="!lanes.length" class="chart-state">{{ emptyText }}</div>
+    <div v-else ref="plot" class="swim-body" @pointerleave="hover = null">
       <div class="swim-grid" :style="{ '--swim-cols': cols }" aria-hidden="true" />
       <div v-for="(lane, li) in shownLanes" :key="lane.module" :class="['swim-lane', `cat-${(li % 5) + 1}`]">
         <div class="swim-label">
@@ -149,3 +157,25 @@ onBeforeUnmount(() => window.clearInterval(timer))
     </div>
   </div>
 </template>
+
+<style scoped>
+/* 加载与空数据占位保持泳道区最小高度，时间尺保持可见 */
+.chart-state {
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+}
+
+.chart-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin .7s linear infinite;
+}
+</style>

@@ -1184,6 +1184,18 @@
           "type": "string",
           "optional": true,
           "default": "''"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [],
@@ -1193,7 +1205,7 @@
       "used_by": [
         "src/views/Dashboard.vue"
       ],
-      "fingerprint": "e2fb302cc01eb042"
+      "fingerprint": "0b1f697b23109e1f"
     },
     {
       "name": "HeatGrid",
@@ -1214,6 +1226,12 @@
           "type": "boolean",
           "optional": true,
           "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [],
@@ -1223,7 +1241,7 @@
       "used_by": [
         "src/views/monitor/LoginLog.vue"
       ],
-      "fingerprint": "f4419f863b732675"
+      "fingerprint": "137eca6ca5e24d39"
     },
     {
       "name": "RelationGraph",
@@ -1378,6 +1396,18 @@
           "type": "number",
           "optional": true,
           "default": "1000"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [
@@ -1395,7 +1425,7 @@
         "src/views/Dashboard.vue",
         "src/views/monitor/OperLog.vue"
       ],
-      "fingerprint": "2c903192ba002be6"
+      "fingerprint": "cf3ddbe9d19ffbbe"
     },
     {
       "name": "TickRing",
@@ -1446,6 +1476,18 @@
           "type": "number",
           "optional": true,
           "default": "1"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [],
@@ -1455,7 +1497,7 @@
       "used_by": [
         "src/views/Dashboard.vue"
       ],
-      "fingerprint": "4209f15be686e16f"
+      "fingerprint": "08f6cadeb2d49261"
     },
     {
       "name": "TrendChart",
@@ -1524,6 +1566,18 @@
           "type": "'blue' | 'ink'",
           "optional": true,
           "default": "'blue'"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "optional": true,
+          "default": null
+        },
+        {
+          "name": "emptyText",
+          "type": "string",
+          "optional": true,
+          "default": "'暂无数据'"
         }
       ],
       "emits": [],
@@ -1535,7 +1589,7 @@
         "src/views/monitor/LoginLog.vue",
         "src/views/monitor/OperLog.vue"
       ],
-      "fingerprint": "4591ca6b9544c75b"
+      "fingerprint": "a2d6f59d36382079"
     },
     {
       "name": "Affix",
