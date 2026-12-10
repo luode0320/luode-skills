@@ -14,13 +14,17 @@
 - 交接点: 无阻断。后续再补边界能力仍按「能力矩阵 → 同族对齐 → 示例覆盖 → 截图核对 → 全量 sweep」口径执行；新增受管例外必须在 `fidelity_upstream.py` 写明原因。
 ## 2026-12-10 metersphere-api-import skill：内网测试平台接口导入 + 签名客户端
 
-- 当前状态: 用户要求把内网测试平台(MeterSphere)操作沉淀为 skill,并给出签名 apikey 与内网地址 `https://192.168.2.18:19446`。已落地 skill 与三个脚本,lint、离线自检、凭据校验、字典刷新全绿;端到端连通被内部 CA 阻断,待补 CA 证书。
+- 当前状态: 用户要求把内网测试平台(MeterSphere)操作沉淀为 skill,并给出签名 apikey 与内网地址 `https://192.168.2.18:19446`。skill 与三个脚本已落地,lint、离线自检、凭据校验、字典刷新全绿,并已真实连上平台完成只读验证。
 - 落点: `metersphere-api-import/SKILL.md`(正文 120 行) + `scripts/metersphere_sign.py`(121 行,签名核心) + `scripts/metersphere_http.py`(125 行,凭据装载与 HTTPS 发送) + `scripts/metersphere_client.py`(196 行,子命令 projects/modules/create-module/import/request/selftest)。
 - 关键设计: 签名原文固定九行(scheme/app_id/project_id/method/target/timestamp/nonce/idempotency_key/protocol/body_sha256),空行必须占位;GET 用空 body;HTTP 为主通道、MCP 每条 JSON-RPC 单独签名为备用;导入单批 ≤30 条并自带幂等键;约束「不关闭证书校验、不退回 http」。
 - 凭据: 知识库 `60-Secrets/apitoken--metersphere--main.env` 已补 `METERSPHERE_BASE_URL`,并新增 `METERSPHERE_CA_BUNDLE` 装载口(内部 CA PEM 绝对路径)。
 - 验证: `lint-skill.js` 7 项 OK 且 body 120 行、`selftest` 8 项全 passed、`check_secrets.py` → `SECRETS: PASS`(9 份凭据)、`generate_dictionary.py` → implemented 58 / seed 134。
-- 阻断(P1): 平台证书由 `ELLIPAL Internal Auth CA` 签发,该 CA 不在 Windows 根存储(Python `enum_certificates` 46 项无命中),`curl` 报 `SEC_E_UNTRUSTED_ROOT`;服务器证书 SHA-256 指纹 `296218f968bf7ad52246310398532119cdd5cc097337044aba7484f7b72a27f4`。端到端导入/查询尚未真实验证。
-- 交接点: 用户提供内部 CA 证书 PEM 路径后写入 `METERSPHERE_CA_BUNDLE`,再跑 `projects --name <项目名>` 做真实连通与首个导入验证。未提交 git(用户当轮未授权)。
+- TLS 取舍: 平台证书由 `ELLIPAL Internal Auth CA` 签发,该 CA 不在 Windows 根存储(`enum_certificates` 46 项无命中),`curl` 报 `SEC_E_UNTRUSTED_ROOT`。用户 2026-12-10 明确「内网不用管、正常访问使用」,故 `METERSPHERE_TLS` 缺省跳过校验直连,另留 `strict` + `METERSPHERE_CA_BUNDLE` 恢复完整链校验;服务器证书 SHA-256 指纹 `296218f968bf7ad52246310398532119cdd5cc097337044aba7484f7b72a27f4`。
+- 真实验证: `GET /api/v1/projects` 通,该密钥可见项目为 `go-api`(id `1768705345385062400`);`GET /api/v1/help` 返回 18 项操作目录;`GET /api/v1/api-definition-modules` 返回 8 个模块(root + coins/dapps/market/msg/system/ucard/user)。写操作(导入、建模块、建场景、建用例)未执行。
+- 功能扫描(补充): `GET /api/v1/help` 的 19 项操作及官方文档已全量抓取落盘到 `references/`(`index.md` 中文能力地图 + 19 篇 `<operation>.md` 原文,约 92K)。摸清权限码(定义 `Read API definitions`、场景 `Create scenarios`+owner、用例 `test-cases:create|read|update|delete`)、上限(导入 1–30、`page_size` ≤100、场景步骤 ≤100)、场景更新限制(仅未排期且步骤全为纯 HTTP 定义引用可替换)、删除的 `revision` 走查询串。
+- go-swap 项目: 对外 API 无「创建项目」操作;Web 界面当前账号(luode)在项目管理下只看到 `go-api` 与 `WalletApp`,无创建入口(`go-api` 创建人为 Administrator),建项目需管理员在系统设置完成。API 密钥只绑定 `go-api`,操作 `WalletApp` 需另发密钥。绑定关系已登记进凭据文件注释与索引「用途」列,并把「记录密钥作用域」固化进 `apikey` skill 写入流程 2.1(只作记录、不当配置变量,运行时仍现查项目 ID)。
+- 本轮修正: Git Bash 的 MSYS 路径改写会把 `--path "/api/v1/help"` 变成 Windows 路径,已在 `normalize_path` 还原并在 SKILL.md 提示 `MSYS_NO_PATHCONV=1`;场景路径按平台真实目录由 `/api/v1/api-scenarios` 校正为 `/api/v1/scenarios`。
+- 交接点: skill 已可用,导入写操作待用户指定项目内接口与目标模块。未提交 git(用户当轮未授权)。
 ## 2026-12-10 apikey 用户级 skill：凭据读写双路由 + MeterSphere 密钥落库
 
 - 当前状态: 用户要求「新增一个用户级 skill: apikey，值写入知识库的用户密钥中，先设计怎么新增」。已按批准计划落地：新建 `apikey` skill、落库 MeterSphere 签名密钥、登记索引表，三项机器校验全绿。
