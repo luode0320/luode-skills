@@ -64,11 +64,13 @@ description: 当用户描述报错、异常行为、结果不符、线上问题�
 
 ## 执行结果归档要求
 
+> 归档形状（同一主文档、追加而不重写、落盘才算完成、收口前联动 `artifact-delivery-gate-rules`）统一遵循
+> `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第四节。
+
 - 将标准化后的 Bug 入口信息统一记录到 `artifact-storage-rules` 约定的当前 Bug 主文档中。
 - 当前 Bug 主文档至少写明现象、影响范围、环境条件、期望结果、实际结果和缺失项；仅当仍未达到可复现/可定位条件时，补写必要后续动作。
 - 当前 Bug 主文档正文必须同时包含 Mermaid 流程图与 Mermaid 时序图；缺任一图视为 Bug 入口记录不完整。
 - 如果只是轻量问题且后续马上进入复现，可以简化记录，但仍应继续沿用同一份 Bug 主文档。
-- 进入最终回复前，必须联动 `artifact-delivery-gate-rules` 核对当前 Bug 主文档及其正文内嵌的 Mermaid 流程图与时序图是否已经真实落盘；未落盘不得判定 Bug 入口记录完成。
 
 ## 条件路由：discovery-and-gap
 
@@ -94,9 +96,9 @@ description: 当用户描述报错、异常行为、结果不符、线上问题�
 - 只有在需要把其他项目作为对照样本排查、但只知道项目名不知道路径时，再读 `../implementation-planning-rules/references/sibling-project-discovery.md`。
 - 只有在检查基础字段是否齐全时，再读 `references/minimum-intake-fields.md`。
 - 只有在对照好坏描述样例时，再读 `references/intake-examples.md`。
-- 输出 Bug 入口文档前，必须读取 `../artifact-delivery-gate-rules/references/plain-language-document-contract.md`；正文先写现象、影响和期望，环境、日志、复现数据和证据进入附录。
-- 若 Bug 需要审查、验收、浏览器联调或第三方验证，必须同时读取 `../artifact-delivery-gate-rules/references/review-acceptance-gate-contract.md`。
+- 输出 Bug 入口文档前，按 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第一节组织正文与附录：正文先写现象、影响和期望，环境、日志、复现数据和证据进入附录。
+- 若 Bug 涉及审查、验收、浏览器联调或第三方验证，按同一契约第二节接入门禁。
 
-## 公共 Markdown 呈现路由
+## 公共呈现与门禁契约
 
-- Markdown 呈现统一读 `../markdown-document-authoring-rules/SKILL.md`，本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
+- 正文与附录分工、审查与验收门禁接入条件、Markdown 排版归属，统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md`；本 skill 只负责本阶段语义与字段。

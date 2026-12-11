@@ -112,6 +112,6 @@ description: 当来源对象（需求或 Bug）的前置条件已收敛，正式
 - 最小任务/阶段执行期的任务状态标记（五态）、阶段检查点、偏差标注、按工作单元语义回滚与任务规模量化（吸收自外部 conductor）：`references/task-execution-protocol.md`
 - 来源对象仍为模糊大目标、尚未达到条件闸门收敛时，先读 `references/goal-breakdown-seed.md` 做轻量拆解（吸收自外部 dw-goal-breakdown skill）再回流正式流程。
 
-## 公共 Markdown 呈现路由
+## 公共呈现契约
 
-- Markdown 呈现统一读 `../markdown-document-authoring-rules/SKILL.md`，本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
+- Markdown 排版归属统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第三节；本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。

@@ -65,11 +65,13 @@ description: 当开始分析代码、追调用链、看现有日志、查 trace�
 
 ## 执行结果归档要求
 
+> 归档形状（同一主文档、追加而不重写、落盘才算完成、收口前联动 `artifact-delivery-gate-rules`）统一遵循
+> `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第四节。
+
 - 将静态定位路径、关键证据、根因结论或证据不足结论统一记录到 `artifact-storage-rules` 约定的当前 Bug 主文档中。
-- **追加而不重写**：在现有 Bug 主文档末尾追加 `## 根因定位` 一节，不改写前序阶段已产出的 H1 开场段与既有附录；八字段开场与附录归位按白话文档契约执行，本阶段只写新增内容。
+- 在现有 Bug 主文档末尾追加 `## 根因定位` 一节，不改写前序阶段已产出的 H1 开场段与既有附录；八字段开场与附录归位按白话文档契约执行，本阶段只写新增内容。
 - 当前 Bug 主文档至少写明问题现象、分析入口、关键链路、证据点和当前判断；仅当静态定位尚未闭环、需转运行时诊断或需进入修复方案时，补写必要后续动作。
 - 如果已确认需要升级到运行时诊断，应明确记录为什么静态定位无法继续收敛，并继续沿用同一份 Bug 主文档。
-- 进入最终回复前，必须联动 `artifact-delivery-gate-rules`，核对静态定位路径、证据链和根因结论是否已经真实写回当前 Bug 主文档；未落盘不得判定根因定位完成。
 
 ## references 读取规则
 
@@ -77,9 +79,9 @@ description: 当开始分析代码、追调用链、看现有日志、查 trace�
 - 在生成多候选根因假设前，先按 `references/symptom-rootcause-map.md` 做症状分类与根因方向映射，再扫 `references/root-cause-catalog.md` 的常见根因类别清单，再读 `references/hypothesis-ranking.md` 做排序或可证伪判断。
 - 只有在评估根因证据是否成立时，再读 `references/root-cause-evidence.md`。
 - 只有在判断是否该停止静态分析时，再读 `references/when-to-stop-static-analysis.md`。
-- 回写根因记录前，必须读取 `../artifact-delivery-gate-rules/references/plain-language-document-contract.md`；正文先解释已知结论和用户影响，调用链、日志、文件位置和证据进入附录。
-- 若根因判断依赖第三方响应或专项环境，必须同时读取 `../artifact-delivery-gate-rules/references/review-acceptance-gate-contract.md`。
+- 回写根因记录前，按 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第一节组织正文与附录：正文先解释已知结论和用户影响，调用链、日志、文件位置和证据进入附录。
+- 若根因判断依赖第三方响应或专项环境，按同一契约第二节接入门禁。
 
-## 公共 Markdown 呈现路由
+## 公共呈现与门禁契约
 
-- Markdown 呈现统一读 `../markdown-document-authoring-rules/SKILL.md`，本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
+- 正文与附录分工、审查与验收门禁接入条件、Markdown 排版归属，统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md`；本 skill 只负责本阶段语义与字段。

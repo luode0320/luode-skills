@@ -64,12 +64,14 @@ description: 当问题需要构造步骤、确定触发条件、判断是否稳�
 
 ## 执行结果归档要求
 
+> 归档形状（同一主文档、追加而不重写、落盘才算完成、收口前联动 `artifact-delivery-gate-rules`）统一遵循
+> `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第四节。
+
 - 将复现步骤、环境、输入数据和结论统一记录到 `artifact-storage-rules` 约定的当前 Bug 主文档中。
-- **追加而不重写**：在现有 Bug 主文档末尾追加 `## 复现` 一节，不改写 intake 阶段已产出的 H1 开场段与既有附录；八字段开场、附录归位按 `references/reproduction-template.md` 与白话文档契约执行。
+- 在现有 Bug 主文档末尾追加 `## 复现` 一节，不改写 intake 阶段已产出的 H1 开场段与既有附录；八字段开场、附录归位按 `references/reproduction-template.md` 与白话文档契约执行。
 - 当前 Bug 主文档至少写明前置条件、操作步骤、结果表现和稳定性判断。
 - 如果本轮复现使用了脚本、模拟数据或验证程序，应按 `artifact-storage-rules` 与 `test-strategy-rules 的 test-asset-governance 条件路由` 放入对应测试主文档；若资产原本散落在错误位置，还需先按 `test-strategy-rules 的 test-asset-governance 条件路由` 收拢，并在当前 Bug 主文档中记录对应测试目录路径。
 - 如果暂未复现，应记录已尝试路径和缺失条件，避免重复试错。
-- 进入最终回复前，必须联动 `artifact-delivery-gate-rules`，核对当前 Bug 主文档和关联测试目录中的复现记录、脚本路径与未复现结论是否已经真实落盘；未落盘不得判定复现分析完成。
 
 ## references 读取规则
 
@@ -78,9 +80,9 @@ description: 当问题需要构造步骤、确定触发条件、判断是否稳�
 - 在决定当前 Bug 主文档、测试目录映射和复用策略时，先读 `../artifact-storage-rules/references/path-map.yaml` 与 `../artifact-storage-rules/references/update-policy.md`。
 - 只有在 判断稳定性和触发条件、或按生产环境约束做匹配复现 时，再读 `references/stability-checks.md`。
 - 只有在 对照复现正反例或处理未复现结论 时，再读 `references/reproduction-examples.md`。
-- 输出 Bug 复现记录前，必须读取 `../artifact-delivery-gate-rules/references/plain-language-document-contract.md`；正文说明能否复现和对用户的影响，步骤、环境、数据和命令进入执行附录。
-- 若复现依赖浏览器、第三方接口或授权环境，必须同时读取 `../artifact-delivery-gate-rules/references/review-acceptance-gate-contract.md`，按门禁记录适用性和替代验证。
+- 输出 Bug 复现记录前，按 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第一节组织正文与附录：正文说明能否复现和对用户的影响，步骤、环境、数据和命令进入执行附录。
+- 若复现依赖浏览器、第三方接口或授权环境，按同一契约第二节接入门禁，记录适用性和替代验证。
 
-## 公共 Markdown 呈现路由
+## 公共呈现与门禁契约
 
-- Markdown 呈现统一读 `../markdown-document-authoring-rules/SKILL.md`，本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
+- 正文与附录分工、审查与验收门禁接入条件、Markdown 排版归属，统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md`；本 skill 只负责本阶段语义与字段。

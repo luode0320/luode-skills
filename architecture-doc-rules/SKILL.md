@@ -88,9 +88,9 @@ description: 当需要创建、更新、审查或解释 `doc/1-架构/` 下的�
 - 只有在新建或重写架构主入口时，再读 `references/architecture-doc-template.md`。
 - 只有在需要目录树、模块职责或业务链路示例片段时，再读 `references/architecture-topic-examples.md`。
 - 只有在判断旧文档是否复用、拆分，或业务链路应更新还是新增时，再读 `references/update-policy.md`。
-- 输出架构文档前，必须读取 `../artifact-delivery-gate-rules/references/plain-language-document-contract.md`；正文先说明系统对业务的作用和变化，目录树、版本和证据进入附录。
-- 涉及架构审查或专项验收时，同时读取 `../artifact-delivery-gate-rules/references/review-acceptance-gate-contract.md`，明确哪些验证适用、哪些不适用。
+- 输出架构文档前，按 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第一节组织正文与附录：正文先说明系统对业务的作用和变化，目录树、版本和证据进入附录。
+- 涉及架构审查或专项验收时，按同一契约第二节接入门禁，明确哪些验证适用、哪些不适用。
 
-## 公共 Markdown 呈现路由
+## 公共呈现与门禁契约
 
-- Markdown 呈现统一读 `../markdown-document-authoring-rules/SKILL.md`，本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
+- 正文与附录分工、审查与验收门禁接入条件、Markdown 排版归属，统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md`；本 skill 只负责本阶段语义与字段。

@@ -108,22 +108,24 @@ description: 当问题已定位，需要形成修改建议、风险评估、备�
 
 ## 执行结果归档要求
 
+> 归档形状（同一主文档、追加而不重写、落盘才算完成、收口前联动 `artifact-delivery-gate-rules`）统一遵循
+> `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第四节。
+
 - 将修复建议、影响范围、风险评估、确认结论统一记录到 `artifact-storage-rules` 约定的当前 Bug 主文档中。
-- **追加而不重写**：在现有 Bug 主文档末尾追加 `## 修复建议` 一节，不改写前序阶段已产出的 H1 开场段与既有附录；八字段开场与附录归位按 `references/fix-proposal-template.md` 与白话文档契约执行。
+- 在现有 Bug 主文档末尾追加 `## 修复建议` 一节，不改写前序阶段已产出的 H1 开场段与既有附录；八字段开场与附录归位按 `references/fix-proposal-template.md` 与白话文档契约执行。
 - 当前 Bug 主文档至少写明根因摘要、主方案、备选方案、风险点、验证方式和确认结论；仅当仍存在未完成的修复、验证或确认动作时，补写必要后续动作。
 - 如果明确结论是“可直接进入编码”，也要保留该判断依据，并继续沿用同一份 Bug 主文档进入后续修复与验证。
-- 进入最终回复前，必须联动 `artifact-delivery-gate-rules`，核对主方案、备选方案、风险评估和确认结论是否已经真实写回当前 Bug 主文档；未落盘不得判定修复建议阶段完成。
 
 ## references 读取规则
 
 - 默认先读 `references/fix-proposal-template.md`。
 - 只有在评估影响范围和风险时，再读 `references/risk-assessment-checklist.md`。
 - 只有在判断是否必须先确认时，再读 `references/confirm-before-coding.md`。
-- 输出修复建议前，必须读取 `../artifact-delivery-gate-rules/references/plain-language-document-contract.md`；正文先交代推荐修复、风险和完成结果，技术方案比较和证据进入附录。
-- 若修复方案涉及审查、验收、浏览器或第三方条件，必须同时读取 `../artifact-delivery-gate-rules/references/review-acceptance-gate-contract.md`。
+- 输出修复建议前，按 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第一节组织正文与附录：正文先交代推荐修复、风险和完成结果，技术方案比较和证据进入附录。
+- 若修复方案涉及审查、验收、浏览器或第三方条件，按同一契约第二节接入门禁。
 
 - Bug 修复风险分级与确认：`references/fix-risk-grading-and-confirmation.md`
 
-## 公共 Markdown 呈现路由
+## 公共呈现与门禁契约
 
-- Markdown 呈现统一读 `../markdown-document-authoring-rules/SKILL.md`，本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
+- 正文与附录分工、审查与验收门禁接入条件、Markdown 排版归属，统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md`；本 skill 只负责本阶段语义与字段。

@@ -42,9 +42,9 @@ description: 当用户提出新需求、新功能、新页面、新接口、新�
 - 需求变化、缺口关闭或路线回退必须保留差异、来源、回滚和关闭证据；不得覆盖历史事实后声称已验证。
 - 图片、Mermaid、结构、稳定 ID、`N/A + 原因 + 证据`、追踪字段和普通语言正文规则不得在根文件重复定义，必须执行其唯一 Owner reference。
 
-## 公共 Markdown 呈现路由
+## 公共呈现契约
 
-- Markdown 呈现统一读 `../markdown-document-authoring-rules/SKILL.md`，本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
+- Markdown 排版归属统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第三节；本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
 
 ## References
 
