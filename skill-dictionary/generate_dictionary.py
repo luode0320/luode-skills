@@ -356,6 +356,10 @@ def collect_project_docs(plan_path: Path) -> list[dict]:
             continue
         if path.name == MARKDOWN_FILE.name:
             continue
+        # 根目录扫描只收录正式文档：排除隐藏文件（含 .tmp 前缀临时产物），
+        # 否则字典会指向未跟踪的临时文件，克隆后链接直接断链。
+        if path.name.startswith("."):
+            continue
 
         text = read_text(path)
         docs.append(

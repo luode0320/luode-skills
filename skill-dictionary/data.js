@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-13 01:05:09",
+  "generated_at": "2026-12-13 01:13:56",
   "repo_root": "D:\\谷歌云盘\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -8,7 +8,7 @@ window.SKILL_DICTIONARY = {
     "implemented_total": 58,
     "planned_missing": 7,
     "seed_total": 115,
-    "doc_total": 13,
+    "doc_total": 12,
     "references_total": 1131,
     "agents_total": 73
   },
@@ -15659,15 +15659,6 @@ window.SKILL_DICTIONARY = {
       "kind": "总规划",
       "path": "编码skill.md",
       "is_plan_doc": true
-    },
-    {
-      "id": "doc:.tmp_head_gl",
-      "name": ".tmp_head_gl",
-      "file_name": ".tmp_head_gl.md",
-      "title": "目标与循环规则（goal-loop-rules）",
-      "kind": "其他文档",
-      "path": ".tmp_head_gl.md",
-      "is_plan_doc": false
     },
     {
       "id": "doc:AGENTS",
