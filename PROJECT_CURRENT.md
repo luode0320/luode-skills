@@ -3,12 +3,12 @@
 ## 2026-12-13 工作区全量提交与推送（本轮已提交并推送 origin/main）
 
 - 当前状态: 用户当轮要求「吸收经验并根据 git 提交 skill 的规则, 所有文件提交 git」。按本项目已固化规则，提交意图默认包含本地提交加推送 origin 当前分支，无需二次确认。本轮把工作区全部合法改动按业务目标拆成多笔可审查提交，宿主演示备份、临时脚本与缓存一律不入库。
-- 提交拆分: 十三笔。① 下线 22 个宿主已覆盖或真重复目录；② 周报生成时区惰性解析；③ 全站字号整体上调 1px 与纵向裁切判据；④ 二十七个本地件大章下沉与四十二份 references 索引；⑤ 七十八个 skill 的 description 收敛与正文并审计脚本；⑥ 仓库规则受管章节扩充（凭据落知识库、缺失 skill 自安装、PUA 规则、bootstrap 权威源同步）；⑦ 测试守卫稳健性改造（去硬编码标题与快照依赖）；⑧ 珍珠玻璃五份 6-review 与字体清晰度图片资产登记；⑨ description 审计全量产物与 goal_loop 串行职责链评估结论；⑩ 新增 git-worktree-rules；⑪ 部署模板移除明文默认值并把四要素改接 secrets；⑫ worktree 扫描口径修复与 description 引号转义复现脚本；⑬ 字典刷新、项目设计域表修正与项目状态文件同步。
+- 提交拆分: 本轮十四笔（推送范围共十五笔，含上一轮遗留未推送的 `b8f4bec2` 生命周期文档契约）。① 下线 22 个宿主已覆盖或真重复目录；② 周报生成时区惰性解析；③ 全站字号整体上调 1px 与纵向裁切判据；④ 二十七个本地件大章下沉与四十二份 references 索引；⑤ 七十八个 skill 的 description 收敛与正文并审计脚本；⑥ 仓库规则受管章节扩充（凭据落知识库、缺失 skill 自安装、PUA 规则、bootstrap 权威源同步）；⑦ 测试守卫稳健性改造（去硬编码标题与快照依赖）；⑧ 珍珠玻璃五份 6-review 与字体清晰度图片资产登记；⑨ description 审计全量产物与 goal_loop 串行职责链评估结论；⑩ 新增 git-worktree-rules；⑪ 部署模板移除明文默认值并把四要素改接 secrets；⑫ worktree 扫描口径修复；⑬ description 引号转义复现脚本与 Bug 主文档引用对齐；⑭ 字典刷新、项目设计域表修正与项目状态文件同步。
 - 关键决策: 规则三业务（凭据、缺失 skill、PUA）合并为一笔而非按 hunk 拆三笔，因为 bootstrap_agents.sh 是三业务共享的单一文件且注入章节须与规则文件一一对应，按 hunk 拆会产生不自洽的中间态；bootstrap 脚本删除 BODY_WINDOWS_TEMP_CLEANUP 是对齐真实规则文件而非回归；编译标记实际在 frontend-design/component-library/package.json（根 package.json 无 build 脚本），pre gate 报 N/A 需另跑子目录构建补证据；新建 git-worktree-rules 规定 worktree 落在项目根 worktree/ 下，与全仓扫描守卫冲突，同笔把 worktree 纳入两处守卫的扫描排除目录。
 - 本轮修掉的缺陷: archive_project_current.py 切档案区时按 `### ` 切块，把 `# 项目当前状态` 这类非条目标题并入上一条目正文，导致归档区残留层级错乱的一级标题，本轮在切块时跳过标题行并清理了历史残留；测试守卫对 worktree 目录误报，源于新 skill 与守卫口径冲突，已同步排除。
 - 验证状态: 每笔提交前均跑 git diff --cached --check、pre_commit_gate.sh、post_commit_gate.sh 与标题格式校验；编译闸门 `npm run build` 在 frontend-design/component-library 退出码 0；`scan_test_pollution.py --diff-only` → POLLUTION: PASS；`build_font_overrides.py --check` → FONT_OVERRIDES: PASS（198 selectors）；`verify_fidelity.py --offline` → FIDELITY: PASS（274 local / 139 upstream-tracked，上游 577079e9a347）；`description_audit.py --selftest` failures=0；`scan_skill_corpus.py` SCAN OK skills=174；下游断言测试 7 项与语料扫描测试 8 项全过；基线对账：基线失败 43 项、工作区失败 40 项，净新增 0，并顺带修好 3 项基线失败。
 - 遗留: 资产治理守卫仍有 2 条失败（`knowledge-flow/tests/test_check_secrets.py` 与 `frontend-design/scripts/test_component_inventory.py` 违反 test_ 前缀禁令），属基线既有缺陷，本轮仓库自己的 6-review 文档在 2026-12-09 已记录，不在本轮授权范围内处理；全量测试仍有既有基线失败项，本轮净新增 0。
-- 交接点: 本轮全部提交已推送 origin/main；后续若需处理上述 2 条基线缺陷，须另起一轮需求并按测试资产治理口径迁移到根 test/ 目录。
+- 交接点: 本轮全部提交已推送 origin/main，推送后远端 `refs/heads/main` 与本地 HEAD 均为 `e4ad45fb267e772be2748b3288666e504676c12e`，`git rev-list --left-right --count origin/main...HEAD` 为 `0 0`，工作区干净。后续若需处理上述 2 条基线缺陷，须另起一轮需求并按测试资产治理口径迁移到根 test/ 目录。
 
 ## 2026-12-12 Skill 治理总任务：描述质量 + 四组合并 + 四件拆分 + 五组裁决（已落盘、未提交）
 
