@@ -1,19 +1,13 @@
 ---
 name: wsl-host-agent
-description: >-
-  Windows 侧 agent 操作 WSL 项目（agent 在 Windows 宿主、源码在 WSL）的编译 / 启动 / 调试工作流。
-  项目通过符号链接挂载进 Windows 工作区、需要编译、起服务、探活、停服，或遇到 Windows go 报
-  "Incorrect function"、wsl.exe chdir 失败、nohup 启动后端口没监听、Git Bash 路径被 MSYS 转换、
-  WSL 输出 NUL 乱码时触发。核心原则：编辑搜索走 Windows 侧符号链接，构建与运行显式切 WSL 工具链。
-  当用户提到"Windows agent + WSL 项目""符号链接挂载编译""wsl.exe 编译/起服务"时使用。只负责 Windows 宿主侧操作 WSL 项目的编译、启动、探活与调试工作流；路径格式互转归 wsl-path-converter__skillhub，WSL 与 Windows 的命令互通与 heredoc/管道坑归 wsl-windows-bridge__skillhub，WSL 侧服务部署归 wsl-service-deploy__skillhub，中文编码与乱码归 windows-encoding-rules，PowerShell 环境准备归 windows-powershell-environment-rules，C 盘与 vhdx 清理归 windows-c-drive-cleanup。
-
+description: 'Windows 宿主上的 agent 操作源码在 WSL 里的项目：编译、起服务、探活、按端口停服与调试，含符号链接拓扑下的路径与工具链处理。触发于项目在 WSL、agent 在 Windows，需要编译或运行该项目时。只负责 Windows 到 WSL 这一方向；反向（WSL 内 agent 调 Windows 工具）见 wsl-windows-bridge，shell 选择策略见 wsl-shell-reliability。'
 ---
 
 # Windows 宿主 Agent + WSL 项目（符号链接拓扑）编译启动调试
 
 ## 目的与适用范围
 
-让跑在 **Windows 宿主** 的 agent 操作源码在 **WSL** 里的项目（通过符号链接把 WSL 目录挂载进 Windows 工作区，如 `C:\Users\luode\WorkBuddy\兑换 → \\wsl.localhost\Ubuntu-24.04\home\luode\code\EllipalFinance-go`）。
+让跑在 **Windows 宿主** 的 agent 操作源码在 **WSL** 里的项目（通过符号链接把 WSL 目录挂载进 Windows 工作区，本机示例 `C:\Users\luode\WorkBuddy\兑换 → \\wsl.localhost\Ubuntu-24.04\home\luode\code\EllipalFinance-go`,按实际项目替换）。
 
 - 适用于：项目在 WSL、agent 在 Windows、已用符号链接进工作区/空间的场景；Go 等语言项目的编译、起服务、探活、停服、调试。
 - 前提：WSL2 + 具体发行版（本机 `Ubuntu-24.04`）；项目在 Windows 侧通过符号链接可达；符号链接只解决"编辑/搜索可读"，**构建写锁必须回 WSL**。
@@ -30,14 +24,15 @@ description: >-
 1. 拓扑确认：`cmd //c "dir C:\Users\<user>\WorkBuddy"` 看项目项是否 `-> \\wsl.localhost\...`（符号链接）还是真实目录；同时确认 `.workbuddy/` 存在（进空间成功标志）。
 2. 发行版确认：`wsl.exe -l -v` 记下发行版名（本机 `Ubuntu-24.04`），命令模板里的 `-d` 参数用它。
 3. 项目真实路径确认：WSL 侧 `ls -d /home/<user>/code/<repo>` 必须可达（Windows 符号链接目标就是它）。
+   - 后续命令模板用两个变量：`WSL_DISTRO`=上一步确认的发行版名（如 `Ubuntu-24.04`），`WSL_PROJECT`=项目在 WSL 侧的真实绝对路径（如 `/home/<user>/code/<repo>`）；执行前先赋值，例如 `WSL_DISTRO=Ubuntu-24.04; WSL_PROJECT=/home/<user>/code/<repo>`。
 4. 端口占用检查（起服务前）：`wsl.exe -d Ubuntu-24.04 -- bash -lc 'ss -ltnp | grep :<port> || echo PORT_FREE'`。
 
 ## 编译模板（WSL 工具链）
 
 ```bash
 cd /c/ && MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' \
-  wsl.exe -d Ubuntu-24.04 --cd /home/luode/code/<repo> -- \
-  bash -lc 'cd /home/luode/code/<repo> && go build ./... && echo BUILD_OK' 2>&1 | tr -d '\0'
+  wsl.exe -d "$WSL_DISTRO" --cd "$WSL_PROJECT" -- \
+  bash -lc 'cd "$WSL_PROJECT" && go build ./... && echo BUILD_OK' 2>&1 | tr -d '\0'
 ```
 
 - `cd /c/`：脱离符号链接 cwd（否则 wsl chdir 失败）。
@@ -51,7 +46,7 @@ cd /c/ && MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' \
 # 在 Bash 工具里 run_in_background=true 执行；wsl.exe 进程被任务持有，服务随任务存活
 cd /c/ && MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' \
   wsl.exe -d Ubuntu-24.04 -- \
-  bash -lc 'cd /home/luode/code/<repo> && exec go run main.go -env <env>' 2>&1 | tr -d '\0'
+  bash -lc 'cd "$WSL_PROJECT" && exec go run main.go -env <env>' 2>&1 | tr -d '\0'
 ```
 
 - **不要用 nohup**：从符号链接 cwd 启动时后台进程建立失败（WSL 继承 cwd 失败），服务起不来；后台任务前台持有 wsl.exe 是可靠方式。
@@ -101,6 +96,6 @@ MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-24.04 -- bash -lc \
 
 ## References
 
-- 深度参考（单一权威，含路线 A/B 对比与完整背景）：`D:\谷歌云盘\知识库\20-Knowledge\开发环境\agent在Windows项目在WSL的编译启动调试经验.md`
+- 深度参考（单一权威，含路线 A/B 对比与完整背景）：`<知识库根>/20-Knowledge/开发环境/agent在Windows项目在WSL的编译启动调试经验.md`（知识库根由 `KNOWLEDGE_VAULT_ROOT` 定义,本机示例 `D:\谷歌云盘\知识库`）
 - 命令模板库：`references/command-templates.md`
 - 吸收裁决表：`workbuddy-absorption-map.md`；来源记录：`references/source-notes.md`

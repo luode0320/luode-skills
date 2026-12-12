@@ -1,6 +1,6 @@
 ---
 name: project-style-rules
-description: 从对话和代码中提取、规范化、合并并增量更新项目代码风格示例，写入根目录 `PROJECT_STYLE.md` 作为唯一风格记忆源。适用于需要长期记住方法、注释、类、结构体、变量、异步、日志、错误处理、接口、工具调用、循环等代码风格样例的场景；写代码时由 `code-generation-style-rules` 读取并应用，本 skill 只维护记忆本身，不作为代码生成总控入口。当用户说「根据 skill 补充更新 md / 按 skill 更新项目 md / 更新规则 md / 更新 md」等聚合指令时，本 skill 负责其中 `PROJECT_STYLE.md` 的检测、缺失则创建、已存在则增量补齐（其余文件由 `context-recovery-rules` 的 `rule-bootstrap` 与 `memory-bootstrap` 路由编排）。
+description: '维护项目根目录唯一的代码风格记忆文档 PROJECT_STYLE.md，把反复出现、值得长期复用的代码写法沉淀成风格条目并处理合并与废弃。触发于用户要求更新 PROJECT_STYLE.md、记住某种写法，或需要从对话与代码中提取稳定风格时。只维护长期风格记忆，不生成每轮编码前的风格契约，那属于 code-generation-style-rules。'
 ---
 
 # 项目风格规则

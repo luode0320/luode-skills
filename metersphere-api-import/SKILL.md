@@ -1,6 +1,6 @@
 ---
 name: metersphere-api-import
-description: 操作公司内网 MeterSphere 测试平台(HTTP OpenAPI v1 与 Streamable HTTP MCP 双通道):把源码里的 HTTP 接口定义导入指定项目的接口模块、编排接口测试场景、维护功能测试用例,并按 revision 处理版本冲突。触发:"把接口导入测试平台"、"同步接口到 metersphere"、"metersphere 建模块/建场景/加功能用例"、"测试平台补接口定义"、"给这个项目加测试用例"。不适用于 Apifox 操作(用 apifox)、只做本地接口契约设计(用 api-contract-rules)、只写代码单测(用测试类 skill),以及没有目标项目名的泛化讨论。
+description: '操作公司内网 MeterSphere 测试平台：接口定义导入、接口模块查询与创建、接口测试场景编排、功能测试用例维护，HTTP OpenAPI v1 与 Streamable HTTP /mcp 双通道等价。触发于用户要求把接口导入测试平台、同步接口文档或维护平台用例时。只负责 MeterSphere 平台操作，不负责接口契约与命名设计（api-contract-rules）与 TAPD 平台操作（tapd-cli）；凭据真源是知识库 60-Secrets，命中后先做环境预检再发请求。'
 descriptions:
   zh-Hans: "内网 MeterSphere 测试平台:接口定义导入、场景编排、功能用例维护与版本冲突处理。"
 displayNames:
@@ -66,6 +66,8 @@ MCP 工具名与 HTTP 的对应关系:`api_import_projects_list` 对 `GET /api/v
 ## 能力地图与文档
 
 平台对外只暴露 19 个操作,完整清单、字段与约束见 `references/index.md`,单篇细节见 `references/<operation>.md`(文件名与 help 的 `operation` 同名)。执行前先拉一次 help 对齐路径,平台升级会改契约,不凭记忆拼路径或字段。
+
+公开 OpenAPI 之外还有三条只能走 Web UI 内部接口的链路:**环境配置(环境级前置脚本)、公共脚本 CRUD、接口调试执行**,路径、快照语义与 BeanShell / JMeter 硬坑见 `references/environment-and-scripts.md`。要做「所有接口统一鉴权」这类改造时先读这篇,不要逐个接口写死签名。
 
 最容易踩的硬约束:
 
@@ -135,4 +137,4 @@ MCP 工具名与 HTTP 的对应关系:`api_import_projects_list` 对 `GET /api/v
 
 统一写 `python scripts/metersphere_client.py ...`,不用 `python3`。路径含空格时用双引号包住。脚本只用标准库,不需要额外安装依赖。
 
-Git Bash 会把 `--path "/api/v1/help"` 这类纯 Unix 路径改写成 `C:/Program Files/Git/api/v1/help`。脚本已自动剥离该前缀还原,更稳的写法是加前缀 `MSYS_NO_PATHCONV=1`。带查询串的路径(`?locale=zh-cn`)不受影响。
+Git Bash 会把 `--path "/api/v1/help"` 这类纯 Unix 路径改写成 `C:/Program Files/Git/api/v1/help`（Git for Windows 系统固定前缀,此处为反例展示,非本机配置路径）。脚本已自动剥离该前缀还原,更稳的写法是加前缀 `MSYS_NO_PATHCONV=1`。带查询串的路径(`?locale=zh-cn`)不受影响。

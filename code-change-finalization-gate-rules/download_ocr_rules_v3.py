@@ -48,7 +48,7 @@ for path in small_files:
             f.write(content)
         print(f"  OK: {len(content)} bytes")
     except Exception as e:
-        print(f"  ERROR: {e}')
+        print(f"  ERROR: {e}")
     time.sleep(0.3)
 
 print("\nFinal check:")

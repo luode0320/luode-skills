@@ -46,14 +46,13 @@ description: 当已确认或已进入实现的需求被补充、修正、插入�
 
 ## 公共呈现契约
 
-- Markdown 排版归属统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第三节；本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
+- 【需求变更】Markdown 排版归属统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第三节；本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
 
 ## References
 
-- 共享路由与保护语义：`../requirement-intake-rules/references/requirement-domain-shared-contract.md`
+- 变更失效的共享路由与保护语义：`../requirement-intake-rules/references/requirement-domain-shared-contract.md`（本阶段只取失效传播与重规划口径）。
 - 变更分类：`references/change-classification.md`
 - `CHG-*`、失效传播、授权、回开与重验：`references/impact-recheck.md`
 - 变更正反例：`references/change-decision-examples.md`
-- 实施总览、周期、文件/符号和测试闭环：`../implementation-planning-rules/SKILL.md`
-- 前置验收：`../implementation-planning-rules/SKILL.md`
+- 实施总览、前置验收、周期、文件/符号和测试闭环：`../implementation-planning-rules/SKILL.md`
 - 文档路径与最终落盘：`../artifact-storage-rules/references/path-map.yaml`、`../artifact-delivery-gate-rules/references/plain-language-document-contract.md`、`../artifact-delivery-gate-rules/references/review-acceptance-gate-contract.md`

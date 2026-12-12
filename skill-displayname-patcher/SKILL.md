@@ -1,6 +1,6 @@
 ---
 name: skill-displayname-patcher
-description: 当 WorkBuddy「我安装的」技能列表中英文显示标题混杂，或 builtin skill 被 workbuddySeedManaged 重新同步回英文时触发。负责扫描所有 skill 目录、识别缺中文 name 的 _skillhub_meta.json、给出简洁技术风的中文翻译并批量写入（不改 slug、不动 SKILL.md、不破坏调用），以及给 user 自建无 meta 的 skill 创建中文 _skillhub_meta.json。只负责 `_skillhub_meta.json` 的中文 name 展示层维护，不代替 skill 内容编写、SKILL.md 编辑或触发口径调整。
+description: '修复 WorkBuddy「我安装的」技能列表显示名中英混杂，把卡片标题统一成中文。触发于用户反馈显示名不一致、builtin skill 被升级或重新同步回英文，或新装一批 skill 后再次出现混杂时。核心事实是卡片标题不读 SKILL.md 的 displayName 字段，改该字段无效；只处理显示名，不改 skill 能力与触发条件。'
 metadata:
   displayName: Skill 显示标题中文规范化
 ---
@@ -46,7 +46,7 @@ WorkBuddy「我安装的」卡片标题**不是**来自 SKILL.md frontmatter 的
 工具脚本长期目录：
 
 ```
-C:\Users\luode\.workbuddy\.displayname-patch-tool\
+`$TOOL_HOME`（本机示例 `C:\Users\<用户名>\.workbuddy\.displayname-patch-tool`,按实际安装位置替换）
 ├── scan_skills.py        # 扫描 + 输出待补清单
 ├── patch_meta.py         # 批量改已有 _skillhub_meta.json 的 name 字段
 ├── create_meta.py        # 给 user 自建无 meta 的 skill 创建中文 meta
@@ -58,7 +58,7 @@ C:\Users\luode\.workbuddy\.displayname-patch-tool\
 Python：
 
 ```
-C:\Users\luode\.workbuddy\binaries\python\versions\3.13.12\python.exe
+`$PYTHON_EXE`（本机示例 `C:\Users\<用户名>\.workbuddy\binaries\python\versions\3.13.12\python.exe`,按实际解释器位置替换）
 ```
 
 依赖：`pyyaml`（首次用前 `python -m pip install pyyaml`）。
@@ -66,8 +66,8 @@ C:\Users\luode\.workbuddy\binaries\python\versions\3.13.12\python.exe
 ### 2. 干跑（先看清单，再动手）
 
 ```bash
-cd "/c/Users/luode/.workbuddy/.displayname-patch-tool"
-"/c/Users/luode/.workbuddy/binaries/python/versions/3.13.12/python.exe" create_meta.py
+cd "$TOOL_HOME"
+"$PYTHON_EXE" create_meta.py
 ```
 
 输出所有待创建 meta 的 user 自建 skill 及建议中文名（含来源：openai.yaml / override map / SKILL.md H1）。
@@ -75,7 +75,7 @@ cd "/c/Users/luode/.workbuddy/.displayname-patch-tool"
 改已有 meta 的 name：
 
 ```bash
-"/c/Users/luode/.workbuddy/binaries/python/versions/3.13.12/python.exe" patch_meta.py
+"$PYTHON_EXE" patch_meta.py
 ```
 
 （修改前先看代码里的 `HUB_NAME_OVERRIDES` / `USER_SELF_BUILT_OVERRIDES` 映射表。）
@@ -83,8 +83,8 @@ cd "/c/Users/luode/.workbuddy/.displayname-patch-tool"
 ### 3. 真正写盘
 
 ```bash
-"/c/Users/luode/.workbuddy/binaries/python/versions/3.13.12/python.exe" create_meta.py --apply
-"/c/Users/luode/.workbuddy/binaries/python/versions/3.13.12/python.exe" patch_meta.py
+"$PYTHON_EXE" create_meta.py --apply
+"$PYTHON_EXE" patch_meta.py
 ```
 
 ### 4. 中文名来源优先级（create_meta.py 内实现）

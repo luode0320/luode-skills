@@ -32,7 +32,7 @@ description: 当 Agent 执行 CLI、API、MCP、浏览器、安装器、生成�
 - 预期负向测试、用户取消、明确权限阻断、一次性网络抖动和未经复验的猜测不晋级；可记录为当轮诊断，但不得写成可执行案例。
 - `candidate` 只表示待审经验，不得在没有当前轮 skill 维护授权时晋级 `active`。active 失效时标记 `superseded`/`stale`，保留替代关系和验证证据。
 - 动态 `candidate`、`active`、`conflicted`、`stale`、`superseded` 和 `rejected` 状态只写入知识库案例笔记；状态变更采用追加式状态事件并保留旧证据，不回写静态 casebook。
-- 固定知识库入口为 `D:\谷歌云盘\知识库\20-Knowledge\execution-failure-cases\<owner>\<case-id>.md`，导航 MOC 为 `30-MOCs/执行失败案例.md`。案例路径一律使用相对知识库根的裸相对路径，禁止再加 `知识库/` 前缀。案例的检索、创建、追加和读回统一使用标准文件工具：检索用 Grep/rg，读取用 Read，写入用 Write/Edit；写入后必须回读校验内容一致才算持久化成功。
+- 固定知识库入口为 `<知识库根>/20-Knowledge/execution-failure-cases/<owner>/<case-id>.md`（知识库根由 `knowledge-flow` 定义：未设置环境变量 `KNOWLEDGE_VAULT_ROOT` 时为本机默认 `D:\谷歌云盘\知识库`），导航 MOC 为 `30-MOCs/执行失败案例.md`。案例路径一律使用相对知识库根的裸相对路径，禁止再加 `知识库/` 前缀。案例的检索、创建、追加和读回统一使用标准文件工具：检索用 Grep/rg，读取用 Read，写入用 Write/Edit；写入后必须回读校验内容一致才算持久化成功。
 - 静态 owner casebook（各领域 skill 的 `references/*casebook*.md`）只读：用于初始种子、离线 schema/回归基线和迁移来源。执行期间不得把新 candidate/active 追加到静态文件，也不得把静态文件当作动态状态的唯一事实来源。
 - 知识库目录不可达、路径不合法或写入后回读不一致时，停止知识库写入并报告 `candidate persistence: blocked`；不得改用静态 casebook fallback、无变化重试或声称案例已写入。该故障按 `knowledge-flow` owner 继续走 `recover`，当前案例保留结构化脱敏交接。
 - 真实阻断必须遵守 `../artifact-delivery-gate-rules/references/task-blocker-closure-contract.md`：记录失败阶段、脱敏证据、已尝试动作、停止边界、影响、最多三步恢复计划和原成功标准的重入入口。`limited`、用户取消和预期负向测试不得生成 `BLK-*`。

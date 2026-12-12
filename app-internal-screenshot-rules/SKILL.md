@@ -1,6 +1,6 @@
 ---
 name: app-internal-screenshot-rules
-description: 需要给运行中的应用（Godot、游戏客户端、Electron、自绘 GUI、OpenGL/Vulkan/DirectX 窗口）截图取证，且担心桌面全屏抓取串到其它应用、依赖前台窗口、或抓到黑屏/陈旧帧时触发。典型信号：要「选定调试的项目截图」、截图会串味、要不动系统鼠标地驱动 GUI、要可重复的窗口画面证据。负责用应用自身的渲染/UI 通道（如 Godot 视口纹理 get_image、浏览器 CDP Page.captureScreenshot、Electron capturePage）取像素，天然只含目标应用自己；不负责浏览器页面内容理解，也不负责窗口级消息投递（那是 window-scoped-capture 的职责）。
+description: '适用于给运行中的应用截图取证：Godot、游戏客户端、Electron、自绘 GUI、OpenGL/Vulkan/DirectX 窗口。边界：不负责浏览器页面内容理解与网页截图（那属浏览器类 skill）；无头或离屏环境不渲染画面时必须显式失败，禁止输出空白图冒充证据。'
 ---
 
 # 应用内自渲染截图（选定目标应用，不串到其它窗口）

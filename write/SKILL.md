@@ -1,6 +1,6 @@
 ---
 name: write
-description: Rewrites and polishes prose in Chinese or English, removes AI-like wording, and reviews product localization copy while preserving intent for drafts, docs, release notes, launch copy, and social posts. Use when users ask in any language to draft, rewrite, proofread, localize, polish release notes, remove AI-like wording, or prepare launch and social copy. Not for code comments, commit messages, or inline docs.
+description: '改写与润色中英文散文，去掉 AI 腔与表演式表达，按模式处理双语审校、产品本地化审校、文档审校、段落连贯与推文社交文案，并过标点闸门。触发于用户要求改写、润色、去 AI 味或按特定文体重写文本时。只负责文风与表达层，不负责需求、Bug、计划类文档的结构与章节契约，那属于 markdown-document-authoring-rules 与各域 skill。'
 metadata:
   version: 1.0.1
   when_to_use: 帮我写, 改稿, 润色, 去AI味, 写一段, 审稿, 文档review, 本地化文案, 多语言文案, i18n copy, localization copy, check this document, 推特, twitter, X推文, tweet, social post, 连贯性, 段落连贯, draft, edit text, proofread, sound natural, polish, rewrite
@@ -69,6 +69,15 @@ Default is a line-level rewrite of the supplied text. Take a mode only when its 
 See [references/durable-context.md](references/durable-context.md) for when durable context is in scope and the redaction gate that applies before any of it becomes a durable rule.
 
 For `/write`: the supplied text and current release state override memory. Durable preferences can set brevity, tone, and social-post shape; they do not override the hard rule to edit in place, keep meaning intact, and avoid change lists unless the user explicitly asks.
+
+## scripts 清单与调用契约
+
+| 脚本 | 触发时机 | 输入 | 输出 | 失败处置 |
+|---|---|---|---|---|
+| `scripts/check-punctuation.sh` | 每次产出改写文本前执行标点闸门 | 与 `check_punctuation.py` 相同的参数，脚本内部以 `exec python3` 转发 | 转发后的标准输出与退出码 | 找不到脚本时按 Punctuation Gate 章节的候选路径探测；退出码 2 表示路径不可读 |
+| `scripts/check_punctuation.py` | 标点闸门的实际实现（由上面的 .sh 包装器调用，也可直接运行） | `[文件路径] [--lang zh|en|ja|auto] [--fix]`；缺省读标准输入 | 无 `--fix` 时输出逐条 finding（行号、列号、类型）；`--fix` 时把修正后的文本写到标准输出 | 退出码 1 表示存在需修复的 finding，2 表示文件不可读；`--fix` 只重写无歧义的 zh 场景，其余须人工判断 |
+
+注：标点闸门按语言分派检查器，`--lang auto` 时按固定优先级判定语言（假名走 ja，其次含中日韩字符走 zh，再其次走 ko 保留跳过，最后走 en）；ko 语系尚无规则，直接跳过并返回 0。
 
 ## Hard Rules
 

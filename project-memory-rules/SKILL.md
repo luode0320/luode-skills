@@ -1,6 +1,6 @@
 ---
 name: project-memory-rules
-description: 维护项目根目录的项目本地记忆三文件。`PROJECT_CURRENT.md` 保存项目概览与会话间可交接的当前状态（覆盖更新，UTF-8 不超过 51,200 字节）；`PROJECT_MEMORY.md` 保存稳定规则、关键决策和长期事实；`PROJECT_HISTORY.md` 只追加关键历史事件并保留最近 20 条。当对话、代码或项目文档中出现需要长期记住的事实、规则、决策、历史事件，或需要覆盖更新当前交接点时自动触发。不负责文件骨架创建（归 `context-recovery-rules` 的 bootstrap 路由）、代码风格记忆（归 `project-style-rules`）或跨项目知识沉淀（归 `knowledge-flow`）。
+description: '维护项目根目录 PROJECT_CURRENT.md、PROJECT_MEMORY.md、PROJECT_HISTORY.md 三文件内容，三者职责互斥：当前状态、稳定规则、历史事件各归其位。触发于出现新事实决策或规则需要写入、旧事实被修订废弃，或当前目标与交接点变化时。骨架创建与修复归 context-recovery-rules 的 memory-bootstrap 路由，本 skill 只管内容维护。'
 ---
 
 # 项目记忆规则

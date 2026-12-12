@@ -1,6 +1,6 @@
 ---
 name: database-query-rules
-description: 当新增或修改 SQL、Repository、DAO、Mapper、QueryBuilder、事务、锁、批量 CRUD、分页查询时自动触发。负责统一数据库访问实现、查询性能、事务与锁边界；GORM 查询、统计、更新、创建、保存必须显式使用 `Model(&models.X{})` 或等价方式声明目标表模型，禁止依赖 `Find(&slice)`、`First(&obj)`、`Create(&obj)`、`Save(&obj)` 的类型推导；访问层的表名必须引用模型暴露的表名方法（如 `model.X{}.TableName()`），禁止在仓储成员、`.Table("...")` 或原生 SQL 里硬编码表名字符串；避免把 schema 设计、缓存策略和业务逻辑混进数据访问层；不要用它代替 database-schema-rules、缓存策略约束或业务规则本身。
+description: '新增或修改 SQL、Repository、DAO、Mapper、QueryBuilder、事务、锁、批量 CRUD、分页查询时自动触发。边界：禁止用弱契约写法替代明确结构体解析；表结构、字段、索引、迁移脚本与表名单一定义源归 `database-schema-rules`，本 skill 只检查访问层是否正确引用。'
 ---
 
 # 数据库访问规则
@@ -8,8 +8,7 @@ description: 当新增或修改 SQL、Repository、DAO、Mapper、QueryBuilder�
 只在“SQL 怎么写、查询逻辑落在哪层、事务和锁怎么用、批量操作怎么控风险”这个问题上使用这个 skill。
 如果当前问题是表结构、字段、索引和迁移脚本，请转交 `database-schema-rules`。
 
-## Skill 作用与适用场景
-
+## 数据库查询职责与适用场景
 - 统一 SQL、Repository、DAO、Mapper、QueryBuilder、事务、锁、分页和批量操作的访问规则。
 - 统一 SQL 标识符书写风格：表名、字段名、索引名统一使用反引号包裹（例如 `enabled`），避免访问层 SQL 风格漂移。
 - 统一 GORM 访问入口：查询、统计、更新、创建和保存必须显式声明 `Model(&models.X{})` 或项目等价封装，让读者一眼能看出访问的目标表模型。
@@ -25,8 +24,7 @@ description: 当新增或修改 SQL、Repository、DAO、Mapper、QueryBuilder�
 - 约束查询性能、事务范围、锁使用时机和批量操作风险控制。
 - 防止把跨层业务编排、缓存策略或结构设计问题误塞进数据访问实现。
 
-## 自动触发信号
-
+## 数据库查询触发信号
 - 新增或修改 SQL、Repository、DAO、Mapper、QueryBuilder、事务、锁、批量 CRUD、分页查询。
 - 新增或修改 GORM `Where`、`First`、`Find`、`Count`、`Create`、`Save`、`Updates` 等链式访问。
 - 发现 GORM 访问依赖目标变量类型推导表名，而没有显式 `Model(&models.X{})`。
@@ -35,8 +33,7 @@ description: 当新增或修改 SQL、Repository、DAO、Mapper、QueryBuilder�
 - 需要确认事务边界、锁粒度、批量写入方式或分页策略是否合理。
 - 发现查询慢、事务过大、锁范围过宽或访问层混入业务判断时。
 
-## 进入后先做什么
-
+## 数据库查询前置检查
 1. 先确认 schema 结构已经稳定，不在当前 skill 内回头改字段和索引设计。
 2. 识别当前变更属于读查询、写操作、事务编排、锁控制还是批量任务。
    查询涉及多表、转换或业务计算时，先评估简单单表查询加进程内批量处理；核对查询次数、各查询结果规模、传输和内存成本及结果语义。拆分会查出大量不必要数据时，应选择必要的关联或数据库侧处理。
@@ -46,8 +43,7 @@ description: 当新增或修改 SQL、Repository、DAO、Mapper、QueryBuilder�
 6. 确认访问层的表名全部来自模型的表名方法，没有硬编码表名字面量；模型缺少表名方法时先回 `database-schema-rules` 补齐定义，再继续访问层实现。
 7. 确认当前性能问题是访问实现问题，而不是 schema 或缓存策略问题。
 
-## 默认执行流程
-
+## 数据库查询执行流程
 1. 默认先读 `references/access-layer-boundaries.md`，判断 SQL、Repository、DAO、Mapper 和业务层的分工。
 2. 如果涉及事务、锁和批量操作，再读 `references/transactions-locks-and-batch.md`。
 3. 如果需要对照分页、查询性能和正反例，再读 `references/query-performance-examples.md`。
@@ -55,8 +51,7 @@ description: 当新增或修改 SQL、Repository、DAO、Mapper、QueryBuilder�
 5. 输出访问层落点、事务范围、锁策略、分页方式和性能风险说明。
 6. 如果问题本质落回 schema 结构或缓存策略，停止停留在 query 层并转给相邻 skill。
 
-## 权责边界与不负责事项
-
+## 数据库查询职责边界
 - 只负责数据访问实现，不负责表结构、索引、DDL 和迁移，那属于 `database-schema-rules`。
 - 不负责缓存读取写入、缓存 key 和失效策略，那属于独立缓存策略约束或具体实现位点。
 - 不负责把复杂业务判断写成查询技巧或数据层副作用；业务编排仍属于业务层。
@@ -66,28 +61,24 @@ description: 当新增或修改 SQL、Repository、DAO、Mapper、QueryBuilder�
 - 不允许在 GORM 访问层混用“有的链路显式 Model、有的链路依赖目标变量推导”的风格，必须统一显式模型声明。
 - 不允许在访问层混用“有的仓储引用模型表名方法、有的仓储硬编码表名字符串”的风格，必须统一引用模型表名方法。
 
-## 需要暂停并确认的条件
-
+## 数据库查询暂停条件
 - 当前查询性能问题更像索引或表结构问题，而不是访问实现问题。
 - 当前事务横跨过多步骤、外部调用或跨服务行为，已经超出合理事务边界。
 - 当前锁策略可能导致长时间阻塞、死锁风险或明显并发退化。
 - 当前批量操作会影响大量数据，但缺少分批、重试、幂等或失败回收策略。
 - 当前 GORM 访问目标表不明确，或依赖目标变量推导导致读者无法一眼看出查询表模型。
 
-## 执行通过 / 驳回标准
-
+## 数据库查询通过标准
 - 通过：数据访问层职责清楚，SQL / Repository / DAO / Mapper 落点合理，事务和锁使用可解释，分页与批量策略没有明显风险，SQL 标识符统一使用反引号，GORM 访问链路显式声明 `Model(&models.X{})` 或等价项目封装，且访问层表名全部引用模型的表名方法。
 - 驳回：访问层混入业务逻辑、事务边界失控、锁范围过宽、分页和批量策略不稳定，或把 schema / 缓存问题伪装成 query 问题；或 SQL 标识符裸写导致风格不统一（如 enabled 未写成 `enabled`）；或 GORM 访问依赖 `Find(&slice)`、`First(&obj)`、`Create(&obj)`、`Save(&obj)` 的类型推导而没有显式模型；或把单点使用的简单查询条件硬抽成 const/var，导致可读性下降；或在访问层硬编码表名字符串，与模型的表名方法形成两个真相源。
 
-## 执行结果归档要求
-
+## 数据库查询归档要求
 - 将数据访问结论记录到任务记录、评审记录、性能说明或设计说明中。
 - 归档内容至少包含访问对象、访问层落点、事务范围、锁策略、批量策略和性能风险。
 - 若使用 GORM，归档或评审结论中需确认访问链路已显式声明目标模型，未依赖类型推导。
 - 如果调整了关键查询、事务或锁行为，必须记录兼容影响、失败模式和观察点。
 
-## references 读取规则
-
+## 数据库查询参考文件
 - 默认先读 `references/access-layer-boundaries.md`。
 - 只有在涉及事务、锁和批量操作时，再读 `references/transactions-locks-and-batch.md`。
 - 只有在需要对照性能和正反例时，再读 `references/query-performance-examples.md`。

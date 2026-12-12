@@ -1,12 +1,12 @@
 ---
 name: browser-advanced-testing-rules
-description: 面向 AI 代理的本地浏览器高级验证与观测：网络 HAR 记录/路由拦截、视觉与页面 diff、性能 profiling、会话录制 trace、代理配置、非 Chrome 引擎、跨 session 观测面板（dashboard）。当任务需要本地网络 HAR、视觉/页面 diff、性能 profiling、录制 trace、调试代理或多 session 观测面板时触发。普通打开页面、快照交互、认证登录、隔离 profile、批量执行请转交 `browser-session-automation-rules`；普通用户 Chrome profile 和一般页面调试优先按浏览器路由选择 Chrome Plugin 或 Chrome DevTools MCP；云端自主长链、托管并发、地域出口、托管代理、隐身或合规验证码等 Browser Use Cloud 专属需求转交 `browser-use-cloud-rules`。
+description: '适用于本地浏览器高级验证与观测：网络 HAR 记录与路由拦截、视觉与页面 diff、录制与性能 Profiling、代理配置、观测面板。边界：只管理本地高级验证，不接 Browser Use Cloud；需要 Cloud 托管环境或地域出口时转交 `browser-use-cloud-rules`，也不得把本地代理说成 Cloud 托管代理。'
 allowed-tools: Bash(npx agent-browser:*), Bash(agent-browser:*)
 ---
 
 # 使用 agent-browser 进行浏览器高级验证与观测
 
-本 skill 与 `browser-session-automation-rules` 是同源拆分：核心工作流（打开页面、快照、交互、认证、session 管理、批量执行、截图清理）由对方负责；本 skill 只负责网络 HAR 记录、视觉/页面 diff、性能 profiling、录制 trace、代理配置、非 Chrome 引擎和多 session 观测面板。域名白名单、动作策略、输出上限、配置文件优先级、`--engine` 引擎选择和项目联调路由规则两组同等适用，各自维护一份。
+本 skill 与 `browser-session-automation-rules` 是同源拆分：核心工作流（打开页面、快照、交互、认证、session 管理、批量执行、截图清理）由对方负责；本 skill 只负责网络 HAR 记录、视觉/页面 diff、性能 profiling、录制 trace、代理配置和多 session 观测面板。安全边界（域名白名单、动作策略、输出上限）、`agent-browser.json` 配置文件优先级与 `--engine` 引擎选择统一遵循 `browser-session-automation-rules` 对应章节，本 skill 不重复维护；项目联调路由规则见文末。
 
 本 skill 只管理本地高级验证，不接 Browser Use Cloud。需要 Cloud 托管环境或地域出口时转交 `browser-use-cloud-rules`；本地代理能力不能被描述成 Cloud 托管代理，Cloud 缺 key、账单或费用确认时也不得回退本 skill 绕过收费闸门。
 
@@ -75,44 +75,8 @@ agent-browser dashboard stop      # 停止 dashboard
 ```
 Dashboard 与浏览器 session 相互独立，默认运行在 4848 端口（可通过 `--port` 调整）。所有 session 都会自动向 dashboard 推流。
 
-## 安全
-所有安全特性都是可选开启的。默认情况下，agent-browser 不会限制导航、动作或输出。
-
-### Content Boundaries（推荐给 AI 代理）
-```bash
-export AGENT_BROWSER_CONTENT_BOUNDARIES=1
-agent-browser snapshot
-```
-
-### 域名白名单
-```bash
-export AGENT_BROWSER_ALLOWED_DOMAINS="example.com,*.example.com"
-agent-browser open https://example.com        # 允许
-agent-browser open https://malicious.com       # 阻止
-```
-
-### 动作策略
-```bash
-export AGENT_BROWSER_ACTION_POLICY=./policy.json
-```
-认证金库相关操作（如 `auth login`）不会受 action policy 限制，但仍受域名白名单限制。
-
-### 输出上限
-```bash
-export AGENT_BROWSER_MAX_OUTPUT=50000
-```
-
-## 配置文件
-可以在项目根目录创建 `agent-browser.json` 保存持久配置。优先级从低到高：`~/.agent-browser/config.json` < `./agent-browser.json` < 环境变量 < CLI flags。可通过 `--config <path>` 或环境变量 `AGENT_BROWSER_CONFIG` 指定自定义配置文件。所有 CLI 选项都映射为 camelCase key。用户级配置和项目级配置里的 extensions 会合并，而不是互相覆盖。
-
-## 浏览器引擎选择
-通过 `--engine` 指定本地浏览器引擎，默认是 `chrome`。
-```bash
-agent-browser --engine lightpanda open example.com
-export AGENT_BROWSER_ENGINE=lightpanda
-agent-browser --engine lightpanda --executable-path /path/to/lightpanda open example.com
-```
-支持 `chrome`（默认）和 `lightpanda`（无头浏览器，内存更小速度更快，不支持 `--extension`/`--profile`/`--state`/`--allow-file-access`）。
+## 安全与通用配置（引用）
+安全边界（Content Boundaries、域名白名单、动作策略、输出上限）、`agent-browser.json` 配置文件优先级与 `--engine` 引擎选择，统一遵循 `browser-session-automation-rules` 的「安全」「配置文件」「浏览器引擎选择」三节；高级验证同样受这些边界约束，本 skill 不重复维护。
 
 ## 深入文档
 
@@ -121,7 +85,7 @@ agent-browser --engine lightpanda --executable-path /path/to/lightpanda open exa
 | [references/video-recording.md](references/video-recording.md) | 调试和留档时的视频录制 |
 | [references/profiling.md](references/profiling.md) | Chrome DevTools profiling 与性能分析 |
 | [references/proxy-support.md](references/proxy-support.md) | 代理配置、地域测试、代理轮换 |
-| [references/execution-failure-casebook.md](references/execution-failure-casebook.md) | 浏览器/session/snapshot 执行失败案例与恢复标准 |
+| [references/execution-failure-casebook.md](references/execution-failure-casebook.md) | 本组高级验证的执行失败案例与恢复标准 |
 | `browser-session-automation-rules` 的 [references/commands.md](../browser-session-automation-rules/references/commands.md) | 完整命令参考（含 Network、Diff 等本组用到的全部选项） |
 
 ## 项目联调规则

@@ -10,7 +10,8 @@ from pathlib import Path
 from description_audit_collect import collect_skills, selftest_exclusion
 from description_audit_rules import (
     BOUNDARY_PATTERNS, CONSTRAINT_HINTS, TRIGGER_HINTS,
-    match_hits, read_description, score_length, selftest, split_front_matter,
+    is_placeholder, match_hits, read_description, score_length, selftest, split_front_matter,
+    strip_mechanical_prefix,
 )
 
 
@@ -27,12 +28,18 @@ def audit_skill(skill_file: Path) -> dict:
     text = (description or "").strip()
     # 2. 三维分别打分，边界分强判据与仅约束两档。
     length_score, band = score_length(len(text))
-    trigger_hits = match_hits(text, TRIGGER_HINTS)
+    # 2.1 机械前缀不承载触发信息，剥离后再判触发线索。
+    trigger_hits = match_hits(strip_mechanical_prefix(text), TRIGGER_HINTS)
     boundary_hits = match_hits(text, BOUNDARY_PATTERNS)
     constraint_hits = match_hits(text, CONSTRAINT_HINTS)
-    boundary = "strong" if boundary_hits else ("weak" if constraint_hits else "none")
+    # 3. 占位式描述不承认任何边界命中，单独归入 placeholder 档。
+    placeholder = is_placeholder(text)
+    if placeholder:
+        boundary = "placeholder"
+    else:
+        boundary = "strong" if boundary_hits else ("weak" if constraint_hits else "none")
     trigger_score = 100 if trigger_hits else 0
-    boundary_score = {"strong": 100, "weak": 70, "none": 0}[boundary]
+    boundary_score = {"strong": 100, "weak": 70, "none": 0, "placeholder": 0}[boundary]
     # 3. 总分为三维等权平均。
     return {
         "name": skill_file.parent.name,
@@ -48,6 +55,7 @@ def audit_skill(skill_file: Path) -> dict:
         "description_present": bool(text),
         "trigger_hits": trigger_hits,
         "boundary": boundary,
+        "placeholder": placeholder,
         "boundary_hits": boundary_hits + constraint_hits,
     }
 
@@ -75,12 +83,13 @@ def build_report(root: Path) -> dict:
             "average_total": round(total / len(records)) if records else 0,
             "length_bands": bands,
             "boundary": {key: sum(1 for r in records if r["boundary"] == key)
-                         for key in ("strong", "weak", "none")},
+                         for key in ("strong", "weak", "none", "placeholder")},
         },
         "candidates": {
             "missing_description": [r["name"] for r in records if not r["description_present"]],
             "no_trigger": [r["name"] for r in records if not r["trigger_hits"]],
             "no_boundary": [r["name"] for r in records if r["boundary"] == "none"],
+            "placeholder": [r["name"] for r in records if r.get("placeholder")],
         },
         "excluded": excluded,
         "skills": records,
@@ -102,7 +111,7 @@ def print_summary(report: dict, show_hits: bool) -> None:
     # 2. 再按维度列候选清单。
     candidates = report["candidates"]
     for key, label in (("missing_description", "no-description"), ("no_trigger", "no-trigger"),
-                       ("no_boundary", "no-boundary")):
+                       ("no_boundary", "no-boundary"), ("placeholder", "placeholder")):
         print(f"[{label}] {len(candidates[key])}")
         for name in candidates[key]:
             print(f"  - {name}")
@@ -129,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
     # 2. 自检模式不依赖仓库根，汇总解析层与收集层用例结果。
     if args.selftest:
         failures = selftest() + selftest_exclusion()
-        print(f"[selftest] cases=5 failures={failures}")
+        print(f"[selftest] failures={failures}")
         return 0 if failures == 0 else 1
     root = args.root.resolve()
     if not list(root.glob("*/SKILL.md")):

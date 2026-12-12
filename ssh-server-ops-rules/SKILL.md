@@ -1,20 +1,6 @@
 ---
 name: ssh-server-ops-rules
-description: >-
-  SSH 远程服务器运维规则。支持多服务器连接管理、命令执行、文件传输、系统监控、
-  服务管理、日志查看等 Linux/Unix 服务器运维场景。核心特性是「凭证引导」：用户
-  只需提供一次服务器用户名/密码，agent 自动在 C:\Users\luode\.ssh 下生成 ed25519
-  密钥对，通过密码首连把公钥推送到服务器 authorized_keys，后续全部走密钥认证，
-  密码用后即弃、不落盘。**强制约束：任何会改变服务器状态的写操作，执行前必须先建立
-  可验证的还原点（备份）；执行失败或效果不符预期时，必须主动回滚到改动之前的状态——
-  无还原点，不改动。** 当用户提到"ssh 连接/执行/上传/下载/监控/服务/日志"、"连一下
-  服务器"、"远程服务器"、"服务器运维"、"登录服务器"、"给服务器配密钥"、"服务器上跑
-  命令"、"改服务器配置"、"备份/回滚/还原服务器"时触发。
-  只负责 SSH 连接建立、远程命令执行、文件传输与服务器运维动作的安全回滚；
-  网络连通性与 DNS 分层排查归 outbound-dns-triage，配置写入格式安全与写后双回读归
-  config-persistence-safety-rules，部署流水线生成归 docker-direct-deploy、
-  github-release-pipeline，Windows 本地编码与 PowerShell 环境归 windows-encoding-rules、
-  windows-powershell-environment-rules。
+description: 'Linux/Unix 服务器 SSH 运维：多机连接管理、命令执行、文件上传下载、系统监控、服务与日志查看，凭证策略为密码只用一次推公钥、之后全部密钥认证。触发于用户要求连服务器、在服务器上跑命令、配免密登录或批量操作多机时。改动前必须备份且可还原；只解释 SSH 原理不涉及实际连接时只说明、不落盘、不生成密钥。'
 ---
 
 # SSH 远程服务器运维
@@ -47,7 +33,7 @@ description: >-
 
 1. **密码用后即弃**：密码只存在于首次连接的进程内存（脚本参数或环境变量）中，公钥推送成功后立即丢弃，**任何配置文件、日志、会话记录都不得写入密码**。
 2. **每主机一钥**：密钥文件按服务器别名命名 `id_ed25519_<alias>`，隔离性好，单台泄露不影响其他服务器。
-3. **统一落点**：密钥与服务器配置默认存 `C:\Users\luode\.ssh\`（Windows），Linux/macOS 为 `~/.ssh/`。后续连接一律 `ssh -i <keyPath>`，不再需要密码。
+3. **统一落点**：密钥与服务器配置默认存 `$SSH_HOME`（Windows 为 `%USERPROFILE%\.ssh`,Linux/macOS 为 `~/.ssh`；本机示例 `C:\Users\luode\.ssh`）。后续连接一律 `ssh -i <keyPath>`,不再需要密码。
 4. **配置不含密码**：`servers.json` 只存 `alias / host / port / user / keyPath`，密码永不落盘。
 
 ## 首次接入流程（摘要）
@@ -55,17 +41,17 @@ description: >-
 完整步骤与异常处理见 `references/credential-guide.md`。
 
 1. 收集：`alias`（缺省由 host 推断）、`host`、`port`（默认 22）、`username`、`password`。
-2. 检查密钥：`C:\Users\luode\.ssh\id_ed25519_<alias>` 已存在则复用，不存在则生成：
+2. 检查密钥：`$SSH_HOME\id_ed25519_<alias>` 已存在则复用，不存在则生成：
    ```bash
-   ssh-keygen -t ed25519 -f "C:\Users\luode\.ssh\id_ed25519_<alias>" -N "" -C "luode@<alias>"
+   ssh-keygen -t ed25519 -f "$SSH_HOME/id_ed25519_<alias>" -N "" -C "<user>@<alias>"
    ```
 3. 推送公钥（唯一需要密码的步骤）：
    ```bash
-   node scripts/push_pubkey.js --host <host> --port <port> --user <username> --pubkey "C:\Users\luode\.ssh\id_ed25519_<alias>.pub"
+   node scripts/push_pubkey.js --host <host> --port <port> --user <username> --pubkey "$SSH_HOME/id_ed25519_<alias>.pub"
    # 密码通过环境变量 SSH_PASSWORD 传入，避免出现在命令行/进程列表
    ```
-4. 验证：`ssh -i "C:\Users\luode\.ssh\id_ed25519_<alias>" -p <port> <username>@<host> "echo ok && uname -a"`，失败则回到步骤 3 排查。
-5. 配置落盘：把条目写入 `C:\Users\luode\.ssh\servers.json`（schema 见 credential-guide.md）。
+4. 验证：`ssh -i "$SSH_HOME/id_ed25519_<alias>" -p <port> <username>@<host> "echo ok && uname -a"`，失败则回到步骤 3 排查。
+5. 配置落盘：把条目写入 `$SSH_HOME\servers.json`（schema 见 credential-guide.md）。
 
 > Windows 注意：OpenSSH 客户端对私钥权限敏感，若报 `UNPROTECTED PRIVATE KEY FILE`，用 `icacls` 收紧权限（见 credential-guide.md「常见错误」）。
 
@@ -147,7 +133,7 @@ description: >-
 | --- | --- |
 | 还原点 ID | `RP-<alias>-<YYYYMMDDTHHMMSSZ>`（UTC） |
 | 远端备份目录 | `~/.agent-backups/<TS>/`（权限 700，含 `manifest.md`、`rollback.sh`、`files/`、`dirs/`、`db/`、`docker/`、`misc/`） |
-| 本地镜像（可选，仅关键配置） | `C:\Users\luode\.ssh\backups\<alias>\<TS>\` |
+| 本地镜像（可选，仅关键配置） | `$SSH_HOME\backups\<alias>\<TS>\` |
 
 > 备份内容可能含密钥、口令与业务数据，**禁止**流入 Git 仓库或聊天记录。
 

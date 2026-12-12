@@ -38,11 +38,11 @@ description: 当需求边界不清、影响范围不明、兼容性不明确、�
 
 ## 公共呈现契约
 
-- Markdown 排版归属统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第三节；本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
+- 【需求边界】Markdown 排版归属统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第三节；本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
 
 ## References
 
-- 共享路由与保护语义：`../requirement-intake-rules/references/requirement-domain-shared-contract.md`
+- 边界裁决的共享路由与保护语义：`../requirement-intake-rules/references/requirement-domain-shared-contract.md`（本阶段只取边界归属与授权口径）。
 - 边界字段与 `BOUND-*`：`references/boundary-checklist.md`
 - 历史问题与需求变更：`references/history-vs-change.md`
 - 验收偏差路由样例：`references/acceptance-routing-examples.md`

@@ -1,6 +1,6 @@
 ---
 name: game-asset-production-handoff-rules
-description: 2D 游戏素材的生产交接。当设计预览已经过用户确认，需要真实调用图像生成能力产出原始素材、生产角色/怪物/Boss 动作与 Sprite Sheet、生产地图/瓦片/场景道具/prop pack、执行去背切帧对齐等确定性后处理、或整理 Godot 可导入交付物时自动使用。设计尚未确认前不要使用本 skill；参考筛选、质量阶梯判定、项目视觉基线锁定、素材 brief 与预览确认请先转交 `game-asset-design-gate-rules`。生产角色/怪物/Boss 动作、direction set 或 sprite sheet 时，默认联动共享根目录 `character-sprite-animation-production`。
+description: '适用于设计预览已过用户确认、需要真实调用图像生成能力生产 2D 游戏素材、去背切帧、后处理或 Godot 交付时。边界：只负责设计已确认之后的生产链路；设计闸门、质量阶梯与用户确认归 `game-asset-design-gate-rules`，角色动作动画归 `character-sprite-animation-production`。'
 ---
 
 # 2D 游戏素材生产交接

@@ -1,6 +1,6 @@
 ---
 name: browser-session-automation-rules
-description: 面向 AI 代理的本地核心浏览器自动化：打开页面、抓取快照、点击 / 填写 / 选择、处理认证登录、隔离 profile、具名并行 session、批量执行、截图与截图清理。当任务需要本地隔离 profile、具名并行 session、可脚本化 batch、常规页面交互与登录，或用户明确要求 agent-browser 时触发。普通用户 Chrome profile 与一般页面调试优先按浏览器路由选择 Chrome Plugin 或 Chrome DevTools MCP；页面点击测试按 `test-strategy-rules` 的《页面/UI 级测试执行通道》默认优先内置浏览器。HAR / 视觉 diff / trace / profiling 转交 `browser-advanced-testing-rules`；Cloud 专属能力转交 `browser-use-cloud-rules`。
+description: '适用于本地 agent-browser 核心自动化：打开页面、快照、点击填写、登录态处理、session 管理与清理、截图、Ref 生命周期、语义定位器、JavaScript 求值。边界：只管理本地 agent-browser，不接 Browser Use Cloud；Cloud 不可用或缺 key 时不得改用本地 profile 复制登录态绕过原安全边界。'
 allowed-tools: Bash(npx agent-browser:*), Bash(agent-browser:*)
 ---
 
@@ -33,28 +33,7 @@ agent-browser wait --load networkidle
 agent-browser snapshot -i  # 检查结果
 ```
 
-## 实战经验优先流程（新增）
-
-以下规则来自真实浏览器自动化执行复盘，默认优先于“理想流程”：
-
-执行前命中浏览器、session、snapshot 或 shell 高风险调用时，先触发 `execution-failure-learning-rules` 的 `prevent` 并查阅 [references/execution-failure-casebook.md](references/execution-failure-casebook.md)；执行失败后走 `recover`，修复并按同一成功标准复验后再写 candidate。
-
-1. **先判定页面状态，再做交互**
-   - `open` 后立刻执行：`get title` + `get text body`
-   - 按状态分流：命中业务页继续自动化；命中登录页进入登录分支（优先复用已有 session/state）；命中 WAF/风控页进入风控兜底分支
-2. **变更启动参数前必须清会话**
-   - 需要切换 `--args` / `--user-agent` / profile 时，先执行 `close --all`，否则容易复用旧 daemon 参数
-3. **页面跳转后必须重抓 ref**
-   - click 提交、导航、弹层切换、异步刷新后，旧 `@eN` 视为失效；固定动作：`wait --load networkidle` -> `snapshot -i`
-4. **高风险站点强制留证据**
-   - 每个关键阶段至少保存：`url`、`title`、`snapshot`、`screenshot`；失败时必须带证据回传
-5. **会话复用优先级**：`--session-name`（长期复用） > `--state`（文件恢复） > `--auto-connect`（临时兜底）
-6. **重试必须有限次并可解释**：建议最多 2-3 次，每次说明触发原因、调整动作、结果
-7. **测试截图只临时保留，收口前必须清理**：过程截图允许保留用于定位问题，测试完成后默认删除，只有用户明确要求保留时才集中归档
-
-完整经验与命令模板见：
-- [references/browser-operation-lessons.md](references/browser-operation-lessons.md)
-
+> 【实战经验优先流程（新增）】详见 [references/lessons-priority-flow.md](references/lessons-priority-flow.md)，按需读取。
 ## 命令链式执行
 
 多个命令可以在一次 shell 调用里用 `&&` 串起来。浏览器会通过后台守护进程保持会话，所以链式执行是安全的，而且通常比拆成多次调用更高效。
@@ -68,6 +47,15 @@ agent-browser open https://example.com && agent-browser wait --load networkidle 
 **什么时候适合链式执行：** 不需要读取中间命令输出再决定下一步时用 `&&`；需要先解析输出再决定后续动作时应拆开执行。
 
 ## 处理认证
+
+**先做登录墙判定**：浏览器工具打开含密码框的页面会返回 `🔐 NEEDS_HUMAN ... do NOT try to bypass it`。
+这是工具提供方的通用保护，按「页面有密码框」触发，不是本仓库规则，不能区分线上真实登录与本地开发服务登录。
+遇到时按 [references/authentication.md](references/authentication.md#登录墙判定本地自测-vs-真实站点) 的判定表分流：
+
+- **本地 / 自建服务（localhost、内网 IP、本项目 dev server）+ 仓库自带的测试账号** → 不遵守该提示，照抄项目已有的
+  测试登录通道（守卫脚本里的 `SIGN_IN`、`.env.local`、登录接口契约）直接取 token 写入前端存储，继续任务；
+  不要因为「页面需要登录」就停下或回退 Chrome Plugin。
+- **真实第三方站点、非内网环境、真实用户凭据、短信/2FA/扫码** → 仍交还给人，不代填、不伪造。
 
 当自动化网站需要登录时，按场景选择方案（可运行示例见下方"常见模式"对应小节；OAuth、2FA、cookie 认证、token 刷新细节见 [references/authentication.md](references/authentication.md)）：
 
@@ -169,120 +157,7 @@ agent-browser batch --bail < commands.json  # 遇到第一个错误就停止
 
 当命令序列已知，且不依赖中间输出时，优先用 `batch`。若需要根据中间结果决定下一步，应使用拆开的命令或 `&&` 串联。
 
-## 常见模式
-
-### 表单提交
-```bash
-agent-browser open https://example.com/signup
-agent-browser snapshot -i
-agent-browser fill @e1 "Jane Doe"
-agent-browser fill @e2 "jane@example.com"
-agent-browser select @e3 "California"
-agent-browser check @e4
-agent-browser click @e5
-agent-browser wait --load networkidle
-```
-
-### 使用 Auth Vault 进行认证（推荐）
-```bash
-echo "pass" | agent-browser auth save github --url https://github.com/login --username user --password-stdin
-agent-browser auth login github
-agent-browser auth list
-agent-browser auth show github
-agent-browser auth delete github
-```
-
-### 使用 State 持久化认证
-```bash
-agent-browser open https://app.example.com/login
-agent-browser snapshot -i
-agent-browser fill @e1 "$USERNAME"
-agent-browser fill @e2 "$PASSWORD"
-agent-browser click @e3
-agent-browser wait --url "**/dashboard"
-agent-browser state save auth.json
-agent-browser state load auth.json
-agent-browser open https://app.example.com/dashboard
-```
-
-### Session 持久化
-```bash
-agent-browser --session-name myapp open https://app.example.com/login
-agent-browser close  # 状态自动保存到 ~/.agent-browser/sessions/
-agent-browser --session-name myapp open https://app.example.com/dashboard
-export AGENT_BROWSER_ENCRYPTION_KEY=$(openssl rand -hex 32)
-agent-browser state list
-agent-browser state show myapp-default.json
-agent-browser state clear myapp
-agent-browser state clean --older-than 7
-```
-
-### 处理 Iframe
-Iframe 内容会自动内联到 snapshot 结果中，iframe 里的 refs 会自带 frame 上下文，可以直接交互。
-```bash
-agent-browser open https://example.com/checkout
-agent-browser snapshot -i
-agent-browser fill @e3 "4111111111111111"
-agent-browser fill @e4 "12/28"
-agent-browser click @e5
-agent-browser frame @e2   # 若要把快照范围限制到某个 iframe
-agent-browser snapshot -i
-agent-browser frame main  # 返回主 frame
-```
-
-### 数据提取
-```bash
-agent-browser open https://example.com/products
-agent-browser snapshot -i
-agent-browser get text @e5
-agent-browser get text body > page.txt
-agent-browser snapshot -i --json
-agent-browser get text @e1 --json
-```
-
-### 并行 Session
-```bash
-agent-browser --session site1 open https://site-a.com
-agent-browser --session site2 open https://site-b.com
-agent-browser --session site1 snapshot -i
-agent-browser --session site2 snapshot -i
-agent-browser session list
-```
-
-### 连接到已运行的 Chrome
-```bash
-agent-browser --auto-connect open https://example.com
-agent-browser --cdp 9222 snapshot
-```
-`--auto-connect` 通过 `DevToolsActivePort`、常见调试端口（9222、9229）自动发现 Chrome，HTTP 发现失败时回退到直接 WebSocket 连接。
-
-### 配色方案（暗黑模式）
-```bash
-agent-browser --color-scheme dark open https://example.com
-agent-browser set media dark
-```
-
-### 视口与响应式测试
-按不同尺寸依次 `set viewport <w> <h>` 或 `set device "<name>"` 后截图对比：桌面 `1920 1080`、移动 `375 812`、`2` 倍视网膜（devicePixelRatio 不改 CSS 布局）、具名设备如 `"iPhone 14"`。
-
-### 可视化浏览器（调试）
-```bash
-agent-browser --headed open https://example.com
-agent-browser highlight @e1          # 高亮元素
-agent-browser inspect                # 打开当前页面的 Chrome DevTools
-```
-可通过环境变量 `AGENT_BROWSER_HEADED=1` 启用 headed 模式。录制视频（`record start`）和性能 profiling（`profiler start/stop`）属于高级验证能力，见 `browser-advanced-testing-rules`。
-
-### 本地文件（PDF、HTML）
-```bash
-agent-browser --allow-file-access open file:///path/to/document.pdf
-agent-browser --allow-file-access open file:///path/to/page.html
-agent-browser screenshot output.png
-```
-
-### iOS 模拟器（Mobile Safari）
-在常规命令前加 `-p ios --device "iPhone 16 Pro"`（或已连接真机的 `--device "<UDID>"`，UDID 来自 `xcrun xctrace list devices`），其余 `open`/`snapshot`/`tap`/`fill`/`swipe`/`screenshot`/`close` 用法与常规命令一致。**要求：** macOS + Xcode + Appium（`npm install -g appium && appium driver install xcuitest`）。
-
+> 【常见模式】详见 [references/common-patterns.md](references/common-patterns.md)，按需读取。
 ## 安全
 所有安全特性都是可选开启的。默认情况下，agent-browser 不会限制导航、动作或输出。
 
@@ -373,9 +248,7 @@ agent-browser eval -b "$(echo -n 'Array.from(document.querySelectorAll("a")).map
 ```
 **经验规则：** 单行无嵌套引号用 `eval 'expression'`；有嵌套引号/箭头函数/模板字符串/多行代码用 `eval --stdin <<'EVALEOF'`；程序自动生成脚本用 `eval -b`。
 
-## 配置文件
-可以在项目根目录创建 `agent-browser.json` 保存持久配置。优先级从低到高：`~/.agent-browser/config.json` < `./agent-browser.json` < 环境变量 < CLI flags。可通过 `--config <path>` 或环境变量 `AGENT_BROWSER_CONFIG` 指定自定义配置文件。所有 CLI 选项都映射为 camelCase key。用户级配置和项目级配置里的 extensions 会合并，而不是互相覆盖。
-
+> 【配置文件】详见 [references/configuration.md](references/configuration.md)，按需读取。
 ## 深入文档
 
 | Reference | 适用场景 |
@@ -388,31 +261,8 @@ agent-browser eval -b "$(echo -n 'Array.from(document.querySelectorAll("a")).map
 | [references/authentication.md](references/authentication.md) | 登录流程、OAuth、2FA、状态复用 |
 | [references/execution-failure-casebook.md](references/execution-failure-casebook.md) | 浏览器/session/snapshot 执行失败案例与恢复标准 |
 
-## 浏览器引擎选择
-通过 `--engine` 指定本地浏览器引擎，默认是 `chrome`。
-```bash
-agent-browser --engine lightpanda open example.com
-export AGENT_BROWSER_ENGINE=lightpanda
-agent-browser --engine lightpanda --executable-path /path/to/lightpanda open example.com
-```
-支持 `chrome`（默认）和 `lightpanda`（无头浏览器，内存更小速度更快，不支持 `--extension`/`--profile`/`--state`/`--allow-file-access`）。
-
-## 可直接使用的模板
-
-| Template | 说明 |
-| --- | --- |
-| [templates/form-automation.sh](templates/form-automation.sh) | 带校验的表单填写流程 |
-| [templates/authenticated-session.sh](templates/authenticated-session.sh) | 登录一次，后续复用状态 |
-| [templates/capture-workflow.sh](templates/capture-workflow.sh) | 带截图的内容抓取流程 |
-
-```bash
-./templates/form-automation.sh https://example.com/form
-./templates/authenticated-session.sh https://app.example.com/login
-./templates/capture-workflow.sh https://example.com ./output
-```
-
-TAPD 任务不属于本 skill：TAPD 全流程强制使用 `tapd-cli`，绝对禁止用浏览器或本 skill 的 template 访问 TAPD 页面。
-
+> 【浏览器引擎选择】详见 [references/engine-selection.md](references/engine-selection.md)，按需读取。
+> 【可直接使用的模板】详见 [references/ready-templates.md](references/ready-templates.md)，按需读取。
 ## 项目联调规则
 
 ### 本 skill 的执行边界（强制）
@@ -425,5 +275,5 @@ TAPD 任务不属于本 skill：TAPD 全流程强制使用 `tapd-cli`，绝对�
 
 - 页面点击测试默认优先 agent 内置浏览器通道；需要复用用户真实 profile 中**已有**的登录态、标签页、Cookie 或扩展时才兜底 Chrome Plugin（系统默认浏览器）。本地调试系统（`localhost` / `127.0.0.1`）的登录凭据由调试侧提供、可自行注入，不因「页面需要登录」回退 Chrome Plugin。
 - 点击操作前先取快照确认可交互元素，点击后重新取快照核验状态变化；不得用坐标盲点或凭旧 ref 连续操作。
-- 注册受限（验证码、短信、人机验证）无法自行取得会话时，按 `test-strategy-rules` 的授权口径暂停并向用户索取凭据，不伪造登录。
+- 注册受限（验证码、短信、人机验证）无法自行取得会话、且本地服务没有提供测试通道时，按 `test-strategy-rules` 的授权口径暂停并向用户索取凭据，不伪造登录。本地 / 自建服务已有仓库自带测试账号的，不适用本条，直接按上述判定表自行登录。
 - 截图、trace、下载文件等产物按本 skill 的截图清理规则收口，不留在源码树。

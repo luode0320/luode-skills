@@ -28,6 +28,16 @@ CONSTRAINT_HINTS = (
     "严禁", "禁止", "不得", "阻断", "不含", "为准",
 )
 
+# 占位式描述：模板套壳生成，触发句与样例句重复，边界句是空话
+# 命中后不得计入强边界，须单独判为 placeholder 并重写
+PLACEHOLDER_TRIGGER = r"^当[^，。：]{1,40}任务触发[：:]"
+PLACEHOLDER_BOUNDARY = r"边界[：:]\s*不代替相邻规则"
+
+# 机械前缀：description 以「当<名字>任务触发：」开头时，该前缀本身不含任何触发信息，
+# 真实触发信号必须出现在冒号之后，故不得据前缀判定已写触发线索。
+MECHANICAL_PREFIX = re.compile(r"^当[^，。：]{1,40}任务触发[：:]\s*")
+
+
 # 长度分档：(字符上限, 得分, 档名)，上限为 None 表示兜底档
 LENGTH_BANDS = ((80, 0, "too_short"), (200, 70, "terse"), (700, 100, "ok"), (None, 85, "long"))
 
@@ -75,7 +85,11 @@ def read_description(front: str) -> str | None:
         if rest[:1] in ('"', "'"):
             inner = " ".join([rest] + body)[1:]
             position = inner.rfind(rest[0])
-            return inner[:position] if position >= 0 else inner
+            inner = inner[:position] if position >= 0 else inner
+            # 5. 按 YAML 规范还原引号内的转义：单引号形态 '' 表示 '，双引号形态 \\\" 表示 "。
+            if rest[0] == "'":
+                return inner.replace("''", "'")
+            return inner.replace('\\\"', '"')
         # 5. 无引号时按普通标量拼接。
         return " ".join([rest] + body).strip()
     return None
@@ -110,18 +124,42 @@ def match_hits(description: str, patterns: tuple[str, ...]) -> list[str]:
     return hits
 
 
+def strip_mechanical_prefix(description: str) -> str:
+    """去掉 description 开头的机械前缀，只留真实触发信号正文。
+    [参数] description 为归一化正文。
+    [返回] 去除「当<名字>任务触发：」前缀后的正文；无该前缀时原样返回。
+    最近修改时间：2026-12-12 21:10:00，新增机械前缀剥离。
+    """
+    # 1. 前缀本身不承载触发信息，剥离后再判是否真的写了何时使用。
+    return MECHANICAL_PREFIX.sub("", description, count=1).strip()
+
+
+def is_placeholder(description: str) -> bool:
+    """判断 description 是否为模板占位。
+
+    [参数] description 为归一化正文。
+    [返回] 同时命中模板触发句与空话边界句时为 True。
+    最近修改时间：2026-12-12 19:45:00，新增占位判据。
+    """
+    # 1. 两个特征必须同时出现，避免把正常写作误判为占位。
+    has_trigger = re.search(PLACEHOLDER_TRIGGER, description) is not None
+    has_boundary = re.search(PLACEHOLDER_BOUNDARY, description) is not None
+    return has_trigger and has_boundary
+
+
 def selftest() -> int:
-    """校验 description 解析的四种写法。
+    """校验 description 解析的五种写法。
 
     [参数] 无。
     [返回] 失败用例数，0 表示全部通过。
     最近修改时间：2026-12-10 19:05:00，改为返回失败数便于与收集层用例汇总。
     """
-    # 1. 覆盖块标量折叠、单引号、双引号与近似键干扰。
+    # 1. 覆盖块标量折叠、单双引号转义还原与近似键干扰。
     cases = (
         ("description: >-\n  第一行\n  第二行\nmetadata:\n  version: 1\n", "第一行 第二行"),
-        ("description: '单引号正文'\n", "单引号正文"),
+        ("description: 'it''s body'\n", "it's body"),
         ('description: "双引号正文"\n', "双引号正文"),
+        ('description: "说\\"引号\\"正文"\n', '说"引号"正文'),
         ("description_zh: 干扰项\ndescription: 精确键\n", "精确键"),
     )
     # 2. 逐例比对解析结果并汇总失败数。
@@ -132,4 +170,33 @@ def selftest() -> int:
             print(f"[selftest-fail] {expected!r} -> {actual!r}")
             failures += 1
     print(f"[selftest-parse] cases={len(cases)} failures={failures}")
+    # 3. 占位判据回归：模板套壳必须判 True，真实边界句必须判 False。
+    placeholder_cases = (
+        ("当demo-rules任务触发：做某事。样例：做某事。边界：不代替相邻规则。", True),
+        ("当新增或修改接口入口时触发。负责路由命名；不负责响应结构，那属于 response-rules。", False),
+        ("做某事时使用。边界：不代替相邻规则。", False),
+        ("当demo任务触发：做某事。不负责相邻规则。", False),
+    )
+    placeholder_failures = 0
+    for sample, expected in placeholder_cases:
+        actual = is_placeholder(sample)
+        if actual != expected:
+            print(f"[selftest-placeholder-fail] {expected} -> {actual}: {sample!r}")
+            placeholder_failures += 1
+    print(f"[selftest-placeholder] cases={len(placeholder_cases)} failures={placeholder_failures}")
+    # 4. 机械前缀剥离回归：只剩前缀的必须剥成空串，前缀后带真实触发句的必须保留正文。
+    prefix_cases = (
+        ("当demo-rules任务触发：当新增接口时触发。", "当新增接口时触发。"),
+        ("当demo-rules任务触发：", ""),
+        ("做某事时使用。", "做某事时使用。"),
+    )
+    prefix_failures = 0
+    for sample, expected in prefix_cases:
+        actual = strip_mechanical_prefix(sample)
+        if actual != expected:
+            print(f"[selftest-prefix-fail] {expected!r} -> {actual!r}")
+            prefix_failures += 1
+    print(f"[selftest-prefix] cases={len(prefix_cases)} failures={prefix_failures}")
+    failures += prefix_failures
+    failures += placeholder_failures
     return failures

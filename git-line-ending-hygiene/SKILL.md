@@ -1,6 +1,6 @@
 ---
 name: git-line-ending-hygiene
-description: 当工作树出现大批"改了但看不出改了啥"的文件、git status 动辄几百上千条变更、跨平台（Windows/WSL/Linux）协作后 review 被迫淹没在噪音里时触发。识别纯行尾符（CRLF/LF）污染，用 .gitattributes 固化行尾符，并处理存量已污染文件的归一。核心反直觉点：正确时机下新增 `.gitattributes` 会让存量假 diff **自动消失**，无需 `git add --renormalize`；但若索引中本已存 CRLF，则相反会暴露大量真实 diff。另含从「白名单式」迁移到「全覆盖式」时保留 linguist 等独立配置的要点。只负责行尾符诊断与 `.gitattributes` 治理；提交流程与分支协作归 `git-collaboration-rules`，文件编码口径归 `windows-encoding-rules`。
+description: '适用于工作树出现大批「改了但看不出改了啥」的文件、`git status` 动辄几百上千条变更时。边界：只负责行尾符差异诊断与 `.gitattributes` 治理；不负责中文乱码与编码落盘修复（归 `windows-encoding-rules`），也不接管提交本身。'
 agent_created: true
 ---
 
@@ -108,7 +108,9 @@ git check-attr text eol -- <某个既有文件>
 
 ## 四、写入方式（跨平台/WSL 注意事项）
 
-从 Windows 侧工具直接写 WSL 挂载盘会失败（`EPERM`），且 shell 内嵌引号易被多层剥掉。稳妥做法：写脚本文件再执行，并用 Python 强制 LF 写入。
+从 Windows 侧工具直接写 WSL 挂载盘会失败（`EPERM`），且 shell 内嵌引号易被多层剥掉。稳妥做法：写脚本文件再执行。
+
+**行尾符写入的唯一权威在 `windows-encoding-rules`**：Python 在 Windows 写文件必须显式声明 `newline="\n"`（`write_text(text, encoding="utf-8", newline="\n")`），否则文本模式会把 `\n` 翻译成 `\r\n`，生成物在 Windows 上静默变成 CRLF，违反 `.editorconfig` 的 `end_of_line = lf`。换行判定与写入的完整判据见 `../windows-encoding-rules/SKILL.md` 的《换行判定与写入（实证陷阱）》节，本节不重复定义字节级判据。
 
 ```python
 with io.open(path, "w", encoding="utf-8", newline="\n") as f:

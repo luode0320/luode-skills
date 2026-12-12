@@ -1,13 +1,12 @@
 ---
 name: tapd-env-bootstrap
-description: 本机 TAPD 凭据环境事实（luode 专用）。当涉及 TAPD OpenAPI 操作、TAPD 环境预检、TAPD_TOKEN 缺失或配置位置疑问、与 tapd-openapi 等技能配合排查"未配置"报错时自动加载。记录本机 TAPD 凭据的真实存放位置与注入机制：~/.tapd/env.sh（Windows 与 WSL 各一份）+ Windows 用户级环境变量注入；tapd-openapi 的环境预检指引已与此对齐。只记录本机 TAPD 凭据环境事实与预检，不执行查询、评论、用例等 TAPD 业务操作；业务操作分别归 `tapd-cli`、`tapd-addcomment`、`tapd-task-executor`。
+description: '建立与核对本机 TAPD 凭据环境事实：凭据来源优先级、环境变量运行时覆盖、连通性预检与未配置时的阻断。触发于首次使用 TAPD 相关 skill、凭据缺失或鉴权失败需要恢复环境时。只负责环境准备与预检，不负责具体 TAPD 操作：命令执行归 tapd-cli，开放接口调用归 tapd-openapi，任务编排归 tapd-task-executor。'
 allowed-tools: Read,Bash
-
 ---
 
 # TAPD 环境引导（本机事实，2026-08-18 建档）
 
-> 本 skill 记录 luode 机器上 TAPD 凭据的真实配置位置与注入机制，用于对齐 tapd-openapi / tapd-addcomment 等技能的环境预检预期。执行任何 TAPD 动作前先按本文件核对环境。
+> 本 skill 记录 luode 机器上 TAPD 凭据的真实配置位置与注入机制，用于对齐 tapd-openapi / tapd-cli 等技能的环境预检预期。执行任何 TAPD 动作前先按本文件核对环境。
 
 ## 本机 TAPD 凭据配置（唯一权威事实）
 

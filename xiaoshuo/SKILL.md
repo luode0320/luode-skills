@@ -2,7 +2,7 @@
 name: xiaoshuo
 display_name: 小说创作
 display_name_en: Novel Writing
-description: 中文小说创作全链路技能。覆盖已有作品导入、拆书分析、设定与一致性、大纲工程、正文技法、续写与同人、互动叙事与分支多结局、去AI味、质量门禁、成稿转档导出（EPUB/PDF/样章）、平台运营与活人感文风。支持原创长篇、网文连载、短篇小说、微型小说、互动小说与视觉小说脚本、以及以既有作品为参考的同人续写、重写与加料续写；也承接写作指导与瓶颈突破类对话。当用户提出写小说、写网文、搭大纲、建设定、人物档案、拆书、续写、同人、改写章节、互动小说、多结局分支、做电子书、导出EPUB或PDF、去AI味、审稿、番茄/起点/七猫投稿、短剧改编评估时使用。只负责小说与长篇叙事文本的创作全链路；剧本、分镜与影视化开发归 doubao-creative-drama（短剧改编只做可行性评估，不改编剧本），视频生成与视频提示词归 doubao-creative-video，通用文档格式处理与模板制作归 docx、pdf、pptx、spreadsheet，成稿只按本 skill 的转档交付流程输出。
+description: '适用于中文小说创作全链路：长篇叙事、章节连载、剧情大纲、人物设定、记忆分层、素材管理。边界：只负责小说与长篇叙事文本的创作全链路；影视剧本、短剧分镜与视频出片归 `doubao-creative-drama` 与 `doubao-creative-video`。'
 description_zh: 中文小说创作全链路技能。覆盖已有作品导入、拆书分析、设定与一致性、大纲工程、正文技法、续写与同人、互动叙事与分支多结局、去AI味、质量门禁、成稿转档导出（EPUB/PDF/样章）、平台运营与活人感文风。支持原创长篇、网文连载、短篇小说、微型小说、互动小说与视觉小说脚本，以及以既有作品为参考的同人续写、重写与加料续写；也承接写作指导与瓶颈突破类对话。
 description_en: End-to-end Chinese novel writing skill covering manuscript import, deconstruction, worldbuilding and consistency, outlining, prose craft, continuation and fan fiction, interactive and branching narrative, de-AI revision, quality gates, manuscript export (EPUB/PDF/sample chapters), platform operations and human voice. Also covers fiction writing, web novel serials, short stories and flash fiction, interactive fiction scripts, continuation, rewriting and expansion of existing works, and mentor-style writing coaching.
 version: 1.0.0

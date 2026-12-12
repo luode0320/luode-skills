@@ -1,6 +1,6 @@
 ---
 name: code-generation-style-rules
-description: 当新增、修改、重构任意代码、脚本、测试支撑代码或配置型代码前自动触发。负责在正式写代码前读取 `PROJECT_STYLE.md`、当前文件与同目录样例，把项目长期风格记忆和局部既有写法收敛成本轮「代码风格契约」：已形成高度统一风格时优先原样延续局部结构，只做必要模板替换；实现已有接口时优先参照项目中已实现该接口的样例。约束命名、结构、注释、日志、错误处理、复用、排版与禁用写法；写完后执行风格闸门，形成新的稳定团队偏好时联动 `project-style-rules` 回写 `PROJECT_STYLE.md`。不替代 `project-style-rules` 的记忆维护，也不替代 `code-quality-rules`、`code-style-consistency-rules`、`naming-rules` 或注释类 skill 的专业检查。
+description: '写码前把项目长期风格、当前文件写法、同目录样例与已命中编码 skill 的规则，收敛成本轮可执行的代码风格契约。触发于新增或修改任意业务代码、工具代码、脚本、测试支撑代码、配置型代码，以及重构拆分、迁移目录或用户要求按项目风格写时。只生成并应用契约；PROJECT_STYLE.md 的长期记忆维护归 project-style-rules，改动后的写法核验归 code-style-consistency-rules。'
 ---
 
 # 代码生成风格规则

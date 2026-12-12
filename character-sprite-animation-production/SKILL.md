@@ -1,6 +1,6 @@
 ---
 name: character-sprite-animation-production
-description: 用于在 2D 游戏角色、怪物、Boss 或类角色单位需要动作生产时，负责角色动画的生产、分方向拆分、fixed-cell sheet 布局、动作 QA 与预览验证。吸收 character-animation-creator-skill 的核心思路：先锁定角色 identity，再做 base pose，再按动作和方向逐项扩展，并在生成后做 contact sheet、方向一致性、体量漂移和动画可读性审查。适用于 idle、walk、run、attack、cast、hit、death、4向/8向、fixed-cell sprite sheet 等角色动画任务。只负责 2D 角色动画的动作生产、分方向拆分、sheet 布局与动作 QA；项目整体美术方向与视觉基线归 agent-sprite-forge-design、game-asset-design-gate-rules，地图、道具、FX 等非角色素材的生成与后处理归 game-asset-production-handoff-rules。
+description: '生产 2D 角色动画：idle/walk/run/attack/hit/death/cast/dash 等动作、4 向或 8 向拆分、fixed-cell sheet 输出与帧间稳定性检查。触发于用户要求角色、怪物、Boss 做动作，或需要把单体角色设计扩展成 sprite sheet 时。不负责项目整体美术方向与设计确认，那属于 game-asset-design-gate-rules；真实生成与 Godot 交接见 game-asset-production-handoff-rules。'
 ---
 
 # Character Sprite Animation Production
@@ -103,7 +103,7 @@ description: 用于在 2D 游戏角色、怪物、Boss 或类角色单位需要�
 
 ## 与 game-asset-production-handoff-rules 的关系
 
-- `agent-sprite-forge-design` 负责设计阶段和用户确认
+- `game-asset-design-gate-rules` 负责设计阶段和用户确认（内置设计收口工作流 references/sprite-forge-workflow.md）
 - `game-asset-production-handoff-rules` 负责正式素材生产总流程
 - `character-sprite-animation-production` 只负责角色动画生产与 QA
 

@@ -1,16 +1,6 @@
 ---
 name: docker-direct-deploy
-description: >-
-  生成"镜像直传服务器部署"的 GitHub Actions workflow（.github/workflows/*.yml）。
-  在 CI 里用 docker buildx 把镜像导出为 tar 包，经 scp 上传到远程服务器，再用
-  docker load + docker run 启动，全程不经过 Docker Hub（不 login / 不 push / 不 pull）。
-  当用户要新建或修改 .github/workflows 下的部署 workflow，或提到"镜像直传"、
-  "直接上传镜像到服务器"、"不经过 Docker Hub"、"上传 tar 部署"、"服务器用上传的
-  镜像启动"、"自动构建部署到服务器"、"部署 workflow" 时触发；也用于把现有
-  push/pull 模式部署改造成直传模式。触发后读取本 skill 与 assets 模板快速生成。
-  只负责生成部署 workflow 本体；仓库 Secret 四要素与凭据配置归 github-repo-env-config，
-  上传产物清理与 trap 收尾验证归 deploy-upload-artifact-cleanup，版本发布链路
-  （bump/dispatch/资产下载/registry 发布）归 github-release-pipeline。
+description: '适用于生成「镜像直传服务器部署」的 GitHub Actions workflow（`.github/workflows/*.yml`），或改造存量仓库的直传部署流水线时。边界：只负责生成部署 workflow 本体；上传包安全清理与验证归 `deploy-upload-artifact-cleanup`，禁止无项目范围的 `docker image prune`。'
 ---
 
 # 镜像直传部署 Workflow 生成
@@ -33,7 +23,7 @@ description: >-
 2. 读取模板 `assets/direct-deploy-workflow.template.yml`，按参数替换占位符（`<PROJECT_SLUG>`、`<BRANCH>`、`<IMAGE_NAMESPACE>` 等）。
 3. 写到 `.github/workflows/<PROJECT_SLUG>-deploy.yml`（文件名可按用户指定）。
 4. 按"校验"章节做本地校验；通过后交付。
-5. 提示用户：真实部署需在 GitHub 仓库配置 Secrets `REMOTE_HOST`、`REMOTE_PASSWORD`（SSH 用户 / 端口非默认时还需 `REMOTE_USER` / `REMOTE_PORT`），然后推送触发分支或手动触发 workflow。
+5. 提示用户：真实部署需在 GitHub 仓库配置 Secrets `REMOTE_HOST`、`REMOTE_PASSWORD`、`REMOTE_USER`、`REMOTE_PORT`，然后推送触发分支或手动触发 workflow。四要素取值统一从知识库 `60-Secrets/server--ssh--cpa-server.yaml` 取，写入方式与校验流程见 `github-repo-env-config`；模板里四项全部直连 `secrets.*`，不保留明文默认值。
 
 ## 存量仓库改造（目标 workflow 已存在时）
 

@@ -1,6 +1,6 @@
 ---
 name: authenticated-url-routing-rules
-description: 当用户提供任意 URL 或网页地址，要求打开、读取、分析、总结、截图、提取内容、排查页面或处理已登录页面时触发。TAPD URL 是强制 CLI 例外：一律交给 `tapd-cli`，绝对禁止浏览器、网页读取或页面操作，页面专属需求也不开放浏览器通道。其他页面默认优先用 Chrome Plugin 的 `chrome:control-chrome` 接管用户已登录的真实 Chrome profile；依赖用户 profile 而 Chrome Plugin 不可用时必须停在连接 / 授权阻断，不得用其他浏览器绕过。公开或 local 页面按统一浏览器路由选择 Chrome DevTools MCP 或本地自动化 skill；仅 Cloud 专属能力或用户点名时让位 `browser-use-cloud-rules`。
+description: '适用于用户提供任意 URL 或网页地址，要求打开、读取、分析、总结、截图、提取内容、排查页面，或处理已登录页面时。边界：只负责 URL 访问通道决策；TAPD 链接由强制 CLI 例外独占接管；只有命中 Cloud 专属需求或用户点名时才转交 `browser-use-cloud-rules`。'
 ---
 
 # 认证 URL 路由规则
@@ -28,7 +28,7 @@ description: 当用户提供任意 URL 或网页地址，要求打开、读取�
 
 1. 已接通且能力满足的 `Chrome DevTools MCP`
 2. 需要隔离 profile、并发 session 等核心自动化时使用 `browser-session-automation-rules`；需要 HAR/route、视觉 diff、录制/trace、代理或其他引擎等高级验证时使用 `browser-advanced-testing-rules`
-3. 只有需要云端自主长链、托管并发、地域出口、托管代理、隐身或站点允许的合规验证码处理时，才转交 `browser-use-cloud-rules`；缺 `BROWSER_USE_API_KEY` 时提醒用户写入 `~/.browser-use/.env`（单一权威，见 `browser-use-cloud-rules`），禁止在聊天中粘贴 key
+3. 只有需要云端自主长链、托管并发、地域出口、托管代理、隐身或站点允许的合规验证码处理时，才转交 `browser-use-cloud-rules`；缺 `BROWSER_USE_API_KEY` 时按 `knowledge-flow` 凭据路由存入知识库 `60-Secrets/`（默认真源，见 `browser-use-cloud-rules`），禁止在聊天中粘贴 key
 4. 所选通道不可用时，记录阻断并说明恢复条件；不得把 Browser Use Cloud 当作不等价回退
 
 依赖真实 Chrome profile 的页面不进入以上回退；应请求用户修复 Chrome 连接、扩展或授权。
@@ -116,7 +116,7 @@ description: 当用户提供任意 URL 或网页地址，要求打开、读取�
 ## 安全边界
 
 - 不要求用户粘贴 cookie、token、localStorage、sessionStorage 或账号密码。
-- 不要求用户在聊天中粘贴 `BROWSER_USE_API_KEY`；Cloud 凭据默认来源为 `~/.browser-use/.env`（单一权威，由 `browser-use-cloud-rules` 定义），环境变量仅作运行时覆盖；默认不选择 Cloud profile，也不上传 Cookie、本地 Chrome profile 或登录状态。
+- 不要求用户在聊天中粘贴 `BROWSER_USE_API_KEY`；Cloud 凭据默认来源为知识库 `60-Secrets/`（默认真源，由 `browser-use-cloud-rules` 定义），`~/.browser-use/.env` 与环境变量仅作运行时覆盖；默认不选择 Cloud profile，也不上传 Cookie、本地 Chrome profile 或登录状态。
 - 不把认证 state、profile、截图、HAR、导出文件等敏感临时产物提交到仓库。
 - 如果必须临时保存 state 文件，必须说明其敏感性，放入忽略路径或任务后删除。
 - 不在未确认范围的情况下跨域跳转到无关站点。

@@ -1,0 +1,1094 @@
+{
+  "total_local": 130,
+  "method": "传递闭包：SKILL.md→references/scripts 裸文件名+前缀路径，逐层追踪 .md 出边；跨 skill 唯一同名算已覆盖",
+  "skills": [
+    {
+      "skill": "agent-runtime-recovery-rules",
+      "assets": 6,
+      "visited_refs": 9,
+      "orphan_count": 2,
+      "orphans": [
+        "agent-runtime-recovery-rules/scripts/recovery_engine.py",
+        "agent-runtime-recovery-rules/scripts/recovery_state.py"
+      ]
+    },
+    {
+      "skill": "agent-sprite-forge-design",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "api-contract-rules",
+      "assets": 13,
+      "visited_refs": 13,
+      "orphan_count": 1,
+      "orphans": [
+        "api-contract-rules/references/source-notes.md"
+      ]
+    },
+    {
+      "skill": "apikey",
+      "assets": 0,
+      "visited_refs": 3,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "app-internal-screenshot-rules",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "architecture-doc-rules",
+      "assets": 4,
+      "visited_refs": 469,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "artifact-delivery-gate-rules",
+      "assets": 11,
+      "visited_refs": 466,
+      "orphan_count": 3,
+      "orphans": [
+        "artifact-delivery-gate-rules/references/plain-language-template-registry.yaml",
+        "artifact-delivery-gate-rules/references/style-regression-template.md",
+        "artifact-delivery-gate-rules/scripts/check-punctuation.sh"
+      ]
+    },
+    {
+      "skill": "artifact-storage-rules",
+      "assets": 7,
+      "visited_refs": 469,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "authenticated-url-routing-rules",
+      "assets": 1,
+      "visited_refs": 2,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "autonomous-execution-rules",
+      "assets": 5,
+      "visited_refs": 464,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "backtest-tv-dashboard",
+      "assets": 2,
+      "visited_refs": 1,
+      "orphan_count": 1,
+      "orphans": [
+        "backtest-tv-dashboard/references/source-notes.md"
+      ]
+    },
+    {
+      "skill": "browser-advanced-testing-rules",
+      "assets": 4,
+      "visited_refs": 11,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "browser-session-automation-rules",
+      "assets": 7,
+      "visited_refs": 13,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "browser-use-cloud-rules",
+      "assets": 5,
+      "visited_refs": 14,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "bug-fix-proposal-rules",
+      "assets": 5,
+      "visited_refs": 25,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "bug-intake-rules",
+      "assets": 19,
+      "visited_refs": 474,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "bug-reproduction-rules",
+      "assets": 4,
+      "visited_refs": 23,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "bug-root-cause-rules",
+      "assets": 6,
+      "visited_refs": 29,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "bug-validation-rules",
+      "assets": 4,
+      "visited_refs": 26,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "cgo-plugin-isolated-test",
+      "assets": 0,
+      "visited_refs": 1,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "character-sprite-animation-production",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "cli-anything",
+      "assets": 2,
+      "visited_refs": 1,
+      "orphan_count": 1,
+      "orphans": [
+        "cli-anything/scripts/cli_anything_test.txt"
+      ]
+    },
+    {
+      "skill": "code-change-finalization-gate-rules",
+      "assets": 14,
+      "visited_refs": 466,
+      "orphan_count": 9,
+      "orphans": [
+        "code-change-finalization-gate-rules/scripts/check_review_evidence.py",
+        "code-change-finalization-gate-rules/scripts/description_audit_collect.py",
+        "code-change-finalization-gate-rules/scripts/description_audit_rules.py",
+        "code-change-finalization-gate-rules/scripts/load_review_rules.py",
+        "code-change-finalization-gate-rules/scripts/review_scope_input.py",
+        "code-change-finalization-gate-rules/scripts/review_snapshot.py",
+        "code-change-finalization-gate-rules/scripts/review_snapshot_content.py",
+        "code-change-finalization-gate-rules/scripts/review_snapshot_git.py",
+        "code-change-finalization-gate-rules/scripts/review_snapshot_worktree.py"
+      ]
+    },
+    {
+      "skill": "code-generation-style-rules",
+      "assets": 5,
+      "visited_refs": 470,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "code-quality-rules",
+      "assets": 13,
+      "visited_refs": 486,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "code-snippet-location-rules",
+      "assets": 1,
+      "visited_refs": 1,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "code-style-consistency-rules",
+      "assets": 13,
+      "visited_refs": 478,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "codegraph-analysis-rules",
+      "assets": 0,
+      "visited_refs": 461,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "codex-custom-models",
+      "assets": 3,
+      "visited_refs": 5,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "comment-rules",
+      "assets": 12,
+      "visited_refs": 9,
+      "orphan_count": 3,
+      "orphans": [
+        "comment-rules/references/workbuddy-absorption-map.md",
+        "comment-rules/scripts/header_metadata_judge.py",
+        "comment-rules/scripts/header_metadata_parser.py"
+      ]
+    },
+    {
+      "skill": "common-util-rules",
+      "assets": 5,
+      "visited_refs": 472,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "config-persistence-safety-rules",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "context-recovery-rules",
+      "assets": 9,
+      "visited_refs": 471,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "continuous-code-quality-supervisor-rules",
+      "assets": 4,
+      "visited_refs": 472,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "database-query-rules",
+      "assets": 3,
+      "visited_refs": 3,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "database-schema-rules",
+      "assets": 7,
+      "visited_refs": 11,
+      "orphan_count": 2,
+      "orphans": [
+        "database-schema-rules/references/source-notes.md",
+        "database-schema-rules/references/workbuddy-absorption-map.md"
+      ]
+    },
+    {
+      "skill": "delivery-summary-rules",
+      "assets": 3,
+      "visited_refs": 19,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "deploy-upload-artifact-cleanup",
+      "assets": 3,
+      "visited_refs": 3,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "design-doc-consistency-audit",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "docker-direct-deploy",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "docx",
+      "assets": 0,
+      "visited_refs": 1,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "doubao-creative-drama",
+      "assets": 39,
+      "visited_refs": 52,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "doubao-creative-video",
+      "assets": 14,
+      "visited_refs": 21,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "error-handling-rules",
+      "assets": 3,
+      "visited_refs": 3,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "execution-failure-learning-rules",
+      "assets": 3,
+      "visited_refs": 10,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "find-skills",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "frontend-component-rules",
+      "assets": 6,
+      "visited_refs": 6,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "frontend-design",
+      "assets": 69,
+      "visited_refs": 24,
+      "orphan_count": 50,
+      "orphans": [
+        "frontend-design/references/accent-palettes.json",
+        "frontend-design/references/component-checklist.md",
+        "frontend-design/references/morph-demo-radio.html",
+        "frontend-design/references/morph-upgrade-plan.md",
+        "frontend-design/references/motion-compare.html",
+        "frontend-design/references/motion-upgrade-plan.md",
+        "frontend-design/references/overlay-motion-compare.html",
+        "frontend-design/references/redrop-report.json",
+        "frontend-design/references/source-notes.md",
+        "frontend-design/scripts/admin_coverage_graph.mjs",
+        "frontend-design/scripts/admin_coverage_parse.mjs",
+        "frontend-design/scripts/admin_coverage_reach.mjs",
+        "frontend-design/scripts/build_accent_palette.py",
+        "frontend-design/scripts/build_demo_events.mjs",
+        "frontend-design/scripts/build_demo_variants.mjs",
+        "frontend-design/scripts/build_font_overrides.py",
+        "frontend-design/scripts/build_motion_overrides.py",
+        "frontend-design/scripts/check_a11y_wiring.py",
+        "frontend-design/scripts/check_component_contracts.py",
+        "frontend-design/scripts/check_content_padding.py",
+        "frontend-design/scripts/check_contrast.py",
+        "frontend-design/scripts/check_corner_occlusion.py",
+        "frontend-design/scripts/check_demo_event_wiring.py",
+        "frontend-design/scripts/check_demo_guides.py",
+        "frontend-design/scripts/check_demo_health.py",
+        "frontend-design/scripts/check_demo_style.py",
+        "frontend-design/scripts/check_demo_variants.mjs",
+        "frontend-design/scripts/check_demo_visibility.py",
+        "frontend-design/scripts/check_help_tip_interaction.py",
+        "frontend-design/scripts/check_merged_claims.py",
+        "frontend-design/scripts/check_motion_language.py",
+        "frontend-design/scripts/check_overlay_motion.py",
+        "frontend-design/scripts/check_shadow_clipping.mjs",
+        "frontend-design/scripts/component_api_ast.mjs",
+        "frontend-design/scripts/component_lookup.py",
+        "frontend-design/scripts/corner_occlusion_probe.py",
+        "frontend-design/scripts/demo_event_wiring_probe.py",
+        "frontend-design/scripts/demo_health_env.py",
+        "frontend-design/scripts/demo_health_judges.py",
+        "frontend-design/scripts/demo_health_selftest.py",
+        "frontend-design/scripts/extract_component_api.mjs",
+        "frontend-design/scripts/fidelity_upstream.py",
+        "frontend-design/scripts/motion_language.py",
+        "frontend-design/scripts/redrop_to_upstream.py",
+        "frontend-design/scripts/shadow_clip_measure.mjs",
+        "frontend-design/scripts/_apply_motion_language.py",
+        "frontend-design/scripts/_compare_motion.py",
+        "frontend-design/scripts/_sweep.sh",
+        "frontend-design/scripts/_verify_crystallize.py",
+        "frontend-design/scripts/_verify_keyboard.py"
+      ]
+    },
+    {
+      "skill": "frontend-ui-visual-rules",
+      "assets": 16,
+      "visited_refs": 15,
+      "orphan_count": 4,
+      "orphans": [
+        "frontend-ui-visual-rules/references/case-design-absorption.md",
+        "frontend-ui-visual-rules/references/source-notes.md",
+        "frontend-ui-visual-rules/scripts/core.py",
+        "frontend-ui-visual-rules/scripts/design_system.py"
+      ]
+    },
+    {
+      "skill": "functional-validation-rules",
+      "assets": 3,
+      "visited_refs": 468,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "game-asset-design-gate-rules",
+      "assets": 7,
+      "visited_refs": 471,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "game-asset-production-handoff-rules",
+      "assets": 10,
+      "visited_refs": 12,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "gdrive-junction-mount",
+      "assets": 1,
+      "visited_refs": 0,
+      "orphan_count": 1,
+      "orphans": [
+        "gdrive-junction-mount/scripts/mount_verify.ps1"
+      ]
+    },
+    {
+      "skill": "git-collaboration-rules",
+      "assets": 10,
+      "visited_refs": 467,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "git-line-ending-hygiene",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "github-release-pipeline",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "github-repo-env-config",
+      "assets": 2,
+      "visited_refs": 2,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "go-http-timeout-hardening",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "goal-loop-rules",
+      "assets": 10,
+      "visited_refs": 13,
+      "orphan_count": 1,
+      "orphans": [
+        "goal-loop-rules/references/source-notes.md"
+      ]
+    },
+    {
+      "skill": "godot-project-bootstrap-rules",
+      "assets": 1,
+      "visited_refs": 461,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "golang-patterns",
+      "assets": 3,
+      "visited_refs": 2,
+      "orphan_count": 2,
+      "orphans": [
+        "golang-patterns/references/case-go-absorption.md",
+        "golang-patterns/references/source-notes.md"
+      ]
+    },
+    {
+      "skill": "history-recall-rules",
+      "assets": 4,
+      "visited_refs": 11,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "image-redbox-focus-rules",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "imagegen",
+      "assets": 9,
+      "visited_refs": 21,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "implementation-planning-rules",
+      "assets": 26,
+      "visited_refs": 479,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "knowledge-flow",
+      "assets": 17,
+      "visited_refs": 477,
+      "orphan_count": 1,
+      "orphans": [
+        "knowledge-flow/scripts/render_execution_case.py"
+      ]
+    },
+    {
+      "skill": "log-analysis-rules",
+      "assets": 5,
+      "visited_refs": 7,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "logging-trace-rules",
+      "assets": 4,
+      "visited_refs": 4,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "markdown-document-authoring-rules",
+      "assets": 3,
+      "visited_refs": 16,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "mcp-installation-rules",
+      "assets": 9,
+      "visited_refs": 476,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "metersphere-api-import",
+      "assets": 23,
+      "visited_refs": 3,
+      "orphan_count": 20,
+      "orphans": [
+        "metersphere-api-import/references/create-definition-module.md",
+        "metersphere-api-import/references/create-scenario.md",
+        "metersphere-api-import/references/create-test-case-module.md",
+        "metersphere-api-import/references/create-test-case.md",
+        "metersphere-api-import/references/delete-scenario.md",
+        "metersphere-api-import/references/delete-test-case.md",
+        "metersphere-api-import/references/get-scenario.md",
+        "metersphere-api-import/references/get-test-case.md",
+        "metersphere-api-import/references/import-definitions.md",
+        "metersphere-api-import/references/list-definition-modules.md",
+        "metersphere-api-import/references/list-definitions.md",
+        "metersphere-api-import/references/list-projects.md",
+        "metersphere-api-import/references/list-scenario-modules.md",
+        "metersphere-api-import/references/list-scenarios.md",
+        "metersphere-api-import/references/list-test-case-modules.md",
+        "metersphere-api-import/references/list-test-cases.md",
+        "metersphere-api-import/references/update-scenario.md",
+        "metersphere-api-import/references/update-test-case.md",
+        "metersphere-api-import/scripts/metersphere_http.py",
+        "metersphere-api-import/scripts/metersphere_sign.py"
+      ]
+    },
+    {
+      "skill": "micro-function-rules",
+      "assets": 25,
+      "visited_refs": 470,
+      "orphan_count": 15,
+      "orphans": [
+        "micro-function-rules/scripts/micro_base.py",
+        "micro-function-rules/scripts/micro_cli.py",
+        "micro-function-rules/scripts/micro_common.py",
+        "micro-function-rules/scripts/micro_contract_identity.py",
+        "micro-function-rules/scripts/micro_evidence_ast.py",
+        "micro-function-rules/scripts/micro_evidence_cli.py",
+        "micro-function-rules/scripts/micro_evidence_scope.py",
+        "micro-function-rules/scripts/micro_gate.py",
+        "micro-function-rules/scripts/micro_git_snapshot.py",
+        "micro-function-rules/scripts/micro_init.py",
+        "micro-function-rules/scripts/micro_sample_scope.py",
+        "micro-function-rules/scripts/micro_scope.py",
+        "micro-function-rules/scripts/micro_symbols.py",
+        "micro-function-rules/scripts/micro_symbol_structure.py",
+        "micro-function-rules/scripts/version_evidence.py"
+      ]
+    },
+    {
+      "skill": "naming-rules",
+      "assets": 3,
+      "visited_refs": 3,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "outbound-dns-triage",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "package-structure-rules",
+      "assets": 19,
+      "visited_refs": 476,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "parallel-task-dispatch-rules",
+      "assets": 10,
+      "visited_refs": 14,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "pdf",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "plugin-installation-rules",
+      "assets": 2,
+      "visited_refs": 10,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "pojia",
+      "assets": 8,
+      "visited_refs": 488,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "pptx",
+      "assets": 16,
+      "visited_refs": 6,
+      "orphan_count": 10,
+      "orphans": [
+        "pptx/scripts/helpers.py",
+        "pptx/scripts/pptx_chart.py",
+        "pptx/scripts/pptx_slide.py",
+        "pptx/scripts/pptx_theme.py",
+        "pptx/scripts/validators.py",
+        "pptx/scripts/validators_base.py",
+        "pptx/scripts/validators_docx.py",
+        "pptx/scripts/validators_pptx.py",
+        "pptx/scripts/validators_redlining.py",
+        "pptx/scripts/__init__.py"
+      ]
+    },
+    {
+      "skill": "project-design-doc-rules",
+      "assets": 3,
+      "visited_refs": 19,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "project-interface-baseline-rules",
+      "assets": 7,
+      "visited_refs": 469,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "project-local-skills-rules",
+      "assets": 7,
+      "visited_refs": 468,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "project-memory-rules",
+      "assets": 4,
+      "visited_refs": 468,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "project-style-rules",
+      "assets": 1,
+      "visited_refs": 465,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "project-timeline-rules",
+      "assets": 4,
+      "visited_refs": 5,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "rea",
+      "assets": 2,
+      "visited_refs": 2,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "reasoning-summary-structure-rules",
+      "assets": 13,
+      "visited_refs": 468,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "redis-usage-rules",
+      "assets": 5,
+      "visited_refs": 4,
+      "orphan_count": 3,
+      "orphans": [
+        "redis-usage-rules/references/absorption-score-record.md",
+        "redis-usage-rules/references/source-notes.md",
+        "redis-usage-rules/references/workbuddy-absorption-map.md"
+      ]
+    },
+    {
+      "skill": "reference-parity-golden-test-rules",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "requirement-boundary-rules",
+      "assets": 3,
+      "visited_refs": 30,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "requirement-change-rules",
+      "assets": 3,
+      "visited_refs": 29,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "requirement-intake-rules",
+      "assets": 17,
+      "visited_refs": 474,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "requirement-splitting-rules",
+      "assets": 3,
+      "visited_refs": 28,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "runtime-process-cleanup-rules",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "session-handoff-rules",
+      "assets": 3,
+      "visited_refs": 465,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "skill-absorption-rules",
+      "assets": 27,
+      "visited_refs": 605,
+      "orphan_count": 9,
+      "orphans": [
+        "skill-absorption-rules/references/case-comprehensive-test-case-writer-absorption.md",
+        "skill-absorption-rules/references/case-debugging-absorption.md",
+        "skill-absorption-rules/references/case-diagnose-absorption.md",
+        "skill-absorption-rules/references/case-qa-bug-root-cause-analysis-absorption.md",
+        "skill-absorption-rules/references/case-skill-merger-absorption.md",
+        "skill-absorption-rules/scripts/apply_skill_descriptions.py",
+        "skill-absorption-rules/scripts/propose_skill_descriptions.py",
+        "skill-absorption-rules/scripts/skill_corpus_scope.py",
+        "skill-absorption-rules/scripts/skill_frontmatter.py"
+      ]
+    },
+    {
+      "skill": "skill-displayname-patcher",
+      "assets": 0,
+      "visited_refs": 1,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "skill-hit-check-rules",
+      "assets": 2,
+      "visited_refs": 461,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "skill-split-preserve-rules",
+      "assets": 4,
+      "visited_refs": 5,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "spot-grid-fund-management",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "spreadsheet",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "ssh-server-ops-rules",
+      "assets": 7,
+      "visited_refs": 7,
+      "orphan_count": 3,
+      "orphans": [
+        "ssh-server-ops-rules/references/case-ssh-server-ops-absorption.md",
+        "ssh-server-ops-rules/references/source-notes.md",
+        "ssh-server-ops-rules/references/workbuddy-absorption-map.md"
+      ]
+    },
+    {
+      "skill": "swag-openapi-maintainer-rules",
+      "assets": 7,
+      "visited_refs": 11,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "tapd-addcomment",
+      "assets": 1,
+      "visited_refs": 2,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "tapd-cli",
+      "assets": 1,
+      "visited_refs": 7,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "tapd-env-bootstrap",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "tapd-openapi",
+      "assets": 13,
+      "visited_refs": 18,
+      "orphan_count": 3,
+      "orphans": [
+        "tapd-openapi/references/case-current-bug-version.md",
+        "tapd-openapi/references/case-tapd-openapi-absorption.md",
+        "tapd-openapi/references/source-notes.md"
+      ]
+    },
+    {
+      "skill": "tapd-task-executor",
+      "assets": 5,
+      "visited_refs": 465,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "test-program-rules",
+      "assets": 6,
+      "visited_refs": 469,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "test-regression-rules",
+      "assets": 4,
+      "visited_refs": 467,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "test-strategy-rules",
+      "assets": 22,
+      "visited_refs": 490,
+      "orphan_count": 1,
+      "orphans": [
+        "test-strategy-rules/scripts/generate_cleanup_report.py"
+      ]
+    },
+    {
+      "skill": "time-util-rules",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "vercel-react-best-practices",
+      "assets": 0,
+      "visited_refs": 465,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "verify-brainstorm-rules",
+      "assets": 4,
+      "visited_refs": 464,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "video-summary",
+      "assets": 2,
+      "visited_refs": 2,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "vscode-fullstack-debug",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "vue-best-practices",
+      "assets": 22,
+      "visited_refs": 22,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "vue-router-best-practices",
+      "assets": 0,
+      "visited_refs": 2,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "web-design-guidelines",
+      "assets": 0,
+      "visited_refs": 1,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "wecom-unified",
+      "assets": 94,
+      "visited_refs": 132,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "weekly-report-merge",
+      "assets": 2,
+      "visited_refs": 5,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "window-scoped-capture",
+      "assets": 2,
+      "visited_refs": 2,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "windows-c-drive-cleanup",
+      "assets": 0,
+      "visited_refs": 0,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "windows-encoding-rules",
+      "assets": 1,
+      "visited_refs": 462,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "windows-powershell-environment-rules",
+      "assets": 9,
+      "visited_refs": 467,
+      "orphan_count": 1,
+      "orphans": [
+        "windows-powershell-environment-rules/scripts/PowerShellEnvironment.Core.psm1"
+      ]
+    },
+    {
+      "skill": "work-report-summary-rules",
+      "assets": 7,
+      "visited_refs": 22,
+      "orphan_count": 2,
+      "orphans": [
+        "work-report-summary-rules/scripts/weekly_tapd_progress.py",
+        "work-report-summary-rules/scripts/weekly_tapd_source.py"
+      ]
+    },
+    {
+      "skill": "write",
+      "assets": 12,
+      "visited_refs": 474,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "wsl-host-agent",
+      "assets": 2,
+      "visited_refs": 463,
+      "orphan_count": 0,
+      "orphans": []
+    },
+    {
+      "skill": "xiaoshuo",
+      "assets": 36,
+      "visited_refs": 504,
+      "orphan_count": 5,
+      "orphans": [
+        "xiaoshuo/references/02-设定与一致性.md",
+        "xiaoshuo/references/05b-续写与同人-三种模式与交付.md",
+        "xiaoshuo/references/09a-非虚构长帖-位置与推进.md",
+        "xiaoshuo/references/09b-非虚构长帖-句子与细节.md",
+        "xiaoshuo/references/09c-非虚构长帖-原创示范.md"
+      ]
+    }
+  ]
+}

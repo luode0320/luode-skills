@@ -1,6 +1,6 @@
 ---
 name: swag-openapi-maintainer-rules
-description: 当用户要求生成、补齐、刷新、维护项目 swag，更新 swag，导出 Apifox / OpenAPI / Swagger 接口文档，或需要让项目自有接口与上游出站接口持续同步为 YAML 文档时触发。负责从真实路由、controller、请求与响应 DTO、统一响应包装和鉴权中间件读取自有契约，从 client 与请求构造代码读取上游契约；自有接口生成 `swag/` 下全量 YAML，上游接口按服务生成 `swag/vendor-slug/` 独立成套文档。每个接口单独一个 YAML，并维护对应目录的 `openapi.yaml` 与 manifest；单接口 YAML 直导入 Apifox 选中目录，文件名采用「路径名 + 中文简要说明」并去掉数字前缀与无意义符号；头部、请求参数与响应字段必须有中文说明。只维护 `swag/` 产物，不改后端 Swagger 注解（归 `api-contract-rules`）。
+description: '生成、补齐、刷新与维护项目 swag 注解，并导出 Apifox、OpenAPI、Swagger 接口文档，含第三方上游出站接口文档。触发于用户要求生成或更新 swag、导出接口文档，或本轮新增删除修改 HTTP 路由、controller、请求响应 DTO、统一响应包装、鉴权中间件并需同步文档时。只负责接口文档生成链路，接口命名与契约设计归 api-contract-rules。'
 ---
 
 # Swag / OpenAPI 全量维护规则

@@ -1,6 +1,6 @@
 ---
 name: verify-brainstorm-rules
-description: 当用户说「验证功能 / 验证这个功能 / 验证刚刚改动的代码 / 验证一下 / 再检查一遍 / 复查一下 / 检查一下」（追问轮同样触发），或编码完成、收敛验证通过后需要主动挖掘隐患时触发。编码完成后的发散式对抗验证唯一 Owner：只读地对当前改动及关联模块做多维度头脑风暴（安全、性能、逻辑、边界、并发、异常、精度、资源、兼容、可观测性、配置、业务视角），产出结构化问题清单（P0/P1/P2 + 触发路径 + 修复建议）并落盘留痕，不修改任何代码。代码风格判据归 `code-style-consistency-rules`；裁决权在用户，确认后回流 `code-quality-rules`，真问题转 `bug-intake-rules`。不代替 `functional-validation-rules`、`bug-validation-rules` 或 `test-strategy-rules`。
+description: '编码完成后的发散式隐患挖掘：按 13 维矩阵只读扫描本轮改动，沿调用关系与数据流外扩一层，产出问题清单而非修改方案。触发于用户说验证功能、验证刚改动的代码、再检查一遍、复查一下，或追问轮再次出现同类表达时。铁律是只读、绝不顺手改码；正确性判定归 functional-validation-rules，回归归 test-regression-rules，修复回流 code-quality-rules。'
 ---
 
 # 验证发散规则（verify-brainstorm-rules）

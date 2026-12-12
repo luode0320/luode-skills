@@ -1,6 +1,6 @@
 ---
 name: browser-use-cloud-rules
-description: 凭据默认来源 `~/.browser-use/.env`（junction 指向 Google Drive 同步目录），环境变量仅作运行时覆盖；禁止在过程性输出中回显凭据原值。当项目需要操作公网浏览器（通过 Browser Use Cloud REST API 提交 / 轮询 / 停止任务），或任务明确需要云端自主长链、托管并发、地域出口、托管代理、隐身浏览、合规验证码处理，或用户点名 Browser Use Cloud 时触发。作为执行、安全、费用与 session 生命周期的唯一 Owner：检查 API Key、Billing 余额、工具 schema 费用上限、逐次确认、默认无 profile / 录制 / 保活，任务结束停止并回读费用。普通网页检索、真实 Chrome 登录态、本地 agent-browser、本地页面交互、HAR / diff / trace 不使用本 skill；不得用 Cloud 绕过权限或真实浏览器连接失败。
+description: '适用于需要云端自主长链、托管并发、地域出口、托管代理、隐身或站点允许的合规验证码处理时。边界：不得用 Cloud 绕过权限或真实浏览器连接；任何收费动作前必须完成费用确认，任务结束后停止遗留任务并回读费用，禁止上传登录态。'
 ---
 
 # Browser Use Cloud 安全路由规则
@@ -16,20 +16,20 @@ description: 凭据默认来源 `~/.browser-use/.env`（junction 指向 Google D
 
 1. 冻结任务摘要、目标域名、读写动作、业务副作用和预期完成条件。
 2. 读取 [routing-and-safety.md](references/routing-and-safety.md)，复核 Cloud 正向条件、禁止替代场景和 MCP 配置边界。
-3. 检查 `BROWSER_USE_API_KEY` 的可用性；默认凭据来源为 `~/.browser-use/.env`（单一权威），环境变量仅作运行时覆盖。只报告存在或缺失，不读取其它凭据来源，不回显 key 原值。
+3. 检查 `BROWSER_USE_API_KEY` 的可用性；默认凭据来源为知识库 `60-Secrets/`（按 `knowledge-flow` 凭据路由经索引表取），`~/.browser-use/.env` 与环境变量仅作运行时覆盖与适配层。只报告存在或缺失，不回显 key 原值；凭据禁止在日志、错误、测试证据、终端输出与 Agent 回复等过程性输出中回显原值。
 4. 从当前 Browser Use Cloud MCP 工具描述取得本次收费动作的真实 JSON schema：创建任务读取 `run_session`，追加任务读取 `send_task`；不得根据 REST 文档猜测 MCP 已支持同名参数。
 5. 运行 `scripts/browser_use_cloud_preflight.py` 查询 Billing 并检查当前动作的可写 input schema。只有 `ready_for_confirmation` 可进入普通费用确认。
 
 密钥缺失时固定输出：
 
-> Browser Use Cloud 已命中，但未检测到 `BROWSER_USE_API_KEY`。请从 Browser Use Cloud 设置页取得 key，写入 `~/.browser-use/.env`（一行 `BROWSER_USE_API_KEY=xxx`，模板见 `scripts/.env.example`）；不要在聊天或仓库中粘贴 key。
+> Browser Use Cloud 已命中，但未检测到 `BROWSER_USE_API_KEY`。请从 Browser Use Cloud 设置页取得 key，按 `knowledge-flow` 凭据路由存入知识库 `60-Secrets/`（默认真源）并登记索引；本机适配可用 `~/.browser-use/.env`（一行 `BROWSER_USE_API_KEY=xxx`，模板见 `scripts/.env.example`）；不要在聊天或仓库中粘贴 key。
 
 ## REST API 操作通道（项目程序）
 
 面向「项目程序需要操作公网浏览器」的场景：程序化提交浏览器任务、轮询结果、停止任务、查询余额。使用 REST API v2 而非 MCP 时走本通道：
 
 - 操作指南（端点、状态机、curl/Python 集成、模型定价）：[references/api-operations.md](references/api-operations.md)。
-- 命令行助手（自动从 `~/.browser-use/.env` 加载密钥）：
+- 命令行助手（默认从知识库 `60-Secrets/` 加载密钥，回退 `~/.browser-use/.env`）：
 
   ```bash
   scripts/browser-use.sh "打开 example.com 提取主标题"     # 提交并等待结果
@@ -43,7 +43,7 @@ description: 凭据默认来源 `~/.browser-use/.env`（junction 指向 Google D
 
 ## 环境自检
 
-凭据存储路径是环境依赖（`~/.browser-use` junction → `D:\谷歌云盘\browser-use`，换机器需重建），检测 / 配置 / 验证：
+凭据存储路径是环境依赖（`~/.browser-use` junction → 云盘同步目录（本机示例 `D:\谷歌云盘\browser-use`,按实际挂载点替换），换机器需重建），检测 / 配置 / 验证：
 
 ```bash
 # 检测：脚本自检（缺失时输出缺什么，只读不消费额度）

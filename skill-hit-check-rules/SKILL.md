@@ -5,7 +5,7 @@ description: 每轮任务开始时用于判断本轮应加载哪些 skill。触�
 
 # Skill 命中判断
 
-本轮开始时按 `description` 匹配该加载的 skill，然后把执行权交给对应 Owner。宿主已有按描述自动匹配的机制，这里只补宿主容易漏掉的边界判断。
+宿主已按 `description` 自动匹配 skill；本 skill 只补宿主容易漏掉的边界判断，并将执行权交给对应 Owner。
 
 ## 三条固定判断
 

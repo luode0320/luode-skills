@@ -1,15 +1,6 @@
 ---
 name: outbound-dns-triage
-description: >-
-  服务器"不能出网 / ping 不通域名 / curl 超时 / 容器访问上游失败"的分层排查与修复。
-  核心判断：绝大多数"不能出网"其实是 DNS 解析故障，物理网络完全正常。覆盖
-  境外服务器误配国内 DNS、systemd-resolved 停用导致 netplan 不写 /etc/resolv.conf、
-  容器内 resolv.conf 指向 127.0.0.53 死桩三个高频根因。当用户提到"服务器不能出网"
-  "ping 不通 baidu.com""网络断了""curl 失败""容器内连不上外网""DNS 解析失败"时触发。
-  只负责网络连通性与 DNS 的分层排查修复（接口 → 网关 → 公网 → 端口 → DNS）；
-  SSH 连接、凭证与密钥、远程运维动作归 ssh-server-ops-rules，配置内容写坏、
-  格式塌缩与容器绑定挂载 inode 脱钩归 config-persistence-safety-rules。
-
+description: '分层排查服务器不能出网、ping 不通域名、curl 超时、容器访问上游失败：按接口到网关到公网 IP 到 TCP 端口到 DNS 逐层排除，用 IP 而非域名做连通性测试。触发于用户报告服务器出网异常或容器无法访问上游时。核心判据是多数所谓不能出网其实是 DNS 误配；不负责应用层接口联调与业务错误。'
 ---
 
 # 出网故障分层排查

@@ -31,18 +31,18 @@ description: 全网视频深度总结与内容提取。当用户提供任意视�
 
 ### 第二步：执行通用提取脚本（自动复用与轮转清理）
 
-运行技能内置的多通道提取器 `video_fetcher.py`。
+运行技能内置的多通道提取器 `video_fetcher.py`（`<skill-root>` 指本 skill 根目录，脚本位于其 `scripts/` 下；按实际安装位置解析，不写死本机用户目录）。
 默认缓存路径位于系统统一用户目录 `~/.qoder/cache/video-summary`，**自带“最近 3 个历史滑动轮转清理”与“相同视频直接命中缓存”机制**：
 
 ```bash
 # 默认自适应模式 (命中缓存直接返回；未命中时优先查字幕，无字幕自动下载 360P 标清流，并自动维持最近 3 个历史)
-python "C:/Users/luode/.qoder/skills/video-summary/scripts/video_fetcher.py" "<视频链接>" -p <分P序号> -m auto
+python "<skill-root>/scripts/video_fetcher.py" "<视频链接>" -p <分P序号> -m auto
 
 # 极速字幕模式 (仅查字幕，不下载任何视频，秒级返回)
-python "C:/Users/luode/.qoder/skills/video-summary/scripts/video_fetcher.py" "<视频链接>" -p <分P序号> -m sub-only
+python "<skill-root>/scripts/video_fetcher.py" "<视频链接>" -p <分P序号> -m sub-only
 
 # 强制标清视频模式 (适合图形推理、公式推导、PPT板书、界面实操等强依赖画面的场景)
-python "C:/Users/luode/.qoder/skills/video-summary/scripts/video_fetcher.py" "<视频链接>" -p <分P序号> -m video-low
+python "<skill-root>/scripts/video_fetcher.py" "<视频链接>" -p <分P序号> -m video-low
 ```
 
 脚本将输出结构化 JSON 结果：

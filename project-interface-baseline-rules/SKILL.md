@@ -16,14 +16,14 @@ description: 当需要建立、刷新或核对项目接口事实基线时触发�
 - 一旦发现生产代码测试污染，基线结论直接无效并阻断，先回退污染改动再重新扫描。
 - 基线扫描和资产维护涉及 MySQL 时使用 local 配置；其他服务按任务需要连接，并遵守授权与数据保护规则。
 
-## Skill 作用与适用场景
+## 接口基线职责与适用场景
 - 维护项目级接口事实基线：接口清单、参数来源、依赖图、可复用参数生命周期、可复用场景、脚本适配声明和历史执行摘要。
 - 将 `swag/.swag-manifest.yaml` 与 `doc/5-tests/基线/interface-inventory.yaml` 视为当前代码接口事实的双索引；任一缺失、陈旧或接口集合不一致时，必须先从当前代码刷新两边。
 - 强制每次上线测试前先扫描当前项目接口事实，发现新增接口、删除接口和接口信息漂移后，先更新基线再交给执行组做测试计划。
 - 对已构造且测试通过的参数样本执行可复用生命周期管理：可优先复用，但必须支持复验、过期、失效、隔离和持续更新，状态只允许 `candidate`、`reusable`、`stale`、`invalid`、`quarantined`、`retired`。
 - 将 `doc/5-tests/基线/` 作为长期测试资产库，持续沉淀而不是每次上线重新梳理接口。
 
-## 自动触发信号
+## 接口基线触发信号
 - 项目首次触发本 skill，或 `doc/5-tests/基线/interface-inventory.yaml` 不存在。
 - 接口基线需要刷新：项目代码发生接口新增、删除或结构变化。
 - Swagger/OpenAPI 双索引不一致，或需要判定基线是否漂移。
@@ -65,7 +65,7 @@ description: 当需要建立、刷新或核对项目接口事实基线时触发�
 - 每次测试后，执行组必须回写新发现接口、参数来源、依赖边、可复用参数、可复用场景、失效参数和本轮历史摘要到本资产库；本 skill 定义资产结构，不负责运行时回写代码。
 - 基线资产禁止保存明文 token、密码、手机号、身份证号、银行卡号、密钥和非 local 环境连接信息；真实值只能通过本地安全引用、当轮测试产物或 local 环境重新解析获得。
 
-## 进入后先做什么
+## 接口基线前置检查
 1. 先确认当前项目是否已存在接口基线；若不存在，则进入冷启动。
 2. 先按 `references/baseline-asset-rules.md` 读取或初始化 `doc/5-tests/基线/` 长期资产库。
 3. 无论是否已存在基线，都先按 `references/interface-inventory-schema.md` 扫描并对账当前接口事实。
@@ -74,7 +74,7 @@ description: 当需要建立、刷新或核对项目接口事实基线时触发�
 6. 若接口事实漂移影响参数来源或响应结构，先将相关可复用参数标记为 `stale`。
 7. 按 `references/dependency-graph-rules.md` 读取或生成 provider / consumer 依赖图，供执行组筛选测试范围和排定执行顺序使用。
 
-## 默认执行流程
+## 接口基线执行流程
 1. 默认先执行接口基线扫描：首次触发执行全量扫描，后续执行默认做增量扫描。
 2. 若当前项目尚无接口基线资产库，按 `references/bootstrap-workflow.md` 与 `references/baseline-asset-rules.md` 生成初版 `doc/5-tests/基线/`。
 3. 按 `references/openapi-inventory-sync-rules.md` 对账当前代码、`swag/.swag-manifest.yaml` 与 `interface-inventory.yaml`；任一缺失或接口集合不一致时先刷新 swag 与接口基线，并输出 `interface-sync-report.yaml`。
@@ -82,28 +82,28 @@ description: 当需要建立、刷新或核对项目接口事实基线时触发�
 5. 按接口漂移结果更新 `parameter-sources.yaml`、`dependency-graph.yaml` 和 `reusable-params.yaml` 中受影响项；受影响可复用参数先标记 `stale`。
 6. 基线刷新完成后交给 apifox 测试链路继续测试范围筛选、用例生成、执行、判定和放行流程。
 
-## 权责边界与不负责事项
+## 接口基线职责边界
 - 负责项目级接口事实基线，不负责测试执行、接口响应判定或上线放行结论，这些由 apifox 测试链路与 `functional-validation-rules` 承接。
 - 不替代 `functional-validation-rules` 的当前改动功能验证，不替代 `test-regression-rules` 的改动影响面回归验证。
 - 不负责测试文档的结构和归档规则，必须遵循 `test-strategy-rules 的 test-asset-governance 条件路由` 和 `artifact-storage-rules` 的要求。
 - 不负责测试目录的创建和结构，必须遵循 `test-strategy-rules 的 test-asset-governance 条件路由` 的要求。
 - 不持有测试执行引擎的实现或运行时写权限，只维护接口事实资产文件。
 
-## 需要暂停并确认的条件
+## 接口基线暂停条件
 - 基线资产结构损坏、可复用参数未脱敏、脚本适配配置缺失关键字段，导致无法安全复用历史资产。
 - 扫描后仍无法确认大量接口的入口、鉴权方式或成功/失败判定规则。
 - Swagger/OpenAPI 双索引长期无法对齐，且无法确定是代码问题还是文档滞后。
 
-## 执行通过 / 驳回标准
+## 接口基线通过标准
 - 通过：每次执行前都已完成接口基线扫描、双索引同步和基线对账；`swag/.swag-manifest.yaml` 与 `doc/5-tests/基线/interface-inventory.yaml` 均存在且接口集合一致；已读取并按需更新 `doc/5-tests/基线/` 长期资产；接口漂移已回写基线并标记受影响可复用参数。
 - 驳回：未先扫描基线就直接交给执行组筛选测试范围；缺少 swag manifest 或 interface inventory 却未双刷新；接口新增/漂移未回写基线；基线资产保存了明文敏感信息。
 
-## 执行结果归档要求
+## 接口基线归档要求
 - 项目长期测试资产更新到 `doc/5-tests/基线/`，至少维护 `interface-inventory.yaml`、`dependency-graph.yaml`、`parameter-sources.yaml`、`reusable-params.yaml`、`scenario-catalog.yaml`、`script-adapter.yaml`、`execution-history.yaml` 和 `README.md`。
 - 双索引同步报告 `interface-sync-report.yaml` 的字段结构由本 skill 定义，实际执行和落盘由 apifox 测试链路完成。
 - 所有归档遵循 `artifact-storage-rules` 和 `test-strategy-rules 的 test-asset-governance 条件路由` 的要求。
 
-## references 读取规则
+## 接口基线参考文件
 - 默认先读 `references/interface-inventory-schema.md`，确认接口基线字段结构。
 - 每次执行前必须读 `references/baseline-asset-rules.md`，确认基线资产库结构、可复用参数生命周期和持续更新策略。
 - 首次触发或缺少基线时，追加读取 `references/bootstrap-workflow.md`。

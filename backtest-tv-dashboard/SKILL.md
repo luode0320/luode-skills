@@ -1,6 +1,6 @@
 ---
 name: backtest-tv-dashboard
-description: 当需要把回测/模拟交易的运行结果做成可视化图表时触发——用户说"用 tradingview 展示回测"、"把回测结果做成看板/图表"、"回测结果可视化"、"画净值曲线和买卖点"、"给回测结果加个交互图"。负责两层：① 从既有回测引擎导出绘图数据（日线 OHLCV、逐笔成交、日度净值/权益/回撤），导出结果必须逐项对照基准 JSON；② 生成自包含单文件 HTML 看板（内联 TradingView Lightweight Charts + 内联数据：蜡烛图 + 买卖点标记 + 成交量 + 净值面积图 + 倒挂回撤图 + 多标的权益对比 + 成交明细表 + 标的切换/深链）。不负责回测引擎实现、参数搜索与策略有效性判断；也不要把它当成实时行情看板或需要服务端渲染的协作看板。
+description: '把回测或模拟交易的运行结果做成可视化图表：用户说「用 tradingview 展示回测」「把回测结果做成看板/图表」时。边界：不负责回测引擎实现、参数搜索与优化（归策略与回测类 skill）；不把它当成实时行情看板或需要服务端渲染的协作看板。'
 ---
 
 # 回测结果 → TradingView 看板
@@ -87,8 +87,8 @@ description: 当需要把回测/模拟交易的运行结果做成可视化图表
   --screenshot="<out.png>" "file:///<abs>/dashboard.html#<SYMBOL>"
 ```
 
-- Windows 常见路径：`C:\Program Files\Google\Chrome\Application\chrome.exe`、
-  `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`
+- Windows 常见路径（示例,按本机实际安装位置替换）：`C:\Program Files\Google\Chrome\Application\chrome.exe`、
+  `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`（示例）
 - `--virtual-time-budget` 是关键：等 JS 把图表画完再截图，否则截到空框架。
 - **若 CDP 类浏览器自动化工具（agent-browser 等）在目标机器上启动即挂起**（无任何输出、超过数分钟），
   不要反复重试，直接切到上面的 headless 截图方案。

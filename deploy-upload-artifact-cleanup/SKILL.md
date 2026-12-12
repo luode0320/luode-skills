@@ -33,6 +33,14 @@ description: >-
 
 将模板替换占位符后提取远端脚本。传入 `STUB_PREFIX`、`STUB_ARCHIVE_BASE`、`STUB_OTHER_ARCHIVE_BASE`、`STUB_PROJECT_SUBDIR`，以及部署和收尾脚本路径，运行 `references/stub-test.sh`；测试目录由脚本创建并清理。GitHub 运行标识可用 `STUB_GITHUB_REPOSITORY_ID`、`STUB_GITHUB_RUN_ID`、`STUB_GITHUB_RUN_ATTEMPT` 渲染为不同数值，比较不同运行的隔离效果。
 
+**参数口径（踩坑点，照抄即可跑绿）**：
+
+- **先把模板占位符全部替换掉再提取脚本**。模板里 `<PROJECT_SLUG>` / `<IMAGE_NAMESPACE>` / `<BRANCH>` / `<DOCKER_RUN_CMD>` / `<BUILD_CONTEXT>` 都要替换：`<PROJECT_SLUG>` 决定归档名前缀，留着会让脚本去找 `<PROJECT_SLUG>-1-1-1.tar`；`<IMAGE_NAMESPACE>` 留在 `eval` 的 `docker run` 行里会直接报 `syntax error near unexpected token newline`，全绿路径恒失败（退出码 2）。
+- `STUB_ARCHIVE_BASE` 传**不带 `.tar` 的基名**（脚本内部会补 `.tar`）。传 `xxx.tar` 会让脚本去找 `xxx.tar.tar`。
+- `STUB_PROJECT_SUBDIR` 必须等于替换后的 `PROJECT_SLUG`（如 `tg-video`），`STUB_APP_DIR` 指向该子目录的父目录。
+- 提取脚本用 `references/extract-workflow-scripts.py <workflow> <job> <outdir>`，产出 `stepN.sh`；部署脚本与收尾脚本（success / failure 两份）分别对应。
+- 判读：只有「全绿路径退出码 = 0」「残留数 = 0」「非本次文件保留」三类同时成立才算通过；桩测全绿只证明本地脚本逻辑成立，**不证明**真实 SCP 中断、runner 强制终止、远端权限或多仓库部署互斥。
+
 ## 与相邻 skill 的边界
 
 - `docker-direct-deploy` 负责生成镜像直传 workflow，本 skill 负责产物清理的边界和验证。

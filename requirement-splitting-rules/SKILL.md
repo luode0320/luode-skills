@@ -38,14 +38,13 @@ description: 当需求较大、涉及多个模块、接口、页面、步骤、�
 
 ## 公共呈现契约
 
-- Markdown 排版归属统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第三节；本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
+- 【需求拆分】Markdown 排版归属统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第三节；本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
 
 ## References
 
-- 共享路由与保护语义：`../requirement-intake-rules/references/requirement-domain-shared-contract.md`
+- 业务切片的共享路由与保护语义：`../requirement-intake-rules/references/requirement-domain-shared-contract.md`（本阶段只取切片与依赖口径）。
 - 业务切片、依赖 DAG 与 `SLICE-*`：`references/splitting-dimensions.md`
 - 业务顺序与当前优先闭环：`references/splitting-sequence.md`
 - 正反例：`references/splitting-examples.md`
-- 实施总览、周期、文件/符号与真实测试：`../implementation-planning-rules/SKILL.md`
-- 前置验收：`../implementation-planning-rules/SKILL.md`
+- 实施总览、前置验收、周期、文件/符号与真实测试：`../implementation-planning-rules/SKILL.md`
 - 文档路径和落盘门禁：`../artifact-storage-rules/references/path-map.yaml`、`../artifact-delivery-gate-rules/references/plain-language-document-contract.md`

@@ -88,6 +88,25 @@ stateDiagram-v2
 
 停止：无 adapter、能力声明与实际行为不一致、local 配置缺失、恢复后健康检查失败、检查点过期/损坏、写操作幂等性未知、预算/冷却冲突或宿主 API 未提供安全续接 hook。停止时输出结构化 `manual_handoff`/`blocked` 原因和共享阻断事实，不得伪称完成。
 
+## scripts 清单与调用契约
+
+本 skill 的脚本位于 `scripts/`，两者均为平台无关实现，不含任何具体宿主的命令、进程名或 UI 操作。
+
+| 脚本 | 触发时机 | 输入 | 输出 | 失败处置 |
+|---|---|---|---|---|
+| `scripts/recovery_engine.py` | 需要编排一次运行期恢复（探针、能力准入、单飞锁、L2-L4 单次动作、安全终态）时 | `RecoveryRequest`（组件、作用域、失败类别、原成功标准、adapter 回调）与 `RecoveryAdapter`（能力声明） | `InvocationResult`：终态（reconnected / reloaded / restarted / resumed / manual_handoff / blocked）、执行动作与验证结论 | adapter 缺能力声明时按 L0 只报告状态；恢复后健康验证失败时输出 manual_handoff 或 blocked，不得描述为成功恢复 |
+| `scripts/recovery_state.py` | 需要持久化检查点、单飞锁、预算与冷却状态时（可独立命令行调用） | 子命令 `create / transition / claim / release`；必填 `--state <状态文件路径>`，可选 `--target`、`--recovery-id` | 检查点与状态机记录：脱敏控制信息、作用域指纹、锁持有与状态转移 | 状态文件损坏时重建并标记 limited；检测到敏感键时拒绝写入；锁冲突时不得重复执行恢复动作 |
+
+调用关系：`recovery_engine.py` 负责恢复编排与能力校验，`recovery_state.py` 负责检查点、锁、预算与冷却的持久化；前者不直接写状态文件，后者不做恢复决策。
+
+命令行用法示例：
+
+```bash
+# 申领单飞锁后再执行恢复动作，完成后释放
+python scripts/recovery_state.py claim --state <状态文件> --recovery-id <恢复ID> --target <组件>
+python scripts/recovery_state.py release --state <状态文件> --recovery-id <恢复ID>
+```
+
 ## 参考文件
 
 - [recovery-state-machine.md](references/recovery-state-machine.md)：状态、事件、预算和终态约束。

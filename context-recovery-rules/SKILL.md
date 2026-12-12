@@ -19,12 +19,32 @@ description: >-
 唯一入口 `scripts/bootstrap_agents.sh [--repo PATH] [--target default|claude|both]`，幂等创建或同步规则文件与记忆骨架，保护非受管内容。
 
 - 规则文件按当前 AI 选择：Codex 用 `AGENTS.md`，Claude Code 用 `CLAUDE.md`；`--target both` 以 `AGENTS.md` 为唯一正文源。受管章节缺失时追加、已存在时原位更新，确切文字以脚本内 heredoc 为唯一权威源（索引 `references/规则文件模板/agents-md-sections-index.md`）。
+- 首段受管小节由脚本 `BODY_PREFACE` 维护：标题 `用户托付与 PUA 施压规则（最高优先级）`，内含「用户把重要的任务交给你，是因为他相信你」的托付基调，以及要按独立 skill `pua-rules` 执行施压的引用。它固定落在文件头（`# 标题` 与引言块）之后、首个其它 `##` 章节之前，全文唯一一份。
+- 该小节走 `sync_section` 的 `top` 模式：先移除同名章节再插到首个 `##` 之前，因此重复运行字节不变、位置稳定；多个 `top` 章节的先后由调用顺序决定，越晚调用越靠前。要调整这段文字只改脚本 `BODY_PREFACE`，禁止在各仓库规则文件里手改。
 - 环境隔离章节由脚本 `BODY_LOCAL_ONLY_CONNECTION` 维护：仅 MySQL 使用项目已有 local 配置，其他连接无需环境隔离；同步时原位替换旧章节，保留非受管内容。
-- `Windows 临时目录清理`章节由脚本 `BODY_WINDOWS_TEMP_CLEANUP` 维护：`%TEMP%` 下的 `Test*`、`codex-*` 与当前仓库 `test/codex-mongo-*` 必须走固定 JSON/脚本通道并回读结果，不得降级为“需用户手动清理”；重跑自举脚本时原位同步该章节。
 - 子目录规则文件含独占一行 `<!-- bootstrap-agents:skip-managed-sections -->` 时跳过；根目录始终同步。`.gitattributes` / `.editorconfig` 缺失时创建最小版本，已存在不覆盖。
 - 记忆文件只管存在性、结构与 UTF-8；容量上限与事实抽取归 `project-memory-rules`，风格归 `project-style-rules`。
 - 必须真实执行脚本并逐文件输出新建 / 更新 / 跳过及原因；脚本失败、部分完成、覆盖非受管内容、`PROJECT_CURRENT.md` 超限均阻断。
-- Godot 项目额外核对 `Godot 项目工具配置` 与 `图像生成配置`；凭据允许写入项目代码/配置/维护文档，禁止在过程性输出中回显原值。未装 `codegraph` 时安装并 `codegraph init`，失败回退不阻塞。
+- Godot 项目额外核对 `Godot 项目工具配置` 与 `图像生成配置`。未装 `codegraph` 时安装并 `codegraph init`，失败回退不阻塞。
+- 凭据与服务器信息（密钥、密码、token、私钥、连接串、SSH 主机/端口/账号）的默认来源与默认落点都是知识库 `60-Secrets/`，读取也从该目录经索引表取；项目代码 / 配置只作回退，禁止在过程性输出中回显原值。受管正文由脚本 `BODY_SECRETS_VAULT` 维护。
+- 规则文件提到的 skill 当前确实缺失时，默认去本仓库 `https://github.com/luode0320/luode-skills` 安装，装到当前项目本地 `skills/` 目录，默认自动执行不需逐次确认；安装命令以仓库内 `.system/skill-installer/scripts/install-skill-from-github.py` 为准。受管正文由脚本 `BODY_SKILL_INSTALL_FROM_REPO` 维护。
+
+## scripts 清单与调用契约
+
+| 脚本 | 触发时机 | 输入 | 输出 | 失败处置 |
+|---|---|---|---|---|
+| `scripts/bootstrap_agents.sh` | 路由一自举：创建或同步规则文件与记忆骨架（受管章节 + 文件级前言） | `[--repo PATH] [--target default|claude|both]` | 逐文件的新建 / 更新 / 跳过及原因 | 脚本失败、部分完成、覆盖非受管内容即阻断；受管章节按脚本内 heredoc 原位替换 |
+| `scripts/archive_project_current.py` | `PROJECT_CURRENT.md` 超 40,000 字节或出现 3 个日期小节时，收口归档 | 仓库内 `PROJECT_CURRENT.md` 与 `PROJECT_HISTORY.md` | 归档后的当前交接正文与历史归档节 | 归档后必须回读 `PROJECT_CURRENT.md` 确认体积与小节数已回落，未回落视为未完成 |
+
+命令行用法示例：
+
+```bash
+# 自举：同步规则文件与记忆骨架
+bash scripts/bootstrap_agents.sh --repo . --target both
+
+# 归档：PROJECT_CURRENT.md 超限或日期小节过多时执行
+python scripts/archive_project_current.py --apply
+```
 
 ## 路由二：压缩恢复（`recovery`）
 

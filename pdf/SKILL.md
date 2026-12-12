@@ -1,6 +1,6 @@
 ---
 name: "pdf"
-description: "Use when tasks involve reading, creating, or reviewing PDF files where rendering and layout matter; prefer visual checks by rendering pages (Poppler) and use Python tools such as `reportlab`, `pdfplumber`, and `pypdf` for generation and extraction. Scope: .pdf files only; Word files to docx, decks to pptx, spreadsheets to spreadsheet, Markdown authoring rules to markdown-document-authoring-rules; for format conversion the final output format picks its skill (a docx-to-pdf delivery is owned here)."
+description: '读写 PDF：用代码生成带可靠排版的 PDF、抽取正文与表格、按版式核对渲染结果，交付前做最终渲染校验。触发于任务以 PDF 为主要输入或输出时。边界：Word 归 docx，演示稿归 pptx，表格归 spreadsheet；格式转换按最终输出格式选 skill，docx 转 PDF 的交付归本 skill。'
 ---
 
 

@@ -1,6 +1,6 @@
 ---
 name: requirement-intake-rules
-description: 当用户提出新需求、新功能、新页面、新接口、新模块，且任务刚进入研发阶段、尚未进入实现或 Bug 定位时触发；它是新需求接入唯一自动触发入口与唯一需求主文档 Owner。一句话 idea、老板式方向或资料不足但可通过项目、代码、schema、上下游、URL、官方资料查证的场景进入 `initial-discovery` 路由；侦察后仍无法补齐且会影响实现方向的缺口进入 `gap-routing` 路由；已整理资料直接做需求接入。范围与兼容归属不清交 `requirement-boundary-rules`；需求过大或多模块多角色交 `requirement-splitting-rules`；已确认需求被补充或改范围交 `requirement-change-rules`。本 skill 不吞并上述专项信号。
+description: '新需求接入与唯一需求主文档维护：直接接入、initial-discovery 主动侦察、gap-routing 单缺口推进三种路由，同一需求只维护一份主文档。触发于用户提出新需求、新功能、新页面、新接口、新模块且尚未进入实现或 Bug 定位时。正式需求主文档未落盘前不得进入正式编码；边界、拆分与变更结论归各自专项 skill 并回写本主文档。'
 ---
 
 # 需求接入规则
@@ -44,7 +44,7 @@ description: 当用户提出新需求、新功能、新页面、新接口、新�
 
 ## 公共呈现契约
 
-- Markdown 排版归属统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第三节；本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
+- 【需求接入】Markdown 排版归属统一遵循 `../artifact-storage-rules/references/lifecycle-doc-contract.md` 第三节；本 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界，不复制排版规则。
 
 ## References
 
