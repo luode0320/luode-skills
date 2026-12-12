@@ -29,6 +29,76 @@
 
 > 由 `context-recovery-rules/scripts/archive_project_current.py` 自动迁入，新条目置顶、只保留最近 20 条。当前交接点仍以 `PROJECT_CURRENT.md` 为准。
 
+### 2026-12-12 Skill 治理总任务：描述质量 + 四组合并 + 四件拆分 + 五组裁决（已落盘、未提交）
+
+- 当前状态: 执行 SKILL-GOV-001，分六批推进（P0 基线、P1 占位说明、P2 四组合并、P3 四件拆分、P3.5 前缀清理、P4 五组裁决）。P1 重写 40 个占位式 description；P2 合并四组真重复（docx (1)/tapd-addcomment/apikey/agent-sprite-forge-design），删除 4 个目录并迁移其实质资产（425 行 add_comment.py 脚本、凭据流程、sprite-forge 七节工作流）；P3 拆分四个过载件（3 件下沉 references、goal-loop-rules 补第一节正文）；P3.5 清理 39 个残余机械前缀 description；P4 裁决五组疑似重复。工作区保持已改动未提交，未执行任何 Git 写历史动作。
+- 实测结果: description 审计 no-description 0 / no-trigger 0 / no-boundary 0 / placeholder 0，边界 strong 123 / weak 3，均分 94；`--selftest` parse 5 + placeholder 4 + prefix 3 全绿；B 组五组逐句重叠率实测 0%~2%，判为统一写作骨架模板而非内容重复，其中仅 B5 存在一处真实语义重复已统一权威。字典 implemented 58 / planned 7 / seed 115，已删目录条目清零。
+- 落点: 实施总览 `doc/3-实施/2026-12-12_213000_SKILL-GOV-001_描述质量与合并拆分治理_实施总览.md`；验证报告 `doc/5-tests/2026-12-12_214500_SKILL-GOV-001_验证报告.md`；审计脚本 `code-change-finalization-gate-rules/scripts/description_audit.py` 与 `description_audit_rules.py`（新增占位判据与机械前缀剥离）。
+- 关键决策: 占位判据必须双特征同时命中才判定，避免把真实边界句误判为空话；机械前缀「当<名字>任务触发：」本身不承载触发信息，判触发前先剥离；删除 skill 目录前必须出覆盖映射表并逐句校验「必须/默认/先做/阻断/不得」语句均有落点；`goal-loop-rules` 的《Goal 模式免确认推进》一节位置与层级未动（AGENTS.md 第 249 行指针钉住）。
+- 验证状态: 全量 Python 测试在清理临时产物后复跑 `Ran 504 tests in 287.013s`，`FAILED (failures=31, errors=19, skipped=4)`；与清理前那次 `Ran 514 tests / failures=31, errors=19, skipped=4` 的失败标题清单对照后逐项相同（新增失败 0 项）；与 P0 基线 `Ran 497 tests / failures=38, errors=66, skipped=4` 逐项差集比对：新增失败 0 项、修复既有失败 25 项；剩余 37 项唯一失败标题全部属既有基线（code-review / git-review / 文档契约 / 测试镜像缺失），本轮治理相关测试名均不在其中。`scan_test_pollution.py --diff-only` 末行 POLLUTION: PASS；行尾与编码全量复核 357 个实际存在文件，CRLF-only 26 / LF-only 331 / 混用 0 / 非 UTF-8 0；字典 implemented 58 / planned 7 / seed 115，退出码 0。
+- 收口状态: 实施总览已按 `implementation_overview` 档校验 PASS（39 个稳定 ID、3 张 Mermaid 图、0 错误，仅 warning 为新文档未入 HEAD 的标题基线跳过）；验证报告已按 `test` 档校验 PASS；本轮临时日志与临时清单已逐个删除并回读确认，`.tmp_arco_gaps.json`、`.tmp_cap_matrix.json`、`.tmp_props_matrix.json` 属 12-10 既有产物予以保留。
+- 交接点: 工作区另有前序会话遗留的既有未提交改动（含 `.system/`、`__skillhub` 同步件、其他 skill 的 references），本轮未清理也未回滚；192 与 177 的差额已逐项核清为 HEAD 有而 P0 工作区已无的 17 个目录（其中 15 个是 `__skillhub` 同步件、2 个是本地件 `cli-anything` 与 `find-skills`）减去 P0 工作区有而 HEAD 无的 2 个目录（`pua-rules` 与空目录副本 `docx (1)`），净差 15，与实测吻合，属工作区既有状态而非本轮改动。本轮全部改动停在工作区未提交状态，提交与推送需用户当轮明确授权后执行。
+
+### 2026-12-12 goal 执行提示词：skill 全量优化第三轮（七条建议逐条裁决版）
+
+- 当前状态: 只产出 goal 模式执行提示词，不改写任何 skill 正文与资产，不执行任何版本控制写操作。把全量扫描得出的七条建议逐条重新裁决后固化成可执行动作：建议一、建议二、建议四实测已完成并标注免做，建议三、建议五、建议六、建议七保留为待做。
+- 实测结果: 建议一本地件仅剩 1 章超 4000 B（`goal-loop-rules` 的「第二节：工程循环控制」，5754 B，承载被 AGENTS.md 第 249 行钉住的《Goal 模式免确认推进》），同步件仍有 12 章共 87,429 B 与原报告一致，证明同步件未被改动；建议二 6 个目录的 INDEX.md 全部已存在且非空；建议四 29 张图片全部被 Markdown 引用，孤儿数 0，图片检查块输出 `orphans: []`、`misplaced: []`、`valid: true`；建议七本地件 name 与目录名不一致数为 0，45 个 `__skillhub` 同步件与 2 个 `skill_<数字>` 导入件的对应关系由上游决定；建议三 10 个大体量文件全部仍在原位，路径已修正为 `tapd-cli/scripts/tapd-cli.cjs` 与 `doubao-creative-video/`；进一步核实发现 `frontend-ui-visual-rules` 早已具备按需查询机制（`scripts/search.py` 加 `scripts/core.py` 的 `CSV_CONFIG` BM25 检索，11 个 CSV 已接入），`google-fonts.csv` 与 `styles.csv` 早已按需加载，真正的缺口只有未接入 `CSV_CONFIG` 的 `draft.csv` 与 `design.csv` 两个孤儿数据文件。
+- 落点: 提示词 `doc/5-tests/2026-12-12_211000_goal执行提示词_skill全量优化第三轮.md`（22618 字节，test 档契约 PASS、标点 punctuation: ok）；上一轮提示词 `doc/5-tests/2026-12-12_142000_goal执行提示词_skill正文与资产瘦身第二轮.md` 保留对照（只覆盖建议一与建议二，其建议二已过期）。
+- 关键决策: 建议五保留为用户二选一（`--skip-worktree` 标记方案或提交流程隔离方案），提示词不替用户默认选定；建议七的前置问题是宿主以 frontmatter `name` 还是目录名发现技能，须先查宿主实现再决定是否改名；建议三对四个无 skill 正文引用的低风险 CSV 优先改造，五个被正文直接引用的中高风险文件要求先确认整读路径依赖，CLI 实现脚本改不动则写入未执行项。
+- 验证状态: 文档契约校验 valid=true / status=PASS / error_codes 为空；标点检查 punctuation: ok；提示词引用的 16 条命令与必读文件路径逐条核对全部存在；裁决表涉及的 10 个大体量文件、6 个 INDEX.md、3 个待清临时文件逐条核对与实测一致；归档闸门 ARCHIVE: PASS（33088 字节 / 11 个日期小节）。
+- 交接点: 提示词正文本身未执行，建议三到七中标注免做的三条维持现状；仓库根目录的 `.tmp_wrt_backup.py`、`.tmp_wrt_headings.py`、`.tmp_wrt_scan.py` 与 `.tmp_wrt_backup/` 属另一条跨项目任务的产物，与本轮零关联，未删除未修改；本轮全部改动停在工作区未提交状态，提交与推送需用户当轮明确授权后执行。
+
+
+### 2026-12-12 skill 正文大章下沉与 references 索引补齐（已落盘、未提交）
+
+- 当前状态: 执行 SKILL-BODY-SLIM-002，只做建议一与建议二；二十七个本地件共三十五个超过四千字节的二级章节下沉到各自 references，正文保留触发条件、三到五条要点与按需读取路由；六个缺索引目录及所有受影响 skill 的 references/INDEX.md 已补齐并按问题组织。工作区保持已改动未提交，未执行任何 Git 写历史动作。
+- 实测结果: 正文总量从 1,684,660 降到 1,483,985 字节，净减 200,675 字节（百分之十一点九一），高于 8% 门槛；description 扫描 `SCAN OK skills=192 total_desc_chars=28875` 与基线一致；description 审计 no-description 0、no-trigger 0、no-boundary 0。
+- 落点: 实施计划 `doc/3-实施/2026-12-12_150500_SKILL-BODY-SLIM-002_实施总览.md`（契约 PASS、计划闸门 READY）；验证报告 `doc/5-tests/2026-12-12_160500_SKILL-BODY-SLIM-002_验证报告.md`（契约 PASS、标点通过）；机器扫描清单 `doc/5-tests/2026-12-12_160100_全量skill扫描清单.md`；断言测试 `test/skill-body-slim/downstream_test.py` + `cases.json`（七项测试、三十五条用例全过）。
+- 关键决策: goal-loop-rules 的《Goal 模式免确认推进》小节保留在正文不下沉，保住 RED-6 原文和 AGENTS.md 第 165 行指针；外部同步件只补索引不改写正文与前置元数据；来源映射登记进 `code-style-consistency-rules/references/static-owner-source-map.json`（references 内、非 scripts/）以通过 owner 覆盖断言；新建 references 不加 YAML 头、保留 LF 无 BOM、原文标点不改写。
+- 验证状态: 计划闸门 READY、实施与验证报告契约均 PASS、元规则测试七项通过、污染扫描 PASS、归档闸门 PASS、字典 implemented 58 / planned 7 / seed 134；review.sh 按每批五个拆六批全部退出码 0（单次因 Windows 命令行长度限制报 WinError 206）；全量测试九项失败已逐项对照 HEAD 干净工作树定性为既有基线（图片门禁 profile 改动、bootstrap 规则替换、上一轮章节改名与 description 瘦身、缺 Go 工具链、宿主 CRLF、既有 scripts 缺陷），与本轮下沉无关。
+- 交接点: 建议三到七仍未执行（超 100 KB 单文件按需查询、孤儿截图、系统目录跟踪约定、临时文件清理、目录名与注册名统一），原因与边界见验证报告剩余建议清单；图片类问题属独立修复卡，未带入本轮；工作区原有 254 项未提交改动未被清理或回滚。
+
+### 2026-12-10 description 审计脚本：口径固化 + 全库边界补齐（已提交并推送）
+- 当前状态: 把多轮临时正则的 description 审计判据固化为仓库脚本，并据此逐个核验、补齐本地 skill 的 description 边界。脚本只读扫描 SKILL.md，输出长度 / 触发 / 边界三维得分与待人工核验候选，不自动修改任何文件。
+- 落点: `code-change-finalization-gate-rules/scripts/description_audit.py`（173 行，采集与报告）+ `description_audit_rules.py`（140 行，判据词表、front matter 解析与自检）；AGENTS.md 与 CLAUDE.md 各登记一行巡检入口。
+- 排除口径: 192 个 SKILL.md 中排除 60 个 `__skillhub` 同步件与 2 个 `skill_<数字>` 导入件，本地口径 130 个；`_skillhub_meta.json` 存在性不能当排除判据（大量原创 skill 也带该文件，用它会把口径从 130 塌到 29）。
+- 判据: 触发用「触发 / 当 / 用于 / 使用 / 启用 / 必须命中 / Use when」等线索；边界分强（不代替 / 不负责 / 转交 / 归 / 改用 / 只负责 / 本 skill 负责 / Not for 等）、弱（严禁 / 禁止 / 不得 / 阻断 / 为准）、无三级，弱边界也算已写；职责否定句式（不改 / 不动 / 不破坏等）按职责边界计，不按通用禁令计。
+- 口径漂移修复: 「不要用它代替」「改用 X」「继续负责」「Cloud 不作后备」「硬排除 / 独占」「不拥有 / 转 X」「不改 slug / 不动 SKILL.md」「绝对禁止」「Not for」「不使用本 skill」「才应调用 X」「交给 X 能力 / 规则」等句式首版均被漏判，逐条读正文后并入词表；「交给」按语义收窄，避免命中「把任务交给新会话」这类触发描述。
+- 补齐结果: 强边界 129 / 弱 0 / 无 1（`codex-custom-models`，域窄且仓库内无相邻 skill）；缺触发 0、缺描述 0；均分 98，长度 terse 17 / ok 113。
+- 补齐范围: 17 个 skill 的 description 补了边界句（本轮写入 8 个，并行会话写入 4 个未覆盖，随 `5f8bdc58` 3 个、随 `14fd0465` 2 个）；另 9 个经核验判定域窄、无相邻接壤，补了不减少误加载，不动。
+- 验证: 两文件 `py_compile` 通过、UTF-8 无 BOM、0 CRLF；`--selftest` 覆盖块标量 / 单引号 / 双引号 / 近似键干扰四种解析写法，`cases=4 failures=0`；`scan_test_pollution.py --diff-only` → `POLLUTION: PASS`；`check_function_header.py --diff-only` 对审计脚本 0 缺失（整体 `HEADER: FAIL` 来自 metersphere 历史未提交脚本，非本轮改动）；字典 `generate_dictionary.py` 已刷新（implemented 58 / seed 134）。
+- 交接点: 脚本、边界补齐与字典刷新均已提交并推送 origin/main（`41b829b7`、`d42a2c55`、`5f8bdc58`、`14fd0465`）。后续巡检统一跑 `python code-change-finalization-gate-rules/scripts/description_audit.py`，是否修改仍逐个读正文确认。
+
+### 2026-12-10 珍珠玻璃组件库：边界能力矩阵审计 + 四批补齐（已提交并推送）
+- 当前状态: 用户要求「扫描并审阅珍珠玻璃组件库 skill…直接补齐完善…截图确认…每修一点提交推送」。本轮以 154 组件能力矩阵（loading / emptyText / disabled / readonly / size）审计为入口，定位「同族能力漂移」与「声明了却对界面无效」两类真实缺口，分四批修复并推送 origin/main（`1b6e2acb`、`7f7c7a23`、`38a00e96`、`d53899f3`）。
+- 审计口径: Arco 131 导出名 gap=0（沿用上一轮结论）；本轮新增按组件逐项生成能力矩阵，并核对 prop 是否真正落到模板/脚本（排除「只声明未使用」与「只在默认值出现」两类假象）。
+- 修复一（树/矩阵）: DeptTree 补 `loading` + `emptyText`（空态文案按「搜索无匹配」与「暂无部门」分流）；PermissionMatrix 补 `loading` + `emptyText`，与同族 PermissionTree / BoardView 对齐。
+- 修复二（业务下拉取数期）: DeptSelect / UserSelect / DictSelect 在异步取数期间显示骨架，不再把「还没加载」误报成「无匹配项」；dict.ts 新增只读加载态通道 `useDictLoading`，与 `useDict` 共用同一份缓存与请求。
+- 修复三（空态缺失）: DictSwatchbook 非加载空数据时原为整块空白，补 `emptyText`；PostLadder 空态文案写死，补可配置 `emptyText`，并移除与关系图重复的外层空态（同族 MenuStarMap 由 `RelationGraph` 承担空态）。
+- 修复四（死参数与内容丢失）: PostLadder 的 `loading` 此前声明后完全未使用，接到 `RelationGraph` 加载态；Spin 在非包装态 `loading=false` 时整块不渲染、插槽内容丢失，补 `v-else` 内容分支。
+- 修复五（示例覆盖）: 边界态示例补 10 格（DeptTree 加载/空、PermissionMatrix 加载/空、DictSwatchbook 空、PostLadder 空/加载、Skeleton 内容就绪/多行、Spin 内容就绪、HeatGrid 空、Transfer 空、ShareList 空），示例总数 844 → 854。
+- 验证: `bash frontend-design/scripts/_sweep.sh` 37 项全绿（失败项：无）；`npm run build` 通过；`DEMO_VARIANTS PASS(854)`；`verify_fidelity --offline` PASS（6 个新受管文件已登记并写明原因）；截图 15 张归档 `doc/data/images/` 并逐张核对。
+- 遗留: ① 浮层类空态（AutoComplete / Mention / Select / TreeSelect / Cascader）需展开面板才可见，属既有设计选择，由格内 label 引导手动展开；② 冻结层 6 个文件转为受管例外后不再与上游逐字节比对，上游若修同类缺陷本地不会收到漂移告警（回退方式见 `fidelity_upstream.py` 注释）。
+- 交接点: 无阻断。后续再补边界能力仍按「能力矩阵 → 同族对齐 → 示例覆盖 → 截图核对 → 全量 sweep」口径执行；新增受管例外必须在 `fidelity_upstream.py` 写明原因。
+
+### 2026-12-10 metersphere-api-import skill：内网测试平台接口导入 + 签名客户端
+- 当前状态: 用户要求把内网测试平台(MeterSphere)操作沉淀为 skill,并给出签名 apikey 与内网地址 `https://192.168.2.18:19446`。skill 与三个脚本已落地,lint、离线自检、凭据校验、字典刷新全绿,并已真实连上平台完成只读验证。
+- 落点: `metersphere-api-import/SKILL.md`(正文 120 行) + `scripts/metersphere_sign.py`(121 行,签名核心) + `scripts/metersphere_http.py`(125 行,凭据装载与 HTTPS 发送) + `scripts/metersphere_client.py`(196 行,子命令 projects/modules/create-module/import/request/selftest)。
+- 关键设计: 签名原文固定九行(scheme/app_id/project_id/method/target/timestamp/nonce/idempotency_key/protocol/body_sha256),空行必须占位;GET 用空 body;HTTP 为主通道、MCP 每条 JSON-RPC 单独签名为备用;导入单批 ≤30 条并自带幂等键;约束「不关闭证书校验、不退回 http」。
+- 凭据: 知识库 `60-Secrets/apitoken--metersphere--main.env` 已补 `METERSPHERE_BASE_URL`,并新增 `METERSPHERE_CA_BUNDLE` 装载口(内部 CA PEM 绝对路径)。
+- 验证: `lint-skill.js` 7 项 OK 且 body 120 行、`selftest` 8 项全 passed、`check_secrets.py` → `SECRETS: PASS`(9 份凭据)、`generate_dictionary.py` → implemented 58 / seed 134。
+- TLS 取舍: 平台证书由 `ELLIPAL Internal Auth CA` 签发,该 CA 不在 Windows 根存储(`enum_certificates` 46 项无命中),`curl` 报 `SEC_E_UNTRUSTED_ROOT`。用户 2026-12-10 明确「内网不用管、正常访问使用」,故 `METERSPHERE_TLS` 缺省跳过校验直连,另留 `strict` + `METERSPHERE_CA_BUNDLE` 恢复完整链校验;服务器证书 SHA-256 指纹 `296218f968bf7ad52246310398532119cdd5cc097337044aba7484f7b72a27f4`。
+- 真实验证: `GET /api/v1/projects` 通,该密钥可见项目为 `go-api`(id `1768705345385062400`);`GET /api/v1/help` 返回 18 项操作目录;`GET /api/v1/api-definition-modules` 返回 8 个模块(root + coins/dapps/market/msg/system/ucard/user)。写操作(导入、建模块、建场景、建用例)未执行。
+- 功能扫描(补充): `GET /api/v1/help` 的 19 项操作及官方文档已全量抓取落盘到 `references/`(`index.md` 中文能力地图 + 19 篇 `<operation>.md` 原文,约 92K)。摸清权限码(定义 `Read API definitions`、场景 `Create scenarios`+owner、用例 `test-cases:create|read|update|delete`)、上限(导入 1–30、`page_size` ≤100、场景步骤 ≤100)、场景更新限制(仅未排期且步骤全为纯 HTTP 定义引用可替换)、删除的 `revision` 走查询串。
+- go-swap 项目: 对外 API 无「创建项目」操作;Web 界面当前账号(luode)在项目管理下只看到 `go-api` 与 `WalletApp`,无创建入口(`go-api` 创建人为 Administrator),建项目需管理员在系统设置完成。API 密钥只绑定 `go-api`,操作 `WalletApp` 需另发密钥。绑定关系已登记进凭据文件注释与索引「用途」列,并把「记录密钥作用域」固化进 `apikey` skill 写入流程 2.1(只作记录、不当配置变量,运行时仍现查项目 ID)。
+- exchange 环境配置(2026-12-10): 按 Apifox `finance-go-auto` 的 11 个环境在 MeterSphere exchange 项目建同名环境,全部落地并逐个核对:开发环境 `http://127.0.0.1:12346`、测试环境 `https://wallettest.ellipal.com`、正式环境 `https://wallet.ellipal.com`、本地 Mock `http://127.0.0.1:4523/mock/8945104`、上游 push-server(local) `http://192.168.5.211:12370`、当前服务根路径 `/`、MoonPay Swap 上游直连 `https://api-v2.swaps.xyz/api`、Stocks与内网鉴权回归 `http://127.0.0.1:12346`、服务商上游目录（local）`https://api-v2.swaps.xyz/api`;云端 Mock 与自托管 Mock 按源侧 baseUrl 为空建空环境(源侧 environments 的 variables 本身为空,无鉴权变量可迁)。
+- 鉴权核查结论(2026-12-10): Apifox `finance-go-auto` 侧没有任何可同步的鉴权配置——11 个环境的 `parameters.header/cookie/query/body` 全为空,项目全局变量 0 条、Ellipal 团队变量 0 条。接口前置脚本里引用的 `pm.environment.get("authSecret")` 在源环境里从未赋值,故 MeterSphere 侧无鉴权变量可迁,`authSecret` 值改从项目源码取得: `G:/home/luode/ellipal_stat/config/yaml/` 下 `config.apifox.yaml`、`config.local.yaml`、`config.test.yaml`、`config.prod.yaml` 四份配置的 `authSecret` 完全一致(32 字符,SHA-256 前 8 位 `b6645fa6`),已同步到 exchange 全部 11 个环境,逐个核对长度一致;明文不落文档、不进对话。
+- 环境配置踩坑: MeterSphere 环境变量表格行内输入用 DOM 直写后必须等约 1.2s 再点保存、保存后等约 1.5s 才刷新,否则变量名或值丢失、串行错位;坐标点击会落到相邻输入框导致值被拼接。「批量添加」抽屉不支持多行 `name=value` 解析;可行做法是填完表格最后一行后平台会自动新增空行,以此逐行补齐——「服务商上游目录（local）」的 11 个 `provider_*` 上游地址已按此法补齐并核对通过(表内 12 行)。
+- Apifox 导入(2026-12-10): 把 Apifox `finance-go-auto`(8945104, Ellipal 团队) 的 121 个接口导入 MeterSphere `exchange`(1776279657651150848)。结果 116 条成功 + 19 个目录模块(含「服务商上游目录」下 11 个子模块)。5 条被 422 拒绝,根因是 `method + path` 与已导入接口重复(N.exchange DeFi 4 条与 N.exchange 撞路径,SimpleSwap `/currencies` 与 Exolix 撞),属源侧契约歧义。用户 2026-12-10 裁决保持 116 条、跳过这 5 条,不篡改源侧真实路径;如需补齐须先在上游区分 path(加服务商前缀)再导。15 条因 schema 含 `$ref`/联合 type 降级为仅 `json_body` 无 `json_schema`。转换脚本按一次性工具使用后已清理。
+- exchange 项目(补充): 用户新增 exchange 项目并提供第二把密钥,已落库 `60-Secrets/apitoken--metersphere--exchange.env` 并实证绑定 project_id `1776279657651150848`。客户端新增 `--profile` 参数(默认 `main`),凭据按 `apitoken--metersphere--<profile>.env` 解析,一个 profile 对应一个绑定项目;索引已登记为第 10 条,`check_secrets.py` PASS(10 份凭据)。
+- 本轮修正: Git Bash 的 MSYS 路径改写会把 `--path "/api/v1/help"` 变成 Windows 路径,已在 `normalize_path` 还原并在 SKILL.md 提示 `MSYS_NO_PATHCONV=1`;场景路径按平台真实目录由 `/api/v1/api-scenarios` 校正为 `/api/v1/scenarios`。
+- 交接点: skill 已可用,导入写操作待用户指定项目内接口与目标模块。未提交 git(用户当轮未授权)。
+
 ### 2026-12-10 apikey 用户级 skill：凭据读写双路由 + MeterSphere 密钥落库
 
 - 当前状态: 用户要求「新增一个用户级 skill: apikey，值写入知识库的用户密钥中，先设计怎么新增」。已按批准计划落地：新建 `apikey` skill、落库 MeterSphere 签名密钥、登记索引表，三项机器校验全绿。
@@ -246,104 +316,3 @@
 - 对比 demo: `frontend-design/references/overlay-motion-compare.html` —— 三栏并排（A 缩放 / B 位移 12px / C 位移 8px 更快），**带真实 `backdrop-filter` 材质**，否则看不出差别。已实测可运行、零报错。
 - 验证: `vue-tsc rc=0`；`OVERLAY_MOTION: PASS`；`FIDELITY: PASS`；`DEMO_HEALTH` 双主题 101 页 763 卡零命中；`A11Y_WIRING` / `KEYBOARD_VERIFY` PASS。
 - 交接点: 无阻断。若用户觉得 12px 仍偏弱，C 方案（8px + 0.20s）已在 demo 里备好。
-
-### 2026-10-31 浮层入场全量统一 + 经验沉淀（同日第二十五笔，未提交）
-
-- 当前状态: 22 个浮层全部接入统一入口，按「面板内有无可操作项」自动分派形态；新增 `OVERLAY_MOTION` 守卫；规则沉淀进 `PROJECT_MEMORY.md`。全守卫 PASS。
-- 用户要求: 「都统一，吸收为项目经验」。
-- 统一做法（关键设计决定）:
-  - **不是把所有浮层都改成同一个参数**——Tooltip 这类几十像素的纯文字提示从 0.86 放大会像「弹」。
-  - 改成**统一规则、分层表现**：`overlayMenuEnter` 按面板里有没有可操作项（`button` / `[role=menuitem]` / `[role=option]` / `[role=treeitem]` / `input` 等）分派，有则 `modal`（14% 形变），纯文字则 `pop`（轻量淡入）。
-  - 判据用「可操作性」而非宽度：下拉菜单可能只有 160px、确认气泡反而更宽，按尺寸分会判反。
-- 接入范围: 全库 22 个浮层，包括此前的 `BackTop` `HelpTip` `Popconfirm` `Tooltip` `Trigger` 与冻结层的 `Select` `HoverCard` `Topbar`。全库已无裸 `overlayEnter(..., 'pop')` 调用。
-- 实测分派: Dropdown/Cascader/DatePicker/Select 起始 `0.86`；Popconfirm 起始 `0.86`（有确认按钮）；Tooltip 起始 `0.986`（纯文字）。**判据正确**。
-- 冻结面: `Select` `HoverCard` `Topbar` 三个文件登记进 `LOCAL_MANAGED`，校验打印 4 条 `OVERRIDE`（含 package-lock）。
-- 新增守卫: `scripts/check_overlay_motion.py`（`OVERLAY_MOTION`）——组件里直写 `overlayEnter(..., 'pop')` 即 FAIL，防止绕过统一入口。双向验证通过，已接入 `_sweep.sh` 第 41 项。
-- 经验沉淀（写进 `PROJECT_MEMORY.md` 新章节「组件库动效：形变语言与浮层入场规则」）:
-  1. 缓动与形变是两件事，不要互相冒充。
-  2. 形变起点必须是「无」而非「小」（0.6→1 只是弹一下，0→1 才是长出来）。
-  3. 入场力度按体量分档（列表错位 / 单件上浮 / 色块 0.9 起 / 小气泡淡入）。
-  4. 展开必须双向，一端有动效一端瞬删比都没有更僵硬。
-  5. `animation-fill-mode` 用 `backwards` 不用 `both`（后者会压掉 hover 位移且不报错）。
-  6. 浮层形态按可操作性分派，不按类型、不按尺寸。
-  7. 冻结面破例要登记、写明代价与回退；非必须不扩清单。
-- 验证: `vue-tsc rc=0`；`OVERLAY_MOTION: PASS`；`FIDELITY: PASS (274 local)`；`DEMO_HEALTH` 双主题 101 页 763 卡零命中；`A11Y_WIRING: PASS`。
-- 交接点: 无阻断。`LOCAL_MANAGED` 现有 3 个 `src` 文件，是本次的代价，后续非必须不再扩。
-
-### 2026-10-31 Select 解冻：登记为本地受管例外（同日第二十四笔，未提交）
-
-- 当前状态: `Select` 入场改为锚点展开，文件登记进 `LOCAL_MANAGED`；冻结面 PASS 且例外被显式打印。双主题健康、无障碍、键盘全 PASS。
-- 用户授权: 「允许」（针对上一笔提出的「要统一得先解冻 `ui/Select.vue`」）。
-- 改动: `ui/Select.vue` 两处——Transition 的 `@enter`/`@leave` 换成 `overlayMenuEnter`/`overlayMenuLeave`，import 来源换成 `@/composables/morph`。
-- 实测: scale `0.86 → 0.92 → 0.965 → 0.991 → 1`，**14% 幅度**，与 Dropdown / Cascader / DatePicker 一致。
-- 冻结面处理（关键）:
-  - 直接改会让 `verify_fidelity.py` 报 `DRIFTED: src/components/ui/Select.vue` → `FIDELITY: FAIL`（已实测确认守卫有效）。
-  - 登记进 `fidelity_upstream.py` 的 `LOCAL_MANAGED` 后转为 `OVERRIDE: src/components/ui/Select.vue (local-managed, declared)`，`FIDELITY: PASS`。
-  - **代价写在代码注释里**：该文件从此不再与上游比对，上游修 bug 或改交互本地不会告警；回退方式是删掉那行并恢复原 Transition 属性。非必须不要再往清单加 `src` 文件。
-- 仍受限: `Topbar`（`layout/`）、`HoverCard`（`ui/`）保持 `pop`；`Trigger` 是通用基件保持原样。这三个使用频率低，暂不破例。
-- 验证: `vue-tsc rc=0`；`FIDELITY: PASS (274 local)`；`DEMO_HEALTH` 双主题 101 页 763 卡零命中；`A11Y_WIRING: PASS`；`KEYBOARD_VERIFY: PASS`。
-- 交接点: 无阻断。浮层入场现覆盖 17 个组件，小气泡类刻意保留轻量形态。
-
-### 2026-10-31 浮层入场统一：25 个弹出层从「几乎无动画」改为锚点展开（同日第二十三笔，未提交）
-
-- 当前状态: 16 个菜单类浮层改走 `modal` 入场形态；4 个小气泡按设计保留 `pop`；3 个冻结组件受限于上游无法改。双主题健康、示例可见性、冻结面全 PASS。
-- 用户要求: 「检查其他会弹出子层级的组件，是否也有同样问题，一起修复」。
-- 排查结论:
-  - **30 个组件用 `overlayEnter`**（有入场），只有 4 个裸 `v-if`：`MenuNode`（上一笔已修）、`Notification` / `Tree` / `Upload`（不是浮层）。
-  - 但 **25 个走 `pop` 分支**，参数是 `y -6 + scale 0.98`。实测下拉 scale 只从 **0.986 → 1**，**幅度 1.4%**，肉眼等同于无动画，只剩淡入。**这就是「僵硬」的真因，与菜单同源。**
-- 修复: `morph.ts` 增 `overlayMenuEnter` / `overlayMenuLeave`（语义包装，内部走 `'modal'` 分支——从锚点 `scale .86` 展开，退场 `.94`）。组件只改 `@enter` / `@leave` 与 import。
-- 实测（真实指针点击）:
-  | 组件 | scale 曲线 | 幅度 |
-  |---|---|---|
-  | Dropdown | `0.86 → 0.884 → 0.944 → 0.984 → 1` | 14% |
-  | Cascader | `0.87 → 0.93 → 0.966 → 0.991 → 1` | 13% |
-  | DatePicker | `0.86 → 0.908 → 0.965 → 0.99 → 1` | 14% |
-- 改动范围（16 个，全在 `extend/` 可写层）: Dropdown / DropdownButton / DropdownSubmenu / Cascader / ColorPicker / DatePicker / MonthPicker / QuarterPicker / RangePicker / WeekPicker / YearPicker / TimePicker / AutoComplete / Mention / TreeSelect / OverflowList，外加内容气泡 Popover。
-- 刻意保留: `Tooltip` `HelpTip` `Popconfirm` `BackTop` 走 `pop`——小气泡缩放会显得「弹」，不能一刀切。
-- 无法改: `Select`（`ui/`）、`Topbar`（`layout/`）、`HoverCard`（`ui/`）在冻结面；`Trigger` 是通用基件，保持原样。
-- 关键认知: **`motion.ts` 逐字节冻结，缝隙只允许追加精确行**，改不了 `pop` 分支的 `0.98`。所以只能在调用侧换形态——这也是为什么加了语义包装而不是直接写 `'modal'`（第三个参数描述入场形态，不代表组件是弹窗）。
-- 验证: `vue-tsc rc=0`；`DEMO_HEALTH` 双主题 101 页 763 卡零命中；`DEMO_VISIBILITY` PASS；`FIDELITY: PASS (274 local)`。
-- 交接点: 无阻断。`Select` 若要一并改，需先解冻 `ui/Select.vue` 或与上游同步该改动。
-
-### 2026-10-31 菜单展开收起改为双向高度形变（同日第二十二笔，未提交）
-
-- 当前状态: `MenuNode` 子菜单从「只有展开有动效」改为**双向高度形变**；箭头状态改绑 `subOpen`。双主题健康、无障碍接线、键盘验证全 PASS。
-- 用户指出: 截图中「监控中心」的展开收起「太僵硬，一点动画效果都没有」。
-- 根因: 上一轮做的是「子项逐条落下」，但那只覆盖**展开**；收起仍是 `v-if` 直接卸载，元素瞬间消失。一端有动效一端没有，反而比全都没有更显突兀。
-- 修复:
-  1. `<Transition :css="false" @enter="onSubEnter" @leave="onSubLeave">` 包住 `<ul v-if="subOpen">`。
-  2. `@enter`：`height: 0 → auto` + `opacity 0 → 1`，0.24s `--ease-swap`。
-  3. `@leave`：`height → 0` + `opacity → 0`，0.18s `--ease-exit`，`onComplete: done`。
-  4. `.x-menu-sub` 加 `overflow: hidden` 裁切；撤掉原来的 `menu-unfold` 逐行落下（与高度形变叠加会乱）。
-  5. 箭头 `:class="{ 'is-open': subOpen }"`（原绑 `expanded`，浮层态下永远不转）。
-- 实测:
-  - 内联展开：高度 `0 → 7 → 34 → 71 → 72px`，opacity `0 → 1`；收起 `72 → 68 → 53 → 0`。
-  - 浮层展开：高度 `14 → 67 → 86`，opacity `0.17 → 0.78 → 1`。
-  - 箭头：收起 `transform: none` → 展开 `matrix(-1,0,0,-1)`（180°）→ 收起还原。
-- 差点踩的坑: `onEnter` / `onLeave` **在 MenuNode 里已被悬停逻辑占用**（`@pointerenter` / `@pointerleave`），直接用同名会把悬停展开覆盖掉。TypeScript 的 `Duplicate function implementation` 拦下了这次覆盖，改名为 `onSubEnter` / `onSubLeave`。
-- 验证: `vue-tsc rc=0`；`A11Y_WIRING: PASS`；`KEYBOARD_VERIFY: PASS`；`DEMO_HEALTH` 双主题 101 页 763 卡零命中。
-- 交接点: 无阻断。
-
-### 2026-10-31 示例层视觉一致性：栅格占位块成材 + 新增守卫（同日第二十一笔，未提交）
-
-- 当前状态: `GridRow` 示例的两个裸色块改为库内槽材质；新增 `DEMO_STYLE` 守卫并入批跑（第 52 项）。双主题健康、内容留白全 PASS。
-- 用户指出: 截图显示 `GridRow` 示例里两个「半宽列」是**纯色矩形**，与整屏玻璃/面板语言明显不一致。
-- 根因: 示例层直接拼内联样式 —— `style: 'padding:8px;background:var(--blue-soft)'`，**没有圆角、没有描边、没有材质、字号也没走令牌**，所以看着像调试占位块。而且 `--blue-soft` / `--lime-soft` 是语义色（accent / success），在栅格示例里没有任何语义，纯装饰性上色。
-- 修复: 改用库内 `.m-groove` 材质（`border 1px + groove 底 + 内阴影`）+ `border-radius: var(--r-sm)` + `font-size: var(--fs-sm)` + 居中。实测 `radius 12px / border 1px / fs 13px / text-align center`，8 个 GridRow 示例一次修复。
-- 全量排查: 运行时扫 101 页示例卡的内联视觉样式，命中 29 种，**除 GridRow 外全部合理** —— 头像是按名字派生色（内容色）、取色器色块是内容、时间线节点用 `var(--red)` 令牌、图标用 `var(--ink-soft)`。**没有第二处裸色块。**
-- 新增守卫: `scripts/check_demo_style.py`（`DEMO_STYLE`）。判据：示例层内联 style 里出现 `background` 但缺 `border-radius` / `border` / 材质类 → 失败。已做双向验证（当前 PASS；旧写法能被命中）。已接入 `_sweep.sh`。
-- 规则沉淀: `LOCAL-GUIDE` 新增「示例内容本身也要成材」一节，含正反例与边界（示例图片 SVG 色值、取色器色值属内容，不算违规）。
-- 副产物: 期间发现 dev server 已挂（`curl` 返回 000），重启后守卫恢复；浏览器类守卫依赖它存活，挂掉时表现为导航超时而不是判据失败。
-- 验证: `DEMO_HEALTH` 双主题 101 页 763 卡零命中；`CONTENT_PADDING` PASS（763 卡无文本贴边）；`DEMO_STYLE` PASS。
-- 交接点: 无阻断。
-
-### 2026-10-31 全组件复检：修掉一个静默功能回归（同日第二十笔，未提交）
-
-- 当前状态: 31 项守卫全 PASS；发现并修复一处**由我自己上一笔引入的回归**——卡片悬停上浮失效。工作树未提交。
-- 复检目标: 用户「再次遍历检查一下所有组件」。重点是查上一轮批量加动画带来的副作用，而不是重跑一遍守卫。
-- 发现的真问题: **`animation-fill-mode: both` 会永久占用属性**。入场动画末帧是 `transform: none`，而 CSS 动画在层叠里优先于普通声明 → `.x-card:hover { transform: translateY(-2px) }` 被压掉，悬停上浮直接失效。页面上只表现为「不浮了」，不报错、守卫也抓不到。
-- 修复: 5 处入场动画的 `both` → `backwards`（只在开始前补首帧，结束即释放）。复测：静止 `none`、悬停 `matrix(1,0,0,1,0,-2)`，上浮恢复；`animationName` 仍为 `morph-enter`，入场未被削弱。
-- 同源排查: 逐个检查被加动画的 10 个类（`.x-card` `.panel` `.spec-plate` `.tag` `.x-badge` `.delta-pill` `.quick-link` `.bento-grid` `.share-list` `.activity`）是否还有 hover/active 位移 —— **只有卡片一处**，其余无位移，未受影响。
-- 验证: 全量批跑 **31 项零失败**（含 `MOTION_OVERRIDES: PASS (53 重定时 + 26 补建)`、`DEMO_HEALTH` 双主题 101 页 763 卡零命中、`FIDELITY: PASS`、`vue-tsc rc=0`）。
-- 教训（已写进计划与记忆）: 给元素加完入场动画后，**必须复测它原有的 hover/active 位移还在不在**（悬停前后 `getComputedStyle(el).transform` 是否变化）。只看「动画播得对」会漏掉这类静默回归。
-- 交接点: 无阻断。

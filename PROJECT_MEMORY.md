@@ -394,31 +394,13 @@
 ## 核心记忆
 
 ### 仓库定位
-- 别名: skill 仓库, 团队研发协作规则仓库
-- 类型: 项目事实
-- 定义: 本仓库用于沉淀面向团队研发协作的 Skill、references、脚本和入口文档，目标是让 AI 在需求、Bug、编码、实施计划、真实测试、`6-review` 和交付流程中按任务内容自动命中规则。
-- 来源: `README.md`、`项目设计.md`
-- 适用范围: 全仓库
-- 更新时间: 2026-06-27
-- 状态: 启用
+- skill 仓库（团队研发协作规则仓库）：沉淀面向团队研发协作的 Skill、references、脚本与入口文档，让 AI 在需求、Bug、编码、实施计划、真实测试、`6-review`、交付流程中按任务自动命中规则。权威见 `README.md`、`项目设计.md`；已同步平台记忆。
 
 ### 根目录主入口
-- 别名: 仓库入口文档
-- 类型: 文档入口
-- 定义: 仓库根目录长期主入口文档包括 `README.md`、`编码skill.md`、`字典.md`、`项目设计.md`、`PROJECT_MEMORY.md`、`PROJECT_STYLE.md`。
-- 来源: 根目录真实文件结构
-- 适用范围: 全仓库
-- 更新时间: 2026-06-27
-- 状态: 启用
+- 根目录长期主入口文档：`README.md`、`编码skill.md`、`字典.md`、`项目设计.md`、`PROJECT_MEMORY.md`、`PROJECT_STYLE.md`（以根目录真实文件结构为准；已同步平台记忆）。
 
 ### 研发产物目录正式口径
-- 别名: doc 顶层目录规则
-- 类型: 目录规则
-- 定义: 正式研发产物目录统一收口到 `doc/` 下；当前活动子目录按流程顺序编号为 `doc/1-架构/`、`doc/2-需求/`、`doc/3-实施/`、`doc/4-bugs/`、`doc/5-tests/`、`doc/6-review/`；`doc/6-审查/` 与 `doc/7-验收/` 仅作为历史只读归档。
-- 来源: `artifact-storage-rules/references/path-map.yaml`
-- 适用范围: 文档归档与规则引用
-- 更新时间: 2026-06-28
-- 状态: 启用
+- 正式产物统一收口 `doc/`；活动子目录按流程编号 `1-架构`、`2-需求`、`3-实施`、`4-bugs`、`5-tests`、`6-review`，`6-审查`/`7-验收` 仅历史只读归档。权威细则 `artifact-storage-rules/references/path-map.yaml`；已同步平台记忆。
 
 ### 过程产物退场规则
 - 别名: doc 文档生命周期, 长期文档清理, 过程产物退场, 半个月阈值
@@ -430,13 +412,7 @@
 - 状态: 启用
 
 ### 活动文档命名前缀
-- 别名: 来源对象标识, 实施需求标识, 风格回归时分秒, Bug 进入实施计划
-- 类型: 命名规则
-- 定义: 需求、实施、Bug、测试和 6-review 活动产物统一使用 `YYYY-MM-DD_HHmmss` 时间前缀。实施与 6-review 等下游文档必须在时间后保留来源对象标识，来源可以是需求也可以是 Bug；历史审查/验收文件只读保留。禁止只写 `时间_阶段_说明.md`、`YYYY-MM-DD_主题.md` 或缺少来源标识的 `YYYY-MM-DD_HHmmss_主题.md`。
-- 来源: `artifact-storage-rules/references/path-map.yaml`、`artifact-storage-rules/references/naming-templates.md`
-- 适用范围: 需求域、实施域、Bug 域、测试域、6-review 风格回归域
-- 更新时间: 2026-06-29
-- 状态: 启用
+- 需求/实施/Bug/测试/6-review 产物统一 `YYYY-MM-DD_HHmmss` 前缀且保留来源对象标识（需求或 Bug）；禁止 `时间_阶段_说明.md`、`YYYY-MM-DD_主题.md` 等缺来源标识写法，历史审查/验收只读保留。权威 `artifact-storage-rules/references/path-map.yaml`、`naming-templates.md`；已同步平台记忆。
 
 ### Skill 体积治理统计基线
 - 别名: Skill 体积预算, 规则文档体积基线, 默认文本包
@@ -519,24 +495,12 @@
 ## 术语表
 
 ### doc 顶层混合命名
-- 别名: 中文语义优先命名
-- 类型: 术语
-- 定义: `doc/` 根目录保留英文，活动子目录采用“编号顺序 + 中文语义优先 + 工程通用域保留英文”的混合方案：`1-架构`、`2-需求`、`3-实施`、`4-bugs`、`5-tests`、`6-审查`、`7-验收`。
-- 来源: 对话确认、`artifact-storage-rules`
-- 适用范围: 文档目录命名
-- 更新时间: 2026-06-28
-- 状态: 启用
+- `doc/` 根保留英文，子目录“编号顺序 + 中文语义优先 + 工程通用域保留英文”：`1-架构`、`2-需求`、`3-实施`、`4-bugs`、`5-tests`、`6-审查`、`7-验收`。权威 `artifact-storage-rules`；已同步平台记忆。
 
 ## 业务约束
 
 ### 旧目录处理规则
-- 别名: 不保留兼容层
-- 类型: 迁移约束
-- 定义: 当目录迁移完成且用户未要求保留兼容入口时，应删除旧目录、旧占位文件和旧跳转文档，不保留并行旧包或兼容壳。
-- 来源: 对话确认、`artifact-storage-rules`
-- 适用范围: 目录迁移与收口
-- 更新时间: 2026-06-27
-- 状态: 启用
+- 目录迁移完成且用户未要求保留兼容入口时，删除旧目录、旧占位文件与旧跳转文档，不保留并行旧包或兼容壳。权威 `artifact-storage-rules`；已同步平台记忆。
 
 ## 变更记录
 
@@ -712,3 +676,12 @@
 - 本仓库落地：函数签名 `code-quality-rules/references/function-signature-rules.md`（参数顺序 ctx → 必填 → 可选；数量语义优先，同源 ≥3 建议收、含可选/扩展字段必收；命名 `XxxParams` / `XxxOptions`）；定义位置 `code-quality-rules/references/definition-placement-rules.md`（局部变量函数开头集中、包级变量与常量顶部集中、函数追加末尾，与 `code-style-consistency-rules` 的「声明形式」约定配套）；结构体角色分层 `package-structure-rules/references/struct-role-layering.md`（角色谱系与落点表 + 引用面从小到大判定 + 按语言生态 Go/Java/TS/Python 差异）。
 - 本仓库落地：**公共工具索引唯一合法落点 = `doc/1-架构/3-模块职责.md` 的「公共工具索引」小节**（契约 `common-util-rules/references/util-index-doc-contract.md`）。`utils/<pkg>/README.md` 不可用（Catalog `allowed_extensions` 只含源码扩展名）；`doc/` 新建子目录不可用（doc 子目录与 `doc/1-架构/` 序号由 Catalog 与 `artifact-storage-rules` 固定）。纯转换函数（确定性 / 无副作用 / 无 IO / 无项目依赖）必进根 `utils/<pkg>/`，一旦需项目依赖降级 `common/util/<函数>.<ext>`。
 - 更新时间：2026-09-11。
+## 工作区全量提交与拆分口径规则（2026-12-13 固化）
+
+- 提交拆分口径: 「所有文件提交 git」等于把所有合法、应纳入版本管理的现有改动全部提交，但必须按业务目标拆成可审查的提交。互不相关的业务目标拆多笔；同一业务目标的实现、测试、`doc/` 流程文档与项目状态同步文件（`PROJECT_CURRENT.md`、`PROJECT_MEMORY.md`、`PROJECT_HISTORY.md`、`字典.md`、`skill-dictionary/data.js`、`README.md`）合为一笔，不额外拆 `chore`。宿主演示备份、临时脚本、缓存与 `.tmp*` 不属于合法提交内容。
+- 共享脚本按业务拆 hunk 的反例: 多个业务共用一个权威源文件时（如 `context-recovery-rules/scripts/bootstrap_agents.sh` 同时注入三个规则章节），按 hunk 拆成多笔会产生不自洽的中间态——注入章节必须与规则文件里的章节一一对应，中间态会丢失对应关系。此类共享文件必须与全部相关业务合并为一笔提交。
+- 本仓库落地: 编译标记实际在 `frontend-design/component-library/package.json`（根 `package.json` 无 `build` 脚本），`pre_commit_gate.sh` 会在根目录报「N/A: 未检测到代码项目标记」，需另跑子目录 `npm run build` 补真实退出码证据，不能把 N/A 当作编译通过。
+- 本仓库落地: 全仓扫描守卫（`test/shared/layout_policy.py` 的 `SCAN_IGNORED_DIRECTORIES`、`test/shared/asset_eol_health_test.py` 的 `EXCLUDED_DIRS`）必须排除项目根 `worktree/`；新建任何规定 worktree 落在项目根的 skill 时，同步在这两处补排除项，否则资产治理守卫会误报本地 worktree 实体目录。
+- 本仓库落地: `archive_project_current.py` 切档案区时按 `### ` 切块，非条目标题行（一级或二级 `#`）不得并入上一条目正文，否则归档区会残留层级错乱的标题；清理时用「过滤掉整行等于 `# 项目当前状态`」这种精确匹配，不做模糊标题删除。
+- 记忆文件恢复口径: 对记忆文件执行 `git checkout --` 会连带覆盖其他会话遗留的未提交内容。恢复时优先用会话快照里的完整 diff（`git apply`）并用 `git hash-object` 与快照记录的 blob 哈希对账；diff 被截断时改用「HEAD 版 PROJECT_CURRENT 的日期小节原文按归档口径逐字迁入」重建，不凭记忆手写。
+- 更新时间：2026-12-13。

@@ -88,6 +88,9 @@ def archive_into_history(moved: list[tuple[str, str]]) -> tuple[str, int]:
                 buf = [line]
             elif line.startswith("### "):
                 buf = [line]
+            elif line.startswith("#"):
+                # 一级或二级标题不是条目正文，不得并入上一条目，避免档案区残留层级错乱的标题。
+                continue
             elif buf:
                 buf.append(line)
         if buf:
