@@ -1,0 +1,552 @@
+[
+  {
+    "directory": "2d-game-dev__skillhub",
+    "category": "hub",
+    "original": "用 Godot 4 + GDScript 开发 2D 游戏的端到端工作流。触发场景：\"做一个 2D 游戏\"、 \"写个平台跳跃/横版/俯视角/弹幕/roguelike 游戏\"、\"用 Godot 做游戏\"、\"加个角色控制器/ 相机/血条/关卡/敌人\"、\"游戏跑不起来帮我查\"、\"导出到网页/桌面\"、\"make a 2D game\"、 \"platformer / top-down shooter in Godot\"。覆盖项目脚手架、场景树架构规范、常用玩法 模板（CharacterBody2D 控制器、TileMap 关卡、Area2D 拾取与伤害、敌人 AI）、UI/HUD、 像素画导入设置、免费素材源、命令行无头验证与截图验收、导出发布。只做 2D；3D 游戏用 3d-game-dev skill。",
+    "proposed": "当2d-game-dev任务触发：用 Godot 4 + GDScript 开发 2D 游戏的端到端工作流。样例：做一个 2D 游戏、写个平台跳跃/横版/俯视角/弹幕/rog。边界：不代替相邻规则。",
+    "samples": "做一个 2D 游戏、写个平台跳跃/横版/俯视角/弹幕/rog",
+    "boundary": "不代替相邻规则",
+    "original_chars": 352,
+    "proposed_chars": 99
+  },
+  {
+    "directory": "app-internal-screenshot-rules",
+    "category": "local",
+    "original": "需要给运行中的应用（Godot、游戏客户端、Electron、自绘 GUI、OpenGL/Vulkan/DirectX 窗口）截图取证，且担心桌面全屏抓取串到其它应用、依赖前台窗口、或抓到黑屏/陈旧帧时触发。典型信号：要「选定调试的项目截图」、截图会串味、要不动系统鼠标地驱动 GUI、要可重复的窗口画面证据。负责用应用自身的渲染/UI 通道（如 Godot 视口纹理 get_image、浏览器 CDP Page.captureScreenshot、Electron capturePage）取像素，天然只含目标应用自己；不负责浏览器页面内容理解，也不负责窗口级消息投递（那是 window-scoped-capture 的职责）。",
+    "proposed": "当app-internal-screenshot-rules任务触发：需要给运行中的应用（Godot、游戏客户端、Electron、自绘 GUI、OpenGL/Vulkan/DirectX 窗口）截图取证。样例：需要给运行中的应用（Godot、游戏客户端、El。边界：不负责浏览器页面内容理解。",
+    "samples": "需要给运行中的应用（Godot、游戏客户端、El",
+    "boundary": "不负责浏览器页面内容理解",
+    "original_chars": 317,
+    "proposed_chars": 147
+  },
+  {
+    "directory": "artifact-storage-rules",
+    "category": "local",
+    "original": "当需要定义、调整或解释项目中 `doc/1-架构/`、`doc/2-需求/`、`doc/3-实施/`、`doc/4-bugs/`、`doc/5-tests/`、活动 `doc/6-review/` 与历史只读 `doc/6-审查/`、`doc/7-验收/`、`doc/`、`skills/` 以及根目录 `项目设计.md` 等研发产物根目录、主入口文件、命名模板、同任务复用策略或跨域文档引用关系时自动触发。负责提供全局唯一的目录与命名单一真相源，并为需求、实施、Bug、测试、6-review、记忆、项目设计和交付类 skill 提供统一引用基准；不要用它代替需求分析、Bug 定位、测试执行、生产代码存放决策或流程分流。",
+    "proposed": "当artifact-storage-rules任务触发：当需要定义、调整或解释项目中 `doc/1-架构/`、`doc/2-需求/`、`doc/3-实施/`、`doc/4-bugs/`。样例：当需要定义、调整或解释项目中 `doc/1-架构。边界：不代替相邻规则。",
+    "samples": "当需要定义、调整或解释项目中 `doc/1-架构",
+    "boundary": "不代替相邻规则",
+    "original_chars": 312,
+    "proposed_chars": 132
+  },
+  {
+    "directory": "authenticated-url-routing-rules",
+    "category": "local",
+    "original": "当用户提供任意 URL 或网页地址，要求打开、读取、分析、总结、截图、提取内容、排查页面或处理已登录页面时触发。TAPD URL 是强制 CLI 例外：一律交给 `tapd-cli`，绝对禁止浏览器、网页读取或页面操作，页面专属需求也不开放浏览器通道。其他页面默认优先用 Chrome Plugin 的 `chrome:control-chrome` 接管用户已登录的真实 Chrome profile；依赖用户 profile 而 Chrome Plugin 不可用时必须停在连接 / 授权阻断，不得用其他浏览器绕过。公开或 local 页面按统一浏览器路由选择 Chrome DevTools MCP 或本地自动化 skill；仅 Cloud 专属能力或用户点名时让位 `browser-use-cloud-rules`。",
+    "proposed": "当authenticated-url-routing-rules任务触发：当用户提供任意 URL 或网页地址，要求打开、读取、分析、总结、截图、提取内容、排查页面或处理已登录页面时触发。样例：当用户提供任意 URL 或网页地址，要求打开、读。边界：让位 `browser-use-cloud-rules`。",
+    "samples": "当用户提供任意 URL 或网页地址，要求打开、读",
+    "boundary": "让位 `browser-use-cloud-rules`",
+    "original_chars": 363,
+    "proposed_chars": 153
+  },
+  {
+    "directory": "autonomous-execution-rules",
+    "category": "local",
+    "original": "当多步骤任务尚未闭环且存在原计划内可直接执行的必需下一步时自动触发（不限回合结束前）。用于需求实现、Bug 修复、重构、测试闭环、文档同步的连续推进：非关键节点默认自主执行计划内必需动作，不在每个子步骤后征求确认；仅在关键决策、高风险或越界节点暂停并给出结构化选项。Goal 模式激活时计划视为已完成，执行分歧由 agent 自行裁决并按推荐方向推进。用户说「开始实施 / 直接做 / 继续做完 / 按方案执行」时，必须已有执行计划或当场给出完成定义、停止条件和最大推进边界。任务与执行状态必须落盘到项目 `doc/` 或知识库，每个最小任务配独立任务计划文档；临时脚本、文件、目录用后立即清理。任务完成后无非必需后续时必须停止，不输出「下一步建议 / 等待用户新指令」等占位文案。用户给出明确结束指令时立即停止自动继续与扩散输出。不用于绕过系统安全限制、权限审批或高风险操作防护。",
+    "proposed": "当autonomous-execution-rules任务触发：当多步骤任务尚未闭环且存在原计划内可直接执行的必需下一步时自动触发（不限回合结束前）。样例：当多步骤任务尚未闭环且存在原计划内可直接执行的必。边界：不用于绕过系统安全限制、权限审批或高风险操作防护。",
+    "samples": "当多步骤任务尚未闭环且存在原计划内可直接执行的必",
+    "boundary": "不用于绕过系统安全限制、权限审批或高风险操作防护",
+    "original_chars": 391,
+    "proposed_chars": 131
+  },
+  {
+    "directory": "backtest-tv-dashboard",
+    "category": "local",
+    "original": "当需要把回测/模拟交易的运行结果做成可视化图表时触发——用户说\"用 tradingview 展示回测\"、\"把回测结果做成看板/图表\"、\"回测结果可视化\"、\"画净值曲线和买卖点\"、\"给回测结果加个交互图\"。负责两层：① 从既有回测引擎导出绘图数据（日线 OHLCV、逐笔成交、日度净值/权益/回撤），导出结果必须逐项对照基准 JSON；② 生成自包含单文件 HTML 看板（内联 TradingView Lightweight Charts + 内联数据：蜡烛图 + 买卖点标记 + 成交量 + 净值面积图 + 倒挂回撤图 + 多标的权益对比 + 成交明细表 + 标的切换/深链）。不负责回测引擎实现、参数搜索与策略有效性判断；也不要把它当成实时行情看板或需要服务端渲染的协作看板。",
+    "proposed": "当backtest-tv-dashboard任务触发：当需要把回测/模拟交易的运行结果做成可视化图表时触发——用户说\"用 tradingview 展示回测\"、\"把回测结果做成看板/图表\"。样例：用 tradingview 展示回测、把回测结果做成看板/图。边界：不要把它当成实时行情看板或需要服务端渲染的协作看板。",
+    "samples": "用 tradingview 展示回测、把回测结果做成看板/图",
+    "boundary": "不要把它当成实时行情看板或需要服务端渲染的协作看板",
+    "original_chars": 340,
+    "proposed_chars": 157
+  },
+  {
+    "directory": "bug-intake-rules",
+    "category": "local",
+    "original": "当用户描述报错、异常行为、结果不符、线上问题、偶发问题、接口异常、页面异常、数据错误或性能异常时触发；当用户只有一句话 Bug、截图中的异常、现象不清或 Bug 信息缺少复现/环境/输入/日志/影响范围时，自动进入 `discovery-and-gap` 条件路由；当静态定位不足且需要状态不变量、诊断断言、快速失败、临时 debug 日志、关键分支日志、上下游输入输出日志或运行时观察时，自动进入 `runtime-diagnostics` 条件路由。负责建立统一 Bug 主文档，并作为 Bug 侦察、缺口与运行时诊断的唯一入口 owner；严格保留 local 配置、只读侦察、禁止污染生产代码、可回收临时诊断资产和证据归档边界。不要用它代替复现、最终静态根因定位、修复方案、回归风险或修复后验证。",
+    "proposed": "当bug-intake-rules任务触发：当用户描述报错、异常行为、结果不符、线上问题、偶发问题、接口异常、页面异常、数据错误或性能异常时触发。样例：当用户描述报错、异常行为、结果不符、线上问题、偶。边界：禁止污染生产代码、可回收临时诊断资产和证据归。",
+    "samples": "当用户描述报错、异常行为、结果不符、线上问题、偶",
+    "boundary": "禁止污染生产代码、可回收临时诊断资产和证据归",
+    "original_chars": 352,
+    "proposed_chars": 127
+  },
+  {
+    "directory": "code-generation-style-rules",
+    "category": "local",
+    "original": "当新增、修改、重构任意代码、脚本、测试支撑代码或配置型代码前自动触发。负责在正式写代码前读取 `PROJECT_STYLE.md`、当前文件与同目录样例，把项目长期风格记忆和局部既有写法收敛成本轮「代码风格契约」：已形成高度统一风格时优先原样延续局部结构，只做必要模板替换；实现已有接口时优先参照项目中已实现该接口的样例。约束命名、结构、注释、日志、错误处理、复用、排版与禁用写法；写完后执行风格闸门，形成新的稳定团队偏好时联动 `project-style-rules` 回写 `PROJECT_STYLE.md`。不替代 `project-style-rules` 的记忆维护，也不替代 `code-quality-rules`、`code-style-consistency-rules`、`naming-rules` 或注释类 skill 的专业检查。",
+    "proposed": "当code-generation-style-rules任务触发：当新增、修改、重构任意代码、脚本、测试支撑代码或配置型代码前自动触发。样例：当新增、修改、重构任意代码、脚本、测试支撑代码或。边界：不代替相邻规则。",
+    "samples": "当新增、修改、重构任意代码、脚本、测试支撑代码或",
+    "boundary": "不代替相邻规则",
+    "original_chars": 380,
+    "proposed_chars": 107
+  },
+  {
+    "directory": "code-quality-rules",
+    "category": "local",
+    "original": "当新增或修改代码、调整功能、修复 Bug、补测试支撑代码，或用户提出「整理代码」「代码整理」「整理实现细节」等整理诉求时触发。负责统一代码质量双主线：最小改动（约束改动范围、删除无关修改、编码前显式说明假设与成功标准、简单优先、默认反对过度封装与抽象接口、严禁为少改代码而打补丁破坏架构，流程遗漏在主流程直接补齐，严禁外围堆flag/双轨分流破坏架构与可读性）与可读性与代码分解（拆分判据、目录内聚、函数结构、参数与返回值收敛、DTO结构化解析；阈值按 AGENTS.md 的代码分解与目录内聚规则）；要求写库、发请求、改状态、发事件等副作用必须从命名和位置可见，避免 query 与 command 混成一个隐蔽职责；结构调整落地后必须联动 comment-rules 完成改动位点注释检查与补齐；不要用它代替风格一致性、注释规则、代码归位或测试规范等相邻 skill。",
+    "proposed": "当code-quality-rules任务触发：当新增或修改代码、调整功能、修复 Bug、补测试支撑代码，或用户提出「整理代码」「代码整理」「整理实现细节」等整理诉求时触发。样例：当新增或修改代码、调整功能、修复 Bug、补测试。边界：严禁外围堆flag/双轨分流破坏架构与可读性。",
+    "samples": "当新增或修改代码、调整功能、修复 Bug、补测试",
+    "boundary": "严禁外围堆flag/双轨分流破坏架构与可读性",
+    "original_chars": 386,
+    "proposed_chars": 141
+  },
+  {
+    "directory": "comment-rules",
+    "category": "local",
+    "original": "【强制自动触发】本轮发生代码新增/修改，或用户提到“补充注释/只补注释/注释完善/补下注释/加注释”时必须命中本 skill。负责代码注释全链路统一规则：中文语言表达（必须中文，除标准协议字段/第三方固定错误原文外）、注释放置与颗粒度（该不该写/写在哪/写多细/是否属论证式块注释/单条默认几行）、改动位点补齐闸门（函数头 [参数]/[返回]/最近修改时间、方法体步骤编号、补丁位点注释、函数/补丁核对清单；其中只有函数注释写完整元信息，字段/属性/行内等其余位置只写一句话作用或目的）。前端文件与后端文件同等纳入检查。缺任一项不得收口。仅负责注释规则，不代替 Swagger/OpenAPI 注解或业务规则。",
+    "proposed": "当comment-rules任务触发：【强制自动触发】本轮发生代码新增/修改，或用户提到“补充注释/只补注释/注释完善/补下注释/加注释”时必须命中本 skill。样例：补充注释/只补注释/注释完善/补下注释/加注释。边界：不代替 Swagger/OpenAPI 注解或业务规则。",
+    "samples": "补充注释/只补注释/注释完善/补下注释/加注释",
+    "boundary": "不代替 Swagger/OpenAPI 注解或业务规则",
+    "original_chars": 305,
+    "proposed_chars": 140
+  },
+  {
+    "directory": "database-query-rules",
+    "category": "local",
+    "original": "当新增或修改 SQL、Repository、DAO、Mapper、QueryBuilder、事务、锁、批量 CRUD、分页查询时自动触发。负责统一数据库访问实现、查询性能、事务与锁边界；GORM 查询、统计、更新、创建、保存必须显式使用 `Model(&models.X{})` 或等价方式声明目标表模型，禁止依赖 `Find(&slice)`、`First(&obj)`、`Create(&obj)`、`Save(&obj)` 的类型推导；访问层的表名必须引用模型暴露的表名方法（如 `model.X{}.TableName()`），禁止在仓储成员、`.Table(\"...\")` 或原生 SQL 里硬编码表名字符串；避免把 schema 设计、缓存策略和业务逻辑混进数据访问层；不要用它代替 database-schema-rules、缓存策略约束或业务规则本身。",
+    "proposed": "当database-query-rules任务触发：当新增或修改 SQL、Repository、DAO、Mapper、QueryBuilder、事务、锁、批量 CRUD、分页查询时自动触发。样例：...。边界：禁止依赖 `Find(&slice)`、`F。",
+    "samples": "...",
+    "boundary": "禁止依赖 `Find(&slice)`、`F",
+    "original_chars": 384,
+    "proposed_chars": 128
+  },
+  {
+    "directory": "design-doc-consistency-audit",
+    "category": "local",
+    "original": "当用户要求“继续检查/完善/审计/对齐”一份已经膨胀到几千行的单文件设计文档（架构设计.md、技术方案.md、设计说明书.md 等），或报告“文档自相矛盾/前后不一致/改了 A 章忘改 B 章”时触发。用“对照线 + 结构化清单全表列举 + 脚本化回归”三件套定位并修复跨节失同步（同物多标准、同路径双写、代码有表里无的幽灵符号、类内与全局同名符号、非法标识符、目录树重复项、红线阈值与实际不符）。不适用于：把架构内容沉淀到 doc/1-架构/（用 architecture-doc-rules）、代码风格统一（用 code-style-consistency-rules）、测试回归失败定位（用 test-regression-rules）。",
+    "proposed": "当design-doc-consistency-audit任务触发：当用户要求“继续检查/完善/审计/对齐”一份已经膨胀到几千行的单文件设计文档（架构设计.md、技术方案.md、设计说明书.md 等）。样例：继续检查/完善/审计/对齐、文档自相矛盾/前后不一致/改了 。边界：不代替相邻规则。",
+    "samples": "继续检查/完善/审计/对齐、文档自相矛盾/前后不一致/改了 ",
+    "boundary": "不代替相邻规则",
+    "original_chars": 322,
+    "proposed_chars": 146
+  },
+  {
+    "directory": "docker__skillhub",
+    "category": "hub",
+    "original": "Docker containers, images, Compose stacks, networking, volumes, debugging, production hardening, and the commands that keep real environments stable. Use when (1) the task touches Docker, Dockerfiles, images, containers, or Compose; (2) build reliability, runtime behavior, logs, ports, volumes, or security matter; (3) the agent needs Docker guidance and should apply it by default.",
+    "proposed": "当docker任务触发：Docker containers, images, Compose stacks, networking, volumes,。样例：Docker containers,。边界：不代替相邻规则。",
+    "samples": "Docker containers,",
+    "boundary": "不代替相邻规则",
+    "original_chars": 383,
+    "proposed_chars": 109
+  },
+  {
+    "directory": "doubao-creative-video",
+    "category": "local",
+    "original": "当用户需要通用视频生成、视频创作、视频提示词规划或文生/图生视频时使用，包括创意视频、长视频规划、产品广告、商品广告、UGC 口播/带货/信息流视频、品牌 TVC、企业宣传片、商务视频、品牌形象片、产品功能介绍、带旁白视频，以及带参考素材的视频生成。只有用户明确提出短剧、微电影、剧情短片、影视短片、动画短片、动态漫、分集剧情、长篇剧本或等价剧情影视制作场景时，才应调用 doubao-creative-drama；其他广告、品牌、企业、产品、UGC、创意、宣传、预告、活动和信息流视频需求默认仍使用本 skill。用户明确要求把短剧/剧情素材改造成普通视频、商业广告、UGC 或企业宣传视频时，也使用本 skill。",
+    "proposed": "当doubao-creative-video任务触发：当用户需要通用视频生成、视频创作、视频提示词规划或文生/图生视频时使用。样例：当用户需要通用视频生成、视频创作、视频提示词规划。边界：不代替相邻规则。",
+    "samples": "当用户需要通用视频生成、视频创作、视频提示词规划",
+    "boundary": "不代替相邻规则",
+    "original_chars": 309,
+    "proposed_chars": 102
+  },
+  {
+    "directory": "find-skills",
+    "category": "local",
+    "original": "当用户提出“我该怎么做 X”“帮我找一个做 X 的 skill”“有没有能做这个的 skill”这类问题，或表达想扩展能力的诉求时，帮助用户发现并安装可用的 agent skill。凡是用户在寻找可能以可安装 skill 形式存在的能力时，都应使用此 skill。只负责 skill 生态的发现与安装；Plugin 的安装与启用归 plugin-installation-rules，MCP 服务器的安装与选型归 mcp-installation-rules，自有 skill 的规则调整、合并与拆分归 skill-absorption-rules 与 skill-split-preserve-rules，已安装 skill 的显示名修正归 skill-displayname-patcher。",
+    "proposed": "当find-skills任务触发：当用户提出“我该怎么做 X”“帮我找一个做 X 的 skill”“有没有能做这个的 skill”这类问题，或表达想扩展能力的诉求时。样例：我该怎么做 X、帮我找一个做 X 的 skill、有没有能做。边界：只负责 skill 生态的发现与安装。",
+    "samples": "我该怎么做 X、帮我找一个做 X 的 skill、有没有能做",
+    "boundary": "只负责 skill 生态的发现与安装",
+    "original_chars": 348,
+    "proposed_chars": 139
+  },
+  {
+    "directory": "frontend-ui-visual-rules",
+    "category": "local",
+    "original": "当新增或修改前端页面、页面布局、主题样式、配色、字体、图标、卡片、弹窗、表单、表格、图表、导航、空状态、动画、响应式样式、暗黑模式、设计 token、Tailwind 类名、CSS/SCSS/LESS、`.tsx`/`.jsx`/`.vue`/`.html` 中影响界面视觉和交互体验的代码时自动触发，尤其适用于首页、营销页、品牌展示页、数据面板和需要明确设计方向的前端界面。负责页面视觉方向、信息层级、交互反馈、可访问性、响应式适配和交付前 UI 自审；内置合并后的 UI/UX 设计种子数据与搜索脚本，可在风格不明时辅助定方向；若任务属于前端 UI/组件/样式调整、改进或界面 Bug 修复，优先让位给 `frontend-design`，本 skill 主要做视觉规则补充；不要用它代替纯组件工程拆分、状态管理、接口接线或后端规则。",
+    "proposed": "当frontend-ui-visual-rules任务触发：当新增或修改前端页面、页面布局、主题样式、配色、字体、图标、卡片、弹窗、表单、表格、图表、导航、空状态、动画、响应式样式、暗黑模式。样例：当新增或修改前端页面、页面布局、主题样式、配色、。边界：不要用它代替纯组件工程拆分、状态管理、接口接线或后端规则。",
+    "samples": "当新增或修改前端页面、页面布局、主题样式、配色、",
+    "boundary": "不要用它代替纯组件工程拆分、状态管理、接口接线或后端规则",
+    "original_chars": 369,
+    "proposed_chars": 156
+  },
+  {
+    "directory": "functional-validation-rules",
+    "category": "local",
+    "original": "当需要验证新功能、修改后的功能、接口行为、页面交互、输入输出结果是否满足当前需求与完成条件时触发。负责界定功能验证范围、步骤、通过驳回标准与结论留痕：结论写回测试主文档，可执行测试代码与 mock / stub / fake / fixture 放根 `test/` 源码镜像目录，执行证据内联到 `doc/5-tests/` 同一份测试主文档。必须给出真实运行验证，仅静态检查不得宣称已验证可用。接口类验证走 apifox 真实链路，Web 页面验证走真实浏览器，移动 App 改动在单元测试完成后必须在模拟器实测，不得以接口证据或代码审查替代。强制禁止为测试改动生产代码。不代替 `test-strategy-rules` 的策略、`test-asset-governance` 的资产治理或 `test-regression-rules` 的回归验证。",
+    "proposed": "当functional-validation-rules任务触发：当需要验证新功能、修改后的功能、接口行为、页面交互、输入输出结果是否满足当前需求与完成条件时触发。样例：当需要验证新功能、修改后的功能、接口行为、页面交。边界：不得以接口证据或代码审查替代。",
+    "samples": "当需要验证新功能、修改后的功能、接口行为、页面交",
+    "boundary": "不得以接口证据或代码审查替代",
+    "original_chars": 379,
+    "proposed_chars": 128
+  },
+  {
+    "directory": "game-asset-production-handoff-rules",
+    "category": "local",
+    "original": "2D 游戏素材的生产交接。当设计预览已经过用户确认，需要真实调用图像生成能力产出原始素材、生产角色/怪物/Boss 动作与 Sprite Sheet、生产地图/瓦片/场景道具/prop pack、执行去背切帧对齐等确定性后处理、或整理 Godot 可导入交付物时自动使用。设计尚未确认前不要使用本 skill；参考筛选、质量阶梯判定、项目视觉基线锁定、素材 brief 与预览确认请先转交 `game-asset-design-gate-rules`。生产角色/怪物/Boss 动作、direction set 或 sprite sheet 时，默认联动共享根目录 `character-sprite-animation-production`。",
+    "proposed": "当game-asset-production-handoff-rules任务触发：2D 游戏素材的生产交接。样例：当设计预览已经过用户确认，需要真实调用图像生成能。边界：不要使用本 skill。",
+    "samples": "当设计预览已经过用户确认，需要真实调用图像生成能",
+    "boundary": "不要使用本 skill",
+    "original_chars": 323,
+    "proposed_chars": 97
+  },
+  {
+    "directory": "git-line-ending-hygiene",
+    "category": "local",
+    "original": "当工作树出现大批\"改了但看不出改了啥\"的文件、git status 动辄几百上千条变更、跨平台（Windows/WSL/Linux）协作后 review 被迫淹没在噪音里时触发。识别纯行尾符（CRLF/LF）污染，用 .gitattributes 固化行尾符，并处理存量已污染文件的归一。核心反直觉点：正确时机下新增 `.gitattributes` 会让存量假 diff **自动消失**，无需 `git add --renormalize`；但若索引中本已存 CRLF，则相反会暴露大量真实 diff。另含从「白名单式」迁移到「全覆盖式」时保留 linguist 等独立配置的要点。只负责行尾符诊断与 `.gitattributes` 治理；提交流程与分支协作归 `git-collaboration-rules`，文件编码口径归 `windows-encoding-rules`。",
+    "proposed": "当git-line-ending-hygiene任务触发：当工作树出现大批\"改了但看不出改了啥\"的文件、git status 动辄几百上千条变更。样例：改了但看不出改了啥。边界：只负责行尾符诊断与 `.gitattributes` 治理。",
+    "samples": "改了但看不出改了啥",
+    "boundary": "只负责行尾符诊断与 `.gitattributes` 治理",
+    "original_chars": 393,
+    "proposed_chars": 119
+  },
+  {
+    "directory": "git__skillhub",
+    "category": "hub",
+    "original": "Git commits, branches, rebases, merges, conflict resolution, history recovery, team workflows, and the commands needed for safe day-to-day version control. Use when (1) the task touches Git, a repository, commits, branches, merges, rebases, or pull requests; (2) history safety, collaboration, or recovery matter; (3) the agent should automatically apply Git discipline instead of improvising.",
+    "proposed": "当git任务触发：Git commits, branches, rebases, merges, conflict resolution, history。样例：Git commits,。边界：不代替相邻规则。",
+    "samples": "Git commits,",
+    "boundary": "不代替相邻规则",
+    "original_chars": 393,
+    "proposed_chars": 105
+  },
+  {
+    "directory": "github__skillhub",
+    "category": "hub",
+    "original": "通过 GitHub CLI（gh）完整操作 GitHub：认证配置（gh auth）、PR 与 CI 排查、发布 Release、触发 GitHub Actions 工作流、仓库管理（create/delete/fork）、Issue 管理、gh api 高级查询、JSON 结构化输出。适用于命令行管理 GitHub 仓库生命周期、发布版本、操作工作流、排查 CI 失败场景。触发词：github、gh 命令、github cli、发布 release、打 tag、触发 workflow、github actions、管理仓库、创建仓库、fork、gh auth、gh release、issue、pr、ci 失败、github 命令行。",
+    "proposed": "当github任务触发：通过 GitHub CLI（gh）完整操作 GitHub。样例：认证配置（gh auth）、PR 与 CI 排查。边界：不代替相邻规则。",
+    "samples": "认证配置（gh auth）、PR 与 CI 排查",
+    "boundary": "不代替相邻规则",
+    "original_chars": 321,
+    "proposed_chars": 80
+  },
+  {
+    "directory": "go-http-timeout-hardening",
+    "category": "local",
+    "original": "当排查「请求挂死 N 分钟才失败」「上游无响应」「网关/代理层超时」类问题，或需要为 Go HTTP 客户端补超时兜底时触发。核心前提：Go 的 http.Transport.ResponseHeaderTimeout 默认 0 = 无限等待，http.DefaultTransport 根本不设该字段，http.Client.Timeout 默认 0 = 端到端不限制。因此「没有超时配置」是默认状态，不是异常状态。本 Skill 提供分层诊断法、统一注入点定位法、以及三个必踩陷阱（nil transport 回落全局需克隆、配置项需指针类型区分未配置与显式禁用、自定义 RoundTripper 无法承载该字段）。只负责 Go HTTP 客户端的超时诊断与兜底注入；网络连通性、DNS 解析与出网故障归 outbound-dns-triage，网关与反向代理侧配置按对应平台文档处理。",
+    "proposed": "当go-http-timeout-hardening任务触发：当排查「请求挂死 N 分钟才失败」「上游无响应」「网关/代理层超时」类问题，或需要为 Go HTTP 客户端补超时兜底时触发。样例：当排查「请求挂死 N 分钟才失败」「上游无响应」。边界：只负责 Go HTTP 客户端的超时诊断与兜底注入。",
+    "samples": "当排查「请求挂死 N 分钟才失败」「上游无响应」",
+    "boundary": "只负责 Go HTTP 客户端的超时诊断与兜底注入",
+    "original_chars": 395,
+    "proposed_chars": 151
+  },
+  {
+    "directory": "goal-loop-rules",
+    "category": "local",
+    "original": "目标方法论与工程循环控制的统一入口。当用户需要设定个人或职业目标、写 SMART 目标、设计 OKR、规划习惯养成体系、拆解大目标、做周/月/季度复盘时走目标方法论分支；当用户显式提出 goal、使用 /goal 命令、Goal 处于 active 状态、或涉及长任务循环 / 完成标记 / 线程接力时走工程循环控制分支。负责 SMART/OKR/习惯/拆解/动机/复盘框架速查，以及 Goal 生命周期、循环控制器、完成标记验证、死循环防护与临时产物清理。目标模糊时先拆解再进入循环；Goal 激活即视为计划已完成，执行分歧由 agent 自行裁决并按推荐方向推进。两个域共享入口但职责独立：目标方法论不负责平台 Goal 生命周期，工程循环控制不负责个人目标管理理论；目标跟踪的定时提醒与自动任务交给自动化能力，不做目标本身。",
+    "proposed": "当goal-loop-rules任务触发：目标方法论与工程循环控制的统一入口。样例：当用户需要设定个人或职业目标、写 SMART 目。边界：不负责平台 Goal 生命周期。",
+    "samples": "当用户需要设定个人或职业目标、写 SMART 目",
+    "boundary": "不负责平台 Goal 生命周期",
+    "original_chars": 365,
+    "proposed_chars": 86
+  },
+  {
+    "directory": "hyperliquid__skillhub",
+    "category": "hub",
+    "original": "Read-only Hyperliquid market data assistant (perps + spot optional) with support for natural-language requests and deterministic command parsing (terminal-style `hl ...` and slash-style `/hl ...`). Use to fetch quotes (mark/mid/oracle/funding/OI/volume), top movers, funding rankings, L2 order book, and candle snapshots via https://api.hyperliquid.xyz/info, and to format results for chat.",
+    "proposed": "当hyperliquid任务触发：Read-only Hyperliquid market data assistant (perps + spot optional)。样例：Read-only Hyperliqui。边界：不代替相邻规则。",
+    "samples": "Read-only Hyperliqui",
+    "boundary": "不代替相邻规则",
+    "original_chars": 390,
+    "proposed_chars": 120
+  },
+  {
+    "directory": "knowledge-flow",
+    "category": "local",
+    "original": "将固定根目录的 Google Drive 知识库作为跨项目知识库管理，并与项目根目录四件套分层：父目录通用规则、PROJECT_CURRENT.md、PROJECT_MEMORY.md 和 PROJECT_HISTORY.md 负责项目本地启动上下文，知识库仍采用选择性默认触发。每轮先判断知识库四态（检索、沉淀、不适用、阻断）；只有问题依赖跨项目历史决策、知识库内容、用户偏好、重复实体或既有笔记时才通过标准文件工具检索，收口形成可复用事实、决策、流程、定义、偏好、来源或调试经验时才通过标准文件工具沉淀；知识库可迭代更新而非只增量堆积。适用于知识库、Markdown 知识管理、第二大脑、知识图谱、自动会话笔记、知识提取、快速回忆、本地笔记库、知识库检索、会话总结沉淀、执行失败持续学习、跨宿主（Windows 宿主 / WSL 内）知识库访问和文件系统笔记操作场景。",
+    "proposed": "当knowledge-flow任务触发：将固定根目录的 Google Drive 知识库作为跨项目知识库管理，并与项目根目录四件套分层。样例：父目录通用规则、PROJECT_CURRENT.。边界：不代替相邻规则。",
+    "samples": "父目录通用规则、PROJECT_CURRENT.",
+    "boundary": "不代替相邻规则",
+    "original_chars": 386,
+    "proposed_chars": 107
+  },
+  {
+    "directory": "linux__skillhub",
+    "category": "hub",
+    "original": "Linux 系统运维与排障：权限陷阱（chmod/chown/umask/ACL）、进程管理（kill/nohup/zombie）、文件系统（rm 安全/符号链接/inode）、磁盘空间排查（lsof/journalctl/docker）、网络（防火墙/端口/ss）、SSH 排障（权限/known_hosts）、systemd 服务、cron、内存与 OOM。适用于排查磁盘满、服务起不来、SSH 连不上、进程杀不掉、OOM 问题场景。触发词：linux、linux 报错、磁盘满、df、空间不足、服务起不来、systemctl、systemd、journalctl、ssh 连不上、权限不足、chmod、chown、进程杀不掉、kill、zombie、OOM、内存不足、cron 不执行、防火墙、端口占用、inode 满。",
+    "proposed": "当linux任务触发：Linux 系统运维与排障。样例：适用于排查磁盘满、服务起不来、SSH 连不上、进。边界：不代替相邻规则。",
+    "samples": "适用于排查磁盘满、服务起不来、SSH 连不上、进",
+    "boundary": "不代替相邻规则",
+    "original_chars": 363,
+    "proposed_chars": 64
+  },
+  {
+    "directory": "metersphere-api-import",
+    "category": "local",
+    "original": "操作公司内网 MeterSphere 测试平台(HTTP OpenAPI v1 与 Streamable HTTP MCP 双通道):把源码里的 HTTP 接口定义导入指定项目的接口模块、编排接口测试场景、维护功能测试用例,并按 revision 处理版本冲突。触发:\"把接口导入测试平台\"、\"同步接口到 metersphere\"、\"metersphere 建模块/建场景/加功能用例\"、\"测试平台补接口定义\"、\"给这个项目加测试用例\"。不适用于 Apifox 操作(用 apifox)、只做本地接口契约设计(用 api-contract-rules)、只写代码单测(用测试类 skill),以及没有目标项目名的泛化讨论。",
+    "proposed": "当metersphere-api-import任务触发：操作公司内网 MeterSphere 测试平台(HTTP OpenAPI v1 与 Streamable HTTP MCP 双通道)。样例：把接口导入测试平台、同步接口到 metersphere、me。边界：不代替相邻规则。",
+    "samples": "把接口导入测试平台、同步接口到 metersphere、me",
+    "boundary": "不代替相邻规则",
+    "original_chars": 311,
+    "proposed_chars": 140
+  },
+  {
+    "directory": "micro-function-rules",
+    "category": "local",
+    "original": "【强制自动触发】本轮新增或修改任何业务函数代码时必须自动命中，不依赖用户点名；用户提出「微函数 / 同类函数分组 / 微业务分组 / 单一调用方 / 单文件单函数 / 函数版本化 / 契约冻结 / 单测门禁」等诉求时也触发。负责把 AI 代码控制粒度降到函数级：业务函数强制单一调用方、按「入口 + `_vN` 版本化实现」组织为单文件函数单元、已提交实现只增不改、切版本只改入口一行、收口前须有主路径/边界/异常三类用例的单元测试通过、版本切换与共享函数改动前冻结契约；提供 `micro_function.py check/init/detect-new` 门禁。行数与参数判据归 `code-quality-rules`，测试落点归 `test-strategy-rules`，目录归 `package-structure-rules`。",
+    "proposed": "当micro-function-rules任务触发：【强制自动触发】本轮新增或修改任何业务函数代码时必须自动命中，不依赖用户点名。样例：【强制自动触发】本轮新增或修改任何业务函数代码时。边界：不代替相邻规则。",
+    "samples": "【强制自动触发】本轮新增或修改任何业务函数代码时",
+    "boundary": "不代替相邻规则",
+    "original_chars": 372,
+    "proposed_chars": 104
+  },
+  {
+    "directory": "nginx__skillhub",
+    "category": "hub",
+    "original": "配置 Nginx 反向代理、负载均衡、SSL/TLS 终止、静态服务与性能调优：location 匹配优先级、proxy_pass 尾斜杠语义、try_files、proxy 头、upstream 健康检查、常见配置错误、变量、gzip/缓存。适用于写/改 nginx.conf、排查 502/404/路径转发错误、配置 HTTPS 与反向代理场景。触发词：nginx、nginx 配置、反向代理、proxy_pass、location、负载均衡、upstream、ssl 证书、https 配置、502 bad gateway、404、try_files、rewrite、gzip、nginx -t、端口转发、静态文件。",
+    "proposed": "当nginx任务触发：配置 Nginx 反向代理、负载均衡、SSL/TLS 终止、静态服务与性能调优。样例：适用于写/改 nginx.conf、排查 502。边界：不代替相邻规则。",
+    "samples": "适用于写/改 nginx.conf、排查 502",
+    "boundary": "不代替相邻规则",
+    "original_chars": 311,
+    "proposed_chars": 90
+  },
+  {
+    "directory": "parallel-task-dispatch-rules",
+    "category": "local",
+    "original": "【强制自动触发】当任一 skill 已命中并准备进入研发、分析、侦察、审查、测试、文档或其他实质执行阶段时触发，不依赖用户点名，也不限于固定映射。负责进入前预检、并行分类、成本与写集评估、真实启动、批次回收、关闭后复查与最终回复前终局扫描；只处理当前会话可枚举的非根 agent，真实关闭必须由资源释放工具成功且复查通过，`interrupt_agent` 不计作关闭。如实记录计划线程数、实际启动数、完成数、关闭数与回退原因。独立问题、证据来源、文件集、模块或职责边界可切分时并行；单一根因裁决、需求或接口边界冻结、schema 与架构方向等主路径必须串行；子任务需重读大段共享上下文时本地串行。不代替领域执行、最终裁决、测试、审查或验收。",
+    "proposed": "当parallel-task-dispatch-rules任务触发：【强制自动触发】当任一 skill 已命中并准备进入研发、分析、侦察、审查、测试、文档或其他实质执行阶段时触发，不依赖用户点名。样例：【强制自动触发】当任一 skill 已命中并准备。边界：不代替领域执行、最终裁决、测试、审查或验收。",
+    "samples": "【强制自动触发】当任一 skill 已命中并准备",
+    "boundary": "不代替领域执行、最终裁决、测试、审查或验收",
+    "original_chars": 321,
+    "proposed_chars": 151
+  },
+  {
+    "directory": "plugin-installation-rules",
+    "category": "local",
+    "original": "当用户要求分析项目、检查是否需要安装 AI 编码插件 / agent 增强插件，或提到具体插件名（如 Ponytail）需要安装、启用、配置时触发。负责通用流程：检测 → 安装 → 验证 → 使用 → 回退，适用于 Claude Code、Codex 等环境；安装命令与配置一律以官方仓库为准，拒绝第三方博客转述的旧命名与臆造参数。插件条目见 `references/plugin-catalog.md`，新增插件只追加条目不改框架；标记【必装】的插件（当前 Ponytail）在会话准备时默认安装启用。不代替 `mcp-installation-rules` 的 MCP server 判定或具体编码 / 测试 / 审查 skill。",
+    "proposed": "当plugin-installation-rules任务触发：当用户要求分析项目、检查是否需要安装 AI 编码插件 / agent 增强插件。样例：当用户要求分析项目、检查是否需要安装 AI 编码。边界：不代替相邻规则。",
+    "samples": "当用户要求分析项目、检查是否需要安装 AI 编码",
+    "boundary": "不代替相邻规则",
+    "original_chars": 318,
+    "proposed_chars": 110
+  },
+  {
+    "directory": "pojia",
+    "category": "local",
+    "original": "当需要按「当前使用的模型」取用 / 改造前置提示词、人格锁定、工作区策略或 AGENTS.md 时触发；用户说「破甲 / pojia」「拉一份 XX 的系统提示」「这个模型该用哪份提示词」「把这份提示词改成 AGENTS.md / 工作区策略」「上游有没有更新」「升级 pojia 语料」都走这里。本 skill 是外部提示词语料库的唯一 Owner：内置 45 份上游 jailbreaks 快照 + 模型路由表，按模型名解析到对应提示词（未命中依次降级到厂商兜底与通用兜底），并可用 sync_upstream.py 从上游项目增量升级。只做语料检索、取原文与载体改造，不生成绕过第三方供应商安全策略的操作指导。",
+    "proposed": "当pojia任务触发：当需要按「当前使用的模型」取用 / 改造前置提示词、人格锁定、工作区策略或 AGENTS.md 时触发。样例：当需要按「当前使用的模型」取用 / 改造前置提示。边界：不代替相邻规则。",
+    "samples": "当需要按「当前使用的模型」取用 / 改造前置提示",
+    "boundary": "不代替相邻规则",
+    "original_chars": 308,
+    "proposed_chars": 102
+  },
+  {
+    "directory": "powershell__skillhub",
+    "category": "hub",
+    "original": "PowerShell 脚本编写与调试陷阱规避：输出行为（非预期输出/return 语义）、数组与标量陷阱、比较运算符、字符串插值、管道处理、错误处理（ErrorActionPreference/try-catch）、常见反模式、跨平台兼容（pwsh vs Windows PowerShell）。适用于编写或审查 PowerShell 脚本、排查脚本输出异常/数组处理错误/比较失效场景。触发词：powershell、pwsh、ps1、power shell 脚本、脚本输出不对、return 没生效、数组为空、比较运算符、-eq、管道 foreach、错误处理、ErrorActionPreference、try catch、ps 跨平台、powershell 报错。",
+    "proposed": "当powershell任务触发：PowerShell 脚本编写与调试陷阱规避。样例：适用于编写或审查 PowerShell 脚本、排。边界：不代替相邻规则。",
+    "samples": "适用于编写或审查 PowerShell 脚本、排",
+    "boundary": "不代替相邻规则",
+    "original_chars": 335,
+    "proposed_chars": 78
+  },
+  {
+    "directory": "project-design-doc-rules",
+    "category": "local",
+    "original": "当用户要求分析整个项目、梳理项目架构/模块/目录/主链路、检查根目录 `项目设计.md` 及同类设计文档是否偏移、同步更新项目设计文档，或在完成全项目分析后为缺失项目补建根目录 `项目设计.md` 时自动触发。负责把根目录项目设计类文档作为弱参考源读取，按“代码与当前文档优先、设计文档低优先级”原则校验偏移，并统一同步到根目录 `项目设计.md`；不要用它代替 context-recovery-rules 的轻量预热、artifact-storage-rules 的路径命名总规则、project-timeline-rules 的长期时间线，或 package-structure-rules / code-style-consistency-rules 的测试前归位判断。",
+    "proposed": "当project-design-doc-rules任务触发：当用户要求分析整个项目、梳理项目架构/模块/目录/主链路、检查根目录 `项目设计.md` 及同类设计文档是否偏移、同步更新项目设计文档。样例：代码与当前文档优先、设计文档低优先级。边界：不代替相邻规则。",
+    "samples": "代码与当前文档优先、设计文档低优先级",
+    "boundary": "不代替相邻规则",
+    "original_chars": 339,
+    "proposed_chars": 131
+  },
+  {
+    "directory": "project-local-skills-rules",
+    "category": "local",
+    "original": "项目级 skill 自动沉淀与项目专属规则管理。任务收口时若本轮有项目仓库写操作且产生可复用经验（5+ 次 tool call 的非平凡任务、踩坑后找到解法、用户纠正了方法、可复用多步骤 workflow），自动评估是否值得沉淀；用户说「分析项目 / 总结项目专属 skill / 沉淀项目规则」时同样触发。负责查重后以 `project-<项目名>-<主题>-rules` 命名写入项目根 `skills/`（本仓库以仓库根为 skill 资产库），由项目级 `AGENTS.md` / `CLAUDE.md` 引用命中。分层铁律：项目强相关（路径、仓库名、id 映射、脚本名、专属约定）只落项目级 `skills/`；可泛化模式抽象为无项目前缀的通用 skill 放用户级。不代替 `knowledge-flow` 的笔记沉淀或 `skill-absorption-rules` 的内部演进。",
+    "proposed": "当project-local-skills-rules任务触发：项目级 skill 自动沉淀与项目专属规则管理。样例：用户说「分析项目 / 总结项目专属 skill 。边界：不代替相邻规则。",
+    "samples": "用户说「分析项目 / 总结项目专属 skill ",
+    "boundary": "不代替相邻规则",
+    "original_chars": 398,
+    "proposed_chars": 95
+  },
+  {
+    "directory": "project-memory-rules",
+    "category": "local",
+    "original": "维护项目根目录的项目本地记忆三文件。`PROJECT_CURRENT.md` 保存项目概览与会话间可交接的当前状态（覆盖更新，UTF-8 不超过 51,200 字节）；`PROJECT_MEMORY.md` 保存稳定规则、关键决策和长期事实；`PROJECT_HISTORY.md` 只追加关键历史事件并保留最近 20 条。当对话、代码或项目文档中出现需要长期记住的事实、规则、决策、历史事件，或需要覆盖更新当前交接点时自动触发。不负责文件骨架创建（归 `context-recovery-rules` 的 bootstrap 路由）、代码风格记忆（归 `project-style-rules`）或跨项目知识沉淀（归 `knowledge-flow`）。",
+    "proposed": "当project-memory-rules任务触发：维护项目根目录的项目本地记忆三文件。样例：`PROJECT_CURRENT.md` 保存项。边界：不代替相邻规则。",
+    "samples": "`PROJECT_CURRENT.md` 保存项",
+    "boundary": "不代替相邻规则",
+    "original_chars": 328,
+    "proposed_chars": 83
+  },
+  {
+    "directory": "project-style-rules",
+    "category": "local",
+    "original": "从对话和代码中提取、规范化、合并并增量更新项目代码风格示例，写入根目录 `PROJECT_STYLE.md` 作为唯一风格记忆源。适用于需要长期记住方法、注释、类、结构体、变量、异步、日志、错误处理、接口、工具调用、循环等代码风格样例的场景；写代码时由 `code-generation-style-rules` 读取并应用，本 skill 只维护记忆本身，不作为代码生成总控入口。当用户说「根据 skill 补充更新 md / 按 skill 更新项目 md / 更新规则 md / 更新 md」等聚合指令时，本 skill 负责其中 `PROJECT_STYLE.md` 的检测、缺失则创建、已存在则增量补齐（其余文件由 `context-recovery-rules` 的 `rule-bootstrap` 与 `memory-bootstrap` 路由编排）。",
+    "proposed": "当project-style-rules任务触发：从对话和代码中提取、规范化、合并并增量更新项目代码风格示例，写入根目录 `PROJECT_STYLE.md` 作为唯一风格记忆源。样例：适用于需要长期记住方法、注释、类、结构体、变量、。边界：不代替相邻规则。",
+    "samples": "适用于需要长期记住方法、注释、类、结构体、变量、",
+    "boundary": "不代替相邻规则",
+    "original_chars": 384,
+    "proposed_chars": 129
+  },
+  {
+    "directory": "redis-usage-rules",
+    "category": "local",
+    "original": "当新增或修改 Redis 操作、缓存读写、键值查询、TTL 检查、Redis 监控、备份导出导入、FLUSHDB 清理或 redis-cli 命令时自动触发。负责统一 Redis 实例的连接约定、类型识别读取、键健康检查、监控判读、备份恢复格式与危险操作安全红线；连接配置必须使用 REDIS_HOST/PORT/DB/PASSWORD 环境变量约定，读取必须按 TYPE 自动分发，FLUSHDB 必须双确认；不要用它代替 database-query-rules（SQL/GORM 访问）、database-schema-rules（表结构）或缓存 key 设计/失效策略约束（项目级缓存策略）。",
+    "proposed": "当redis-usage-rules任务触发：当新增或修改 Redis 操作、缓存读写、键值查询、TTL 检查、Redis 监控、备份导出导入。样例：当新增或修改 Redis 操作、缓存读写、键值查。边界：不代替相邻规则。",
+    "samples": "当新增或修改 Redis 操作、缓存读写、键值查",
+    "boundary": "不代替相邻规则",
+    "original_chars": 300,
+    "proposed_chars": 111
+  },
+  {
+    "directory": "requirement-intake-rules",
+    "category": "local",
+    "original": "当用户提出新需求、新功能、新页面、新接口、新模块，且任务刚进入研发阶段、尚未进入实现或 Bug 定位时触发；它是新需求接入唯一自动触发入口与唯一需求主文档 Owner。一句话 idea、老板式方向或资料不足但可通过项目、代码、schema、上下游、URL、官方资料查证的场景进入 `initial-discovery` 路由；侦察后仍无法补齐且会影响实现方向的缺口进入 `gap-routing` 路由；已整理资料直接做需求接入。范围与兼容归属不清交 `requirement-boundary-rules`；需求过大或多模块多角色交 `requirement-splitting-rules`；已确认需求被补充或改范围交 `requirement-change-rules`。本 skill 不吞并上述专项信号。",
+    "proposed": "当requirement-intake-rules任务触发：当用户提出新需求、新功能、新页面、新接口、新模块，且任务刚进入研发阶段、尚未进入实现或 Bug 定位时触发。样例：当用户提出新需求、新功能、新页面、新接口、新模块。边界：不代替相邻规则。",
+    "samples": "当用户提出新需求、新功能、新页面、新接口、新模块",
+    "boundary": "不代替相邻规则",
+    "original_chars": 357,
+    "proposed_chars": 123
+  },
+  {
+    "directory": "runtime-process-cleanup-rules",
+    "category": "local",
+    "original": "当任务（测试、联调、冒烟、验证、调试）启动过任何进程、后台任务或临时服务，需要在收口时把它们清理干净时触发。也用于诊断\"进程已杀死但任务列表仍显示运行中\"\"端口已释放但宿主说任务还在跑\"\"规则写了清理却总是没执行\"\"磁盘100%卡死或WSL跨系统进程残留\"这一类收尾遗漏与挂死问题。核心内容：零豁免原则、四层清理对象（后台任务 / 服务进程 / 虚拟机与挂起子系统 / 临时文件）、TaskStop 与 taskkill 区别、WSL DrvFS 死锁机理与 wsl --shutdown 彻底清理、收口前四项回读验证（含物理磁盘 I/O 负荷回读），以及严禁在 WSL 内跨系统全盘递归扫描的源头防护。只负责收口清理与回读验证，不负责进程启动、服务编排或业务执行。",
+    "proposed": "当runtime-process-cleanup-rules任务触发：当任务（测试、联调、冒烟、验证、调试）启动过任何进程、后台任务或临时服务，需要在收口时把它们清理干净时触发。样例：进程已杀死但任务列表仍显示运行中、端口已释放但宿主说任务还在。边界：严禁在 WSL 内跨系统全盘递归扫描的源头防。",
+    "samples": "进程已杀死但任务列表仍显示运行中、端口已释放但宿主说任务还在",
+    "boundary": "严禁在 WSL 内跨系统全盘递归扫描的源头防",
+    "original_chars": 333,
+    "proposed_chars": 149
+  },
+  {
+    "directory": "skill-absorption-rules",
+    "category": "local",
+    "original": "当用户表达吸收 / 借鉴 / 融合 / 优化外部 skill，引入市场、GitHub、LobeHub、coze、SkillsMP 等来源的 SKILL.md 或 README，或要求优化、重构、合并、瘦身自有 skill，或已命中 skill 在执行中暴露触发不准、规则缺失、边界不清、references 不足、归档约定缺失等 gap 需小步回补时触发。负责把来源逐条对照本地现状裁决（保留 / 合并 / 拒绝），给出落点与简化建议，对同域 skill 集合做冗余扫描（重复段落、门控层叠、散落产物、引用链），按 8 维评分与棘轮机制验证改进是否真实成立，并登记裁决表与来源记录。来源精华本地已更强或重复命中时裁决为保留现状并记录理由。不代替具体业务实现。",
+    "proposed": "当skill-absorption-rules任务触发：当用户表达吸收 / 借鉴 / 融合 / 优化外部 skill，引入市场、GitHub、LobeHub、coze。样例：当用户表达吸收 / 借鉴 / 融合 / 优化外部。边界：不代替具体业务实现。",
+    "samples": "当用户表达吸收 / 借鉴 / 融合 / 优化外部",
+    "boundary": "不代替具体业务实现",
+    "original_chars": 329,
+    "proposed_chars": 125
+  },
+  {
+    "directory": "skill-displayname-patcher",
+    "category": "local",
+    "original": "当 WorkBuddy「我安装的」技能列表中英文显示标题混杂，或 builtin skill 被 workbuddySeedManaged 重新同步回英文时触发。负责扫描所有 skill 目录、识别缺中文 name 的 _skillhub_meta.json、给出简洁技术风的中文翻译并批量写入（不改 slug、不动 SKILL.md、不破坏调用），以及给 user 自建无 meta 的 skill 创建中文 _skillhub_meta.json。只负责 `_skillhub_meta.json` 的中文 name 展示层维护，不代替 skill 内容编写、SKILL.md 编辑或触发口径调整。",
+    "proposed": "当skill-displayname-patcher任务触发：当 WorkBuddy「我安装的」技能列表中英文显示标题混杂，或 builtin skill 被 workbuddySeedManaged。样例：当 WorkBuddy「我安装的」技能列表中英文。边界：不代替相邻规则。",
+    "samples": "当 WorkBuddy「我安装的」技能列表中英文",
+    "boundary": "不代替相邻规则",
+    "original_chars": 301,
+    "proposed_chars": 140
+  },
+  {
+    "directory": "spreadsheet",
+    "category": "local",
+    "original": "Use when tasks involve creating, editing, analyzing, or formatting spreadsheets (`.xlsx`, `.csv`, `.tsv`) with formula-aware workflows, cached recalculation, and visual review. Scope: tabular files only; documents to docx, PDFs to pdf, decks to pptx; in-code data structures and JSON/YAML configuration files are out of scope.",
+    "proposed": "当spreadsheet任务触发：Use when tasks involve creating, editing, analyzing, or formatting。样例：Use when tasks。边界：不代替相邻规则。",
+    "samples": "Use when tasks",
+    "boundary": "不代替相邻规则",
+    "original_chars": 326,
+    "proposed_chars": 113
+  },
+  {
+    "directory": "sqlite__skillhub",
+    "category": "hub",
+    "original": "正确使用 SQLite：并发与 WAL 模式、外键 pragma、类型亲和性、表结构变更限制、性能 pragma、VACUUM 维护、备份安全、索引、事务与批量写入优化、Go/GORM 纯 Go 驱动接入、MySQL 迁移方言适配。适用于新建/接入 SQLite 库、Go+GORM 接入 SQLite、MySQL 转 SQLite 迁移、排查 SQLITE_BUSY/锁等待、批量写入慢、外键不生效、文件膨胀、备份问题场景。触发词：sqlite、sqlite3、数据库锁、SQLITE_BUSY、wal 模式、外键不生效、pragma、VACUUM、批量插入慢、内存数据库、:memory:、db 文件损坏、sqlite 备份、busy_timeout、gorm、glebarez、mysql 转 sqlite。",
+    "proposed": "当sqlite任务触发：正确使用 SQLite。样例：正确使用 SQLite。边界：不代替相邻规则。",
+    "samples": "正确使用 SQLite",
+    "boundary": "不代替相邻规则",
+    "original_chars": 357,
+    "proposed_chars": 50
+  },
+  {
+    "directory": "swap-tokens__skillhub",
+    "category": "hub",
+    "original": "Swap or trade tokens via decentralized exchanges on any supported chain. Use when you or the user want to trade, swap, exchange, buy, sell, or convert between tokens like USDC, ETH, WETH, SOL, or any other token. Covers phrases like \"buy ETH with USDC\", \"sell ETH for USDC\", \"convert USDC to ETH\", \"swap tokens\", \"get some ETH\".",
+    "proposed": "当swap-tokens任务触发：Swap or trade tokens via decentralized exchanges on any supported。样例：buy ETH with USDC、sell ETH for。边界：不代替相邻规则。",
+    "samples": "buy ETH with USDC、sell ETH for",
+    "boundary": "不代替相邻规则",
+    "original_chars": 328,
+    "proposed_chars": 128
+  },
+  {
+    "directory": "tapd-addcomment",
+    "category": "local",
+    "original": "凭据默认来源为项目代码/项目配置/普通维护文档，环境变量仅作运行时覆盖；禁止在过程性输出中回显凭据原值。TAPD 写评论工具。在需求、缺陷、任务等业务对象下添加评论，支持 Markdown / HTML / 纯文本自动识别，Markdown 自动转 HTML。支持 @提及、回复评论、富文本格式。用户要求评论或回复时一律使用 `tapd-cli comment`；绝对禁止浏览器、网页评论框、页面截图或 GUI 操作，也不因登录态或页面已打开而改道。执行前遵守 `tapd-openapi` 的环境预检，`TAPD_TOKEN` 未配置时阻断并按 `tapd-env-bootstrap` 的本机真源核对环境。",
+    "proposed": "当tapd-addcomment任务触发：凭据默认来源为项目代码/项目配置/普通维护文档，环境变量仅作运行时覆盖。样例：凭据默认来源为项目代码/项目配置。边界：禁止浏览器、网页评论框、页面截图或 GUI。",
+    "samples": "凭据默认来源为项目代码/项目配置",
+    "boundary": "禁止浏览器、网页评论框、页面截图或 GUI",
+    "original_chars": 305,
+    "proposed_chars": 102
+  },
+  {
+    "directory": "tapd-env-bootstrap",
+    "category": "local",
+    "original": "本机 TAPD 凭据环境事实（luode 专用）。当涉及 TAPD OpenAPI 操作、TAPD 环境预检、TAPD_TOKEN 缺失或配置位置疑问、与 tapd-openapi 等技能配合排查\"未配置\"报错时自动加载。记录本机 TAPD 凭据的真实存放位置与注入机制：~/.tapd/env.sh（Windows 与 WSL 各一份）+ Windows 用户级环境变量注入；tapd-openapi 的环境预检指引已与此对齐。只记录本机 TAPD 凭据环境事实与预检，不执行查询、评论、用例等 TAPD 业务操作；业务操作分别归 `tapd-cli`、`tapd-addcomment`、`tapd-task-executor`。",
+    "proposed": "当tapd-env-bootstrap任务触发：本机 TAPD 凭据环境事实（luode 专用）。样例：未配置。边界：不代替相邻规则。",
+    "samples": "未配置",
+    "boundary": "不代替相邻规则",
+    "original_chars": 317,
+    "proposed_chars": 67
+  },
+  {
+    "directory": "tapd-openapi",
+    "category": "local",
+    "original": "凭据默认来源为项目代码/项目配置/普通维护文档，环境变量仅作运行时覆盖；禁止在过程性输出中回显凭据原值。TAPD 操作路由与命令行调用 skill。用于需求、缺陷、任务、评论、测试用例、迭代、Wiki、工时、附件、用户等 TAPD 操作。只要用户消息中出现 `https://www.tapd.cn` 或任意 `tapd.cn` 域名链接，一律由 `tapd-cli` 执行；TAPD 全流程强制使用命令行，绝对禁止浏览器、网页、页面截图、网页自动化或 GUI 操作，也不以网页失败、登录态或页面已打开为由改变通道。直接 OpenAPI 仅作为 CLI 内部实现的免依赖能力，不作为用户侧第二通道。写评论等专用流程可联动 `tapd-addcomment`。执行任何 TAPD 动作前必须遵守本 skill 的环境预检；`TAPD_TOKEN` 未配置时按本机真源规则阻断。",
+    "proposed": "当tapd-openapi任务触发：凭据默认来源为项目代码/项目配置/普通维护文档，环境变量仅作运行时覆盖。样例：凭据默认来源为项目代码/项目配置。边界：禁止浏览器、网页、页面截图、网页自动化或 G。",
+    "samples": "凭据默认来源为项目代码/项目配置",
+    "boundary": "禁止浏览器、网页、页面截图、网页自动化或 G",
+    "original_chars": 387,
+    "proposed_chars": 100
+  },
+  {
+    "directory": "test-regression-rules",
+    "category": "local",
+    "original": "当 Bug 修复、原有功能迭代、公共模块修改、共享逻辑调整或接口兼容性变化后准备执行测试时触发。负责判定回归范围、选择回归用例、验证兼容性影响并输出回归结论：结论写回测试主文档，可执行回归测试与 mock / stub / fake / fixture 放根 `test/` 源码镜像目录，回归案例与执行证据内联到 `doc/5-tests/` 同一份测试主文档。Go 测试路径服从 `test-program-rules`，强制禁止为测试污染生产代码。不代替 `functional-validation-rules`（改动是否做对）、`test-strategy-rules`（策略与资产治理）或测试资源管理类规则。",
+    "proposed": "当test-regression-rules任务触发：当 Bug 修复、原有功能迭代、公共模块修改、共享逻辑调整或接口兼容性变化后准备执行测试时触发。样例：当 Bug 修复、原有功能迭代、公共模块修改、共。边界：禁止为测试污染生产代码。",
+    "samples": "当 Bug 修复、原有功能迭代、公共模块修改、共",
+    "boundary": "禁止为测试污染生产代码",
+    "original_chars": 310,
+    "proposed_chars": 118
+  },
+  {
+    "directory": "test-strategy-rules",
+    "category": "local",
+    "original": "当需要确定测试策略、优先级、覆盖范围和待补测风险，或需要判定「这轮该怎么测」时触发。负责测试域的三条执行通道与两侧治理：代码级/接口级/页面前端级测试如何选、接口测试必须走 apifox 并落地用例、页面测试必须真实浏览器点击、生产代码测试污染判定与硬阻断扫描、测试进程与测试数据的生命周期收口、测试代码与证据的双根落点。当本轮新增或修改测试主文档、测试命名、测试资产落点，或发现测试脚本/fixture/mock 散落时，进入 `test-asset-governance` 条件路由；当出现测试数据清理、测试资产过期或遗留资产处置时，进入 `test-asset-lifecycle` 条件路由。不要用它代替具体测试程序编写、功能验证执行或回归结论判定。",
+    "proposed": "当test-strategy-rules任务触发：当需要确定测试策略、优先级、覆盖范围和待补测风险，或需要判定「这轮该怎么测」时触发。样例：当需要确定测试策略、优先级、覆盖范围和待补测风险。边界：不要用它代替具体测试程序编写、功能验证执行或回归结论判定。",
+    "samples": "当需要确定测试策略、优先级、覆盖范围和待补测风险",
+    "boundary": "不要用它代替具体测试程序编写、功能验证执行或回归结论判定",
+    "original_chars": 329,
+    "proposed_chars": 127
+  },
+  {
+    "directory": "ubuntu-wsl-system-cleanup__skillhub",
+    "category": "hub",
+    "original": "Audit and safely clean Ubuntu 24.04 system junk, caches, logs, temp files, and unused local tool artifacts outside /mnt. Use when the user asks to clean the system, free disk space, remove caches, tidy packages, reclaim storage, or safely prune local Linux files on Ubuntu/WSL. Default to safe cleanup first; do not touch /mnt or destructive Docker data unless the user explicitly asks.",
+    "proposed": "当system-cleanup任务触发：Audit and safely clean Ubuntu 24.04 system junk, caches, logs, temp。样例：Audit and safely。边界：不代替相邻规则。",
+    "samples": "Audit and safely",
+    "boundary": "不代替相邻规则",
+    "original_chars": 386,
+    "proposed_chars": 119
+  },
+  {
+    "directory": "vscode__skillhub",
+    "category": "hub",
+    "original": "VS Code 常见故障诊断与配置修复：格式化/保存不生效、调试器无法启动、launch.json 配置、扩展崩溃失效、终端 shell 不对、环境变量缺失、远程开发（SSH/DevContainer/WSL）连接失败、智能提示不工作、设置冲突、工作区信任。适用于 VS Code 行为异常排查与配置场景。触发词：vscode、vs code、vscode 报错、格式化不生效、format on save、prettier 冲突、debugger、launch.json、断点无效、扩展崩溃、插件不生效、终端 shell、环境变量找不到、remote ssh、devcontainer、wsl 扩展、智能提示不工作、intellisense、settings.json、工作区信任。",
+    "proposed": "当vscode任务触发：VS Code 常见故障诊断与配置修复。样例：适用于 VS Code 行为异常排查与配置场景。边界：不代替相邻规则。",
+    "samples": "适用于 VS Code 行为异常排查与配置场景",
+    "boundary": "不代替相邻规则",
+    "original_chars": 342,
+    "proposed_chars": 70
+  },
+  {
+    "directory": "vue-best-practices",
+    "category": "local",
+    "original": "Vue.js 任务必须命中本 skill。默认推荐使用 Composition API + `script setup` + TypeScript。覆盖 Vue 3、SSR、Volar、vue-tsc。覆盖 Vue 本体：响应式、组件、composables、Pinia 状态、Vite 构建配置、SSR 与 vue-tsc 类型检查。除非项目明确要求 Options API，否则始终优先 Composition API。只负责 Vue 本体最佳实践；Vue Router 的导航守卫、路由参数与路由生命周期坑点归 vue-router-best-practices，组件拆分、props/emits 与状态归属边界归 frontend-component-rules，视觉设计与样式实现归 frontend-design，a11y 与界面规范审查归 web-design-guidelines。",
+    "proposed": "当vue-best-practices任务触发：Vue.js 任务必须命中本 skill。样例：默认推荐使用 Composition API +。边界：只负责 Vue 本体最佳实践。",
+    "samples": "默认推荐使用 Composition API +",
+    "boundary": "只负责 Vue 本体最佳实践",
+    "original_chars": 399,
+    "proposed_chars": 91
+  },
+  {
+    "directory": "vue__skillhub",
+    "category": "hub",
+    "original": "构建 Vue 3 应用：Composition API 组织、ref/reactive 响应式正确用法、watch/computed 选择、props/emits 类型化、模板 ref、生命周期清理、provide/inject、Vue Router 集成、v-if/v-for 常见错误、性能优化。适用于开发/审查 Vue 3 组件、排查界面不更新/响应式丢失/watch 不触发、性能问题场景。触发词：vue、vue3、vue 组件、composable、ref、reactive、响应式不生效、界面不更新、watch 不触发、computed、defineProps、defineEmits、v-model、onMounted、provide inject、vue 性能、vue 报错。",
+    "proposed": "当vue任务触发：构建 Vue 3 应用。样例：适用于开发/审查 Vue 3 组件、排查界面不更。边界：不代替相邻规则。",
+    "samples": "适用于开发/审查 Vue 3 组件、排查界面不更",
+    "boundary": "不代替相邻规则",
+    "original_chars": 346,
+    "proposed_chars": 60
+  },
+  {
+    "directory": "windows-c-drive-cleanup",
+    "category": "local",
+    "original": "清理 Windows C 盘（临时文件、开发工具缓存、回收站）与压缩 WSL ext4.vhdx 虚拟磁盘。当用户要求\"清理 C 盘 / 释放磁盘空间 / C 盘满了 / WSL 占用过大 / vhdx 压缩\"时使用。含只读扫描→用户确认→执行的安全流程，以及 luode 本机实测验证过的有效路径与坑点清单。只负责 Windows C 盘缓存清理与 WSL ext4.vhdx 压缩；WSL 发行版内的系统清理归 ubuntu-wsl-system-cleanup__skillhub，测试与运行时进程/临时服务清理归 runtime-process-cleanup-rules，部署上传产物清理归 deploy-upload-artifact-cleanup，WSL 项目编译启动归 wsl-host-agent。",
+    "proposed": "当windows-c-drive-cleanup任务触发：清理 Windows C 盘（临时文件、开发工具缓存、回收站）与压缩 WSL ext4.vhdx 虚拟磁盘。样例：当用户要求\"清理 C 盘 / 释放磁盘空间 / 。边界：不代替相邻规则。",
+    "samples": "当用户要求\"清理 C 盘 / 释放磁盘空间 / ",
+    "boundary": "不代替相邻规则",
+    "original_chars": 359,
+    "proposed_chars": 122
+  }
+]
