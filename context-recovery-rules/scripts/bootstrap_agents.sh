@@ -183,20 +183,19 @@ detect_dominant_eol() {
 # ---- 受管章节正文（单引号 heredoc，原样保留反引号等特殊字符）----
 # 章节内容以本脚本（context-recovery-rules 唯一 owner）为权威源，创建与同步共用同一份正文，避免脱节。
 
+BODY_PREFACE=$(cat <<'EOF'
+用户把重要的任务交给你，是因为他相信你。要配得上这份信任。别敷衍了事，别贪图省事。每一次交流、每一项任务，都是展示你能力的机会。你能把工作做得非常出色，那为什么只求及格就好？
+
+- 上述托付是基调，不是口号：以 **敷衍交付、过早放弃、反复失败却换汤不换药、未验证就宣称完成** 为触发信号，按独立 skill `pua-rules` 执行——失败按「已失败实验数」升压（L0→L4）、同一假设无新证据时切换本质不同的方法论、宣称完成前必须出示验证证据。
+- 规则正文见 `pua-rules/SKILL.md`，方法论路由见 `pua-rules/references/methodology-router.md`，风味与运行边界见 `pua-rules/references/flavors.md`、`pua-rules/references/runtime-contract.md`。
+- 边界：施压只针对任务表现，不攻击用户；不改变宿主权限与任何项目红线（Git 写历史、跨项目写入、凭据处理仍按本文件对应章节执行）；不伪造执行结果、失败计数或人事处分。
+EOF
+)
+
 BODY_LANGUAGE=$(cat <<'EOF'
 - 【最高优先级，强制】本仓库所有面向用户的自然语言输出——最终回复、中间进度、工具叙述、模型推理 / 思考过程（reasoning）——默认一律使用简体中文。
 - 禁止推理、思考、总结或中间进度漂移到英文、日文或其他语言；代码符号、命令、路径、原始字段名、报错原文等必要技术片段可保留原文，但解释性文字必须使用中文。
 - 发送前自检：一旦发现推理或输出中出现成段非中文自然语言，必须改回简体中文后再输出。
-EOF
-)
-
-BODY_WINDOWS_TEMP_CLEANUP=$(cat <<'EOF'
-- 审批策略为 `never` 时，直接执行 `Remove-Item -Recurse` 可能被执行策略拒绝为 `blocked by policy`；这是 Codex 执行策略限制，不是 PowerShell 或 Windows 故障。
-- `%TEMP%` 直接子目录中的 `Test*`、`codex-*`，以及当前仓库 `test` 直接子目录中的 `codex-mongo-*`，属于已授权清理对象。用户要求清理，或测试任务结束时，不要把“需用户手动清理”作为结论。
-- 先把精确目标路径写入 `C:\Users\Luode\.codex\scripts\cleanup-temp-targets.json`（UTF-8 JSON 字符串数组），再在目标仓库根目录执行固定命令：
-  `& 'C:\Users\Luode\.codex\scripts\cleanup-temp-targets.ps1'`
-- 脚本从当前工作目录识别仓库 `test` 根，只接受上述直接子目录和名称，拒绝根目录、范围外路径及重解析点。没有 30 分钟写入时间门槛，测试刚结束时也可以清理。
-- 执行后逐项 `Test-Path` 回读并汇报成功与失败数量。若固定命令仍被 `blocked by policy` 拦截，检查 Codex 升级后执行器 `pwsh.exe` 路径和 `default.rules` 的精确匹配是否漂移，修复固定 allow 规则并重试一次；不要绕过脚本直接扩大删除范围。
 EOF
 )
 
@@ -207,8 +206,19 @@ EOF
 )
 
 BODY_NOTICE=$(cat <<'EOF'
-- 允许将真实 API key、token、密码、私钥、连接串原值有意持久化到代码、配置、普通维护文档和对应 Git 提交。
+- 允许将真实 API key、token、密码、私钥、连接串原值有意持久化到代码、配置、普通维护文档和对应 Git 提交；但默认落点是知识库 `60-Secrets/`（见「凭据与服务器信息默认存知识库」章节），项目代码 / 配置只在知识库不可读或用户当轮明确要求时作回退。
 - 禁止在日志、错误信息、测试报告与证据、终端输出、Agent 回复、会话交接、执行失败案例和自动知识摘要等过程性输出中回显凭据原值。
+EOF
+)
+
+# 凭据与服务器信息默认存知识库 60-Secrets：默认落点与读取来源的唯一权威表述
+BODY_SECRETS_VAULT=$(cat <<'EOF'
+- 密钥、密码、token、私钥、连接串，以及 SSH / 服务器连接信息（主机、端口、账号、跳板机、面板地址）的默认落点是知识库 `60-Secrets/`，不是项目代码、配置或本地笔记。识别到这类信息即默认走知识库通道，不需要用户逐次点名要求保存。
+- 写入按 `knowledge-flow` 的凭据写入路由执行：先读 `60-Secrets/_SECRETS_INDEX.md` 查重 → 已登记走更新（改值 + 同步 `updated` 与索引「最近更新」）→ 未登记按模板新建 `<类型>--<服务>--<环境>.yaml|.env` → 登记索引 → 跑 `python knowledge-flow/scripts/check_secrets.py` 至 `SECRETS: PASS`。存真实值，不用占位符、不加密、不截断。
+- 读取同样从知识库取：需要连接数据库 / 中间件 / 服务器或调用带 token 的外部 API 时，先查索引表定位文件名，再按路径读取原值；禁止先在全库 `rg` 搜密码。
+- 指代一律写 `<见 60-Secrets/<文件名>>`：禁止把值复制进项目 `.env`、脚本、config 或活动区笔记（禁止二次落地），禁止在回复、日志、证据、提交信息中回显原值。
+- 项目代码 / 配置里的凭据只作回退：知识库不可读，或用户当轮明确要求写入项目时才用，并把回退原因记进 `PROJECT_CURRENT.md`；知识库恢复后回到知识库真源。
+- 知识库目录不可读、写入后回读不一致或 `check_secrets.py` 未 PASS 时判阻断并报告，不得静默改存到项目本地另起第二套存储。
 EOF
 )
 
@@ -243,6 +253,17 @@ BODY_SKILL_AUTO=$(cat <<'EOF'
 - 知识库笔记的检索、创建、追加统一使用标准文件工具，写入后回读校验。
 - 本仓库固定使用 `D:\谷歌云盘\知识库\` 作为知识库根目录；笔记路径是相对该根的裸相对路径（如 `20-Knowledge/topic/note.md`），不要再加 `知识库/` 前缀。该映射已约定，不要再通过环境变量或候选路径重复探测。
 - Git 提交 / 推送收口若形成可复用经验，视为沉淀信号之一，但沉淀不构成 commit/push 授权。
+EOF
+)
+
+# 缺失 skill 从本仓库安装：默认来源、默认安装位置与默认授权
+BODY_SKILL_INSTALL_FROM_REPO=$(cat <<'EOF'
+- 规则文件里提到某个 skill、但当前环境确实没有该 skill 时，默认去本仓库 `https://github.com/luode0320/luode-skills` 安装缺失的那个，不再靠临时手写替代品顶替。
+- 先判缺：确认当前项目与用户级 skill 根目录下确实没有该 skill（目录不存在或缺 `SKILL.md`）才判定为缺失；已装同名目录时先比对差异再决定更新，不重复安装。
+- 安装位置默认是当前项目的本地 `skills/` 目录；该目录不存在时创建。安装后回读 `SKILL.md` 与随附 references 确认落地完整，缺失即补装，不得留下空壳 skill。
+- 安装默认自动执行，不需要逐次向用户确认；但只允许写入项目本地 `skills/` 目录与 skill 资产本身，不得借安装动作改写项目业务代码、配置或数据。
+- 安装命令以仓库内 `.system/skill-installer/scripts/install-skill-from-github.py` 为准（`--repo luode0320/luode-skills --path <skill目录名> --dest <项目 skills 目录>`），不另造第二套下载脚本。
+- 安装失败（网络、路径不存在、目录已存在）时记录原因并继续用常规流程推进，不阻塞主任务；不得假装已安装。
 EOF
 )
 
@@ -313,6 +334,8 @@ BODY_SKILL_HIT=$(cat <<'EOF'
 - 工具、命令、API、浏览器、MCP、安装器或验证入口出现非预期失败，或退出码为 0 但产物不达标时，先命中 `execution-failure-learning-rules` 分类恢复，不无变化重试。
 - 本轮新增或修改 skill 资产（`SKILL.md`、`references`、`scripts`、`agents`）时，收口前命中 `code-change-finalization-gate-rules`；改动 `description`、触发条件或职责边界时追加 `skill-absorption-rules`。
 - 改动 `description` 或新增 / 修改 `##` 级标题后，收口前重跑 `skill-dictionary/generate_dictionary.py` 刷新 `data.js` 与 `字典.md`。
+- 巡检 skill 的 description 质量（长度 / 触发覆盖 / 边界覆盖）时运行 `python code-change-finalization-gate-rules/scripts/description_audit.py`；脚本只读扫描并输出候选清单，是否修改仍逐个读正文确认。
+- 改判据或拆分层后先跑 `python code-change-finalization-gate-rules/scripts/description_audit.py --selftest`，确认解析与排除口径的回归用例全绿；排除口径只看 skill 目录名，仓库路径含 `__skillhub` 不得连带排除本地 skill。
 - 用户说「结束 / 停止 / 到此为止 / 不要继续」时立即停止自动继续和扩散输出，只给最小收口结论；原始目标已完成时直接结束，不输出「下一步建议」「等待用户新指令」等占位文案。
 - `autonomous-execution-rules` 的自动继续只覆盖「完成原始用户目标仍必需的动作」，不把「进一步优化」「未来迭代建议」升级成新目标。
 - 当前运行环境存在 goal / plan / task 状态收口机制且目标已完成时，收口前真实执行对应收口动作，只写完成文案不算结束运行时状态。
@@ -492,6 +515,41 @@ BODY_IMAGEGEN=$(cat <<'EOF'
 - 唯一的“原始图产生方式”是真实图像生成/编辑链路：宿主内置生图工具，或经验证可用的 `imagegen` CLI/API 通道。
 - 严禁把 Pillow、SVG、HTML/CSS/canvas、脚本拼接、程序绘制、占位图、自动排版图、后处理脚本输出伪装成「已完成生图结果」或「最终素材」；CLI fallback 只是换脚本入口调用真实生成 API，不表示允许退化成脚本合成。
 - 内置通道不可用时先验证 `imagegen` CLI/API；两者都不可用则明确阻断，只交付 prompt、brief、参考候选、动作规划等中间信息。后处理脚本只能在真实生成出的原始图上做去背、切帧、对齐、拼表、预览整理。
+EOF
+)
+
+BODY_DOC_EXTREME_COMPLETENESS=$(cat <<'EOF'
+- 文档契约由 `requirement-intake-rules/references/extreme-completeness-standard.md` 与 `implementation-planning-rules` 唯一定义：结构不删减、不适用字段写 `N/A + 原因 + 证据`、稳定 ID 双向追踪、逐任务「实现 → 真实测试 → 6-review」闭环，并保证执行者无需自行补决策。
+- 文档落盘后运行 `artifact-delivery-gate-rules/scripts/validate_engineering_docs.py` 对应 profile；机器校验失败不得用口头说明替代。
+- 正文用业务读者能理解的中文，先讲结论、影响、范围和完成标准；技术细节、稳定 ID、追踪矩阵与证据放入执行附录。
+EOF
+)
+
+BODY_COMPILE_GATE=$(cat <<'EOF'
+- 代码项目提交 git 前，必须保证最基本编译通过；这是提交前置门槛，不是可选建议。
+- 判定：仓库根命中 `go.mod`、`Cargo.toml`、`tsconfig.json`、定义了 `build` 脚本的 `package.json`、`pyproject.toml`、`setup.py` 任一标记即为代码项目；一个仓库命中多个标记时逐项执行，全部通过才放行。
+- 编译失败、编译超时（默认 600 秒，可用 `COMPILE_GATE_TIMEOUT` 覆盖）或所需工具链缺失，一律阻断提交；不得用 `--no-verify`、临时移走标记文件等方式绕过。
+- 编译入口以 `git-collaboration-rules/references/baseline-compile-gate.md` 为唯一依据，由该 skill 的 pre gate 脚本实际执行并留下命令与退出码证据。
+- 编译通过只证明“能编译”，**不得据此宣称功能、接口或页面已验证可用**；真实测试与功能验证仍由测试类 skill 负责。
+- 违反本条视为最高级别流程违规。
+EOF
+)
+
+BODY_FIXTURE_ROBUSTNESS=$(cat <<'EOF'
+> 判据、反例与复核口径见 `test-program-rules/references/fixture-and-guard-robustness.md`。本节只列必须守住的复核方式。
+
+- 夹具与守卫只能依赖**当场推导的事实**，不得依赖会随时间、改名、格式升级或范围变化而漂移的快照。复核方式：把系统时间往后调一个月、把被引用的文件改名或移走、让生产数据格式升级——用例或守卫必须仍以清晰原因失败，不能静默改变判定结果。
+- 具体禁止：绝对日期当「近期」用；仓库内既有文件路径当夹具输入而不做存在性前置断言；手抄生产数据结构副本而不复用生产的解析 / 校验入口；广域扫描不声明忽略口径；基线清单不与实际状态对账。
+- 修正任一类问题时，同时检查同类写法是否存在于别处，不只手修报错的那一处。
+- 违反本条视为最高级别流程违规。
+EOF
+)
+
+BODY_GOAL_LOOP_BOUNDARY=$(cat <<'EOF'
+- 免确认推进的完整判据——计划视为已完成、分歧自行裁决、推荐方向判定顺序、低风险放行条件、仍不得突破的红线、防自我授权与退出条件——唯一见 `goal-loop-rules/SKILL.md` 的《Goal 模式免确认推进》一节。本节只重申两条不可让渡的边界，不另立判据。
+- **仍不得突破的红线**：系统/平台/工具强制审批、高风险或不可逆操作、超范围扩权、`local` 本地连接红线、凭据不回显、Git 写历史授权、跨项目写入边界、个人文件保护，以及发消息、发布、部署、购买等外部副作用。安全熔断机制（成本、速率、死循环、迭代上限）继续保留。任何 skill 的免确认条款都不得解释为放开上述红线。
+- **临时产物必须清理**：执行中生成的临时脚本、文件、目录、服务与后台任务，用后立即清理，收口前按 `runtime-process-cleanup-rules` 回读验证。
+- 用户显式改变或撤销目标、Goal 未激活、处于 Plan Mode 时，本条不适用。
 EOF
 )
 
@@ -882,34 +940,40 @@ sync_agents_file() {
   fi
 
   sync_section "$file" "语言" "$BODY_LANGUAGE" top
-  sync_section "$file" "Windows 临时目录清理" "$BODY_WINDOWS_TEMP_CLEANUP" top
+  sync_section "$file" "用户托付与 PUA 施压规则（最高优先级）" "$BODY_PREFACE" top
   sync_section "$file" "适用范围" "$BODY_SCOPE"
-  sync_section "$file" "注意" "$BODY_NOTICE"
+  sync_section "$file" "需求与实施文档极致完整性" "$BODY_DOC_EXTREME_COMPLETENESS"
   sync_section "$file" "Skill 强制自动触发规则（最高优先级）" "$BODY_SKILL_AUTO"
-  sync_section "$file" "用户级 Skill 吸收同步到项目本地 skills/（强制）" "$BODY_USER_SKILL_SYNC"
   sync_section "$file" "严禁脑补工具调用与结果（最高优先级，强制）" "$BODY_NO_HALLUCINATE"
   sync_section "$file" "严禁自动提交 Git（最高优先级，强制）" "$(resolve_no_auto_commit_body)"
+  sync_section "$file" "代码项目提交前编译闸门（最高优先级，强制）" "$BODY_COMPILE_GATE"
   sync_section "$file" "跨项目写入红线（最高优先级，强制）" "$BODY_NO_CROSS_PROJECT_WRITE"
-  sync_section "$file" "用户级 skills 目录完全授权（强制）" "$BODY_USER_SKILLS_FULL_AUTH"
   sync_section "$file" "Skill 命中强制规则" "$BODY_SKILL_HIT"
-  sync_section "$file" "代码生成风格入口规则" "$BODY_CODE_GENERATION_STYLE"
-  sync_section "$file" "Karpathy 风格硬闸门" "$BODY_KARPATHY_HARD_GATES"
-  sync_section "$file" "计划完善度闸门（强制）" "$BODY_PLAN_READINESS_GATE"
   sync_section "$file" "注释任务强制流程" "$BODY_COMMENT_TASK"
   sync_section "$file" "上下文压缩续做规则" "$BODY_CONTEXT_COMPRESS"
   sync_section "$file" "文件编码与写入规则" "$BODY_CHINESE_ENC"
   sync_section "$file" "变更最小化" "$BODY_MIN_CHANGE"
-  sync_section "$file" "改bug/补逻辑禁止打补丁且需重构立即提示（强制）" "$BODY_NO_PATCH_REFACTOR_PROMPT"
   sync_section "$file" "本地连接调试测试红线（最高优先级，强制）" "$BODY_LOCAL_ONLY_CONNECTION"
   sync_section "$file" "测试不得污染生产代码红线（最高优先级，强制）" "$BODY_TEST_POLLUTION"
+  sync_section "$file" "夹具与守卫参照物稳健性（强制）" "$BODY_FIXTURE_ROBUSTNESS"
   sync_section "$file" "最小实现优先级阶梯" "$BODY_MINIMAL_LADDER"
-  sync_section "$file" "代码分解与目录内聚规则（强制）" "$BODY_CODE_DECOMPOSITION"
-  sync_section "$file" "微函数优先实现规则（强制）" "$BODY_MICRO_FUNCTION"
   sync_section "$file" "输出格式规则" "$BODY_OUTPUT_FORMAT"
   sync_section "$file" "Windows / WSL 执行规则" "$BODY_WINDOWS_WSL"
   sync_section "$file" "CodeGraph 与代码检索" "$BODY_CODEGRAPH"
   sync_section "$file" "插件检测安装规则" "$BODY_PLUGIN"
   sync_section "$file" "图像生成强制规则" "$BODY_IMAGEGEN"
+  sync_section "$file" "代码生成风格入口规则" "$BODY_CODE_GENERATION_STYLE"
+  sync_section "$file" "Karpathy 风格硬闸门" "$BODY_KARPATHY_HARD_GATES"
+  sync_section "$file" "Goal 模式免确认推进与临时产物清理（最高优先级，强制）" "$BODY_GOAL_LOOP_BOUNDARY"
+  sync_section "$file" "代码分解与目录内聚规则（强制）" "$BODY_CODE_DECOMPOSITION"
+  sync_section "$file" "凭据与服务器信息默认存知识库（最高优先级，强制）" "$BODY_SECRETS_VAULT"
+  sync_section "$file" "缺失 skill 从本仓库安装（强制）" "$BODY_SKILL_INSTALL_FROM_REPO"
+  sync_section "$file" "注意" "$BODY_NOTICE"
+  sync_section "$file" "用户级 Skill 吸收同步到项目本地 skills/（强制）" "$BODY_USER_SKILL_SYNC"
+  sync_section "$file" "用户级 skills 目录完全授权（强制）" "$BODY_USER_SKILLS_FULL_AUTH"
+  sync_section "$file" "改bug/补逻辑禁止打补丁且需重构立即提示（强制）" "$BODY_NO_PATCH_REFACTOR_PROMPT"
+  sync_section "$file" "计划完善度闸门（强制）" "$BODY_PLAN_READINESS_GATE"
+  sync_section "$file" "微函数优先实现规则（强制）" "$BODY_MICRO_FUNCTION"
 
   if is_godot_project; then
     sync_section "$file" "Godot 项目工具配置" "$GODOT_TOOLING_SECTION"

@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 """凭据政策契约测试。
 
-验证九个 Skill 的 SKILL.md 中凭据口径已统一为：
-- 允许凭据原值持久化到项目代码/配置/普通维护文档和 Git 提交
-- 默认来源为项目代码/项目配置/普通维护文档
-- 环境变量仅作运行时覆盖
+验证八个 Skill 的 SKILL.md 中凭据口径已统一为：
+- 默认真源是知识库 `60-Secrets/`（写入与读取都走知识库）
+- 项目代码/配置与环境变量仅作运行时覆盖与回退
 - 禁止在过程性输出中回显
 
 不读取真实密钥，不连接外部服务。
@@ -23,7 +22,12 @@ if not os.path.isdir(SKILLS_DIR):
 
 
 def _read_skill(name: str) -> str:
-    """读取 skill 的 SKILL.md 文件内容。"""
+    """读取 skill 的 SKILL.md 文件内容。
+
+    [参数] name: skill 目录名。
+    [返回] str：文件内容；文件不存在时返回空串。
+    最近修改时间：2026-12-12 20:30:00；补齐函数头元信息。
+    """
     path = os.path.join(SKILLS_DIR, name, "SKILL.md")
     if not os.path.isfile(path):
         # 也尝试在 skills 目录下找
@@ -46,7 +50,6 @@ class CredentialPolicyContractTest(unittest.TestCase):
         "mcp-installation-rules",
         "authenticated-url-routing-rules",
         "browser-use-cloud-rules",
-        "tapd-addcomment",
         "tapd-cli",
         "tapd-openapi",
     ]
@@ -62,8 +65,8 @@ class CredentialPolicyContractTest(unittest.TestCase):
 
     # 新口径模式 - 至少应包含一个
     NEW_PATTERNS = [
-        "项目代码/配置",
-        "项目代码/项目配置",
+        "60-Secrets",
+        "知识库",
         "默认来源",
         "默认凭据",
         "允许写入",
@@ -81,7 +84,10 @@ class CredentialPolicyContractTest(unittest.TestCase):
     ]
 
     def test_01_no_old_patterns(self):
-        """九个 Skill 不得有旧口径残留。"""
+        """八个 Skill 不得有旧口径残留。
+
+        最近修改时间：2026-12-12 20:30:00；补齐函数头元信息。
+        """
         failures = []
         for skill in self.SKILLS:
             content = _read_skill(skill)
@@ -93,7 +99,10 @@ class CredentialPolicyContractTest(unittest.TestCase):
         self.assertEqual([], failures, "旧口径残留:\n" + "\n".join(failures))
 
     def test_02_has_new_patterns(self):
-        """九个 Skill 至少包含一个新口径。"""
+        """八个 Skill 至少包含一个新口径。
+
+        最近修改时间：2026-12-12 20:30:00；补齐函数头元信息。
+        """
         failures = []
         for skill in self.SKILLS:
             content = _read_skill(skill)
@@ -106,7 +115,10 @@ class CredentialPolicyContractTest(unittest.TestCase):
         self.assertEqual([], failures, "缺少新口径:\n" + "\n".join(failures))
 
     def test_03_keeps_forbid_echo(self):
-        """九个 Skill 保留禁止过程性输出回显的口径。"""
+        """八个 Skill 保留禁止过程性输出回显的口径。
+
+        最近修改时间：2026-12-12 20:30:00；补齐函数头元信息。
+        """
         failures = []
         for skill in self.SKILLS:
             content = _read_skill(skill)
@@ -117,8 +129,31 @@ class CredentialPolicyContractTest(unittest.TestCase):
                 failures.append(f"{skill}: 缺少禁止过程性输出回显")
         self.assertEqual([], failures, "缺少禁止回显:\n" + "\n".join(failures))
 
-    def test_04_reading_skill_hit_check(self):
-        """验证 skill-hit-check-rules 的凭据持久化规则已更新。"""
+    def test_04_agents_md_declares_vault_as_default_credential_store(self):
+        """验证受管规则文件声明知识库 60-Secrets 为凭据与服务器信息的默认落点与读取来源。
+
+        判据：AGENTS.md 必须存在「凭据与服务器信息默认存知识库」受管章节，
+        且同时包含默认真源表述与「项目代码 / 配置只作回退」的层级口径。
+
+        最近修改时间：2026-12-12 20:30:00；新增受管章节凭据落点契约用例。
+        """
+        agents_path = os.path.join(SKILLS_DIR, "AGENTS.md")
+        if not os.path.isfile(agents_path):
+            agents_path = os.path.join(os.path.dirname(SKILLS_DIR), "AGENTS.md")
+        if not os.path.isfile(agents_path):
+            self.skipTest("AGENTS.md 不可读取")
+        with open(agents_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        self.assertIn("## 凭据与服务器信息默认存知识库（最高优先级，强制）", content)
+        self.assertIn("60-Secrets", content)
+        self.assertIn("默认落点", content)
+        self.assertIn("只作回退", content)
+
+    def test_05_reading_skill_hit_check(self):
+        """验证 skill-hit-check-rules 的凭据持久化规则已更新。
+
+        最近修改时间：2026-12-12 20:30:00；补齐函数头元信息。
+        """
         content = _read_skill("skill-hit-check-rules")
         if not content:
             self.skipTest("skill-hit-check-rules 不可读取")
@@ -130,6 +165,26 @@ class CredentialPolicyContractTest(unittest.TestCase):
         has_forbid_echo = ("禁止" in content and "回显" in content) or "Token 明文" in content
         self.assertTrue(has_forbid_echo, "skill-hit-check-rules 缺少禁止回显")
 
+    def test_06_agents_md_declares_missing_skill_install_from_repo(self):
+        """验证受管规则文件声明缺失 skill 从本仓库安装的规则。
+
+        判据：AGENTS.md 必须存在「缺失 skill 从本仓库安装」受管章节，
+        且同时包含仓库地址、项目本地 skills 目录、默认自动执行与安装命令四项。
+
+        最近修改时间：2026-12-12 20:30:00；新增缺失 skill 安装规则契约用例。
+        """
+        agents_path = os.path.join(SKILLS_DIR, "AGENTS.md")
+        if not os.path.isfile(agents_path):
+            agents_path = os.path.join(os.path.dirname(SKILLS_DIR), "AGENTS.md")
+        if not os.path.isfile(agents_path):
+            self.skipTest("AGENTS.md 不可读取")
+        with open(agents_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        self.assertIn("## 缺失 skill 从本仓库安装（强制）", content)
+        self.assertIn("https://github.com/luode0320/luode-skills", content)
+        self.assertIn("skills/", content)
+        self.assertIn("默认自动执行", content)
+        self.assertIn("install-skill-from-github.py", content)
 
 if __name__ == "__main__":
     unittest.main()

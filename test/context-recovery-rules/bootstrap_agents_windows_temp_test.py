@@ -10,12 +10,15 @@ from bootstrap_agents_test import BASH, ROOT, SCRIPT, git_bash_path
 
 
 class BootstrapAgentsWindowsTempTests(unittest.TestCase):
-    def test_windows_temp_cleanup_section_is_promoted_and_replaced(self) -> None:
-        """验证 Windows 临时目录清理章节置顶、替换旧策略并保持幂等。
+    def test_unmanaged_windows_temp_section_is_not_injected_and_preface_leads(self) -> None:
+        """验证未受管的 Windows 临时目录清理章节不被注入，且前言小节稳定置顶。
+
+        以 AGENTS.md 为唯一权威源：真实规则文件中不存在「Windows 临时目录清理」章节，
+        脚本不得把它补进规则文件，也不得覆盖用户手写内容。
 
         [参数] 无。
         [返回] 无。
-        最近修改时间：2026-12-10 14:56:04 增加固定清理通道自举回归。
+        最近修改时间：2026-12-12 18:20:00 改为校验未受管章节不被注入、前言小节置顶。
         """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -43,16 +46,20 @@ class BootstrapAgentsWindowsTempTests(unittest.TestCase):
                 self.assertEqual(0, result.returncode, result.stderr)
                 snapshots.append((root / "AGENTS.md").read_bytes())
 
-            # 2. 校验同步幂等、章节唯一置顶、旧策略被替换且用户内容保留
+            # 2. 校验同步幂等
             self.assertEqual(snapshots[0], snapshots[1])
             agents = snapshots[0].decode("utf-8")
             headings = [line for line in agents.splitlines() if line.startswith("## ")]
-            self.assertEqual("## Windows 临时目录清理", headings[0])
-            self.assertEqual(1, headings.count("## Windows 临时目录清理"))
-            self.assertIn(r"C:\Users\Luode\.codex\scripts\cleanup-temp-targets.json", agents)
-            self.assertIn(r"C:\Users\Luode\.codex\scripts\cleanup-temp-targets.ps1", agents)
-            self.assertIn("没有 30 分钟写入时间门槛", agents)
-            self.assertNotIn("- 需用户手动清理。", agents)
+
+            # 3. 前言小节置顶且唯一，未被 Windows 临时目录清理章节挤占
+            self.assertEqual("## 用户托付与 PUA 施压规则（最高优先级）", headings[0])
+            self.assertEqual(1, headings.count("## 用户托付与 PUA 施压规则（最高优先级）"))
+
+            # 4. 未受管章节不被脚本改写：用户既有正文原样保留
+            self.assertIn("- 需用户手动清理。", agents)
+            self.assertNotIn("cleanup-temp-targets", agents)
+
+            # 5. 其它受管章节照常同步，用户手写内容保留，双文件一致
             self.assertIn("请保留这条内容。", agents)
             self.assertEqual(snapshots[0], (root / "CLAUDE.md").read_bytes())
 
