@@ -25,8 +25,6 @@ jobs:
       REMOTE_BASE_DIR: /usr/local/src
       TARGET_OS: linux
       TARGET_ARCH: amd64
-      REMOTE_USER: root
-      REMOTE_PORT: 22
       DOCKER_RUN_ARGS: |
         -d \
         --network host \
@@ -74,9 +72,9 @@ jobs:
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.REMOTE_HOST }}
-          username: ${{ env.REMOTE_USER }}
+          username: ${{ secrets.REMOTE_USER }}
           password: ${{ secrets.REMOTE_PASSWORD }}
-          port: ${{ env.REMOTE_PORT }}
+          port: ${{ secrets.REMOTE_PORT }}
           script: |
             set -eu
             BASE_DIR="${{ env.REMOTE_BASE_DIR }}"
@@ -93,9 +91,9 @@ jobs:
         uses: appleboy/scp-action@master
         with:
           host: ${{ secrets.REMOTE_HOST }}
-          username: ${{ env.REMOTE_USER }}
+          username: ${{ secrets.REMOTE_USER }}
           password: ${{ secrets.REMOTE_PASSWORD }}
-          port: ${{ env.REMOTE_PORT }}
+          port: ${{ secrets.REMOTE_PORT }}
           source: ${{ env.IMAGE_TAR }}
           target: ${{ env.REMOTE_BASE_DIR }}/${{ env.PROJECT_SLUG }}
 
@@ -103,9 +101,9 @@ jobs:
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.REMOTE_HOST }}
-          username: ${{ env.REMOTE_USER }}
+          username: ${{ secrets.REMOTE_USER }}
           password: ${{ secrets.REMOTE_PASSWORD }}
-          port: ${{ env.REMOTE_PORT }}
+          port: ${{ secrets.REMOTE_PORT }}
           script: |
             # 1. 校验并设置部署路径。
             set -eu
@@ -166,9 +164,9 @@ jobs:
         uses: appleboy/ssh-action@master
         with:
           host: ${{ secrets.REMOTE_HOST }}
-          username: ${{ env.REMOTE_USER }}
+          username: ${{ secrets.REMOTE_USER }}
           password: ${{ secrets.REMOTE_PASSWORD }}
-          port: ${{ env.REMOTE_PORT }}
+          port: ${{ secrets.REMOTE_PORT }}
           script: |
             # 校验目录归属并清理本次归档。
             set -eu

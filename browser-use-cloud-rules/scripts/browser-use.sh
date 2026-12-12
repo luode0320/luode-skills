@@ -7,9 +7,9 @@
 #   browser-use.sh --check                   环境自检（只读，不消费额度）
 #   browser-use.sh --balance                 查询余额/免费层（只读）
 #
-# 凭据（单一权威）:
-#   默认读取 ~/.browser-use/.env 中的 BROWSER_USE_API_KEY
-#   环境变量 BROWSER_USE_API_KEY 仅作运行时覆盖
+# 凭据:
+#   默认从知识库 60-Secrets/ 读取（见 SKILL.md「凭据来源」）
+#   ~/.browser-use/.env 与环境变量 BROWSER_USE_API_KEY 仅作运行时覆盖与适配层
 #   任何输出不回显 key 原值
 
 set -euo pipefail
