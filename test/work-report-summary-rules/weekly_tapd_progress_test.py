@@ -3,6 +3,7 @@
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
+import datetime as dt
 import json
 import sys
 import tempfile
@@ -18,6 +19,8 @@ import weekly_tapd_progress
 
 
 WORKSPACES = {"62459836": "1162459836001000077", "36150079": "1136150079001000081"}
+# 回放用例只关心报告内容与文件名规则，固定东八区偏移可让用例不依赖本机时区数据库。
+BEIJING_FIXED_TZ = dt.timezone(dt.timedelta(hours=8))
 TYPES = {"stories": "Story", "bugs": "Bug", "tasks": "Task"}
 TASK_CODES = {"已完成": "done", "进行中": "progressing", "未开始": "open"}
 
@@ -110,8 +113,9 @@ class WeeklyTapdReportTest(unittest.TestCase):
             path.write_text(json.dumps(cfg), encoding="utf-8", newline="\n")
             argv = ["generate_git_report.py", "--period", "weekly", "--date", "2026-12-05", "--config", str(path)]
             with patch.object(sys, "argv", argv), patch.object(weekly_tapd_progress, "read_tapd_request", return_value=tapd.request):
-                with redirect_stdout(StringIO()) as stdout, redirect_stderr(StringIO()) as stderr:
-                    code = generate_git_report.main()
+                with patch.object(generate_git_report, "resolve_report_timezone", return_value=BEIJING_FIXED_TZ):
+                    with redirect_stdout(StringIO()) as stdout, redirect_stderr(StringIO()) as stderr:
+                        code = generate_git_report.main()
             result = [p.read_text(encoding="utf-8") for p in root.glob("周报-*")]
             if result:
                 self.assertEqual([stdout.getvalue().rstrip()], result)

@@ -16,7 +16,7 @@ description: 合并生成研发周报的最终 docx 交付物。当用户要求"
 
 ## 前置
 
-- 需要 `python-docx`。Windows 隔离 venv：`C:\Users\luode\.workbuddy\binaries\python\envs\default\Scripts\python.exe`（缺失时先 `-m venv` 创建并 `pip install python-docx`）。
+- 需要 `python-docx`。Windows 隔离 venv：`$PYTHON_EXE`（本机示例 `C:\Users\<用户名>\.workbuddy\binaries\python\envs\default\Scripts\python.exe`,按实际解释器位置替换；缺失时先 `-m venv` 创建并 `pip install python-docx`）。
 - 读 docx 用 `zipfile` 提取 `word/document.xml` 中 `<w:t>` 文本即可，无需额外依赖。
 - 用户给的 WSL/UNC 路径（`\\wsl.localhost\...`）可能是**文件而非目录**，先 `ls` 确认类型再读。
 - 本机无 LibreOffice 时不做页面渲染检查，生成后必须如实告知用户排版未经页面级校验。

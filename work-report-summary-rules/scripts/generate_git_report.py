@@ -11,15 +11,18 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from weekly_tapd_progress import WeeklyProgress, collect_weekly_progress, render_weekly_progress
 from weekly_tapd_source import TapdProgressError
 
 
+class ReportTimezoneError(RuntimeError):
+    """表示当前机器无法解析报告所需的时区数据。"""
+
+
 WEEKDAY_CN = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"]
 BEIJING_TZ_NAME = "Asia/Shanghai"
-BEIJING_TZ = ZoneInfo(BEIJING_TZ_NAME)
 DEFAULT_REPORT_OUTPUT_DIR = "/home/luode/code"
 REPORT_NAME_MAP = {
     "daily": "日报",
@@ -153,7 +156,13 @@ class ReportInput:
 
 
 def parse_args() -> argparse.Namespace:
-    default_date = dt.datetime.now(BEIJING_TZ).date().isoformat()
+    """
+    [参数]
+    - 无。
+    [返回]
+    - argparse.Namespace: 解析后的命令行参数。
+    最近修改时间: 2026-12-12 15:52:00 改为仅在未显式传入日期时才解析北京时间，避免缺时区数据时阻断显式日期路径。
+    """
     default_config = Path(__file__).resolve().parents[1] / "references" / "projects.json"
     parser = argparse.ArgumentParser(description="基于 Git 提交生成日报/周报/月报/年报。")
     parser.add_argument(
@@ -164,7 +173,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--date",
-        default=default_date,
+        default=None,
         help="基准日期，格式 YYYY-MM-DD。默认按北京时间今天。",
     )
     parser.add_argument(
@@ -178,7 +187,11 @@ def parse_args() -> argparse.Namespace:
         default=[],
         help="作者过滤关键字（可重复）。传入后覆盖配置文件中的 authors。",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    # 1. 只有调用方未显式指定日期时才按北京时间取当天，缺时区数据时不影响显式日期路径。
+    if args.date is None:
+        args.date = dt.datetime.now(resolve_report_timezone()).date().isoformat()
+    return args
 
 
 def load_config(config_path: Path) -> dict:
@@ -356,7 +369,21 @@ def ensure_author_filters(author_filters: list[str]) -> list[str]:
 
 
 def resolve_report_timezone() -> ZoneInfo:
-    return BEIJING_TZ
+    """
+    [参数]
+    - 无。
+    [返回]
+    - ZoneInfo: 报告使用的北京时间时区对象。
+    最近修改时间: 2026-12-12 15:50:00 改为按调用点惰性解析时区，缺少时区数据库时给出可读报错。
+    """
+    # 1. 只在真正需要北京时间时解析时区，避免模块导入期因缺少时区数据而失败。
+    try:
+        return ZoneInfo(BEIJING_TZ_NAME)
+    except ZoneInfoNotFoundError as exc:
+        raise ReportTimezoneError(
+            f"无法解析时区 {BEIJING_TZ_NAME}：当前机器缺少系统时区数据库或 Python 的 tzdata 包。"
+            f"请安装 tzdata（pip install tzdata）或补齐系统时区数据后重试。原始错误：{exc}"
+        ) from exc
 
 
 def configure_utf8_streams() -> None:
@@ -1055,7 +1082,14 @@ def resolve_report_output_dir(cfg: dict) -> Path:
 
 
 def build_report_filename(period: str) -> str:
-    timestamp = dt.datetime.now(BEIJING_TZ).strftime("%Y%m%d%H%M%S")
+    """
+    [参数]
+    - period: 报告周期，取日报、周报、月报或年报。
+    [返回]
+    - str: 带北京时间时间戳的报告文件名。
+    最近修改时间: 2026-12-12 15:55:00 改为经时区解析入口取北京时间，保持文件名规则不变。
+    """
+    timestamp = dt.datetime.now(resolve_report_timezone()).strftime("%Y%m%d%H%M%S")
     return f"{REPORT_NAME_MAP[period]}-{timestamp}"
 
 
@@ -1076,7 +1110,11 @@ def main() -> int:
     """
     # 1. 先解析参数、配置和统计周期，再准备作者与过滤配置。
     configure_utf8_streams()
-    args = parse_args()
+    try:
+        args = parse_args()
+    except ReportTimezoneError as exc:
+        print(f"解析报告日期失败：{exc}", file=sys.stderr)
+        return 1
 
     try:
         ref_date = dt.date.fromisoformat(args.date)
