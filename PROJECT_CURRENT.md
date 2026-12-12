@@ -15,7 +15,9 @@
 - 收口文档: 实施总览 `doc/3-实施/2026-12-13_025500_REQ-SESSION-CLEANUP-001_跨轮资源台账规则实施总览.md`（implementation_overview profile PASS）；验证记录 `doc/5-tests/2026-12-13_025500_REQ-SESSION-CLEANUP-001_跨轮资源台账契约验证记录.md`（test profile PASS，补齐图片资产决策 N/A 声明后复验通过）；风格回归 `doc/6-review/2026-12-13_025500_跨轮资源台账规则_6-review.md`（style_regression profile PASS，结论 STYLE: PASS）。三份文档 `check_punctuation.py --lang zh` 均 ok。
 - 验证状态（v1.1）: 契约测试 `Ran 13 tests in 0.003s / OK`（新增三条临时文件对象断言）；`check_function_header.py --path` → HEADER: PASS（PASS=14）；三改动文件无 BOM、CRLF 0、尾随空白 0；主入口 192 行未超上限；四份文档 requirement / implementation_overview / test / style_regression 全部 status PASS、errors []，check_punctuation 全 ok；字典刷新退出码 0。全仓 `python -X utf8 -B test/run_python_tests.py` v1.1 重跑 517 项（比 v1.0 的 514 多 3 项即三条临时文件断言，比最初基线 504 多 13 项）、`FAILED (failures=27, errors=15, skipped=3)`，台账相关失败检索命中 0，42 条失败全部落在 review_* 与 asset_* 既有基线组，非本轮引入；`scan_test_pollution.py --diff-only` → POLLUTION: PASS；静态 Owner 路由命中 STYLE-01/02/03/04/09 五步；归档闸门 `ARCHIVE: PASS`。
 - 未验证项与遗留: hook 真实触发能力未实测（用户要求本轮不碰钩子）；宿主会话数据与宿主进程只实现只报告口径，未做任何删除或终止；全仓既有基线失败与资产守卫 2 条（knowledge-flow/tests/test_check_secrets.py、frontend-design/scripts/test_component_inventory.py 的 test_ 前缀）不属本轮授权，未处理。
-- 交接点: 规则层已全部落地并通过各自机器校验与风格回归，工作区停在「已改动未提交」，未执行任何 Git 写历史动作；后续若启用钩子需用户单独授权并在真实对话中实测触发。
+- 交接点: 规则层已全部落地并通过各自机器校验与风格回归，已按用户当轮授权提交并推送；后续若启用钩子需用户单独授权并在真实对话中实测触发。
+- 提交与推送结果: 用户当轮指令「提交推送」，按本项目「提交即推送」固化规则作为同一笔授权闭环执行。commit `0627676a`，标题 `feat: [跨轮资源台账] 新增对话结尾资源清理规则并纳入临时脚本与临时数据`，11 个文件、1033 行新增。pre gate `PASS: pre-commit gate`，post gate `PASS: post-commit gate`，提交正文经精确校验为真实换行且无字面量 `\n`（4 个段落）。编译闸门 N/A + 原因：仓库根 `package.json` 仅含 mermaid-cli devDependencies、无 build 脚本，且无 go.mod / Cargo.toml / tsconfig.json / pyproject.toml / setup.py 标记，非代码项目。推送 `4e236664..0627676a main -> main` 退出码 0，推送后 `git rev-list --left-right --count origin/main...HEAD` 为 `0 0`，本地与远端同为 `0627676a4c3e7e8d6ff911097385d4ae8dfc337b`。README 改动日志已同步补行。
+- 未纳入提交: `.system/` 下 18 个文件存在 CRLF 换行漂移改动，属宿主运行时同步产物、非本轮业务范围，按「默认保护非本轮代理改动」未纳入本笔提交，保留在工作区未提交。
 
 ## 2026-12-13 工作区全量提交与推送（本轮已提交并推送 origin/main）
 
