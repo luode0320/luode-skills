@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import copy
 import re
 import tempfile
 import unittest
@@ -85,6 +86,18 @@ class EngineeringDocumentValidatorTests(unittest.TestCase):
     def setUp(self) -> None:
         self.payload = validator.load_profiles(PROFILE_FILE)
         self.template_registry = validator.yaml.safe_load(TEMPLATE_REGISTRY_FILE.read_text(encoding="utf-8"))
+
+    def _payload_with_filename_pattern_enabled(self) -> dict:
+        """构造开启图片命名模板策略的独立策略副本。
+
+        [参数] 无：基于已加载的仓库策略深拷贝一份并开启命名模板校验。
+        [返回] dict：开启 require_filename_pattern 后的图片策略负载。
+        最近修改时间：2026-12-12 命名模板策略默认关闭后，用例显式开启以保留负向覆盖。
+        """
+        # 1. 深拷贝避免修改共享 setUp 状态导致用例之间互相污染。
+        payload = copy.deepcopy(self.payload)
+        payload["image_policy"]["require_filename_pattern"] = True
+        return payload
 
     def test_requirement_fixture_passes(self) -> None:
         document = ROOT / "doc" / "2-需求" / "2026-08-13_110000_WorkBuddy官方市场规则吸收整理补充.md"
@@ -176,6 +189,8 @@ class EngineeringDocumentValidatorTests(unittest.TestCase):
     def test_markdown_image_policy_rejects_manifest_mismatch_and_bad_filename(self) -> None:
         """验证图片清单不一致或文件名不符合模板时稳定阻断。"""
         # 1. 构造路径、版本和版权字段均不一致的图片资产清单。
+        # 补丁说明：命名模板策略已默认关闭，本用例显式开启后才验证文件名模板分支。
+        payload = self._payload_with_filename_pattern_enabled()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             document_dir = root / "doc" / "2-需求"
@@ -192,7 +207,7 @@ class EngineeringDocumentValidatorTests(unittest.TestCase):
                 "| `IMG-DOC-002` | 登录状态视觉对比 | imagegen | `../data/images/other.png` | `v2` | `REQ-DOC-013` | 第 3 节 | 无敏感信息 | 已确认 |\n"
             )
             errors: list[str] = []
-            validator.check_images(text, root, document_dir / "requirement.md", self.payload, errors)
+            validator.check_images(text, root, document_dir / "requirement.md", payload, errors)
         self.assertTrue(any("filename must match" in error for error in errors))
         self.assertTrue(any("path does not match" in error for error in errors))
 
@@ -203,6 +218,8 @@ class EngineeringDocumentValidatorTests(unittest.TestCase):
     def test_image_manifest_version_mismatch_rejected(self) -> None:
         """验证资产清单版本必须匹配图片文件名。"""
         # 1. 构造合法命名但清单版本错误的图片资产。
+        # 补丁说明：命名模板策略已默认关闭，本用例显式开启后才验证版本一致性分支。
+        payload = self._payload_with_filename_pattern_enabled()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             document_dir = root / "doc" / "2-需求"
@@ -219,7 +236,7 @@ class EngineeringDocumentValidatorTests(unittest.TestCase):
                 "| `IMG-DOC-003` | 登录状态视觉对比 | imagegen | `../data/images/requirement.login-state-v1.png` | `v2` | `REQ-DOC-013 / AC-DOC-024` | 第 3 节 | 无敏感信息 | 已确认 |\n"
             )
             errors: list[str] = []
-            validator.check_images(text, root, document_dir / "requirement.md", self.payload, errors)
+            validator.check_images(text, root, document_dir / "requirement.md", payload, errors)
         self.assertTrue(any("version does not match" in error for error in errors))
 
     # test_orphan_image_scan_rejects_direct_data_root_image 验证 doc/data 根目录位图即使未被引用也会阻断。

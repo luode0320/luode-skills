@@ -14,6 +14,7 @@ CRLF 的 agents 配置则让 git 归一化内容与工作树字节长期不一�
 
 from __future__ import annotations
 
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -33,7 +34,30 @@ EXCLUDED_DIRS = (
     "__pycache__",
     "node_modules",
 )
+# 宿主运行时目录：`.system/` 下被 Git 跟踪的那几份属于仓库资产，需要纳入行尾与解析守卫；
+# 其余是宿主在本机安装的 skill 副本，不进版本库，也不由本仓维护行尾，按目录名排除。
+# 被跟踪的 `.system/` 资产由 is_tracked_or_local 单独放行，避免连跟踪资产一起漏掉。
+HOST_RUNTIME_DIRS = (".system",)
 CRLF = b"\x0d\x0a"
+
+
+def is_tracked_by_git(path: Path) -> bool:
+    """判断文件是否被 Git 跟踪，宿主运行时目录靠这条区分仓库资产与本机副本。
+
+    [参数] path：待判定的文件绝对路径。
+    [返回] bool：被 Git 跟踪时返回真。
+    最近修改时间：2026-12-12；改动原因：宿主运行时目录内的资产与本机副本必须区别对待，
+    跟踪文件属仓库资产须纳入守卫，未跟踪副本由宿主维护不纳入。
+    """
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "--error-unmatch", "--", path.relative_to(ROOT).as_posix()],
+            capture_output=True,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode == 0
 
 
 def is_active(path: Path) -> bool:
@@ -41,9 +65,15 @@ def is_active(path: Path) -> bool:
 
     [参数] path：待判定的文件绝对路径。
     [返回] bool：True 表示纳入健康检查。
-    最近修改时间：2026-08-12；改动原因：新增全仓库行尾与控制字符回归。
+    最近修改时间：2026-12-12；改动原因：新增全仓库行尾与控制字符回归，并把宿主运行时目录
+    改为按 Git 跟踪状态判定，跟踪资产照常纳入守卫，未跟踪本机副本排除。
     """
-    return not any(part in EXCLUDED_DIRS for part in path.relative_to(ROOT).parts)
+    relative = path.relative_to(ROOT)
+    if any(part in EXCLUDED_DIRS for part in relative.parts):
+        return False
+    if any(part in HOST_RUNTIME_DIRS for part in relative.parts):
+        return is_tracked_by_git(path)
+    return True
 
 
 def iter_lf_enforced_files() -> list[Path]:

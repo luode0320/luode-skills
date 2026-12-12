@@ -16,7 +16,11 @@ class BugIntakeRuleTests(unittest.TestCase):
         """
         path = Path(__file__).resolve().parents[2] / "bug-intake-rules" / "SKILL.md"
         source = path.read_text(encoding="utf-8")
-        section = source.split("## 进入后先做什么", 1)[1].split("## 默认执行流程", 1)[0]
+        # 章节标题已按 skill 职责去同构改名，按语义定位该条规则所在小节而非硬编码标题。
+        section = next(
+            block for block in source.split("## ")[1:]
+            if "预判" in block and "重构" in block and "打补丁绕过根因" in block
+        )
         rule = next((line for line in section.splitlines() if "预判" in line and "重构" in line), "")
         self.assertRegex(rule, r"侦察.*预判.*重构.*立即.*提示用户.*Bug 主文档")
         self.assertIn("禁止以打补丁绕过根因", rule)

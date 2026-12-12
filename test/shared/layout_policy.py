@@ -8,7 +8,10 @@ from pathlib import Path
 
 
 EXECUTABLE_SUFFIXES = frozenset({".bat", ".cmd", ".go", ".js", ".ps1", ".py", ".sh", ".ts"})
-SPECIAL_TEST_DIRECTORIES = frozenset({"shared", "test-asset-governance", "credential-policy"})
+# 跨 Skill 契约测试目录：被测对象横跨多个 skill，没有单一被测目录可镜像。
+SPECIAL_TEST_DIRECTORIES = frozenset(
+    {"shared", "test-asset-governance", "credential-policy", "skill-body-slim"}
+)
 # 仓库资产扫描需要跳过的目录：doc 为历史归档只读，.workbuddy 为工具运行时数据而非仓库内容。
 SCAN_IGNORED_DIRECTORIES = ("doc", ".workbuddy")
 
