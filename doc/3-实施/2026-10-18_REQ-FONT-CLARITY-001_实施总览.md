@@ -386,12 +386,49 @@ stateDiagram-v2
 
 ## 10.4 图片资产决策、生成与引用
 
-- 图片资产决策：N/A + 原因：本计划为 CSS 层修复，验证证据为像素哈希与守卫输出文本，无需视觉参考图或截图归档 + 证据：第 9 节测试标准均以哈希与退出码判定。
-- 必需场景与 Mermaid 边界：流程、依赖、状态迁移均由上方 Mermaid 表达；无 UI 原型或外观基线变更。
-- 生成输入与命令：N/A + 原因：无图片生成需求。
-- 目标资产与命名：N/A + 原因：无资产。
-- Markdown 引用：N/A + 原因：无引用。
-- 资产清单：N/A + 原因：无资产。
+- 图片资产决策：需要 + 原因：本需求修复的是「文字像素低、有些模糊」这一视觉问题，哈希与退出码只能证明声明被写入，不能证明字形边缘真的变清晰；必须以修复前、探针后与最终应用三组真实页面截图作为视觉证据 + 证据：第 9 节测试标准以哈希与退出码判定，视觉结论由下方三组截图的逐张核对承担。
+- 必需场景与 Mermaid 边界：流程、依赖、状态迁移均由上方 Mermaid 表达；文字清晰度属于外观基线变更，必须用图片证据表达，图片不替代 Mermaid 门禁。
+- 生成输入与命令：不使用 imagegen 生成图片；本组截图由本地 Vite 开发服务在 `dpr=1` 与 `dpr=2` 两种视口下实测页面并归档，属真实产物截图而非生成图。
+- 目标资产与命名：资产落在 `doc/data/images/font-clarity-compare/`，按修复前（`before-*`）、探针验证后（`after-*`）与最终应用（`applied-*`）三组命名。
+- Markdown 引用：以下 11 张截图按本文档所在 `doc/3-实施/` 位置计算相对路径，统一使用 `../data/images/font-clarity-compare/<file>`。
+
+![IMG-FONT-CLARITY-001 字体清晰度修复前整页截图，按钮示例页文字边缘受全屏噪点层覆盖而发虚](../data/images/font-clarity-compare/before-full.png)
+
+![IMG-FONT-CLARITY-002 字体清晰度修复前文字原始像素切片，按钮文案边缘可见噪点干扰](../data/images/font-clarity-compare/before-text-raw.png)
+
+![IMG-FONT-CLARITY-003 字体清晰度修复前文字二倍放大切片，用于观察字形边缘与字重吸附](../data/images/font-clarity-compare/before-text-2x.png)
+
+![IMG-FONT-CLARITY-004 字体清晰度修复前字重档位对比，非标准字重被静默吸附到相近档位](../data/images/font-clarity-compare/before-weights.png)
+
+![IMG-FONT-CLARITY-005 字体清晰度探针验证后整页截图，噪点层让位后文字边缘重新对齐像素栅格](../data/images/font-clarity-compare/after-full.png)
+
+![IMG-FONT-CLARITY-006 字体清晰度探针验证后文字原始像素切片，文字边缘不再被噪点覆盖](../data/images/font-clarity-compare/after-text-raw.png)
+
+![IMG-FONT-CLARITY-007 字体清晰度探针验证后文字二倍放大切片，字形边缘对齐栅格](../data/images/font-clarity-compare/after-text-2x.png)
+
+![IMG-FONT-CLARITY-008 字体清晰度探针验证后字重档位对比，连续字重轴在 Noto Sans SC 上生效](../data/images/font-clarity-compare/after-weights.png)
+
+![IMG-FONT-CLARITY-009 字体清晰度修复应用后整页截图，覆盖层、噪点层位置与字号行高令牌全部落地](../data/images/font-clarity-compare/applied-full.png)
+
+![IMG-FONT-CLARITY-010 字体清晰度修复应用后文字原始像素切片，文字边缘对齐整数像素栅格](../data/images/font-clarity-compare/applied-text-raw.png)
+
+![IMG-FONT-CLARITY-011 字体清晰度修复应用后文字二倍放大切片，字形边缘清晰可辨](../data/images/font-clarity-compare/applied-text-2x.png)
+
+- 资产清单：
+
+| 图片 ID | 用途 / 生成输入 | 来源 | 相对路径 | 版本 | 关联 REQ/RULE / AC / CYCLE / TASK | 引用章节 | 敏感状态 | 版权状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `IMG-FONT-CLARITY-001` | 修复前整页取证：噪点层覆盖正文时的文字发虚基线 | 浏览器实测截图（提交 `9c73e371` 入库） | `../data/images/font-clarity-compare/before-full.png` | v1 | `CYCLE-01` / `TASK-01` / `TASK-02` | 10.4 图片资产决策、生成与引用 | 无敏感信息 | 已确认（本仓库自产组件库截图） |
+| `IMG-FONT-CLARITY-002` | 修复前原始像素切片：文字边缘的噪点干扰基线 | 浏览器实测截图（提交 `9c73e371` 入库） | `../data/images/font-clarity-compare/before-text-raw.png` | v1 | `CYCLE-01` / `TASK-01` / `TASK-02` | 10.4 图片资产决策、生成与引用 | 无敏感信息 | 已确认（本仓库自产组件库截图） |
+| `IMG-FONT-CLARITY-003` | 修复前二倍放大切片：字形边缘与字重吸附基线 | 浏览器实测截图（提交 `9c73e371` 入库） | `../data/images/font-clarity-compare/before-text-2x.png` | v1 | `CYCLE-01` / `TASK-01` / `TASK-02` | 10.4 图片资产决策、生成与引用 | 无敏感信息 | 已确认（本仓库自产组件库截图） |
+| `IMG-FONT-CLARITY-004` | 修复前字重档位对比：字重被吸附的基线 | 浏览器实测截图（提交 `9c73e371` 入库） | `../data/images/font-clarity-compare/before-weights.png` | v1 | `CYCLE-01` / `TASK-01` / `TASK-02` | 10.4 图片资产决策、生成与引用 | 无敏感信息 | 已确认（本仓库自产组件库截图） |
+| `IMG-FONT-CLARITY-005` | 探针验证后整页取证：噪点层让位后的文字边缘 | 浏览器实测截图（提交 `9c73e371` 入库） | `../data/images/font-clarity-compare/after-full.png` | v1 | `CYCLE-01` / `TASK-01` / `TASK-02` | 10.4 图片资产决策、生成与引用 | 无敏感信息 | 已确认（本仓库自产组件库截图） |
+| `IMG-FONT-CLARITY-006` | 探针验证后原始像素切片：噪点层让位后的文字边缘 | 浏览器实测截图（提交 `9c73e371` 入库） | `../data/images/font-clarity-compare/after-text-raw.png` | v1 | `CYCLE-01` / `TASK-01` / `TASK-02` | 10.4 图片资产决策、生成与引用 | 无敏感信息 | 已确认（本仓库自产组件库截图） |
+| `IMG-FONT-CLARITY-007` | 探针验证后二倍放大切片：字形边缘对齐结果 | 浏览器实测截图（提交 `9c73e371` 入库） | `../data/images/font-clarity-compare/after-text-2x.png` | v1 | `CYCLE-01` / `TASK-01` / `TASK-02` | 10.4 图片资产决策、生成与引用 | 无敏感信息 | 已确认（本仓库自产组件库截图） |
+| `IMG-FONT-CLARITY-008` | 探针验证后字重档位对比：连续字重轴生效结果 | 浏览器实测截图（提交 `9c73e371` 入库） | `../data/images/font-clarity-compare/after-weights.png` | v1 | `CYCLE-01` / `TASK-01` / `TASK-02` | 10.4 图片资产决策、生成与引用 | 无敏感信息 | 已确认（本仓库自产组件库截图） |
+| `IMG-FONT-CLARITY-009` | 修复应用后整页取证：覆盖层与令牌化落地后的最终状态 | 浏览器实测截图（提交 `9c73e371` 入库） | `../data/images/font-clarity-compare/applied-full.png` | v1 | `CYCLE-01` / `TASK-01` / `TASK-02` | 10.4 图片资产决策、生成与引用 | 无敏感信息 | 已确认（本仓库自产组件库截图） |
+| `IMG-FONT-CLARITY-010` | 修复应用后原始像素切片：整数栅格对齐结果 | 浏览器实测截图（提交 `9c73e371` 入库） | `../data/images/font-clarity-compare/applied-text-raw.png` | v1 | `CYCLE-01` / `TASK-01` / `TASK-02` | 10.4 图片资产决策、生成与引用 | 无敏感信息 | 已确认（本仓库自产组件库截图） |
+| `IMG-FONT-CLARITY-011` | 修复应用后二倍放大切片：最终字形边缘清晰度 | 浏览器实测截图（提交 `9c73e371` 入库） | `../data/images/font-clarity-compare/applied-text-2x.png` | v1 | `CYCLE-01` / `TASK-01` / `TASK-02` | 10.4 图片资产决策、生成与引用 | 无敏感信息 | 已确认（本仓库自产组件库截图） |
 
 ## 10.5 可行性探针与假设清单
 
