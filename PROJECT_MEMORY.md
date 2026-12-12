@@ -684,4 +684,6 @@
 - 本仓库落地: 全仓扫描守卫（`test/shared/layout_policy.py` 的 `SCAN_IGNORED_DIRECTORIES`、`test/shared/asset_eol_health_test.py` 的 `EXCLUDED_DIRS`）必须排除项目根 `worktree/`；新建任何规定 worktree 落在项目根的 skill 时，同步在这两处补排除项，否则资产治理守卫会误报本地 worktree 实体目录。
 - 本仓库落地: `archive_project_current.py` 切档案区时按 `### ` 切块，非条目标题行（一级或二级 `#`）不得并入上一条目正文，否则归档区会残留层级错乱的标题；清理时用「过滤掉整行等于 `# 项目当前状态`」这种精确匹配，不做模糊标题删除。
 - 记忆文件恢复口径: 对记忆文件执行 `git checkout --` 会连带覆盖其他会话遗留的未提交内容。恢复时优先用会话快照里的完整 diff（`git apply`）并用 `git hash-object` 与快照记录的 blob 哈希对账；diff 被截断时改用「HEAD 版 PROJECT_CURRENT 的日期小节原文按归档口径逐字迁入」重建，不凭记忆手写。
+- 本仓库落地: 归档触发条件是「与」关系——日期小节超过 3 个**且**字节超过 40,000 才强制归档，只满足其一时不强制。`AGENTS.md`、`CLAUDE.md` 与 `bootstrap_agents.sh` 三处必须同步维护同一句口径，否则 bootstrap 重新注入会把规则文件覆盖回旧文案；改完跑一次 `bootstrap_agents.sh --repo <绝对路径> --target both` 验证幂等（两个规则文件应无差异）。
+- 本仓库落地: `skill-dictionary/generate_dictionary.py` 的 `collect_project_docs()` 扫描仓库根所有 `.md`，已排除隐藏文件（`.` 前缀，含 `.tmp*` 临时产物），否则 `字典.md` 会收录未跟踪的临时文件链接，克隆后直接断链。根目录扫描类脚本一律要排除隐藏文件与临时产物前缀。
 - 更新时间：2026-12-13。
