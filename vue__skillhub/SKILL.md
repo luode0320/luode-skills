@@ -126,7 +126,6 @@ User needs Vue expertise — from Composition API patterns to production optimiz
 
 **何时不用**：
 - Vue Router 路由编排深度问题 → 转 `vue-router-best-practices`；
-- 自动生成组件/页面代码 → 转 `vue-component-generator__skillhub`；
 - 前端视觉/主题/UI 规范 → 转 `frontend-ui-visual-rules`、`frontend-design`；
 - 前端组件拆分/目录归属 → 转 `frontend-component-rules`；
 - 项目工程结构（非 Vue 语法）→ 转 `package-structure-rules`。

@@ -51,7 +51,7 @@
 
 ### 运行时、分析与元流程
 
-`codegraph-analysis-rules`、`project-local-skills-rules`、`project-style-rules`、`skill-hit-check-rules`、`code-change-finalization-gate-rules`、`skill-absorption-rules`、`skill-creator`、`skill-installer`、`find-skills`、`autonomous-execution-rules`、`parallel-task-dispatch-rules`、`execution-failure-learning-rules`、`mcp-installation-rules`、`plugin-installation-rules`。
+`codegraph-analysis-rules`、`project-local-skills-rules`、`project-style-rules`、`skill-hit-check-rules`、`code-change-finalization-gate-rules`、`skill-absorption-rules`、`skill-creator`、`skill-installer`、`autonomous-execution-rules`、`parallel-task-dispatch-rules`、`execution-failure-learning-rules`、`mcp-installation-rules`、`plugin-installation-rules`。
 
 ### 项目分析、文档与专项工程流程
 

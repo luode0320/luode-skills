@@ -103,8 +103,7 @@ DexPaprika 数据服务：实时获取加密货币与 DEX 数据——代币、�
 
 ## 职责边界（交叉引用）
 
-- **行情速查**（一句话币价/涨跌）→ `z-data-crypto`（加密货币行情总入口）
-- **单币价格查询** → `crypto-price`
+- **行情速查 / 单币价格查询**（一句话币价、涨跌、K 线）→ `crypto-price`（免密钥，Hyperliquid 优先 + CoinGecko 兜底）
 - **量化分析与回测**（需 OHLCV 数据的策略层）→ `crypto-quant-analysis` / `quant-analyst`
 - 本 skill 专注 DexPaprika 的**数据获取层**，不替代上述行情/分析 skill。
 

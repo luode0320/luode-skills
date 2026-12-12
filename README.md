@@ -384,8 +384,6 @@ python skill-dictionary/generate_dictionary.py
 | ----- | ---- |
 | `"doc"` | 用于读取、创建、编辑 `.docx` 文档并进行版式核验。 |
 | `"pdf"` | 用于读取、创建、审阅 PDF 文档并进行渲染检查。 |
-| `"spreadsheet"` | 用于处理 `.xlsx` / `.csv` / `.tsv` 表格并支持公式与样式工作流。 |
-| `find-skills` | 用于帮助继续在外部生态中发现、筛选、安装可复用 Skill，适合作为扩展入口。 |
 | `skill-split-preserve-rules` | 用于在不丢失功能前提下拆分臃肿 Skill，并完成承接映射与旧 Skill 下线。 |
 | `work-report-summary-rules` | 用于按项目配置统计本人 Git 提交，并补充各项目未提交改动对应的进行中事项，生成日报/周报/月报/年报。 |
 | `golang-patterns` | 外部 Go 通用开发模式与最佳实践补充规则（作为内置 Go 规则补充，不覆盖内置强制约束）。 |
@@ -1258,3 +1256,4 @@ claude-mem(记忆) :
 2026-12-10 18:32:00 docs: [改动日志] 补齐两笔历史提交的 README 日志行
 2026-12-10 18:40:00 fix: [审计脚本] 修复同步件排除判据的路径依赖
 2026-12-12 01:17:00 refactor: [生命周期文档契约] 抽为共享引用并替换 15 个 skill 重复节
+2026-12-12 23:36:00 refactor: [Skill下线与目录治理] 下线 22 个宿主已覆盖或真重复目录并迁移落点

@@ -126,7 +126,7 @@ MySQL 专属查询正确性与性能手册。**先走「工作流」再查「知
 - 建表/字段/索引/迁移的强制规则 → 先读 `database-schema-rules`（含逻辑外键铁律）；
 - SQL/Repository/DAO 查询层规范 → 转 `database-query-rules`；
 - 数据库整体设计方法论（ER/范式/分库分表）→ 转 `self-ent-tech-database-design__skillhub`；
-- SQLite 专属语法/行为 → 转 `sqlite__skillhub`；
+- SQLite 专属语法/行为 → 按 SQLite 官方文档与项目既有约定处理（本仓不设独立 SQLite skill）；
 - 生产环境大版本升级/备份恢复等重型运维 → 转人工 DBA。
 
 ## 验收清单

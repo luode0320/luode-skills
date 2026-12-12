@@ -306,7 +306,7 @@ apifox mock get <mockId> --project <projectId>
 
 ## 异常场景 Mock 设计（可选）
 
-> 吸收自 `kunlun-cn-api-mock`（API Mock 与联调助手）的工程实践方法论。正常响应的 Mock 是基础，但联调中真正拖慢进度的往往是"依赖服务不可用""接口超时""限流"等异常场景的 Mock 缺失。
+> 工程实践方法论。正常响应的 Mock 是基础，但联调中真正拖慢进度的往往是"依赖服务不可用""接口超时""限流"等异常场景的 Mock 缺失。
 
 以下场景应该在兜底 Mock 之外，**单独创建带条件的 Mock 期望**用于模拟异常：
 
@@ -328,7 +328,7 @@ apifox mock get <mockId> --project <projectId>
 
 ## 契约先行原则（强制）
 
-> 吸收自 `kunlun-cn-api-mock`（API Mock 与联调助手）的核心方法论：**在创建 Mock 之前，先保证接口契约（请求/响应 schema）已固化**。Mock 是契约的"实例化"，不是独立于接口的随意数据。
+> 核心方法论：**在创建 Mock 之前，先保证接口契约（请求/响应 schema）已固化**。Mock 是契约的"实例化"，不是独立于接口的随意数据。
 
 **契约先行的含义**：
 - 创建 Mock 前，先确认接口的 `method + path`、请求参数、响应 schema 已与代码侧契约对齐（遵循 `api-sync-to-apifox.md` 的契约校验规则）
@@ -360,7 +360,7 @@ apifox endpoint get <endpointId> | jq '.response'  # 检查 response 是否有�
 
 ## 联调清单（推荐）
 
-> 吸收自 `kunlun-cn-api-mock`（API Mock 与联调助手）的"联调清单"理念。当后端接口 Mock 已就绪、准备交付前端/其他消费者联调时，按以下清单逐项确认。
+> "联调清单"理念。当后端接口 Mock 已就绪、准备交付前端/其他消费者联调时，按以下清单逐项确认。
 
 ### 联调前检查清单
 

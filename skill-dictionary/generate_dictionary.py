@@ -279,8 +279,12 @@ def iter_skill_directories() -> list[Path]:
         if not parent.exists():
             continue
         for directory in sorted(parent.iterdir()):
-            if directory.is_dir() and (directory / "SKILL.md").exists():
-                directories.append(directory)
+            if not directory.is_dir() or not (directory / "SKILL.md").exists():
+                continue
+            # 宿主运行时对宿主 skill 的本地备份不是仓库内容，收录会让字典指向非仓库路径。
+            if directory.name.startswith(".legacy-primary-runtime-"):
+                continue
+            directories.append(directory)
 
     return directories
 

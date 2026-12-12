@@ -1,6 +1,6 @@
 ---
 name: knowledge-flow
-description: 将固定根目录的 Google Drive 知识库作为跨项目知识库管理，并与项目根目录四件套分层：父目录通用规则、PROJECT_CURRENT.md、PROJECT_MEMORY.md 和 PROJECT_HISTORY.md 负责项目本地启动上下文，知识库仍采用选择性默认触发。每轮先判断知识库四态（检索、沉淀、不适用、阻断）；只有问题依赖跨项目历史决策、知识库内容、用户偏好、重复实体或既有笔记时才通过标准文件工具检索，收口形成可复用事实、决策、流程、定义、偏好、来源或调试经验时才通过标准文件工具沉淀；知识库可迭代更新而非只增量堆积。适用于知识库、Markdown 知识管理、第二大脑、知识图谱、自动会话笔记、知识提取、快速回忆、本地笔记库、知识库检索、会话总结沉淀、执行失败持续学习、跨宿主（Windows 宿主 / WSL 内）知识库访问和文件系统笔记操作场景。
+description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录的跨项目知识库，按 retrieve、capture、distill、iterate 循环检索与沉淀，并管好凭据读写路由与项目本地四件套边界。触发于回答依赖历史决策与长期偏好、本轮形成可复用事实决策流程或调试经验、需要取用 60-Secrets 凭据，或用户说「apikey: <值>」「apikey <服务> <值>」「存一下这个 key/token/密钥」「apikey 查 <服务>」「<服务> 的 key 在哪」时。只负责知识库笔记与凭据存取，不负责项目根四件套内容维护（project-memory-rules）、项目私有 skill 沉淀（project-local-skills-rules）与非凭据类配置项管理。'
 ---
 
 # 知识库知识流
@@ -40,7 +40,7 @@ description: 将固定根目录的 Google Drive 知识库作为跨项目知识�
 
 本 skill 只认一个固定的知识库根目录：
 
-- 固定根目录（Windows 宿主）：D:\谷歌云盘\知识库\
+- 固定根目录（Windows 宿主）：`<KNOWLEDGE_VAULT_ROOT>`（未设置时为本机默认 `D:\谷歌云盘\知识库`；环境变量是唯一可移植入口）
 - 同一目录在 WSL 内的 drvfs 形态：/mnt/d/谷歌云盘/知识库
 
 两者是同一份文件而非两份副本，只是宿主不同导致的路径形态差异。不要再通过配置文件或候选路径重新推导固定映射；固定映射一旦已知，后续所有检索、捕获和沉淀都直接以此目录为准。仅当知识库确实不在默认位置时，才允许用环境变量 `KNOWLEDGE_VAULT_ROOT` 显式覆盖脚本根目录——这是例外通道，不是探测手段。
@@ -86,7 +86,7 @@ description: 将固定根目录的 Google Drive 知识库作为跨项目知识�
 2. **再读凭据文件**：按索引给出的文件名读取 `60-Secrets/<文件名>`（`.yaml` 或 `.env`）。
 3. **禁止回显**：读取后，任何回复、笔记、日志、提交信息中都不得出现凭据值；需要指代时一律写 `<见 60-Secrets/<文件名>>`。
 4. **禁止二次落地**：不得把 `60-Secrets/` 的值复制进项目 `.env`、脚本、config 或活动区笔记，一律用路径引用。
-5. **首次新增只在用户明确要求时执行**：用户说「保存私密信息」「存进知识库」「记一下这个密码/密钥/token」等才落盘；仅**在对话中提到**凭据不构成写入授权。新增走模板：复制 `_TEMPLATE.yaml` → 按命名规范改名 → 只留对应类型那段 → 填值 → 索引表登记 → 跑校验。
+5. **首次新增默认自动执行**：密钥、密码、token、私钥、连接串与服务器连接信息（主机、端口、账号、跳板机、面板地址）一旦在本轮出现且来源可靠（用户当轮给出，或从真源读到），即默认落库，不需要用户逐次点名。新增走模板：复制 `_TEMPLATE.yaml` → 按命名规范改名 → 只留对应类型那段 → 填值 → 索引表登记 → 跑校验。只有服务名无法判定时才问一个问题；不得凭猜测填值，不得把模糊转述当凭据。
 6. **已登记凭据的更新可自动执行**：前提是该凭据已在索引表登记、新值来源可靠（用户本轮明确给出或从真源读到），且更新后同步 `updated` 字段、索引表「最近更新」列并跑校验至 PASS。报告只写「已更新 `<文件名>` 的 `<字段名>`」，不回显值。不得凭猜测填值，不得在用户未要求时新建凭据文件。
 
 凭据**永不进入**活动区沉淀通道：即使命中「必须沉淀」硬信号，凭据本体也只落 `60-Secrets/`；经验本身若无凭据值且有复用价值，另写脱敏笔记并用 `<见 60-Secrets/<文件名>>` 指代。完整触发判定见 [capture-retrieve-distill.md](references/capture-retrieve-distill.md) 的「凭据捕获路由」节。
@@ -94,6 +94,10 @@ description: 将固定根目录的 Google Drive 知识库作为跨项目知识�
 目录纪律、命名规范与禁令清单见知识库 `60-Secrets/_README.md`；索引表与模板在同目录。凭据写入的边界与活动区禁令见 [conflict-staleness.md](references/conflict-staleness.md) 的「敏感信息」节。
 
 机器校验：`python knowledge-flow/scripts/check_secrets.py`，五项检查（文件名合规、索引双向对齐、id 与文件名一致、泄漏检测、git 忽略），退出码非零即不合规。回归夹具：`python knowledge-flow/tests/test_check_secrets.py`。
+
+**独立触发短语**：用户说「apikey: <值>」「apikey <服务> <值>」「存一下这个 key/token/密钥」「这个密钥存知识库」「以后要用这个 key」「apikey 查 <服务>」「<服务> 的 key 在哪」「用一下 <服务> 的凭据」时，直接按本 skill 的凭据存取细则执行，不另起第二套存储。
+
+**写入七步、读取四步、命名与类型表、五条禁令、失败处理表与 Windows 平台注意**见 [secrets-store-and-retrieve.md](references/secrets-store-and-retrieve.md)。
 
 ## 捕获规则
 
@@ -131,6 +135,6 @@ description: 将固定根目录的 Google Drive 知识库作为跨项目知识�
 - 按宿主选择读写工具：Windows 宿主用标准 Windows 文件工具（见 [file-operations.md](references/file-operations.md)）；agent 运行在 WSL 内时用 POSIX 工具直读 drvfs 挂载路径（见 [wsl-access.md](references/wsl-access.md)），不需要 PowerShell 或任何 bridge 命令
 - 无论哪个宿主，笔记路径参数都只用裸相对路径；`D:\...` 与 `/mnt/d/...` 绝对路径只出现在 shell 命令里，不写入 frontmatter、wikilink 或引用台账
 - 所有文件操作必须使用 UTF-8 编码，写入后回读验证一致性
-- 路径安全规则：所有笔记路径必须是相对知识库根 `D:\谷歌云盘\知识库\` 的裸相对路径（如 `20-Knowledge/topic/note.md`），禁止 ..、盘符、UNC 或 Windows 非法字符
-- 禁止在笔记路径上再加 `知识库/` 前缀：根目录本身已经是 `知识库`，前缀叠加会生成嵌套目录 `D:\谷歌云盘\知识库\知识库\`
+- 路径安全规则：所有笔记路径必须是相对知识库根（`KNOWLEDGE_VAULT_ROOT`,未设置时为本机默认 `D:\谷歌云盘\知识库`）的裸相对路径（如 `20-Knowledge/topic/note.md`），禁止 ..、盘符、UNC 或 Windows 非法字符
+- 禁止在笔记路径上再加 `知识库/` 前缀：根目录本身已经是 `知识库`，前缀叠加会生成嵌套目录 `<知识库根>\知识库`
 - 执行案例目录（20-Knowledge/execution-failure-cases/）禁止移动和删除，仅允许追加

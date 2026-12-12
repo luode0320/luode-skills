@@ -6,3 +6,6 @@ __pycache__/
 node_modules/
 .workbuddy-ai/*
 Python/
+.codegraph/
+# 宿主运行时对宿主 skill 与文档目录的本地备份，不属于仓库内容
+.legacy-primary-runtime-*/

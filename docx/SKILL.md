@@ -1,6 +1,6 @@
 ---
 name: "docx"
-description: "Use when the task involves reading, creating, or editing `.docx` documents, especially when formatting or layout fidelity matters; prefer `python-docx` plus the bundled `scripts/render_docx.py` for visual checks. Scope: .docx/.doc Word files only; PDFs belong to pdf, decks to pptx, spreadsheets to spreadsheet, Markdown authoring rules to markdown-document-authoring-rules; for format conversion the final output format picks its skill (a docx-to-pdf delivery is owned by pdf)."
+description: '读写 .docx/.doc 文档：创建、编辑、按模板套版、抽取正文与表格，交付前做视觉版式校验（分页、表格、图表）。触发于任务以 Word 文档为主要输入或输出时。边界：PDF 归 pdf，演示稿归 pptx，表格归 spreadsheet，Markdown 写作规则归 markdown-document-authoring-rules；格式转换按最终输出格式选 skill（docx 转 PDF 的交付归 pdf）。'
 ---
 
 
@@ -14,7 +14,7 @@ description: "Use when the task involves reading, creating, or editing `.docx` d
 ## Workflow
 1. Prefer visual review (layout, tables, diagrams).
    - If `soffice` and `pdftoppm` are available, convert DOCX -> PDF -> PNGs.
-   - Or use `scripts/render_docx.py` (requires `pdf2image` and Poppler).
+   - Or render via `python-docx` + Poppler if you need scripted page export.
    - If these tools are missing, install them or ask the user to review rendered pages locally.
 2. Use `python-docx` for edits and structured creation (headings, styles, tables, lists).
 3. After each meaningful change, re-render and inspect the pages.
@@ -60,11 +60,6 @@ soffice -env:UserInstallation=file:///tmp/lo_profile_$$ --headless --convert-to 
 PDF -> PNGs:
 ```
 pdftoppm -png $OUTDIR/$BASENAME.pdf $OUTDIR/$BASENAME
-```
-
-Bundled helper:
-```
-python3 scripts/render_docx.py /path/to/file.docx --output_dir /tmp/docx_pages
 ```
 
 ## Quality expectations

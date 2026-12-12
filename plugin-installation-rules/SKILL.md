@@ -1,6 +1,6 @@
 ---
 name: plugin-installation-rules
-description: 当用户要求分析项目、检查是否需要安装 AI 编码插件 / agent 增强插件，或提到具体插件名（如 Ponytail）需要安装、启用、配置时触发。负责通用流程：检测 → 安装 → 验证 → 使用 → 回退，适用于 Claude Code、Codex 等环境；安装命令与配置一律以官方仓库为准，拒绝第三方博客转述的旧命名与臆造参数。插件条目见 `references/plugin-catalog.md`，新增插件只追加条目不改框架；标记【必装】的插件（当前 Ponytail）在会话准备时默认安装启用。不代替 `mcp-installation-rules` 的 MCP server 判定或具体编码 / 测试 / 审查 skill。
+description: '判定当前项目或会话是否需要安装、启用某个 AI 编码插件，并给出以官方仓库为准的安装命令、配置补齐与可用性验证。触发于用户提到具体插件名要求安装启用、询问某插件能不能用，或当前任务即将用到尚未安装的插件能力时。与 mcp-installation-rules 并列，本 skill 只管 AI 编码插件与 agent 增强类工具；安装失败按 execution-failure-learning-rules 恢复。'
 ---
 
 # 插件检测安装使用规则
@@ -68,8 +68,7 @@ description: 当用户要求分析项目、检查是否需要安装 AI 编码插
 - 本 skill 的插件检测与安装默认经 `parallel-task-dispatch-rules` 委派子代理执行，细则以 `../parallel-task-dispatch-rules/references/provisioning-delegation.md` 为唯一事实来源，本节只引用、不复制策略正文。
 - 检测（插件是否已安装 / 启用、依赖是否就绪、项目结构标记）默认派只读检测子 agent，多插件可并行扇出，检测子 agent 禁止任何写动作。
 - 涉及写 config 的安装 / 注册默认集中到单一“安装子 agent”串行独占对应 config 文件；插件官方以平台命令安装时，命令级安装可独立执行，但任何 config 文件写不得并发。
-- 主 agent 负责冻结写集、汇总检测、裁决冲突、收口校验，并输出计划线程数 / 实际启动数 / 完成数 / 关闭数 / 回退原因。
-- 系统规则、平台工具元数据、用户当前轮禁止仍高于该默认；无真实子代理工具或用户当轮禁止时回退主 agent 本地串行，并如实说明。
+- 【插件安装】写集冻结、冲突裁决、收口校验，线程数 / 启动数 / 完成数 / 关闭数 / 回退原因的汇报口径，以及系统规则 / 平台工具元数据 / 用户禁止优先与本地串行回退，统一遵循 `../parallel-task-dispatch-rules/references/provisioning-delegation.md`，本节不重复展开。
 
 ## 与相邻 skill 的边界
 
@@ -77,7 +76,7 @@ description: 当用户要求分析项目、检查是否需要安装 AI 编码插
 
 - 不代替 `mcp-installation-rules`：那个负责 MCP server 的判定与配置；本 skill 负责 AI 编码插件 / agent 增强。
 - 不代替具体的编码、测试、审查 skill 的领域工作。
-- 不代替 `find-skills` 的开放生态技能搜索。
+- 不代替宿主插件市场搜索（`search_plugins`）与 `skill` 工具的开放生态技能搜索。
 
 ## 执行通过 / 驳回标准
 

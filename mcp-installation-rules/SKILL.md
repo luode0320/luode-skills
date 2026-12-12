@@ -1,12 +1,12 @@
 ---
 name: mcp-installation-rules
-description: 当用户要求分析项目、检查是否需要安装 MCP、决定浏览器或 Godot 编辑器由哪个工具接管，或前端验证、浏览器联动、Godot 操控需要先判断 Chrome DevTools MCP、Browser Use Cloud MCP、Godot AI MCP 时触发。「谷歌浏览器 MCP / Chrome MCP」统一按 `Chrome DevTools MCP` 处理。负责识别项目标记、给出安装与配置补齐结论，并按 `references/tool-priority.md` 路由：真实 Chrome profile 用 Chrome Plugin，独立调试用 Chrome DevTools MCP，隔离自动化、HAR / diff / trace、Cloud 专属需求各归对应 skill，Cloud 不作故障后备。任何代码仓库默认推荐 CodeGraph 与 codebase-memory-mcp，安装以官方仓库为准。只负责 MCP 安装判定、项目标记识别与浏览器 / Godot 编辑器接管路由；单纯的前端实现、浏览器自动化执行与 Godot 代码修改不要让本 skill 代替对应主域 skill，skill 生态的发现与安装归 find-skills。
+description: '适用于用户要求分析项目、检查是否需要安装 MCP、决定浏览器或 Godot 编辑器由哪个工具接管时。边界：只做安装与接管决策；单纯前端实现、浏览器自动化执行或 Godot 代码修改不代替对应主域 skill，运行期 timeout、EOF 与断连转交 `agent-runtime-recovery-rules`。'
 ---
 
 # MCP 安装判定规则
 
 只在“当前项目需不需要安装 MCP，以及后续浏览器 / Godot 编辑器由谁优先接管”这个问题上使用本 skill。
-如果当前只是单纯做前端实现、浏览器自动化执行或 Godot 代码修改，不要让本 skill 代替对应主域 skill。
+如果当前只是单纯做前端实现、浏览器自动化执行或 Godot 代码修改，不代替对应主域 skill。
 
 ## Skill 作用与适用场景
 
@@ -41,43 +41,14 @@ description: 当用户要求分析项目、检查是否需要安装 MCP、决定
 
 ## 默认执行流程
 
-1. 扫描仓库根目录和常见子目录，识别前端标记与 Godot 标记。
-2. 若命中前端标记：
-   - 若用户使用了“谷歌浏览器 MCP / Google Chrome MCP / Chrome MCP / Chrome DevTools for agents”等叫法，先统一解释为官方当前名称 `Chrome DevTools MCP`
-   - 结论写为“需要安装 Chrome DevTools MCP”
-   - 检查项目级 `./codex/config.toml` 与 `./.codex/config.toml`；若目标配置不存在，则默认补齐对应 MCP 配置
-   - 后续浏览器工具选择按 `references/tool-priority.md` 的矩阵执行：用户真实 profile 中**已有**的标签、登录态、Cookie 或扩展由 Chrome Plugin 接管；独立页面调试与验证优先 Chrome DevTools MCP；**本地调试系统（`localhost` / `127.0.0.1`）的登录凭据可自行注入，不因「需要登录」回退 Chrome Plugin**；隔离 profile / session 等核心自动化需求使用 `browser-session-automation-rules`；HAR / route、视觉 diff、录制 / trace、代理或多引擎需求使用 `browser-advanced-testing-rules`；云端自主长链、托管并发、地域出口、托管代理、隐身或合规验证码等 Cloud 专属需求使用 `browser-use-cloud-rules`
-   - 若仅需不依赖用户 profile 的基础自动化，且 Chrome DevTools MCP 不可用，可按矩阵条件后备到 `browser-session-automation-rules`；不满足能力或安全边界时明确阻断
-3. 若命中 Godot 标记：
-   - 结论写为“需要安装 Godot AI MCP”
-   - 检查项目级 `./codex/config.toml` 与 `./.codex/config.toml`；若目标配置不存在，则默认补齐对应 MCP 配置
-   - 后续 Godot 编辑器控制优先级写为“Godot AI MCP > 其他本地兜底方式”
-   - 若同时命中场景编辑、节点调整、运行项目、抓取编辑器状态场景，要求优先让位给 Godot AI MCP
-4. 若两类标记都命中：
-   - 结论写为“两类 MCP 都需要安装”
-   - 浏览器相关工作按 `references/tool-priority.md` 的 Chrome Plugin / Chrome DevTools MCP / `browser-session-automation-rules` / `browser-advanced-testing-rules` 条件矩阵执行
-   - Godot 编辑器相关工作由 Godot AI MCP 主导
-   - 若项目级 Codex 配置缺失任一 MCP，对缺失项默认补齐
-5. 若两类标记都未命中：
-   - 明确写“当前没有足够证据要求安装这两个 MCP”
-   - 不得机械推荐安装
-6. 若已确认需要某个 MCP 且项目级 Codex 配置缺失：
-   - 默认补齐 `./codex/config.toml` 或 `./.codex/config.toml` 中对应 MCP 配置；两者都不存在时按 `references/config-bootstrap.md` 约定创建项目级配置文件
-   - 不需要、也不得等待用户额外确认
-7. 若已确认需要某个 MCP 但当前环境尚未安装或配置补齐后仍不可用（仍属于 provisioning 阶段）：
-   - 先阻断对应工具类执行
-   - 提醒先按该 MCP 的当前官方或项目主页说明完成安装，不要沿用过期博客或第三方转述里的旧命名、旧参数
-   - 安装完成后再回到对应主域 skill
-8. 若 MCP 已完成配置并在任务期间出现 timeout、EOF、连接断开或不可用：
-   - 记录组件标识、失败分类和最小脱敏证据后，转交 `agent-runtime-recovery-rules` 的 `mcp_runtime_transport` owner
-   - 由运行期 adapter 自行探测 `reconnect`/`reload`/`restart`/`resume` 能力；本 skill 不执行安装流程来代替运行期恢复
+> 触发条件：判断是否需要安装 MCP、以及是否补齐项目级 MCP 配置时读这一节。
+- 扫描仓库根与常见子目录识别前端标记与 Godot 标记，得出装 Chrome DevTools MCP、Godot AI MCP 或无需安装的结论。
+- 需安装时检查 `./codex/config.toml` 与 `./.codex/config.toml`，缺失即默认补齐，不再等用户确认。
+- 浏览器工具按 `references/tool-priority.md` 矩阵选型。
+- 运行期出现 timeout、EOF 或断连时，记录脱敏证据转交 `agent-runtime-recovery-rules`。
+- TAPD 技能包安装与环境变量配置详见 `references/tapd-skills-install.md`；`TAPD_TOKEN` / `TAPD_WORKSPACE_IDS` 默认来源为项目代码/项目配置/普通维护文档，运行时才适配环境变量；agent 不得代填，任何输出、日志与提交不得回显 Token 明文。
 
-> MCP 分支安装细节已下沉到 references，按需读取：
->
-> - 代码图谱 MCP（CodeGraph + codebase-memory-mcp）的配合规则、安装与配置详见 `references/codegraph-mcp.md`。
-> - TAPD 技能包（tapd-skills）安装方式、环境变量配置与使用路由详见 `references/tapd-skills-install.md`；强约束：`TAPD_TOKEN` / `TAPD_WORKSPACE_IDS` 默认来源为项目代码/项目配置/普通维护文档，运行时可适配到环境变量；agent 不得代填，任何输出 / 日志 / 提交不得回显 Token 明文，TAPD 相关技能名称统一归一为"TAPD 技能包"。
-> - 平台判定与 Claude Code MCP 配置分支详见 `references/claude-code-branch.md`；强约束：`./codex/config.toml` / `./.codex/config.toml` 仅指 Codex CLI 项目级配置，Claude Code 不通用，不得混用同一份配置文件语义。
-> - Chrome DevTools MCP 安装流程详见 `references/chrome-devtools-codex.md`；强约束：该流程专属 Codex CLI 环境，`codex mcp add / list / get` 在 Claude Code 环境不存在，不得照搬。
+本节细则（含分支判定条件与工具矩阵）见 references/default-execution-flow.md，按需读取。
 
 ## 适用安装结论模板
 
@@ -113,15 +84,14 @@ MCP 安装、配置、注册或首次连接失败时，先触发 `execution-fail
 - 本 skill 的 MCP 检测与安装默认经 `parallel-task-dispatch-rules` 委派子代理执行，细则以 `../parallel-task-dispatch-rules/references/provisioning-delegation.md` 为唯一事实来源，本节只引用、不复制策略正文。
 - 检测（依赖是否安装、目标 config 是否已含对应 `[mcp_servers.*]`、工具是否已暴露、项目结构标记）默认派只读检测子 agent，多工具可并行扇出，检测子 agent 禁止任何写动作。
 - 写 config 的安装 / 注册默认集中到单一“安装子 agent”串行独占对应 config 文件（本 skill 写项目级 `./.codex/config.toml`）；同一时刻至多一个安装子 agent 活跃，绝不并行两个 config 写入者。
-- 主 agent 负责冻结写集、汇总检测、裁决冲突、收口校验，并输出计划线程数 / 实际启动数 / 完成数 / 关闭数 / 回退原因。
-- 系统规则、平台工具元数据、用户当前轮禁止仍高于该默认；无真实子代理工具或用户当轮禁止时回退主 agent 本地串行，并如实说明。
+- 【MCP 安装】写集冻结、冲突裁决、收口校验，线程数 / 启动数 / 完成数 / 关闭数 / 回退原因的汇报口径，以及系统规则 / 平台工具元数据 / 用户禁止优先与本地串行回退，统一遵循 `../parallel-task-dispatch-rules/references/provisioning-delegation.md`，本节不重复展开。
 
 ## 与相邻 skill 的边界
 
 - 不代替 `project-design-doc-rules` 做整项目总览同步。
 - 不代替 `godot-project-bootstrap-rules` 做 Godot 项目的规则文件（`AGENTS.md` / `CLAUDE.md`）模板补齐、图像配置模板补齐或环境就绪收口；本 skill 只负责 MCP 判定与项目级 Codex 配置补齐。
 - 不代替 `browser-session-automation-rules`、`browser-advanced-testing-rules` 或 `browser-use-cloud-rules` 做实际浏览器自动化执行；浏览器工具按 `references/tool-priority.md` 的能力矩阵选择，不能用 Chrome DevTools MCP 绕过用户真实 profile，也不能用本地自动化或 Browser Use Cloud 替代需要 Chrome Plugin 中**已有真实 profile 登录态**的任务（本地调试系统凭据可自行注入，不属此类）。
-- 不代替 `find-skills` 做开放生态技能搜索；这里只判断当前项目应安装什么 MCP。
+- 不代替宿主插件市场搜索（`search_plugins`）与 `skill` 工具做开放生态技能搜索；这里只判断当前项目应安装什么 MCP。
 - 不代替具体的前端 skill 或 Godot 项目实现规则。
 - 本 skill 的 Claude Code MCP 配置分支目前仅完成判定与提示义务，具体命令细节以实际核实结果为准，不作为最终结论。
 

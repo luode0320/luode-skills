@@ -1,6 +1,6 @@
 ---
 name: tapd-cli
-description: 凭据默认来源为项目代码/项目配置/普通维护文档，环境变量仅作运行时覆盖；禁止在过程性输出中回显凭据原值。TAPD 命令行工具，也是 TAPD 的唯一执行入口。将 TAPD 平台的 OpenAPI 封装为 tapd-cli 命令，适用于单条查询、批量操作、终端脚本、自动化管线和 AI Agent 调用。出现 TAPD URL 或操作请求时一律使用本工具；绝对禁止浏览器、网页读取、页面截图、网页自动化或 GUI 操作，也不因网页失败、登录态或页面已打开而改变通道。执行前遵守 `tapd-openapi` 的环境预检，`TAPD_TOKEN` 未配置时阻断并按 `tapd-env-bootstrap` 的本机真源核对环境。只负责 TAPD 命令执行与 OpenAPI 调用；环境配置与凭据落库归 `tapd-env-bootstrap`，接口定义契约归 `tapd-openapi`，不代替二者的配置与定义维护。
+description: 'TAPD 命令行工具与评论通道：用 tapd-cli <entity> <subcommand> [key=value] 查询与操作需求、缺陷、任务、用例、测试计划、评论、迭代、wiki、工时与附件。触发于用户要求查询或操作 TAPD、在需求缺陷任务下加评论或回复评论、或需要批量操作 TAPD 实体时。只负责命令执行与评论提交，不负责凭据环境准备（tapd-env-bootstrap）、开放接口字典（tapd-openapi）与任务编排（tapd-task-executor）；TAPD 全流程强制走 CLI，绝对禁止浏览器与网页操作。'
 allowed-tools: Bash,Read,Glob,Grep
 ---
 
@@ -48,7 +48,7 @@ cp skills/tapd-cli/scripts/tapd-cli.cjs <你的skills根目录>/tapd-cli/scripts
 | `TAPD_NPC_ROLE` | 否 | NPC 登录名，作为默认 creator |
 | `TAPD_CLI_LOG` | 否 | 日志模式：`1=text`（文本）/ `json` / `silent`（默认） |
 
-> 环境变量注入机制（Windows 用户级环境变量 / WSL `~/.bashrc` source / 真源 `~/.tapd/env.sh`）以 `tapd-env-bootstrap` 记录的本机事实为准；`TAPD_TOKEN` 缺失时先按该 skill 核对环境，再考虑重新获取 Token。
+> 凭据默认真源是知识库 `60-Secrets/`（按 `knowledge-flow` 凭据路由经索引表取 `TAPD_TOKEN`），本机注入机制（Windows 用户级环境变量 / WSL `~/.bashrc` source / `~/.tapd/env.sh`）以 `tapd-env-bootstrap` 记录的本机事实为准，仅作运行时适配层；`TAPD_TOKEN` 缺失时先按该 skill 核对环境，知识库已登记则从那里取，再考虑重新获取 Token。
 
 ## 运行方式
 
@@ -88,6 +88,12 @@ tapd-cli <entity> <subcommand> [key=value ...]
 | `attachment` | list / by-entity / download / upload / upload-image / upload-image-base64 / get-image |
 | `document` | download |
 | `user` | info / workspaces |
+
+## 评论通道（comment）
+
+评论新增与回复走 `tapd-cli comment add / list / count`；需要 Markdown 转 HTML、@提及或评论线程回复时用 `scripts/add_comment.py`。**绝对禁止浏览器评论**：不得打开 TAPD 页面、操作网页评论框或截图核对。
+
+参数、格式检测、@提及写法、线程回复规则、评论专属环境变量与排障表见 [references/comment-channel.md](references/comment-channel.md)。
 
 ## 使用示例
 
@@ -151,7 +157,7 @@ if ($LASTEXITCODE -ne 0) { throw 'WSL 无法访问 CLI bundle；按下方不可�
 wsl.exe --exec bash -c 'source "$HOME/.tapd/env.sh" >/dev/null 2>&1 && [ -n "${TAPD_TOKEN:-}" ] && exec "$@"' tapd-cli node "$cliWslPath" task list workspaceid=12345678 limit=10
 ```
 
-执行前分别确认 CLI bundle 可读、Node.js 可运行、`~/.tapd/env.sh` 可加载且 `TAPD_TOKEN` 非空；只报告凭据有无，不输出原值。使用能传递参数数组的进程调用接口时，`bash -c` 脚本必须是一个独立参数，CLI 命令与每个 `key=value` 必须是后续独立参数；禁止再套 `bash -lc`、`cmd /c`、多层引号或用 `echo` 拼接 runner。这样可以避免登录 shell 提前返回、引号错配和 Windows CRLF 被当成 Bash 参数。
+执行前分别确认 CLI bundle 可读、Node.js 可运行、`~/.tapd/env.sh` 可加载且 `TAPD_TOKEN` 非空；只报告凭据有无，不输出原值。凭据禁止在日志、错误、测试证据、终端输出与 Agent 回复等过程性输出中回显原值。使用能传递参数数组的进程调用接口时，`bash -c` 脚本必须是一个独立参数，CLI 命令与每个 `key=value` 必须是后续独立参数；禁止再套 `bash -lc`、`cmd /c`、多层引号或用 `echo` 拼接 runner。这样可以避免登录 shell 提前返回、引号错配和 Windows CRLF 被当成 Bash 参数。
 
 若 `wslpath` 转出的 CLI 路径不存在或无法读取，CLI 通道应明确标记为环境不可达；不要复制凭据，也不要循环重试同一路径。先按 `tapd-env-bootstrap` 核对 WSL 环境，再将**仅 CLI bundle**安装到稳定且当前 agent 可访问的位置。该阻断不会放开浏览器通道。写入结果超时或不明确时，保留已取得的实体 ID，并先查询确认是否已写入，再决定是否重试。
 
