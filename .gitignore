@@ -9,3 +9,5 @@ Python/
 .codegraph/
 # 宿主运行时对宿主 skill 与文档目录的本地备份，不属于仓库内容
 .legacy-primary-runtime-*/
+# 项目本地 Git worktree 工作区，不属于仓库内容
+worktree/
