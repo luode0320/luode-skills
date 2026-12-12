@@ -33,6 +33,8 @@ EXCLUDED_DIRS = (
     "doc",
     "__pycache__",
     "node_modules",
+    # 项目本地 Git worktree 工作区实体目录，已由 .gitignore 排除，不属于仓库资产。
+    "worktree",
 )
 # 宿主运行时目录：`.system/` 下被 Git 跟踪的那几份属于仓库资产，需要纳入行尾与解析守卫；
 # 其余是宿主在本机安装的 skill 副本，不进版本库，也不由本仓维护行尾，按目录名排除。

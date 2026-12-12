@@ -12,8 +12,9 @@ EXECUTABLE_SUFFIXES = frozenset({".bat", ".cmd", ".go", ".js", ".ps1", ".py", ".
 SPECIAL_TEST_DIRECTORIES = frozenset(
     {"shared", "test-asset-governance", "credential-policy", "skill-body-slim"}
 )
-# 仓库资产扫描需要跳过的目录：doc 为历史归档只读，.workbuddy 为工具运行时数据而非仓库内容。
-SCAN_IGNORED_DIRECTORIES = ("doc", ".workbuddy")
+# 仓库资产扫描需要跳过的目录：doc 为历史归档只读，.workbuddy 为工具运行时数据而非仓库内容，
+# worktree 是项目本地 Git worktree 工作区实体目录（已由 .gitignore 排除），不是仓库内容。
+SCAN_IGNORED_DIRECTORIES = ("doc", ".workbuddy", "worktree")
 
 
 def repository_root() -> Path:
