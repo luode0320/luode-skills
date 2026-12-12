@@ -213,7 +213,7 @@
 - **通道**：内部新增（用户需求创建新 skill，无外部源、非吸收）。
 - **诉求**：用户提出「找 tapd 的任务做」→ 自动寻找当前用户的任务/bug，分析描述清楚度与可实现性，可执行项自行实现修复，无可执行项时列 3 条高优先级待完善。
 - **落点**：`tapd-task-executor/SKILL.md` + `references/task-analysis-criteria.md`（判定标准）。
-- **架构**：执行编排层，依赖 tapd-openapi / tapd-cli / tapd-addcomment / tapd-env-bootstrap（复用能力，不重复实现）。
+- **架构**：执行编排层，依赖 tapd-openapi / tapd-cli（含评论通道）/ tapd-env-bootstrap（复用能力，不重复实现）。
 - **关键决策（用户确认）**：独立 skill；只筛当前会话项目（跨项目忽略）；领取置处理中 + 完成评论回写，终态交人工；兜底仅当前用户范围列 3 条。
 - **同域扫描**：全仓 grep「找任务做/tapd做」0 抢触发，PASS。
 - **验证**：quick_validate.py `Skill is valid!`；TAPD_TOKEN（len=40）注入、tapd-cli.cjs、add_comment.py 冒烟通过。

@@ -1,0 +1,247 @@
+[
+ {
+  "key": "ccfg-scripts",
+  "skill": "code-change-finalization-gate-rules",
+  "h2": "scripts 清单与调用契约",
+  "ref": "references/script-inventory.md",
+  "keyword": "作为对外入口"
+ },
+ {
+  "key": "cqr-dual-mainline",
+  "skill": "code-quality-rules",
+  "h2": "双主线路由",
+  "ref": "references/dual-mainline-routing.md",
+  "keyword": "本次到底该改"
+ },
+ {
+  "key": "ccm-steps",
+  "skill": "codex-custom-models",
+  "h2": "标准步骤",
+  "ref": "references/standard-steps.md",
+  "keyword": "模型工作目录"
+ },
+ {
+  "key": "ccm-pitfalls",
+  "skill": "codex-custom-models",
+  "h2": "已沉淀的坑（改动前先读）",
+  "ref": "references/known-pitfalls.md",
+  "keyword": "引擎运行模式"
+ },
+ {
+  "key": "cr-hard-constraints",
+  "skill": "comment-rules",
+  "h2": "统一硬约束（全注释生效）",
+  "ref": "references/unified-hard-constraints.md",
+  "keyword": "注释必须中文"
+ },
+ {
+  "key": "cr-zones",
+  "skill": "comment-rules",
+  "h2": "注释职责三分区（路由）",
+  "ref": "references/comment-responsibility-zones.md",
+  "keyword": "位置与颗粒度"
+ },
+ {
+  "key": "dsr-scope",
+  "skill": "database-schema-rules",
+  "h2": "数据库设计职责与适用场景",
+  "ref": "references/database-design-scope.md",
+  "keyword": "的结构变更规"
+ },
+ {
+  "key": "dcd-redlines",
+  "skill": "doubao-creative-drama",
+  "h2": "05/04/06 图像视频链路红线",
+  "ref": "references/media-pipeline-redlines.md",
+  "keyword": "进入图片或视"
+ },
+ {
+  "key": "dcv-skeleton",
+  "skill": "doubao-creative-video",
+  "h2": "0. 先读：不可覆盖的执行骨架",
+  "ref": "references/execution-skeleton.md",
+  "keyword": "前置素材路由"
+ },
+ {
+  "key": "dcv-specs",
+  "skill": "doubao-creative-video",
+  "h2": "3. 模型、会员、时长、比例、数量",
+  "ref": "references/model-membership-duration-specs.md",
+  "keyword": "用户可见模型"
+ },
+ {
+  "key": "dcv-type-strategy",
+  "skill": "doubao-creative-video",
+  "h2": "5. 类型选择与策略文件",
+  "ref": "references/type-selection-and-strategy-files.md",
+  "keyword": "先判断用户真"
+ },
+ {
+  "key": "dcv-delivery",
+  "skill": "doubao-creative-video",
+  "h2": "10. 对外沟通、Prompt 留档与交付边界",
+  "ref": "references/communication-prompt-archive-and-delivery-boundary.md",
+  "keyword": "视频回传与交"
+ },
+ {
+  "key": "fd-pearl-glass",
+  "skill": "frontend-design",
+  "h2": "默认组件库：珍珠玻璃（中后台场景强制入口）",
+  "ref": "references/pearl-glass-component-library.md",
+  "keyword": "内置一套完整"
+ },
+ {
+  "key": "fd-workflow",
+  "skill": "frontend-design",
+  "h2": "工作流（5 步，每步带检查点）",
+  "ref": "references/design-workflow-checkpoints.md",
+  "keyword": "理解需求与上"
+ },
+ {
+  "key": "gadg-principles",
+  "skill": "game-asset-design-gate-rules",
+  "h2": "核心原则",
+  "ref": "references/core-principles.md",
+  "keyword": "设计阶段默认"
+ },
+ {
+  "key": "gadg-confirm",
+  "skill": "game-asset-design-gate-rules",
+  "h2": "设计确认流程",
+  "ref": "references/design-confirmation-flow.md",
+  "keyword": "先走设计确认"
+ },
+ {
+  "key": "grp-steps",
+  "skill": "github-release-pipeline",
+  "h2": "通用步骤（不可跳步）",
+  "ref": "references/mandatory-release-steps.md",
+  "keyword": "工作树若有与"
+ },
+ {
+  "key": "grec-flow",
+  "skill": "github-repo-env-config",
+  "h2": "2. 执行流程（顺序不可颠倒）",
+  "ref": "references/execution-flow-order.md",
+  "keyword": "定位仓库与层"
+ },
+ {
+  "key": "glr-loop-control",
+  "skill": "goal-loop-rules",
+  "h2": "第二节：工程循环控制",
+  "ref": "references/engineering-loop-control.md",
+  "keyword": "本节负责平台"
+ },
+ {
+  "key": "ig-workflow",
+  "skill": "imagegen",
+  "h2": "工作流",
+  "ref": "references/imagegen-workflow.md",
+  "keyword": "判定顶层模式"
+ },
+ {
+  "key": "ipr-scope",
+  "skill": "implementation-planning-rules",
+  "h2": "Skill 作用与适用场景",
+  "ref": "references/skill-scope-and-applicability.md",
+  "keyword": "若当前上下文"
+ },
+ {
+  "key": "mcp-flow",
+  "skill": "mcp-installation-rules",
+  "h2": "默认执行流程",
+  "ref": "references/default-execution-flow.md",
+  "keyword": "扫描仓库根目"
+ },
+ {
+  "key": "psr-boundaries",
+  "skill": "package-structure-rules",
+  "h2": "核心边界",
+  "ref": "references/core-boundaries.md",
+  "keyword": "同仓根仅保存"
+ },
+ {
+  "key": "pptx-design-ideas",
+  "skill": "pptx",
+  "h2": "Design Ideas",
+  "ref": "references/design-ideas.md",
+  "keyword": "create"
+ },
+ {
+  "key": "rpgt-flow",
+  "skill": "reference-parity-golden-test-rules",
+  "h2": "执行流程",
+  "ref": "references/golden-test-execution-flow.md",
+  "keyword": "冻结参考语义"
+ },
+ {
+  "key": "sar-kernel",
+  "skill": "skill-absorption-rules",
+  "h2": "设计内核（吸收自 darwin-skill 的 5 条核心原则）",
+  "ref": "references/design-kernel-core-principles.md",
+  "keyword": "只保留可测量"
+ },
+ {
+  "key": "tapdo-key-rules",
+  "skill": "tapd-openapi",
+  "h2": "关键规则",
+  "ref": "references/key-rules.md",
+  "keyword": "执行入口统一"
+ },
+ {
+  "key": "tte-routing",
+  "skill": "tapd-task-executor",
+  "h2": "三大核心操作意图与路由规范（强制铁律）",
+  "ref": "references/three-core-intents-and-routing.md",
+  "keyword": "必须精准识别"
+ },
+ {
+  "key": "tte-flow",
+  "skill": "tapd-task-executor",
+  "h2": "执行流程",
+  "ref": "references/task-execution-flow.md",
+  "keyword": "已注入且非空"
+ },
+ {
+  "key": "vrb-quick-index",
+  "skill": "vercel-react-best-practices",
+  "h2": "快速索引",
+  "ref": "references/quick-index.md",
+  "keyword": "消除请求瀑布"
+ },
+ {
+  "key": "vue-core",
+  "skill": "vue-best-practices",
+  "h2": "2) 应用 Vue 基础能力（必做）",
+  "ref": "references/vue-core-capabilities.md",
+  "keyword": "这些是必须掌"
+ },
+ {
+  "key": "wecom-domains",
+  "skill": "wecom-unified",
+  "h2": "业务域概览",
+  "ref": "references/business-domain-overview.md",
+  "keyword": "英文名或别名"
+ },
+ {
+  "key": "wcdc-cleanup",
+  "skill": "windows-c-drive-cleanup",
+  "h2": "第二步：执行清理（严格按用户确认的范围）",
+  "ref": "references/cleanup-execution-step.md",
+  "keyword": "官方命令优先"
+ },
+ {
+  "key": "wer-baseline",
+  "skill": "windows-encoding-rules",
+  "h2": "Windows 防错基线",
+  "ref": "references/windows-guardrail-baseline.md",
+  "keyword": "普通仓库命令"
+ },
+ {
+  "key": "wrsr-output",
+  "skill": "work-report-summary-rules",
+  "h2": "报告输出要求",
+  "ref": "references/report-output-requirements.md",
+  "keyword": "顶部必须包含"
+ }
+]

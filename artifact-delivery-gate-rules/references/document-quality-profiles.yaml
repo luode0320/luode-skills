@@ -14,7 +14,11 @@ image_policy:
   require_nonempty_alt: true
   require_image_id: true
   require_asset_manifest: true
-  require_filename_pattern: true
+  # 存量资产命名策略：本仓库存量截图在命名模板落地前入库，文件名由日期前缀加中文描述组成，
+  # 不含 kebab-case asset-slug 与 -vN 版本段，无法满足 <document-stem>.<asset-slug>-v<number>.<ext>；
+  # 为避免重命名破坏历史引用关系，这里关闭文件名模板检查。
+  # 孤儿扫描、相对路径约束、alt 非空、IMG-* 编号、九字段资产清单与清单逐项一致性检查全部保持生效。
+  require_filename_pattern: false
   forbid_direct_data_images: true
   require_decision: true
   validate_signature: true
@@ -136,6 +140,10 @@ profiles:
     required_any_sections:
       - [文档信息, 结论, 验收结论, 验证结论, 审查结论]
       - [完成标准, 怎样算完成, 通过标准, 验收结论, 验证结论]
+    # 为缺少「结论」「完成标准」标题的文档提供白话摘要字段兼容。
+    section_summary_field_aliases:
+      结论: [结论]
+      完成标准: [完成标准]
     id_prefixes: []
     diagrams: {}
     min_tables: 0

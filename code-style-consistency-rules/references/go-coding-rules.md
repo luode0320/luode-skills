@@ -18,3 +18,73 @@
 - 根 `utils/` 下的工具包目录名与 Go 标准库包名冲突时（如 `time`、`json` 对应 `encoding/json`、`log`、`http` 对应 `net/http`），目录名保持不变，但该目录内 `.go` 文件的 `package` 声明必须使用带 `Util` 后缀的别名（`package timeUtil`、`package jsonUtil`、`package logUtil`、`package httpUtil`），避免调用方同时导入标准库和本工具包时出现标识符冲突。
 - `utils/cron` 不与标准库冲突，但为了和上述几个工具包保持统一的 `xxxUtil` 内部命名风格，同样使用别名 `package cronUtil`；其余目录（如 `async`、`convert`）package 名与目录名保持一致，不强制加 `Util` 后缀。
 - Go 函数或方法内部禁止使用 `var (...)` 分组声明局部变量，必须逐行单独 `var` 声明（如 `var bestGap int64`）；多条相邻声明的行尾中文注释按列对齐。本条只约束函数/方法内局部变量，不改动包级 `var (...)` 历史写法。
+
+## Go 专属风格约定
+
+> 本节从 SKILL.md 下沉；原二级节降为三级节，内容逐字保留。主件只留 Go 专属风格的定位摘要与路由。
+
+### Go 路由风格约定
+
+- `internal/router` 中统一使用单行注册格式：`group.POST("/path", controller.Method)`。
+- 参数间保留 `gofmt` 标准空格，不做手写去空格风格。
+- 路由说明注释放在调用上一行，避免 inline 注释导致调用被拆成多行。
+- 同一函数步骤中存在多条连续路由注册时，统一使用代码块 `{ ... }` 包裹注册语句，强化步骤边界与可读性。
+
+### Go 局部变量声明风格约定
+
+- 函数或方法内部需要预声明变量时，禁止使用 `var (...)` 分组声明。
+- 局部变量应逐行单独声明，例如 `var order *model.AdminTenantOrder`、`var err error`。
+- 多条相邻的逐行 `var` 声明，行尾中文注释按列对齐，保持视觉列齐整。
+- 本约定只约束函数/方法内局部变量声明，不强制改动包级 `var (...)` 历史写法。
+
+### Go 函数签名风格约定
+
+- 函数或方法签名默认使用单行参数声明，不使用“每个参数一行”的多行签名写法。
+- 若参数数量或语义复杂度过高导致单行可读性明显下降，优先定义参数结构体（如 `HandleStageFailureParams`）并传入该结构体。
+- 避免把“参数过多”问题直接转化为多行参数列表；应通过收敛参数模型提升可读性。
+
+### Go 代码排版补充约定
+
+- 多参数函数调用与格式化日志调用都优先保持单行。
+- 只有在单行明显过长时才换行，且换行目标要保持语义边界清楚。
+- 多参数函数调用若必须换行，优先按“函数名一行、参数下一行”的方式收口；参数本身再换行时应按参数分隔符续行，可按语义分组，不要求每个参数单独一行。
+- 格式化日志调用若必须换行，遵循“日志模板一行、参数下一行”的两段式写法；参数可按语义分组续行，不要求每个参数单独换行。
+- 参数列表若必须继续换行，优先在参数分隔处续行，避免把同一条调用拆成多段交错块。
+- 只要模板还能保留在首行，就不要把模板和第一个参数一起推到下一行。
+- 反例：把 `applog.Errorf(...)`、函数调用参数、或者函数签名拆成多层碎片换行，只会增加阅读成本，不视为更优雅的风格。
+
+### Go 编码规则清单
+
+> 上文「当前规则」已收录 TrimSpace 与 iota 三条约束，本节不重复；此处只保留团队追加约定与正反例代码块。
+
+- 后续团队补充 Go 编码约定时，优先追加到 `references/go-coding-rules.md` 的清单中，保持“一条规则一条 bullet”的格式。
+
+推荐示例：
+
+```go
+applog.Infof("SEND阶段开始，order_id=%s status=%d(%s) retry_count=%d tx_hash_len=%d",
+	order.OrderID, order.OrderStatus, orderStatusText(order.OrderStatus), order.RetryCount, len(strings.TrimSpace(order.TxHash)))
+```
+
+推荐示例（需要换行时）：
+
+```go
+applog.Errorf("上游接口请求失败，order_id=%s stage=%s endpoint=%s timeout_ms=%d latency_ms=%d err=%v",
+	orderID, stage, resolved.URL,
+	timeout.Milliseconds(), time.Since(startAt).Milliseconds(), err,
+)
+```
+
+反例：
+
+```go
+applog.Errorf(
+	"上游接口请求失败，order_id=%s stage=%s endpoint=%s timeout_ms=%d latency_ms=%d err=%v",
+	orderID,
+	stage,
+	resolved.URL,
+	timeout.Milliseconds(),
+	time.Since(startAt).Milliseconds(),
+	err,
+)
+```

@@ -8,9 +8,10 @@
 
 本通道服务「项目程序需要操作浏览器」的场景——程序化提交浏览器任务、轮询结果、停止任务、查询余额。**不是**本地 URL / 本地页面交互（走 `browser-session-automation-rules`），也不是简单网页抓取（走 `web_fetch` / WebFetch）。
 
-## 凭据（单一权威：`~/.browser-use`）
+## 凭据（默认真源：知识库 `60-Secrets/`）
 
-- 密钥统一存储在 `C:\Users\luode\.browser-use\.env`（该目录为 junction，指向 `D:\谷歌云盘\browser-use`，由 Google Drive 同步，换机器后重建 junction 即可恢复）。
+- 密钥默认存储在知识库 `60-Secrets/`（如 `apitoken--browseruse--main.yaml`），按 `knowledge-flow` 凭据路由经 `_SECRETS_INDEX.md` 索引表取用。
+- 本机适配层 `C:\Users\luode\.browser-use\.env`（该目录为 junction，指向 `D:\谷歌云盘\browser-use`）仅作运行时覆盖，不再是默认真源。
 - `.env` 文件格式：
 
   ```bash

@@ -1,6 +1,6 @@
 ---
 name: code-change-finalization-gate-rules
-description: 当用户要求审核某个提交、审核当前改动的代码、审核代码、代码审查或 code review 时触发显式审核。运行 review.sh 逐文件加载 OCR 规则并检查实际代码。审核范围的每个文件都必须记录所用规则、核对条款和结论，回复前实际运行 review.sh verify，确认工具输出 ocr-evidence-ok。亦负责改动最终收口，按本轮改动类型核对 OCR、注释、根 test/ 镜像与命名、生产代码测试污染、真实运行验证（移动 App 含模拟器验收）、6-review 风格回归、测试资产清理、internal/router 风格及用户手改保护。无代码改动的收口核对已命中 skill、执行失败恢复与运行时状态。存在计划内未完成必需项或阻断级缺口时不得宣称完成或已验证可用。只负责按本轮改动类型做收口核验与阻断判定，不代替各域 Owner 的专业结论：注释规则归 comment-rules，测试策略与污染判据归 test-strategy-rules、test-program-rules，风格回归判据归 code-style-consistency-rules，业务实现与功能测试由对应实现域负责；不复制各 Owner 的细则，不加盖发布放行或验收结论。
+description: '用户要求审核某个提交、审核当前改动的代码、代码审查或 code review 时触发显式审核。边界：只按本轮改动类型做收口核验与阻断判定，不代替业务实现、功能测试或需求验收；也不判断业务正确性与发布放行。'
 ---
 
 # 代码变更最终收口闸门
@@ -44,6 +44,15 @@ description: 当用户要求审核某个提交、审核当前改动的代码、�
 - 不复制注释字段、测试目录清单、污染判据等各 Owner 的细则。
 - 不拥有最终输出模板、后续内容或阻断渲染权。
 - 当前阶段不适用项不得误报为未执行缺口。
+
+## scripts 清单与调用契约
+> 触发条件：需要查本 skill 的脚本清单、调用契约或命令用法时读这一节。
+- `scripts/review.sh` 是唯一对外入口，其余脚本由它调度。
+- `scripts/description_audit.py` 可独立运行，与 OCR 链路互不依赖。
+- OCR 链路由 `load_review_rules.py` 加载规则、`check_review_evidence.py` 复核证据，通过时输出 `[ocr-evidence-ok]`。
+- 快照由 `review_snapshot.py` 编排，与受审版本不一致时重新生成。
+
+细则（含完整清单、调用契约与命令示例）见 references/script-inventory.md，按需读取。
 
 ## references
 

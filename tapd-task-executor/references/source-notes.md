@@ -1,5 +1,7 @@
 # 调整来源记录
 
+> 目录迁移说明：本文件是历史来源记录，正文中的 `tapd-addcomment` 指 2026-12-12 之前独立存在的评论工具目录。该目录已于 2026-12-12 并入 `tapd-cli`，其评论脚本现行落点为 `tapd-cli/scripts/add_comment.py`，评论细则现行落点为 `tapd-cli/references/comment-channel.md`。文中其余 `tapd-addcomment` 字样为当时的历史记录，不再是可执行路径。
+
 ## 2026-08-28 内部调整：本轮 TAPD 任务闭环实操经验固化
 
 **通道**：内部更新 + 执行中 gap 回补
@@ -33,7 +35,7 @@
 **发现 2 处、清理 2 处，PASS**：
 
 1. **与权威冲突**：初稿在 cli-field-pitfalls §6 断言「WSL 内没有环境变量，不要去 WSL 补」，与 `tapd-env-bootstrap`（唯一权威）记载的「WSL 侧有真源 `~/.tapd/env.sh` + `.bashrc` 注入」矛盾。真实原因是非交互 `bash -lc` 不读 `.bashrc`。已改写为只记录现象与判断方向，配置事实收敛回 `tapd-env-bootstrap` 引用，不重复定义。
-2. **重复造轮**：初稿用 Python subprocess 解决评论传参，而 `tapd-addcomment/scripts/add_comment.py` 原生支持 `--description -` 从 stdin 读取，文档明确标注「适合长文本 / 含特殊字符」。已收敛为「首选 addcomment stdin，tapd-cli 路径才用读文件传参」，格式细节引用 `tapd-addcomment` 不复述。
+2. **重复造轮**：初稿用 Python subprocess 解决评论传参，而评论脚本原生支持 `--description -` 从 stdin 读取，文档明确标注「适合长文本 / 含特殊字符」。已收敛为「首选脚本 stdin，`tapd-cli` 路径才用读文件传参」，格式细节引用 `tapd-cli/references/comment-channel.md` 不复述。
 
 未发现门控层叠与散落产物。引用链可达、无断链、全部 UTF-8。
 
@@ -112,7 +114,7 @@
 2. 新建 `<skills>/tapd-task-executor/references/qa-assignment-rules.md`：定义流转待版本验证与测试指派流程规范；
 3. 更新 `<skills>/tapd-task-executor/references/task-analysis-criteria.md`：增加分析完成自动评论规范与五要素模版；
 4. 更新 `<skills>/tapd-task-executor/SKILL.md`：全生命周期自动化流程与回写规范、红线章节全面固化四条约束；
-5. 更新 `<skills>/tapd-openapi/SKILL.md` 与 `<skills>/tapd-addcomment/SKILL.md`：多入口契约对齐；
+5. 更新 `<skills>/tapd-openapi/SKILL.md` 与当时的 `<skills>/tapd-addcomment/SKILL.md`：多入口契约对齐；
 6. 更新 `PROJECT_MEMORY.md`：稳定决策区持久化记录测试人员名单与自动化流转规则，机器索引区同步实体；
 7. 更新 `PROJECT_CURRENT.md`：记录本轮更新状态与交接点。
 

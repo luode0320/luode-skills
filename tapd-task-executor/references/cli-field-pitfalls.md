@@ -53,7 +53,7 @@ done
 
 评论 `description` 是 Markdown，**直接在 shell 命令里拼正文会被破坏**：`---`（分隔线/表格分隔行）被当命令解析报 `-: command not found`，`|`（表格）被当管道，结果是内容**静默截断**后照常提交成功——返回 `ok: true`，但线上看到的是残缺评论。
 
-`tapd-addcomment` 的 `add_comment.py` 本来提供了 `--description -` 从 stdin 读的路径，但**该脚本当前不可用**：第 344 行字典项 `"none_sdk_version": True` 后缺逗号，任何调用都直接 `SyntaxError`（2026-08-28 实测；属 skillhub 官方安装源，不要改它，改了会被更新覆盖）。
+`tapd-cli/scripts/add_comment.py` 提供 `--description -` 从 stdin 读的路径（2026-12-12 实测可编译，stdin 分支在 `description == "-"` 时读 `sys.stdin`）。原 skillhub 安装源在第 344 行字典项 `"none_sdk_version": True` 后缺逗号会直接 `SyntaxError`，迁移到 `tapd-cli` 的副本已修正该逗号，可用。含特殊字符或长文本时优先走 stdin 路径，避免 shell 拼接。
 
 所以现阶段统一走 `tapd-cli comment add` + 读文件传参绕开 shell：
 
@@ -68,7 +68,7 @@ subprocess.run(['node', '<skills>/tapd-cli/scripts/tapd-cli.cjs', 'comment', 'ad
 
 提交后**核对回显正文的长度与结尾**，确认没被截断——CLI 会把实际写入的正文原样打印出来。
 
-`entry-type` 需求用复数 `stories`，缺陷用 `bug`；Markdown 会自动转 HTML，格式细节与 @提及、回复评论的语义见 `tapd-addcomment`（文档可用，脚本不可用）。
+`entry-type` 需求用复数 `stories`，缺陷用 `bug`；Markdown 会自动转 HTML，格式细节与 @提及、回复评论的语义见 `tapd-cli/references/comment-channel.md`。
 
 建缺陷单同理走文件传参：
 

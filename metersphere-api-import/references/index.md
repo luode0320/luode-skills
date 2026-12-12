@@ -4,6 +4,8 @@
 
 单篇细节见同目录 `<operation>.md`,文件名与 help 返回的 `operation` 一一对应。
 
+OpenAPI 覆盖不到的三条链路——环境配置(含环境级前置脚本)、公共脚本 CRUD、接口调试执行——见 `environment-and-scripts.md`;统一鉴权签名这类「一次配置、全项目接口生效」的改造必须先读它。
+
 ## 契约与签名
 
 | 操作 | HTTP | MCP | 关键约束 |

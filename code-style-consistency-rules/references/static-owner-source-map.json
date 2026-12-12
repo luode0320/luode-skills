@@ -39,7 +39,8 @@
             "api-contract-rules/SKILL.md",
             "api-contract-rules/references/baseline-and-scope.md",
             "api-contract-rules/references/exposure-and-security.md",
-            "api-contract-rules/references/sync-and-annotation-rules.md"
+            "api-contract-rules/references/sync-and-annotation-rules.md",
+            "api-contract-rules/references/INDEX.md"
           ],
           "source_globs": [],
           "consumption": "static-only"
@@ -75,7 +76,10 @@
             "comment-rules/SKILL.md",
             "comment-rules/references/comment-examples.md",
             "comment-rules/references/comment-granularity.md",
-            "comment-rules/references/comment-placement.md"
+            "comment-rules/references/comment-placement.md",
+            "comment-rules/references/comment-responsibility-zones.md",
+            "comment-rules/references/INDEX.md",
+            "comment-rules/references/unified-hard-constraints.md"
           ],
           "source_globs": [],
           "consumption": "static-only"
@@ -123,7 +127,9 @@
             "code-quality-rules/references/readability-examples.md",
             "code-quality-rules/references/readability-general.md",
             "code-quality-rules/references/function-signature-rules.md",
-            "code-quality-rules/references/definition-placement-rules.md"
+            "code-quality-rules/references/definition-placement-rules.md",
+            "code-quality-rules/references/dual-mainline-routing.md",
+            "code-quality-rules/references/INDEX.md"
           ],
           "source_globs": [],
           "consumption": "static-only"
@@ -145,7 +151,8 @@
             "code-style-consistency-rules/references/user-style-feedback-library.md",
             "code-style-consistency-rules/references/static-owner-routing-contract.md",
             "code-style-consistency-rules/references/style-regression-contract.md",
-            "code-style-consistency-rules/references/style-review-pipeline.md"
+            "code-style-consistency-rules/references/style-review-pipeline.md",
+            "code-style-consistency-rules/references/INDEX.md"
           ],
           "source_globs": [],
           "consumption": "static-only"
@@ -193,7 +200,9 @@
             "database-schema-rules/references/schema-boundaries.md",
             "database-schema-rules/references/schema-examples.md",
             "database-schema-rules/references/orm-auto-migration.md",
-            "database-schema-rules/references/table-design-standards.md"
+            "database-schema-rules/references/table-design-standards.md",
+            "database-schema-rules/references/database-design-scope.md",
+            "database-schema-rules/references/INDEX.md"
           ],
           "source_globs": [],
           "consumption": "static-only"
@@ -249,7 +258,8 @@
             "frontend-ui-visual-rules/references/seed-source-notes.md",
             "frontend-ui-visual-rules/references/ui-delivery-checklist.md",
             "frontend-ui-visual-rules/references/ui-priority-model.md",
-            "frontend-ui-visual-rules/references/visual-preference-learning.md"
+            "frontend-ui-visual-rules/references/visual-preference-learning.md",
+            "frontend-ui-visual-rules/references/INDEX.md"
           ],
           "source_globs": [],
           "consumption": "static-only"
@@ -323,7 +333,9 @@
             "package-structure-rules/references/entity-file-naming.md",
             "package-structure-rules/references/struct-role-layering.md",
             "package-structure-rules/references/usage-recipes-go.md",
-            "package-structure-rules/references/vscode-launch-tasks.md"
+            "package-structure-rules/references/vscode-launch-tasks.md",
+            "package-structure-rules/references/core-boundaries.md",
+            "package-structure-rules/references/INDEX.md"
           ],
           "source_globs": [],
           "consumption": "static-only"
@@ -341,7 +353,9 @@
             "test-program-rules/references/program-types-and-splitting.md",
             "test-program-rules/references/mock-factory-pattern.md",
             "test-program-rules/references/runtime-mock-pattern.md",
-            "test-program-rules/references/fixture-and-guard-robustness.md"
+            "test-program-rules/references/fixture-and-guard-robustness.md",
+            "test-program-rules/references/go-test-compile-path.md",
+            "test-program-rules/references/interface-test-logging.md"
           ],
           "source_globs": [],
           "consumption": "static-only"
@@ -436,7 +450,9 @@
             "vercel-react-best-practices/rules/server-no-shared-module-state.md",
             "vercel-react-best-practices/rules/server-parallel-fetching.md",
             "vercel-react-best-practices/rules/server-parallel-nested-fetching.md",
-            "vercel-react-best-practices/rules/server-serialization.md"
+            "vercel-react-best-practices/rules/server-serialization.md",
+            "vercel-react-best-practices/references/INDEX.md",
+            "vercel-react-best-practices/references/quick-index.md"
           ],
           "source_globs": [],
           "consumption": "static-only"
@@ -470,7 +486,9 @@
             "vue-best-practices/references/render-functions.md",
             "vue-best-practices/references/sfc.md",
             "vue-best-practices/references/state-management.md",
-            "vue-best-practices/references/updated-hook-performance.md"
+            "vue-best-practices/references/updated-hook-performance.md",
+            "vue-best-practices/references/INDEX.md",
+            "vue-best-practices/references/vue-core-capabilities.md"
           ],
           "source_globs": [],
           "consumption": "static-only"
@@ -502,7 +520,9 @@
       "sites": [
         {
           "source_paths": [
-            "windows-encoding-rules/SKILL.md"
+            "windows-encoding-rules/SKILL.md",
+            "windows-encoding-rules/references/INDEX.md",
+            "windows-encoding-rules/references/windows-guardrail-baseline.md"
           ],
           "source_globs": [],
           "consumption": "static-only"

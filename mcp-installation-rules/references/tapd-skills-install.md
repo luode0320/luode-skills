@@ -1,11 +1,11 @@
 ## TAPD 技能包（tapd-skills）安装规则
 
-当用户提出“下载安装 TAPD MCP / 接入 TAPD / TAPD 技能 / TAPD OpenAPI”时，按本节处理。TAPD 官方当前提供的是技能包（skills）形态：`tapd-openapi`（OpenAPI 全量调用）、`tapd-cli`（命令行封装）、`tapd-addcomment`（写评论脚本），通过环境变量 + TAPD OpenAPI 直连工作，不需要常驻 MCP server 进程；名称收口后仍统称“TAPD 技能包”。
+当用户提出“下载安装 TAPD MCP / 接入 TAPD / TAPD 技能 / TAPD OpenAPI”时，按本节处理。TAPD 官方当前提供的是技能包（skills）形态：`tapd-openapi`（OpenAPI 全量调用）、`tapd-cli`（命令行封装，含评论脚本 `scripts/add_comment.py`），通过环境变量 + TAPD OpenAPI 直连工作，不需要常驻 MCP server 进程；名称收口后仍统称“TAPD 技能包”。
 
 **安装方式（归档直下，不用 git clone）：**
 
 1. 从官方仓库归档地址下载：`https://cnb.cool/tapd.cn/skills/tapd-skills/-/git/archive/main.tar.gz`。
-2. 解包后将 `skills/` 下的 `tapd-openapi`、`tapd-cli`、`tapd-addcomment` 复制到当前技能根目录（本仓库即 `C:\Users\luode\.workbuddy\skills`，符号链接指向 `D:\谷歌云盘\luode-skills`；宿主迁移时以宿主 skills 根目录为准）。
+2. 解包后将 `skills/` 下的 `tapd-openapi`、`tapd-cli` 复制到当前技能根目录（本仓库即 `C:\Users\luode\.workbuddy\skills`，符号链接指向 `D:\谷歌云盘\luode-skills`；宿主迁移时以宿主 skills 根目录为准）。
 3. 已存在同名 skill 目录时不得覆盖，先对比差异再决定是否更新。
 4. 下载或解包失败时，退回官方仓库页面 `https://cnb.cool/tapd.cn/skills/tapd-skills` 按当前说明处理，不得沿用第三方转述。
 
@@ -33,18 +33,17 @@ TAPD_SITE_URL = "https://www.tapd.cn"
 | skill | 必须存在的资源 | 缺失时处理 |
 | --- | --- | --- |
 | tapd-openapi | `SKILL.md` + `references/` + `scripts/` + `hooks/hooks.json` | 重新解包复制该目录 |
-| tapd-addcomment | `SKILL.md` + `scripts/add_comment.py` | 同上 |
 | tapd-cli | `SKILL.md`（聚合包内仅此一份，脚本见下） | 聚合包内 tapd-cli 无脚本属官方现状，不算安装损坏 |
 
 校验命令示例（bash，`$SKILLS_ROOT` 为技能根目录）：
 
 ```bash
-for d in tapd-openapi tapd-addcomment tapd-cli; do
+for d in tapd-openapi tapd-cli; do
   [ -f "$SKILLS_ROOT/$d/SKILL.md" ] || echo "[FAIL] $d 缺 SKILL.md"
 done
 [ -d "$SKILLS_ROOT/tapd-openapi/references" ] || echo "[FAIL] tapd-openapi 缺 references/"
 [ -f "$SKILLS_ROOT/tapd-openapi/scripts/tapd_client_stdlib.py" ] || echo "[FAIL] tapd-openapi 缺 scripts/"
-[ -f "$SKILLS_ROOT/tapd-addcomment/scripts/add_comment.py" ] || echo "[FAIL] tapd-addcomment 缺 scripts/"
+[ -f "$SKILLS_ROOT/tapd-cli/scripts/add_comment.py" ] || echo "[FAIL] tapd-cli 缺 scripts/add_comment.py"
 [ -f "$SKILLS_ROOT/tapd-cli/scripts/tapd-cli.cjs" ] || echo "[INFO] tapd-cli 未补装 CLI 组件（官方聚合包如此，见下）"
 ```
 
@@ -69,6 +68,6 @@ cp skills/tapd-cli/scripts/tapd-cli.cjs "$SKILLS_ROOT/tapd-cli/scripts/"
 
 **使用路由：**
 
-- TAPD 需求 / 缺陷 / 任务 / 迭代 / Wiki / 评论 / 工时等操作，优先由 `tapd-openapi` skill 接管；写评论场景可直接用 `tapd-addcomment`；终端批量脚本场景用 `tapd-cli`（需 Node.js 18+，cjs 脚本未补装时由 `tapd-openapi` 降级，见上文「已知缺口」）。
-- 用户消息出现 `https://www.tapd.cn` 或任意 `tapd.cn` 链接时，自动触发 `tapd-openapi`（按需联动 `tapd-addcomment` / `tapd-cli`），优先走 OpenAPI 而不是浏览器打开页面；执行前必须按 `tapd-openapi` 的「凭据预检」检查项目代码/配置或环境变量，`TAPD_TOKEN` 未配置时阻断 TAPD 任务并输出配置指引。
+- TAPD 需求 / 缺陷 / 任务 / 迭代 / Wiki / 评论 / 工时等操作，优先由 `tapd-openapi` skill 接管；写评论场景用 `tapd-cli` 的 `scripts/add_comment.py` 或 `tapd-cli comment`；终端批量脚本场景用 `tapd-cli`（需 Node.js 18+，cjs 脚本未补装时由 `tapd-openapi` 降级，见上文「已知缺口」）。
+- 用户消息出现 `https://www.tapd.cn` 或任意 `tapd.cn` 链接时，自动触发 `tapd-openapi`（按需联动 `tapd-cli`，评论走其 `comment` 通道），优先走 OpenAPI 而不是浏览器打开页面；执行前必须按 `tapd-openapi` 的「凭据预检」检查项目代码/配置或环境变量，`TAPD_TOKEN` 未配置时阻断 TAPD 任务并输出配置指引。
 - `TAPD_TOKEN` 泄露防护：任何输出、日志、提交中不得回显 Token 明文。

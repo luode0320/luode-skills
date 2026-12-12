@@ -40,6 +40,6 @@
 
 使用原则：
 
-- 用户口中的“TAPD MCP”默认按 `tapd-skills` 技能包处理（含 `tapd-openapi` / `tapd-cli` / `tapd-addcomment` 三个 skill），通过环境变量 + TAPD OpenAPI 直连工作，不需要常驻 MCP server 进程。
+- 用户口中的“TAPD MCP”默认按 `tapd-skills` 技能包处理（含 `tapd-openapi` / `tapd-cli` 两个 skill，评论能力已并入 `tapd-cli`），通过环境变量 + TAPD OpenAPI 直连工作，不需要常驻 MCP server 进程。
 - 默认安装方式是下载归档解包，不用 `git clone` 拉取仓库历史。
 - `TAPD_TOKEN`、`TAPD_WORKSPACE_IDS` 属于用户私密配置，由用户自行填写，不得代填、不得写入示例真值。
