@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-13 01:13:56",
+  "generated_at": "2026-12-13 03:11:44",
   "repo_root": "D:\\谷歌云盘\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -9,7 +9,7 @@ window.SKILL_DICTIONARY = {
     "planned_missing": 7,
     "seed_total": 115,
     "doc_total": 12,
-    "references_total": 1131,
+    "references_total": 1132,
     "agents_total": 73
   },
   "downloaded_seeds": {
@@ -5880,7 +5880,7 @@ window.SKILL_DICTIONARY = {
           "domain_description": "已入库但未并入主规划的参考 skill",
           "domain_order": 10,
           "item_order": 71,
-          "auto_trigger": "适用于任务（测试、联调、冒烟、验证、调试）启动过任何进程、后台任务或临时服务，需要在收口时把它们清理干净时。边界：只看来源不看用途、零豁免，清理属于「完成」定义的一部分，必须以真实工具输出为准，禁止凭记忆断言已清理；不负责源码级资源泄漏修复。",
+          "auto_trigger": "适用于任务（测试、联调、冒烟、验证、调试）启动过任何进程、后台任务或临时服务，需要在收口时把它们清理干净时；也适用于多轮对话累积后怀疑后台残留、需要在对话结尾做跨轮台账核对与清扫时。边界：只看来源不看用途、零豁免、只清台账内对象，清理属于「完成」定义的一部分，必须以真实工具输出为准，禁止凭记忆断言已清理；不负责源码级资源泄漏修复。",
           "core_responsibility": "当前已在仓库中，但尚未并入主规划域表。",
           "skill_path": "runtime-process-cleanup-rules/SKILL.md",
           "directory_path": "runtime-process-cleanup-rules",
@@ -5892,10 +5892,13 @@ window.SKILL_DICTIONARY = {
             "四、四层清理对象（缺一不可）",
             "五、清理属于「完成」定义的一部分",
             "六、收口前必须四项回读验证",
+            "六之二、跨轮资源台账（对话结尾触发）",
             "七、可迁移的规则设计心智模型",
             "八、收口话术模板"
           ],
-          "references": [],
+          "references": [
+            "runtime-process-cleanup-rules/references/session-ledger-contract.md"
+          ],
           "agents": [],
           "has_license": false,
           "focus_points": [
@@ -13638,7 +13641,7 @@ window.SKILL_DICTIONARY = {
       "domain_description": "已入库但未并入主规划的参考 skill",
       "domain_order": 10,
       "item_order": 71,
-      "auto_trigger": "适用于任务（测试、联调、冒烟、验证、调试）启动过任何进程、后台任务或临时服务，需要在收口时把它们清理干净时。边界：只看来源不看用途、零豁免，清理属于「完成」定义的一部分，必须以真实工具输出为准，禁止凭记忆断言已清理；不负责源码级资源泄漏修复。",
+      "auto_trigger": "适用于任务（测试、联调、冒烟、验证、调试）启动过任何进程、后台任务或临时服务，需要在收口时把它们清理干净时；也适用于多轮对话累积后怀疑后台残留、需要在对话结尾做跨轮台账核对与清扫时。边界：只看来源不看用途、零豁免、只清台账内对象，清理属于「完成」定义的一部分，必须以真实工具输出为准，禁止凭记忆断言已清理；不负责源码级资源泄漏修复。",
       "core_responsibility": "当前已在仓库中，但尚未并入主规划域表。",
       "skill_path": "runtime-process-cleanup-rules/SKILL.md",
       "directory_path": "runtime-process-cleanup-rules",
@@ -13650,10 +13653,13 @@ window.SKILL_DICTIONARY = {
         "四、四层清理对象（缺一不可）",
         "五、清理属于「完成」定义的一部分",
         "六、收口前必须四项回读验证",
+        "六之二、跨轮资源台账（对话结尾触发）",
         "七、可迁移的规则设计心智模型",
         "八、收口话术模板"
       ],
-      "references": [],
+      "references": [
+        "runtime-process-cleanup-rules/references/session-ledger-contract.md"
+      ],
       "agents": [],
       "has_license": false,
       "focus_points": [

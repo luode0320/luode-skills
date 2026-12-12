@@ -1,5 +1,22 @@
 
 
+## 2026-12-13 对话结尾资源清理规则（规则层已实施并收口、钩子未碰、未提交）
+
+- 当前状态: 用户提出「对话多轮、开过几个长任务后电脑变卡，怀疑对话结束后命令窗口、后台脚本与后台进程没关，逐轮累积」，要求补一条对话结尾触发的清理规则，并先出设计；设计落盘后用户当轮选择「先只写规则，不碰钩子」。本轮已按该边界完成规则层实施与收口：主入口新增跨轮台账章节、新建契约细则与契约测试、刷新字典、补齐实施总览、验证记录与 6-review 三份落盘文档；两处 hooks.json 全程未创建、未修改；未执行任何 Git 写历史动作。
+- 只读实测结论（未杀进程、未删文件）: 宿主后台任务列表 0 条；bash.exe 连续三次采样 PID 全部变化、旧的已退出，说明工具调用独立回收不累积；conhost.exe 父进程分别为 mysqld / GoogleDriveFS / Chrome 扩展宿主 / AMD / verge-mihomo / powershell，属系统与宿主组件；唯一 node.exe 是 mcode-browser 的 relay.mjs，属宿主浏览器组件；宿主会话数据 `C:\Users\luode\.minimax\v2\sessions` 约 488 MB / 1347 文件，按天增长（12-12 约 321 MB、12-13 约 125 MB）；9 个 MiniMax Code.exe 实例合计约 2.9 GB 工作集（两个各约 1.1 GB / 1.0 GB）；物理内存 31.4 GB 总、18.9 GB 空闲。
+- 关键判断: 用户怀疑的「后台进程与命令窗口大量残留」在本机当前**没有测到证据**，因此设计不能做成按进程名批量清扫——既救不了卡顿，也会误杀 mysqld、浏览器扩展宿主等系统组件。真正随时间增长的是宿主会话数据与宿主进程内存，这两项不归任何现有规则管理，且属禁止写入范围，只能报告不能删。规则层真实缺口是：现有 `runtime-process-cleanup-rules` 的判据是「本轮启动」，跨轮遗留对象在规则上被明确排除，即使真有残留也没有归属人。
+- 设计结论: 扩展 `runtime-process-cleanup-rules`，不新建独立 skill（沿用仓库「吸收优先、补引用不新建 skill」稳定决策）。新增三件事：跨轮资源台账（每启动一个后台对象即登记 PID + 进程创建时间 + 命令行指纹 + 端口 + 用途 + 宿主任务 ID + 关闭状态）、每轮结束检测（Stop 事件或收口时只读核对未关闭条目）、会话结尾清扫（SessionEnd 事件按台账逐条清理并回读）。安全边界：禁止按进程名杀，只允许 PID 加创建时间双因子匹配（防 PID 复用）；只清台账内对象，台账外只报告；命中系统或宿主组件排除清单即跳过并写明原因；宿主会话数据与宿主进程只报告体积与实例数。
+- 事件语义依据: 宿主官方 Hook 文档（`C:\Users\luode\.minimax\.builtin-skills\minimax-code-product\references\hooks.md`）——Stop 为每轮主 Agent 准备停止，exit 2 可让 Agent 继续一次且 `stop_hook_active` 为 true 时必须 exit 0；SessionEnd 为会话离开 / 归档 / 闲置退出，exit 2 无效果、仅记录失败、共享 3 秒；handler timeout 1 至 10 秒；用户级 `{{DATA_DIR}}/hooks.json`，项目级 `<project root>/.minimax/hooks.json` 需在 设置→钩子→项目 手动开启。当前本机两处 hooks.json 均不存在，尚未配置任何 Hook。
+- 未验证项: hook 机制「文档里列了」不等于桌面版真的触发，实施后需真实对话实测；SessionEnd 共享 3 秒预算是硬约束，重清扫无法在其中完成，设计需分层（轻清扫在 SessionEnd 尽力、体积统计与盘查留在 Stop 或用户显式触发）。
+- 交接点: 需求主文档 `doc/2-需求/2026-12-13_025500_对话结尾资源清理规则.md`（16649 字节，md5 `146ca737c71e1d8b49708742d1d1cc0a`），六项 DEC 决策冻结、五项 REQ、五项 RULE、五项 BOUND、35 个稳定 ID，含 flowchart 与 sequenceDiagram 各一。机器校验 `validate_engineering_docs.py --profile requirement` → status PASS / errors []; `check_punctuation.py --lang zh` → ok。
+- 用户实施边界: 用户当轮明确选择「先只写规则，不碰钩子」，因此本轮只落地规则层，两处 hooks.json（用户级 `C:\Users\luode\.minimax\hooks.json`、项目级 `D:\谷歌云盘\luode-skills\.minimax\hooks.json`）全程未创建、未修改，事件自动化只作为路线写入契约细则第七节。
+- 范围补充 CHG-CLEANUP-001（v1.1）: 用户随后追加「临时脚本、临时数据这些也应该清理」。已按 `requirement-change-rules` 回写需求主文档（新增 `REQ-CLEANUP-006`、`RULE-CLEANUP-006`、`BOUND-CLEANUP-006`、`AC-CLEANUP-006` 与 `CHG-CLEANUP-001` 变更记录），并移交实施：主入口补临时文件登记环节与第四条安全边界（禁按目录名批量删、只删空目录），细则新增「二之一、临时脚本与临时数据对象」章节与文件类字段口径、清理回读层，契约测试从 10 条扩到 13 条。临时脚本/数据按绝对路径 + 创建时间与进程同口径判定，禁止按目录名、后缀或通配符批量删除。
+- 规则层落点: `runtime-process-cleanup-rules/SKILL.md` 新增「六之二、跨轮资源台账」章节并扩充 description（现 190 行，未超 200 上限）；新建 `runtime-process-cleanup-rules/references/session-ledger-contract.md`（117 行，字段口径、归属判定、排除清单、报告口径、事件路线）；新建 `test/runtime-process-cleanup-rules/session_ledger_contract_test.py`（10 条断言，固守三条安全边界、双因子匹配、回读证据、钩子未启用声明与台账落点）；刷新 `skill-dictionary/data.js` 与 `字典.md`。
+- 收口文档: 实施总览 `doc/3-实施/2026-12-13_025500_REQ-SESSION-CLEANUP-001_跨轮资源台账规则实施总览.md`（implementation_overview profile PASS）；验证记录 `doc/5-tests/2026-12-13_025500_REQ-SESSION-CLEANUP-001_跨轮资源台账契约验证记录.md`（test profile PASS，补齐图片资产决策 N/A 声明后复验通过）；风格回归 `doc/6-review/2026-12-13_025500_跨轮资源台账规则_6-review.md`（style_regression profile PASS，结论 STYLE: PASS）。三份文档 `check_punctuation.py --lang zh` 均 ok。
+- 验证状态（v1.1）: 契约测试 `Ran 13 tests in 0.003s / OK`（新增三条临时文件对象断言）；`check_function_header.py --path` → HEADER: PASS（PASS=14）；三改动文件无 BOM、CRLF 0、尾随空白 0；主入口 192 行未超上限；四份文档 requirement / implementation_overview / test / style_regression 全部 status PASS、errors []，check_punctuation 全 ok；字典刷新退出码 0。全仓 `python -X utf8 -B test/run_python_tests.py` v1.1 重跑 517 项（比 v1.0 的 514 多 3 项即三条临时文件断言，比最初基线 504 多 13 项）、`FAILED (failures=27, errors=15, skipped=3)`，台账相关失败检索命中 0，42 条失败全部落在 review_* 与 asset_* 既有基线组，非本轮引入；`scan_test_pollution.py --diff-only` → POLLUTION: PASS；静态 Owner 路由命中 STYLE-01/02/03/04/09 五步；归档闸门 `ARCHIVE: PASS`。
+- 未验证项与遗留: hook 真实触发能力未实测（用户要求本轮不碰钩子）；宿主会话数据与宿主进程只实现只报告口径，未做任何删除或终止；全仓既有基线失败与资产守卫 2 条（knowledge-flow/tests/test_check_secrets.py、frontend-design/scripts/test_component_inventory.py 的 test_ 前缀）不属本轮授权，未处理。
+- 交接点: 规则层已全部落地并通过各自机器校验与风格回归，工作区停在「已改动未提交」，未执行任何 Git 写历史动作；后续若启用钩子需用户单独授权并在真实对话中实测触发。
+
 ## 2026-12-13 工作区全量提交与推送（本轮已提交并推送 origin/main）
 
 - 当前状态: 用户当轮要求「吸收经验并根据 git 提交 skill 的规则, 所有文件提交 git」。按本项目已固化规则，提交意图默认包含本地提交加推送 origin 当前分支，无需二次确认。本轮把工作区全部合法改动按业务目标拆成多笔可审查提交，宿主演示备份、临时脚本与缓存一律不入库。
