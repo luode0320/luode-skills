@@ -90,6 +90,7 @@ def derive_routes() -> list[str]:
     """从分类真相源派生全部示例页路由。
 
     [参数] 无 [返回] 路由列表；每个父分类下的每个子分组对应一个三级路径。
+    最近修改时间：2026-10-19 01:11:31；改动原因：示例守卫体系入库时随该脚本一并引入。
     """
     source = CATEGORY_SOURCE.read_text(encoding="utf-8")
     data_files = re.findall(r"from '\./(component-categories\.[a-z]+\.ts)'", source)
@@ -107,9 +108,15 @@ def derive_routes() -> list[str]:
 
 
 def main() -> int:
-    """逐页扫描示例页并汇总不可见命中。"""
+    """逐页扫描示例页并汇总不可见命中。
+
+    [参数] 无（命令行参数 --base / --channel / --json 由 argparse 解析）
+    [返回] 退出码：0 无不可见命中，1 存在命中或扫描根不可信
+    最近修改时间：2026-12-12 21:40:00；改动原因：新增 --channel 参数，支持本机无 playwright 浏览器包时改用系统浏览器。
+    """
     parser = argparse.ArgumentParser(description="Detect demo cards whose component is invisible")
     parser.add_argument("--base", default="http://localhost:5173")
+    parser.add_argument("--channel", default=None, help="系统浏览器通道（chrome / msedge）；本机无 playwright 浏览器包时必填")
     parser.add_argument("--json", action="store_true", help="输出原始 JSON")
     args = parser.parse_args()
 
@@ -119,7 +126,7 @@ def main() -> int:
         return 1
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(**({"channel": args.channel} if args.channel else {}))
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         try:
             page.goto(f"{args.base}/login", wait_until="networkidle")

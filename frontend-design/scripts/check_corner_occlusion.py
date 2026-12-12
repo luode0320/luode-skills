@@ -25,12 +25,18 @@ from playwright.sync_api import sync_playwright
 from corner_occlusion_probe import PROBE, goto_label, menu_labels, sign_in
 
 
-def scan(base, limit):
-    """逐页扫描全部菜单页，返回（已扫页数，失败清单）。"""
+# exemption: 扫描入口，参数为扫描配置且调用方只有 main 一处，结构体化无收益。
+def scan(base, limit, channel=None):
+    """逐页扫描全部菜单页，返回（已扫页数，失败清单）。
+
+    [参数] base 本地服务地址；limit 扫描页数上限；channel 系统浏览器通道（None=用 playwright 自带包）
+    [返回] (已扫页数, 失败清单)
+    最近修改时间：2026-12-12 21:30:00；改动原因：新增 channel 参数，支持本机无 playwright 浏览器包时改用系统浏览器。
+    """
     scanned = 0
     failures = []
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(**({"channel": channel} if channel else {}))
         page = browser.new_page(viewport={"width": 1920, "height": 1080})
         try:
             page.goto(f"{base}/login", wait_until="networkidle")
@@ -55,7 +61,12 @@ def scan(base, limit):
 
 
 def report(scanned, failures):
-    """按扫描结果输出结论与明细，返回退出码。"""
+    """按扫描结果输出结论与明细。
+
+    [参数] scanned 已扫页数；failures 失败清单
+    [返回] 退出码：0 无边角不一致，1 存在命中或未扫到页面
+    最近修改时间：2026-10-19 01:11:31；改动原因：示例守卫体系入库时随该脚本一并引入。
+    """
     if not scanned:
         print("CORNER_OCCLUSION: FAIL (未扫描到任何菜单页，判据失效)")
         return 1
@@ -74,12 +85,18 @@ def report(scanned, failures):
 
 
 def main():
-    """解析参数、执行扫描并输出裁决。"""
+    """解析参数、执行扫描并输出裁决。
+
+    [参数] 无（命令行参数 --base / --limit / --channel 由 argparse 解析）
+    [返回] 退出码：0 扫描通过，1 存在命中或扫描根不可信
+    最近修改时间：2026-12-12 21:40:00；改动原因：新增 --channel 参数，支持本机无 playwright 浏览器包时改用系统浏览器。
+    """
     parser = argparse.ArgumentParser(description="Check rounded-corner occlusion in the component gallery")
     parser.add_argument("--base", default="http://localhost:5173", help="local dev server base URL")
     parser.add_argument("--limit", type=int, default=0, help="only scan the first N menu pages (0 = all)")
+    parser.add_argument("--channel", default=None, help="系统浏览器通道（chrome / msedge）；本机无 playwright 浏览器包时必填")
     args = parser.parse_args()
-    scanned, failures = scan(args.base, args.limit)
+    scanned, failures = scan(args.base, args.limit, args.channel)
     return report(scanned, failures)
 
 

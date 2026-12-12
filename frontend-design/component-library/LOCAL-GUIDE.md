@@ -220,17 +220,17 @@ Arco 的 `Layout.Content` / `Layout.Footer` 在清单里一直是 `merged` 到 `
 
 ## 字号标度
 
-正文字号基准是 **14px**（`body` 与 `.btn` / `.table` / `.input-shell` 一致），最小字号 **12px**。字号只有 5 档，分 3 个整体档位，由 `data-font-scale` 切换：
+正文字号基准是 **15px**（`body` 与 `.btn` / `.table` / `.input-shell` 一致），最小字号 **13px**。字号只有 5 档，分 3 个整体档位，由 `data-font-scale` 切换：
 
 | 档位 | caption | sm | body | lg | title |
 | --- | --- | --- | --- | --- | --- |
-| `compact` | 12 | 12 | 13 | 14 | 15 |
-| `regular`（缺省） | 12 | 13 | **14** | 15 | 16 |
-| `large` | 13 | 14 | 15 | 16 | 17 |
+| `compact` | 13 | 13 | 14 | 15 | 16 |
+| `regular`（缺省） | 13 | 14 | **15** | 16 | 17 |
+| `large` | 14 | 15 | 16 | 17 | 18 |
 
 每档都显式给整数，不用 `calc` 缩放——1.1 倍会算出 15.4px 这种半像素，与「字号必须整数」的验收条件冲突。属性打在根元素是全局生效，打在任意容器上只影响该子树。
 
-**三档的 caption 一律不低于 12px**：12px 是「辅助字号下限」这条验收条件本身，不能因为用户选了紧凑档就破例。紧凑档的收紧体现在 `body`（13px）与 `sm`（12px），而不是把最小字号再往下压。
+**三档的 caption 一律不低于 13px**：13px 是「辅助字号下限」这条验收条件本身，不能因为用户选了紧凑档就破例。紧凑档的收紧体现在 `body`（14px）与 `sm`（13px），而不是把最小字号再往下压。
 
 5 档令牌的承载关系：
 
@@ -241,6 +241,8 @@ Arco 的 `Layout.Content` / `Layout.Footer` 在清单里一直是 `merged` 到 `
 | `--fs-body` | 正文、按钮、输入、表格、导航 | 12.5 / 13px |
 | `--fs-lg` | 面板标题、强调名称 | 13.5 / 14px |
 | `--fs-title` | 区块标题、品牌名 | 14.5 / 15px |
+
+（上表第三列是**迁移前**的冻结层散值，用于说明归并来源，不随档位调整而变；当前取值见上方三档表。）
 
 16px 以上（页面标题 22px、读数 56 / 40 / 28px）不进标度：它们不承担「读不清」的问题，改动只有风险没有收益。
 
@@ -372,7 +374,7 @@ h('div', { class: 'm-groove',
   - `python ../scripts/check_content_padding.py` → `CONTENT_PADDING: PASS`（需先启动本地开发服务。逐页扫描全部示例页，候选容器 = 四边有可见边框、带非透明背景，或本身是 `button` / `menuitem` 等交互控件；用 Range 取文本字形与容器边框内沿比对，**左右任一方向 < 4px 即判 FAIL**。无可见边界的纯文字按钮与布局 div、圆形容器（头像）、自身可滚动的容器按语义豁免。路由从分类真相源派生、不手写清单。判据必须配阳性对照：移除 `MenuNode.vue` 的 `padding-right` 后应精确报出 1 处 `x-menu-item > .x-menu-label` 贴边）
   - `python ../scripts/check_demo_visibility.py` → `DEMO_VISIBILITY: PASS`（需先启动本地开发服务。逐页扫描全部示例页，三条判据：空白卡、出卡、塌缩（宽高都 < 4px，1px 竖线豁免）。定位包装层不参与判定。内置阳性对照与示例卡数量下限、空页检测三项自证。判据必须配阳性对照：把 `BackTop.vue` 的 `docked` 强制为 `false` 后应精确报出 4 处 `BackTop ... all-outside | BUTTON.x-backtop`）
   - `python ../scripts/check_demo_guides.py` → `DEMO_GUIDES: PASS`（需先启动本地开发服务。逐页扫描全部示例页，四条判据：每张卡头有 `.x-help` 图标、提示含「组件说明 + 本格示例」两段、非基础示例不退回默认形态、同组件不同变体提示不重复。说明数据源 `src/data/component-guides.ts`，本格差异由 `views/gallery/demo-guides.ts` 按该格 props 推导。判据必须配阳性对照：差异推导恒返回默认文案必须报「非基础示例却写默认形态」，移除 `<HelpTip>` 必须报「缺少提示图标」）
-  - `python ../scripts/build_font_overrides.py --check` → `FONT_OVERRIDES: PASS`（字号标度派生块同步校验：从冻结的 `src/styles/*.css` 自动提取 10–15px 的 `font-size` 规则，按相邻 0.5px 合并成 5 档令牌——`caption` 12 / `sm` 13 / `body` 14 / `lg` 15 / `title` 16——生成 `overrides.css` 的受管块；16px 以上不纳入。媒体查询块整体排除，一旦块内出现标度范围内字号脚本直接报错，不静默漏掉。上游升级或改动脚本后未重跑生成，`--check` 会报失配。该块由 `BEGIN/END GENERATED` 包裹，禁止手改）
+  - `python ../scripts/build_font_overrides.py --check` → `FONT_OVERRIDES: PASS`（字号标度派生块同步校验：从冻结的 `src/styles/*.css` 自动提取 10–15px 的 `font-size` 规则，按相邻 0.5px 合并成 5 档令牌——`caption` 13 / `sm` 14 / `body` 15 / `lg` 16 / `title` 17——生成 `overrides.css` 的受管块；16px 以上不纳入。媒体查询块整体排除，一旦块内出现标度范围内字号脚本直接报错，不静默漏掉。上游升级或改动脚本后未重跑生成，`--check` 会报失配。该块由 `BEGIN/END GENERATED` 包裹，禁止手改）
   - `python ../scripts/check_demo_health.py` → `DEMO_HEALTH: PASS`（需先启动本地开发服务。逐页扫描全部示例页，九条判据：渲染异常、框架告警（控制台 error 与 `[Vue warn]`/`Invalid prop`）、坏文本（`NaN`/`undefined`/`Invalid Date`/`[object Object]`）、坏图、零尺寸图标、交互元素缺可访问名、文字裁切无省略号、页面横向溢出、低对比文字（对比度 < 1.5，浅色与暗色两个主题都要扫）。视觉隐藏元素豁免裁切判定；半透明与禁用态元素豁免对比度判定；文字与不透明底之间有渐变或图片背景时不判对比度。控制台豁免面集中在 `KNOWN_CONSOLE_ALLOW` 一处，每条写明根因与解除条件。`--selftest` 跑阳性对照：注入一张放齐七类违例的坏卡与两条坏控制台消息，逐条断言判据会报，并回显注入前后卡数证明扫描根覆盖。按 diamond 拆成 `demo_health_env.py`（路由派生与页内量测脚本）、`demo_health_judges.py`（豁免面与控制台判据）、`demo_health_selftest.py`（阳性对照）、`check_demo_health.py`（入口与全量流程）四个同级文件）
   - `node ../scripts/build_demo_events.mjs --check` → `DEMO_EVENTS: PASS`（事件表派生同步校验：从各组件 `defineEmits` 派生「组件 → 声明事件名」写入 `src/views/gallery/demo-events.generated.ts`，示例层据此把每个声明事件都接上一次可见反馈。组件改了 `emits` 未重跑生成即报 FAIL；生成物禁止手改）
   - `python ../scripts/check_demo_event_wiring.py` → `EVENT_WIRING: PASS`（需先启动本地开发服务。逐页扫描全部示例页，沿 `__vueParentComponent` 读卡内同名组件实例 vnode 上真实绑定的 `on*`，与派生事件表对账：声明了却没接处理器即判缺口（这类格子按钮点了没反馈，看着像坏控件）。事件名按 Vue 的 camelize 归一（`row-click` → `onRowClick`），否则带横线事件全量误报。`update:*` 由样本状态写回负责不计入；逐帧/逐秒/指针移动类事件走集中豁免面，豁免条目必须在事件表里真实存在。`--selftest` 跑六条阳性对照：未接必报、接上必不报、带横线不误报、`update:*` 不计入、多事件只报漏项、豁免面无失效条目。按 diamond 拆成 `demo_event_wiring_probe.py`（页内量测脚本、豁免面与缺口判定）与 `check_demo_event_wiring.py`（路由派生与全量流程）两个同级文件）
@@ -392,7 +394,7 @@ h('div', { class: 'm-groove',
 
 - **必须在 `.g-cell` 内不渲染**。示例页的 `AppShell` 样本挂的是同一个冻结侧栏，会连带挂上本组件；不管的话演示卡里会多出一整套导航，卡内 4 个嵌套外壳一次制造 816 条 `zeroIcon` 判据（真侧栏收起后是 0 条）。
 - **`.nav-thumb` 在 `.gn-list` 里要 `left/right` 归零**。上游那 12px 是相对 `.rail-nav` 内边距算的，`.gn-list` 已经在同样的内边距里，再套一次就双重内缩——实测项目 207px、玻璃块只有 183px，盖不住整行。
-- **分类头用 `--ink-soft` 不用 `--ink-faint`**。后者是「元信息」档、3.1:1，达不到正文 AA；分类头是可点文字，13 个分组一屏里最需要读清的就是它。计数同样守 12px 下限，不靠压小 + 降透明度做层级。
+- **分类头用 `--ink-soft` 不用 `--ink-faint`**。后者是「元信息」档、3.1:1，达不到正文 AA；分类头是可点文字，13 个分组一屏里最需要读清的就是它。计数同样守 13px 下限，不靠压小 + 降透明度做层级。
 - **折叠用 `grid-template-rows: 0fr ↔ 1fr`**，比 `max-height` 可靠（不用猜高度）；同时给收起态加 `inert`，否则 Tab 会走进被裁掉的子项里。
 
 交互规则：默认只展开当前路由所在的分类（全展开等于回到平铺长列表）；用户点过之后按他的选择持久化到 `scaffold.galleryNav.open`；路由变化时自动把目标分类展开；**收起的分组若含当前页，标题与计数转主色**，避免用户以为导航丢了。

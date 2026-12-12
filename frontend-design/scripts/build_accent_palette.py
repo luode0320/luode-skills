@@ -47,20 +47,41 @@ MARGIN = 0.1
 
 
 def hex_to_rgb(value: str) -> tuple[int, int, int]:
-    """把 `#rrggbb` 解析为 RGB 三元组。"""
+    """把 `#rrggbb` 解析为 RGB 三元组。
+
+    [参数] value 十六进制颜色串
+    [返回] (r, g, b) 三通道整数
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
+    """
     text = value.lstrip("#")
     return int(text[0:2], 16), int(text[2:4], 16), int(text[4:6], 16)
 
 
 def rgb_to_hex(rgb: tuple[float, float, float]) -> str:
-    """把 0-255 的浮点 RGB 收敛为 `#rrggbb`。"""
+    """把 0-255 的浮点 RGB 收敛为 `#rrggbb`。
+
+    [参数] rgb 0-255 的浮点 RGB 三元组
+    [返回] 十六进制颜色串
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
+    """
     return "#" + "".join(f"{max(0, min(255, round(c))):02x}" for c in rgb)
 
 
 def relative_luminance(rgb: tuple[int, int, int]) -> float:
-    """按 WCAG 2.1 计算相对亮度。"""
+    """按 WCAG 2.1 计算相对亮度。
+
+    [参数] rgb 三通道整数
+    [返回] 0 到 1 之间的相对亮度
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
+    """
 
     def channel(raw: int) -> float:
+        """按 WCAG 2.1 把单通道值折算为线性亮度分量。
+
+        [参数] raw 0-255 的单通道值
+        [返回] 线性化后的分量值
+        最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
+        """
         c = raw / 255
         return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
 
@@ -69,13 +90,23 @@ def relative_luminance(rgb: tuple[int, int, int]) -> float:
 
 
 def contrast(fg: tuple[int, int, int], bg: tuple[int, int, int]) -> float:
-    """计算两色对比度。"""
+    """计算两色对比度。
+
+    [参数] fg 前景色三通道整数；bg 背景色三通道整数
+    [返回] 对比度比值，1 表示同色
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
+    """
     high, low = sorted((relative_luminance(fg), relative_luminance(bg)), reverse=True)
     return (high + 0.05) / (low + 0.05)
 
 
 def shift_lightness(value: str, delta: float) -> str:
-    """在 HSL 空间平移明度，保持色相与饱和度。"""
+    """在 HSL 空间平移明度，保持色相与饱和度。
+
+    [参数] value 十六进制颜色串；delta 明度增量，负数压暗
+    [返回] 平移后的十六进制颜色串
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
+    """
     r, g, b = (c / 255 for c in hex_to_rgb(value))
     hue, light, sat = colorsys.rgb_to_hls(r, g, b)
     light = max(0.0, min(1.0, light + delta))
@@ -90,6 +121,7 @@ def fit(value: str, backdrops: tuple[str, ...], floor: float, darker: bool) -> t
     [参数] floor 最低对比度
     [参数] darker 为真时压暗，否则提亮
     [返回] (修正后颜色, 最差对比度, 调整步数)
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
     """
     target = floor + MARGIN
     step = -0.01 if darker else 0.01
@@ -104,13 +136,23 @@ def fit(value: str, backdrops: tuple[str, ...], floor: float, darker: bool) -> t
 
 
 def rgba(value: str, alpha: float) -> str:
-    """输出 `rgba(r, g, b, a)`。"""
+    """输出 `rgba(r, g, b, a)`。
+
+    [参数] value 十六进制颜色串；alpha 不透明度 0 到 1
+    [返回] rgba 颜色串
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
+    """
     r, g, b = hex_to_rgb(value)
     return f"rgba({r}, {g}, {b}, {alpha})"
 
 
 def rgb_triplet(value: str) -> str:
-    """输出 Canvas 用的 `r, g, b` 三元组。"""
+    """输出 Canvas 用的 `r, g, b` 三元组。
+
+    [参数] value 十六进制颜色串
+    [返回] 逗号分隔的三通道字符串
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
+    """
     r, g, b = hex_to_rgb(value)
     return f"{r}, {g}, {b}"
 
@@ -121,6 +163,7 @@ def derive(seed: str, theme: str) -> dict[str, str]:
     [参数] seed 种子色
     [参数] theme `light` 或 `dark`
     [返回] 令牌名到取值的映射
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
     """
     backdrops = LIGHT_BACKDROPS if theme == "light" else DARK_BACKDROPS
     text, _text_ratio, _ = fit(seed, backdrops, TEXT_FLOOR, darker=(theme == "light"))
@@ -164,7 +207,12 @@ def derive(seed: str, theme: str) -> dict[str, str]:
 
 
 def load_palettes() -> list[dict]:
-    """读取色板定义。"""
+    """读取色板定义。
+
+    [参数] 无
+    [返回] 色板定义列表；文件缺失、为空或 key 重复时直接退出
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
+    """
     if not PALETTES.exists():
         raise SystemExit(f"ACCENT_PALETTES_MISSING: {PALETTES}")
     payload = json.loads(PALETTES.read_text(encoding="utf-8"))
@@ -182,6 +230,7 @@ def render(palettes: list[dict]) -> str:
 
     [参数] palettes 色板定义列表
     [返回] 完整块文本
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
     """
     lines = [BEGIN]
     lines.append("/* 主色色板：每套由一个种子色派生 12 个令牌，浅深各一份。")
@@ -221,7 +270,9 @@ def render(palettes: list[dict]) -> str:
 def report(palettes: list[dict]) -> int:
     """打印每套色板的派生结果与实测对比度。
 
-    [返回] 0 表示全部达标
+    [参数] palettes 色板定义列表
+    [返回] 0 表示全部达标，1 表示存在低于门槛的组合
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
     """
     failed = 0
     print(f"{'色板':10s}{'主题':6s}{'text':10s}{'对内容底':>9s}{'solid':10s}{'白字':>7s}")
@@ -250,6 +301,7 @@ def render_ts(palettes: list[dict]) -> str:
 
     [参数] palettes 色板定义列表
     [返回] TypeScript 源码文本
+    最近修改时间：2026-11-07 17:22:38；改动原因：色板派生与对比度校验脚本随形变语言落地一并引入。
     """
     lines = [
         "/* 由 frontend-design/scripts/build_accent_palette.py 从 references/accent-palettes.json 生成。",
@@ -271,7 +323,12 @@ def render_ts(palettes: list[dict]) -> str:
 
 
 def main(argv: list[str]) -> int:
-    """入口：写入、校验或打印。"""
+    """入口：写入、校验或打印。
+
+    [参数] argv 命令行参数，含 `--check` 只校验，含 `--report` 只打印
+    [返回] 0 表示同步或达标，1 表示失配
+    最近修改时间：2026-12-12 21:40:00；改动原因：写覆盖层与前端清单时固定 LF 换行，避免 Windows 写成 CRLF 破坏 .gitattributes 的 eol=lf。
+    """
     palettes = load_palettes()
     if "--report" in argv:
         return report(palettes)
@@ -302,9 +359,12 @@ def main(argv: list[str]) -> int:
         text = head + block + tail
     else:
         text = text.rstrip() + "\n\n" + block + "\n"
-    OVERRIDES.write_text(text, encoding="utf-8")
+    # newline="\n" 固定 LF：组件库 .gitattributes 要求 eol=lf，write_text 默认会在 Windows 写成 CRLF
+    with OVERRIDES.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
     TS_OUT.parent.mkdir(parents=True, exist_ok=True)
-    TS_OUT.write_text(ts_block, encoding="utf-8")
+    with TS_OUT.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(ts_block)
     print(f"ACCENT_PALETTES: WROTE ({len(palettes)} palettes × 2 themes + 前端清单)")
     return 0
 

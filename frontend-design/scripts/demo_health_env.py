@@ -4,8 +4,13 @@
   不含命中裁决（见 demo_health_judges.py）、阳性对照（见 demo_health_selftest.py）
   与全量流程（见 check_demo_health.py）。
 [口径] 路由全部从分类真相源派生，守卫不自己手写路由清单；
-  九类判据的页内实现集中在 PROBE 一处，改动必须与 judges 侧的裁决口径同步。
-最近修改时间：2026-10-18 19:32:00；改动原因：6-review 发现 check_demo_health.py 379 行超 200 行基准，按 diamond 拆分，判据字节未改写。
+  十类判据的页内实现集中在 PROBE 一处，改动必须与 judges 侧的裁决口径同步。
+[环境] 浏览器用系统 Chrome/Edge 的 channel 启动：本机没有 ms-playwright 浏览器包，
+  裸 launch() 会报 Executable doesn't exist；channel 是环境适配，不改任何判据口径。
+[档位] 字号三档（compact/regular/large）由 localStorage 的 scaffold.appearance.ext.fontScale
+  决定，必须在应用脚本执行前写入，事后改会被 appearance-ext.ts 的 watch 覆盖回去。
+最近修改时间：2026-12-12 19:50:00；改动原因：字号 +1px 后补纵向裁切判据（缺口 1）、
+  补字号档位注入与系统浏览器 channel（缺口 2），横向判据阈值保持原样。
 """
 import re
 from pathlib import Path
@@ -17,6 +22,7 @@ def derive_routes() -> list[str]:
     """从分类真相源派生全部示例页路由。
 
     [参数] 无 [返回] 路由列表；每个父分类下的每个子分组对应一个三级路径。
+    最近修改时间：2026-10-19 01:11:31；改动原因：示例守卫体系入库时随该脚本一并引入。
     """
     source = CATEGORY_SOURCE.read_text(encoding="utf-8")
     data_files = re.findall(r"from '\./(component-categories\.[a-z]+\.ts)'", source)
@@ -52,13 +58,33 @@ THEME_JS = """(theme) => {
     }))
 }"""
 
-def open_page(pw, base: str, theme: str = "light"):
-    """建一个已登录、主题已指定的页面。
+# 字号档位写在独立的 scaffold.appearance.ext 键里（与主题那个键分开：
+# 上游 appearance.ts 会整对象回写 scaffold.appearance，塞同一个键会被主题切换冲掉）。
+# 同样必须在应用脚本执行前写入，事后写会被 appearance-ext.ts 的 watch 覆盖。
+FONT_SCALE_JS = """(scale) => {
+  let cur = {}
+  try { cur = JSON.parse(localStorage.getItem('scaffold.appearance.ext') || '{}') } catch (e) { cur = {} }
+  localStorage.setItem('scaffold.appearance.ext', JSON.stringify({ ...cur, fontScale: scale }))
+}"""
 
-    [参数] pw playwright 实例、base 本地服务地址、theme 主题（light / dark）
+FONT_SCALES = ("compact", "regular", "large")
+
+# exemption: 守卫脚本的会话环境工厂，参数同源于一次扫描配置；同目录既有守卫一律用位置参数调用，
+# 收敛成结构体反而要改全部调用方，收益不抵改动面。
+def open_page(pw, base: str, theme: str = "light", channel: str | None = None,
+              font_scale: str = "regular"):
+    """建一个已登录、主题与字号档位已指定的页面。
+
+    [参数] pw playwright 实例、base 本地服务地址、theme 主题（light / dark）、
+           channel 系统浏览器通道（None=用 playwright 自带包；本机没有该包时必须传 chrome/msedge）、
+           font_scale 字号档位（compact / regular / large）
     [返回] (browser, page, logs, errors)
+    最近修改时间：2026-12-12 21:30:00；改动原因：新增 channel 与 font_scale 参数，支持系统浏览器通道与三档字号扫描。
     """
-    browser = pw.chromium.launch()
+    if font_scale not in FONT_SCALES:
+        raise ValueError(f"未知字号档位: {font_scale}，可选 {FONT_SCALES}")
+    # channel=None 时保持原行为，不改变既有调用方的语义
+    browser = pw.chromium.launch(**({"channel": channel} if channel else {}))
     ctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
     page = ctx.new_page()
     logs: list[dict] = []
@@ -68,6 +94,8 @@ def open_page(pw, base: str, theme: str = "light"):
     page.goto(base + "/login", wait_until="domcontentloaded", timeout=60000)
     page.evaluate(SIGN_IN, base)
     page.evaluate(THEME_JS, theme)
+    # 档位与主题同理：写在 /login 这次加载之后，靠调用方随后的 page.goto 重载生效
+    page.evaluate(FONT_SCALE_JS, font_scale)
     return browser, page, logs, errors
 
 PROBE = r"""() => {
@@ -119,7 +147,7 @@ PROBE = r"""() => {
     const a = lum(fg) + 0.05, b = lum(bg) + 0.05
     return a > b ? a / b : b / a
   }
-  const out = { cells: 0, renderError: [], badText: [], brokenImg: [], zeroIcon: [], clipped: [], noName: [], lowContrast: [], overflowX: 0 }
+  const out = { cells: 0, renderError: [], badText: [], brokenImg: [], zeroIcon: [], clipped: [], clippedY: [], noName: [], lowContrast: [], overflowX: 0 }
   out.overflowX = Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
   for (const cell of document.querySelectorAll('.g-cell')) {
@@ -164,10 +192,17 @@ PROBE = r"""() => {
       // 只看承载文本的叶子：容器宽度由子元素决定，拿它判裁切会把正常布局报成缺陷
       const leafText = [...el.childNodes].some((n) => n.nodeType === 3 && (n.nodeValue || '').trim())
       if (leafText && text) {
-        const scrollable = ['auto', 'scroll'].includes(cs.overflowX) || ['auto', 'scroll'].includes(cs.overflow)
+        const scrollableX = ['auto', 'scroll'].includes(cs.overflowX) || ['auto', 'scroll'].includes(cs.overflow)
+        const scrollableY = ['auto', 'scroll'].includes(cs.overflowY) || ['auto', 'scroll'].includes(cs.overflow)
         const ellipsed = cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none'
-        if (!scrollable && !ellipsed && ['hidden', 'clip'].includes(cs.overflowX) && el.scrollWidth - el.clientWidth > 2 && el.clientWidth > 0) {
+        if (!scrollableX && !ellipsed && ['hidden', 'clip'].includes(cs.overflowX) && el.scrollWidth - el.clientWidth > 2 && el.clientWidth > 0) {
           out.clipped.push({ tag, sel: el.tagName + '.' + String(el.className || '').split(/\s+/)[0], gap: el.scrollWidth - el.clientWidth, text: text.slice(0, 60) })
+        }
+        // 纵向裁切：字号变大最典型的故障是固定高度容器装不下变高的文字行，
+        // 只测横向会整类漏掉。口径与横向对称：可纵向滚动的不算（那是设计好的滚动区），
+        // 有 line-clamp 的不算（那是刻意的截断），高度为 0 的不算（无盒可裁）。
+        if (!scrollableY && !ellipsed && ['hidden', 'clip'].includes(cs.overflowY) && el.scrollHeight - el.clientHeight > 2 && el.clientHeight > 0) {
+          out.clippedY.push({ tag, sel: el.tagName + '.' + String(el.className || '').split(/\s+/)[0], gap: el.scrollHeight - el.clientHeight, text: text.slice(0, 60) })
         }
       }
       // 低对比：半透明与禁用态的低对比是设计意图，不判

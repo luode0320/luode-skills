@@ -36,6 +36,12 @@ SKIP_AT = {"keyframes", "-webkit-keyframes", "font-face", "property"}
 
 
 def match_brace(text: str, open_idx: int) -> int:
+    """从左花括号位置起找到配对的右花括号。
+
+    [参数] text CSS 文本；open_idx 左花括号下标
+    [返回] 配对右花括号下标；未配平时返回 -1
+    最近修改时间：2026-11-07 17:22:38；改动原因：缓动重定时派生脚本随形变语言落地一并引入。
+    """
     depth = 0
     for i in range(open_idx, len(text)):
         if text[i] == "{":
@@ -48,7 +54,12 @@ def match_brace(text: str, open_idx: int) -> int:
 
 
 def parse_rules(css: str, context: tuple[str, ...] = ()) -> list[tuple[tuple[str, ...], str, str]]:
-    """[参数] CSS 文本与当前媒体上下文 [返回] [(context, 选择器, 声明块)]。"""
+    """把样式文本解析成规则列表。
+
+    [参数] css CSS 文本；context 当前媒体上下文
+    [返回] [(媒体上下文, 选择器, 声明块)] 列表
+    最近修改时间：2026-11-07 17:22:38；改动原因：缓动重定时派生脚本随形变语言落地一并引入。
+    """
     out: list[tuple[tuple[str, ...], str, str]] = []
     i, n = 0, len(css)
     while i < n:
@@ -79,7 +90,12 @@ def parse_rules(css: str, context: tuple[str, ...] = ()) -> list[tuple[tuple[str
 
 
 def collect() -> list[tuple[tuple[str, ...], str, list[str]]]:
-    """[返回] 需要重定时的规则：[(context, 选择器, 缓动列表)]，按首次出现顺序去重。"""
+    """收集需要重定时的规则。
+
+    [参数] 无
+    [返回] [(媒体上下文, 选择器, 缓动列表)]，按首次出现顺序去重
+    最近修改时间：2026-11-07 17:22:38；改动原因：缓动重定时派生脚本随形变语言落地一并引入。
+    """
     # 冻结层新增文件却没登记时，派生会静默少一整层。宁可在这里炸掉。
     on_disk = {p.name for p in STYLES.glob("*.css")} - {"overrides.css"}
     missing = on_disk - set(SOURCE_FILES)
@@ -173,6 +189,10 @@ def selector_is_valid(sel: str) -> bool:
 
     自动派生的基选择器可能留下 `:has()` / `:not()` 空参或括号不配平。这类选择器一旦
     落盘，浏览器会从它开始丢弃后续规则，整段覆盖直接失效——比不改更糟。
+
+    [参数] sel 选择器串
+    [返回] bool：可安全写进样式表时为 True
+    最近修改时间：2026-11-07 17:22:38；改动原因：缓动重定时派生脚本随形变语言落地一并引入。
     """
     if not sel or sel.count("(") != sel.count(")") or sel.count("[") != sel.count("]"):
         return False
@@ -180,7 +200,12 @@ def selector_is_valid(sel: str) -> bool:
 
 
 def audit_missing() -> list[str]:
-    """[返回] 所有「状态会变但没有过渡」的基选择器（诊断用，不参与生成）。"""
+    """列出状态会硬跳但没有过渡的基选择器。
+
+    [参数] 无
+    [返回] 基选择器列表；仅供诊断，不参与生成
+    最近修改时间：2026-11-07 17:22:38；改动原因：缓动重定时派生脚本随形变语言落地一并引入。
+    """
     has_transition, states = _scan_states()
     out: list[str] = []
     for sel, _body in states:
@@ -196,7 +221,12 @@ def audit_missing() -> list[str]:
 
 
 def _scan_states() -> tuple[set[str], list[tuple[str, str]]]:
-    """[返回] (已有 transition 的选择器集合, [(状态选择器, 声明块)])。"""
+    """扫描冻结层里的既有过渡与状态规则。
+
+    [参数] 无
+    [返回] (已有 transition 的选择器集合, [(状态选择器, 声明块)])
+    最近修改时间：2026-11-07 17:22:38；改动原因：缓动重定时派生脚本随形变语言落地一并引入。
+    """
     has_transition: set[str] = set()
     states: list[tuple[str, str]] = []
     for name in SOURCE_FILES:
@@ -216,13 +246,17 @@ def _scan_states() -> tuple[set[str], list[tuple[str, str]]]:
 
 
 def collect_missing() -> list[tuple[str, str]]:
-    """[返回] 需要补建 transition 的规则：[(基选择器, transition 值)]。
+    """收集需要补建 transition 的规则。
 
     判据：某条状态规则（`:hover` / `.is-*`）声明了可视属性，而它的基选择器在冻结层里
     从来没有出现过 `transition` —— 这类状态切换是硬跳，用户看到的是瞬间闪变。
 
     为什么不会误伤已有过渡：组件若在自己的 scoped 样式里定义过过渡，那条选择器带
     `[data-v]` 属性，优先级高于这里的全局规则，本段根本压不过它。
+
+    [参数] 无
+    [返回] [(基选择器, transition 值)] 列表
+    最近修改时间：2026-11-07 17:22:38；改动原因：缓动重定时派生脚本随形变语言落地一并引入。
     """
     has_transition, states = _scan_states()
 
@@ -252,6 +286,12 @@ def collect_missing() -> list[tuple[str, str]]:
 
 
 def render(entries: list[tuple[tuple[str, ...], str, list[str]]], missing: list[tuple[str, str]]) -> str:
+    """渲染缓动重定时与补建过渡两个受管段。
+
+    [参数] entries 重定时规则列表；missing 补建过渡规则列表
+    [返回] 完整受管块文本
+    最近修改时间：2026-11-07 17:22:38；改动原因：缓动重定时派生脚本随形变语言落地一并引入。
+    """
     # 段数动态算：写死的数字迟早和派生结果对不上
     rewritten = sum(1 for _c, _s, values in entries for v in values if not v.startswith("var(--ease-premium)"))
     lines = [
@@ -291,7 +331,12 @@ def render(entries: list[tuple[tuple[str, ...], str, list[str]]], missing: list[
 
 
 def apply_block(rendered: str) -> tuple[str, bool]:
-    """[参数] 渲染出的受管块 [返回] (新文件内容, 是否变化)。"""
+    """把渲染结果写回覆盖层的受管块。
+
+    [参数] rendered 渲染出的受管块
+    [返回] (新文件内容, 是否变化)
+    最近修改时间：2026-11-07 17:22:38；改动原因：缓动重定时派生脚本随形变语言落地一并引入。
+    """
     text = TARGET.read_text(encoding="utf-8")
     if BEGIN in text and END in text:
         head, rest = text.split(BEGIN, 1)
@@ -309,6 +354,12 @@ def apply_block(rendered: str) -> tuple[str, bool]:
 
 
 def selftest() -> int:
+    """用合成样例校验解析与分派口径。
+
+    [参数] 无
+    [返回] 0 表示断言全过，1 表示存在失败项
+    最近修改时间：2026-11-07 17:22:38；改动原因：缓动重定时派生脚本随形变语言落地一并引入。
+    """
     sample = """
 .top { transition: background .2s ease, transform .3s ease; }
 .plain { transition: opacity .2s linear; }
@@ -353,6 +404,12 @@ def selftest() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """入口：自测、审计、校验或写入受管块。
+
+    [参数] argv 命令行参数，含 `--selftest` / `--audit` / `--check`
+    [返回] 0 表示成功，1 表示校验不通过或派生结果异常
+    最近修改时间：2026-12-12 21:40:00；改动原因：写覆盖层时固定 LF 换行，避免 Windows 写成 CRLF 破坏 .gitattributes 的 eol=lf。
+    """
     if "--selftest" in argv:
         return selftest()
 
@@ -386,7 +443,9 @@ def main(argv: list[str]) -> int:
 
     updated, changed = apply_block(rendered)
     if changed:
-        TARGET.write_text(updated, encoding="utf-8")
+        # newline="\n" 固定 LF：组件库 .gitattributes 要求 eol=lf，write_text 默认会在 Windows 写成 CRLF
+        with TARGET.open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write(updated)
     print(f"MOTION_OVERRIDES_WRITTEN: {len(entries)} 条重定时 + {len(missing)} 条补建{'（内容未变）' if not changed else ''} -> src/styles/overrides.css")
     return 0
 

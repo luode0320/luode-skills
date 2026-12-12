@@ -2,9 +2,9 @@
 
 [判据] 扫描 `src/styles/` 下五个样式文件（`base`/`components`/`instruments`/`layout`/`pages`）
        的全部 `font-size` 声明，把 10–15px 区间的 21 种散值归并到 5 档令牌：
-       `caption` 12 / `sm` 13 / `body` 14 / `lg` 15 / `title` 16。
+       `caption` 13 / `sm` 14 / `body` 15 / `lg` 16 / `title` 17（2026-12-12 起整体上调 1px）。
        归并原则是「相邻 0.5px 档位合并」——10 与 10.5、11 与 11.5 这类差距在屏幕上本就
-       无法分辨，是设计稿标注残留，不是刻意的层次。整体在此基础上上移一档，并把下限兜到 12px。
+       无法分辨，是设计稿标注残留，不是刻意的层次。整体在此基础上上移一档，并把下限兜到 13px。
        16px 以上不进标度：大字区不承担「读不清」的问题，改动只有风险没有收益。
 [边界] 只生成覆盖层，不改冻结样式一个字节。媒体查询块整体排除在扫描外（当前块内只有
        22px 与 44px 两处，都大于 15px）；一旦未来媒体查询里出现标度范围内字号，脚本直接报错，
@@ -38,12 +38,12 @@ SCALE = {
 
 # 字号三档：每档显式给整数，不用 calc 缩放——1.1 倍会算出 15.4px 半像素，
 # 与「字号必须整数」的验收条件冲突。regular 是缺省档，也是无 data-font-scale 时的取值。
-# 三档的 caption 一律不低于 12px：12px 是「辅助字号下限」这条验收条件本身，
-# 不能因为用户选了紧凑档就破例，否则同一套系统里会存在两个不同的可读性底线。
+# 三档的 caption 一律不低于 13px：辅助字号下限（原 12px，2026-12-12 随全站 +1px 提到 13px）
+# 是验收条件本身，不能因为用户选了紧凑档就破例，否则同一套系统里会存在两个不同的可读性底线。
 SCALE_SETS = {
-    "compact": [("caption", "12px"), ("sm", "12px"), ("body", "13px"), ("lg", "14px"), ("title", "15px")],
-    "regular": [("caption", "12px"), ("sm", "13px"), ("body", "14px"), ("lg", "15px"), ("title", "16px")],
-    "large": [("caption", "13px"), ("sm", "14px"), ("body", "15px"), ("lg", "16px"), ("title", "17px")],
+    "compact": [("caption", "13px"), ("sm", "13px"), ("body", "14px"), ("lg", "15px"), ("title", "16px")],
+    "regular": [("caption", "13px"), ("sm", "14px"), ("body", "15px"), ("lg", "16px"), ("title", "17px")],
+    "large": [("caption", "14px"), ("sm", "15px"), ("body", "16px"), ("lg", "17px"), ("title", "18px")],
 }
 DEFAULT_SCALE = "regular"
 TOKEN_NAMES = [name for name, _value in SCALE_SETS[DEFAULT_SCALE]]
@@ -67,7 +67,12 @@ MEDIA_RE = re.compile(r"@media[^{]*\{")
 
 
 def strip_comments(css: str) -> str:
-    """去掉 CSS 注释，避免注释里的示例声明被当作真实规则。"""
+    """去掉 CSS 注释，避免注释里的示例声明被当作真实规则。
+
+    [参数] css CSS 文本
+    [返回] 去注释后的 CSS 文本
+    最近修改时间：2026-11-07 17:22:38；改动原因：字号标度派生脚本随形变语言落地一并引入。
+    """
     return re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 
 
@@ -76,6 +81,7 @@ def split_media(css: str) -> tuple[str, list[str], list[str]]:
 
     [参数] css 已去注释的样式文本
     [返回] (可覆盖部分, 媒体查询块原文列表, 媒体查询块内字号值列表)
+    最近修改时间：2026-11-07 17:22:38；改动原因：字号标度派生脚本随形变语言落地一并引入。
     """
     plain_parts: list[str] = []
     media_blocks: list[str] = []
@@ -107,6 +113,7 @@ def collect() -> dict[str, str]:
 
     [参数] 无
     [返回] 选择器 → 令牌名 的映射；只含标度范围内的声明
+    最近修改时间：2026-11-07 17:22:38；改动原因：字号标度派生脚本随形变语言落地一并引入。
     """
     latest: dict[str, str] = {}
     for name in STYLE_FILES:
@@ -139,10 +146,11 @@ def render(mapping: dict[str, str]) -> str:
 
     [参数] mapping 选择器 → 令牌名
     [返回] 完整块文本（含 BEGIN/END 标记）
+    最近修改时间：2026-11-07 17:22:38；改动原因：字号标度派生脚本随形变语言落地一并引入。
     """
     lines = [BEGIN]
     lines.append("/* 字号标度：上游冻结样式在 10–15px 区间有 21 种散值，这里归并为 5 档令牌；")
-    lines.append("   相邻 0.5px 档位合并（视觉本就无法分辨），整体上移一档，下限兜到 12px。")
+    lines.append("   相邻 0.5px 档位合并（视觉本就无法分辨），整体上移一档，下限兜到 13px。")
     lines.append("   16px 以上不进标度。本段由 scripts/build_font_overrides.py 自动派生，请勿手改。 */")
     lines.append(":root,")
     lines.append(f'[data-font-scale="{DEFAULT_SCALE}"] {{')
@@ -173,6 +181,7 @@ def strip_legacy(text: str) -> str:
 
     [参数] text 覆盖层全文
     [返回] 去掉旧块后的文本；旧块不存在时原样返回
+    最近修改时间：2026-11-07 17:22:38；改动原因：字号标度派生脚本随形变语言落地一并引入。
     """
     if LEGACY_BEGIN in text and LEGACY_END in text:
         head, rest = text.split(LEGACY_BEGIN, 1)
@@ -186,6 +195,7 @@ def main(argv: list[str]) -> int:
 
     [参数] argv 命令行参数，含 `--check` 时只校验
     [返回] 0 表示同步；1 表示失配
+    最近修改时间：2026-12-12 21:40:00；改动原因：字号三档整体上调 1px 并在写覆盖层时固定 LF 换行，避免 Windows 写成 CRLF 破坏 .gitattributes 的 eol=lf。
     """
     check = "--check" in argv
     mapping = collect()
@@ -217,7 +227,9 @@ def main(argv: list[str]) -> int:
         text = head + block + tail
     else:
         text = text.rstrip() + "\n\n" + block + "\n"
-    OVERRIDES.write_text(text, encoding="utf-8")
+    # newline="\n" 固定 LF：组件库 .gitattributes 要求 eol=lf，write_text 默认会在 Windows 写成 CRLF
+    with OVERRIDES.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
     groups = len({token for token in mapping.values()})
     print(f"FONT_OVERRIDES: WROTE ({len(mapping)} selectors, {groups} size groups)")
     return 0

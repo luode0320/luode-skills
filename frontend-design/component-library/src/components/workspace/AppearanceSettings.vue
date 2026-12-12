@@ -72,9 +72,9 @@ const densities: Array<{ label: string; value: Density }> = [
    面板上直接标出数值：只写「紧凑 / 标准 / 宽松」，用户无从判断到底多大，
    而这套系统最容易被抱怨的恰恰就是「字太小」。 */
 const SCALE_PX: Record<FontScale, { body: number; caption: number }> = {
-  compact: { body: 13, caption: 12 },
-  regular: { body: 14, caption: 12 },
-  large: { body: 15, caption: 13 },
+  compact: { body: 14, caption: 13 },
+  regular: { body: 15, caption: 13 },
+  large: { body: 16, caption: 14 },
 }
 </script>
 

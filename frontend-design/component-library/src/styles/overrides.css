@@ -31,10 +31,10 @@
   --control-px-md: 14px;
   --control-px-lg: 18px;
 
-  --fs-control-xs: 12px;
-  --fs-control-sm: 13px;
-  --fs-control-md: 14px;
-  --fs-control-lg: 15px;
+  --fs-control-xs: 13px;
+  --fs-control-sm: 14px;
+  --fs-control-md: 15px;
+  --fs-control-lg: 16px;
 
   --icon-control-xs: 14px;
   --icon-control-sm: 15px;
@@ -754,33 +754,33 @@
 
 /* BEGIN GENERATED: type scale overrides */
 /* 字号标度：上游冻结样式在 10–15px 区间有 21 种散值，这里归并为 5 档令牌；
-   相邻 0.5px 档位合并（视觉本就无法分辨），整体上移一档，下限兜到 12px。
+   相邻 0.5px 档位合并（视觉本就无法分辨），整体上移一档，下限兜到 13px。
    16px 以上不进标度。本段由 scripts/build_font_overrides.py 自动派生，请勿手改。 */
 :root,
 [data-font-scale="regular"] {
-  --fs-caption: 12px;
+  --fs-caption: 13px;
+  --fs-sm: 14px;
+  --fs-body: 15px;
+  --fs-lg: 16px;
+  --fs-title: 17px;
+}
+
+/* compact 档：打在任意容器上即对该子树生效 */
+[data-font-scale="compact"] {
+  --fs-caption: 13px;
   --fs-sm: 13px;
   --fs-body: 14px;
   --fs-lg: 15px;
   --fs-title: 16px;
 }
 
-/* compact 档：打在任意容器上即对该子树生效 */
-[data-font-scale="compact"] {
-  --fs-caption: 12px;
-  --fs-sm: 12px;
-  --fs-body: 13px;
-  --fs-lg: 14px;
-  --fs-title: 15px;
-}
-
 /* large 档：打在任意容器上即对该子树生效 */
 [data-font-scale="large"] {
-  --fs-caption: 13px;
-  --fs-sm: 14px;
-  --fs-body: 15px;
-  --fs-lg: 16px;
-  --fs-title: 17px;
+  --fs-caption: 14px;
+  --fs-sm: 15px;
+  --fs-body: 16px;
+  --fs-lg: 17px;
+  --fs-title: 18px;
 }
 
 /* caption */

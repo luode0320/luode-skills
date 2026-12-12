@@ -63,14 +63,20 @@ MEASURE = """() => {
 
 
 def main() -> int:
-    """跑完整交互链路并输出判定。"""
+    """跑完整交互链路并输出判定。
+
+    [参数] 无（命令行参数 --base / --channel 由 argparse 解析）
+    [返回] 退出码：0 交互链路成立，1 存在命中
+    最近修改时间：2026-12-12 21:40:00；改动原因：新增 --channel 参数，支持本机无 playwright 浏览器包时改用系统浏览器。
+    """
     parser = argparse.ArgumentParser(description="Verify HelpTip interaction in a real browser")
     parser.add_argument("--base", default="http://localhost:5173")
+    parser.add_argument("--channel", default=None, help="系统浏览器通道（chrome / msedge）；本机无 playwright 浏览器包时必填")
     args = parser.parse_args()
 
     failures: list[str] = []
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(**({"channel": args.channel} if args.channel else {}))
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         try:
             page.goto(f"{args.base}/login", wait_until="networkidle")

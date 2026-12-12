@@ -4,7 +4,7 @@
    分类口径取自单一数据源，路由用「父分类/子分组」两段决定当前页，
    因此「菜单登记 + 分类数据源」两处一致即可，无需改页面代码。
    每格示例用 variantKey 独立寻址，弹层开关与受控回写互不串扰。 */
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, type VNodeChild } from 'vue'
 import { useRoute } from 'vue-router'
 import PageHeader from '../../components/ui/PageHeader.vue'
 import Breadcrumb from '../../components/extend/Breadcrumb.vue'
@@ -105,6 +105,25 @@ function stateOf(entry: DemoEntry) {
 }
 
 /**
+ * 把示例插槽函数包成一个函数式组件，供插槽位置渲染。
+ *
+ * slots 的值是 `(props?) => VNodeChild` 渲染函数而不是组件定义。`:is` 的取值会经过
+ * `resolveDynamicComponent`：传函数被当成函数式组件、传调用结果（vnode 对象）又会被当成
+ * 组件类型解析，两条路都拿不到内容——前者渲染出零尺寸的自定义元素（如 `<保存>`），
+ * 后者直接丢空。所以这里返回一个**稳定的函数式组件**：`:is` 解析它，它执行时再调用
+ * 插槽函数取回 vnode，插槽参数与本格受控状态一并透传（Tabs、Form 等作用域插槽靠它
+ * 算面板选中与输入值）。
+ *
+ * [参数] slot 该插槽的渲染函数；entry 该格组件条目
+ * [返回] 函数式组件：接收组件透出的插槽参数，渲染该插槽内容
+ * 最近修改时间：2026-12-10 22:52:00；改动原因：改为函数式组件包装，
+ *   修复 `resolveDynamicComponent` 把 vnode 当组件类型导致插槽内容丢失。
+ */
+function renderSlot(slot: DemoEntry['slots'][string], entry: DemoEntry) {
+  return (props: Record<string, unknown>) => slot({ ...props, state: stateOf(entry) }) as VNodeChild
+}
+
+/**
  * 宿主类组件需要一次真实交互才出现，按钮调用全局组合式函数而不是组件自身 props。
  *
  * [参数] action 动作标识（toast / toast-danger / toast-info / confirm / confirm-danger / confirm-plain）
@@ -134,18 +153,18 @@ function runAction(action: string) {
         <Button v-else-if="e.action" variant="ghost" size="sm" @click="runAction(e.action)">触发宿主</Button>
         <div v-if="e.canvas !== null" class="gallery-canvas" :style="{ height: `${e.canvas}px` }">
           <component :is="e.comp" v-bind="bindOf(e)">
-            <template v-for="(slot, key) in e.slots" :key="key" #[key]="p"><component :is="slot" v-bind="{ ...p, state: stateOf(e) }" /></template>
+            <template v-for="(slot, key) in e.slots" :key="key" #[key]="p"><component :is="renderSlot(slot, e)" v-bind="p" /></template>
           </component>
         </div>
         <div v-else-if="e.frame" class="gallery-frame" :style="{ minHeight: `${e.frame.height ?? 72}px` }">
           <span v-if="e.frame.before" class="gallery-frame-side">{{ e.frame.before }}</span>
           <component :is="e.comp" v-bind="bindOf(e)">
-            <template v-for="(slot, key) in e.slots" :key="key" #[key]="p"><component :is="slot" v-bind="{ ...p, state: stateOf(e) }" /></template>
+            <template v-for="(slot, key) in e.slots" :key="key" #[key]="p"><component :is="renderSlot(slot, e)" v-bind="p" /></template>
           </component>
           <span v-if="e.frame.after" class="gallery-frame-side">{{ e.frame.after }}</span>
         </div>
         <component v-else :is="e.comp" v-bind="bindOf(e)">
-          <template v-for="(slot, key) in e.slots" :key="key" #[key]="p"><component :is="slot" v-bind="{ ...p, state: stateOf(e) }" /></template>
+          <template v-for="(slot, key) in e.slots" :key="key" #[key]="p"><component :is="renderSlot(slot, e)" v-bind="p" /></template>
         </component>
       </DemoCell>
     </div>

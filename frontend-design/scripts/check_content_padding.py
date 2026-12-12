@@ -16,6 +16,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from demo_health_env import FONT_SCALES, FONT_SCALE_JS
+
 ROOT = Path(__file__).resolve().parents[1]
 CATEGORY_SOURCE = ROOT / "component-library" / "src" / "data" / "component-categories.ts"
 
@@ -185,6 +187,8 @@ def main() -> int:
     """
     parser = argparse.ArgumentParser(description="Detect text flush against container inner edges")
     parser.add_argument("--base", default="http://localhost:5173")
+    parser.add_argument("--channel", default=None, help="系统浏览器通道（chrome / msedge）；本机无 playwright 浏览器包时必填")
+    parser.add_argument("--font-scale", default="regular", choices=list(FONT_SCALES), help="扫描所用字号档位")
     parser.add_argument("--json", action="store_true", help="输出原始 JSON")
     args = parser.parse_args()
 
@@ -196,13 +200,15 @@ def main() -> int:
         return 1
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(**({"channel": args.channel} if args.channel else {}))
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         try:
             page.goto(f"{args.base}/login", wait_until="networkidle")
             if not page.evaluate(SIGN_IN, args.base):
                 print("CONTENT_PADDING: FAIL (登录态注入失败)")
                 return 1
+            # 字号档位必须在应用脚本执行前写入，事后改会被 appearance-ext.ts 的 watch 覆盖
+            page.evaluate(FONT_SCALE_JS, args.font_scale)
 
             all_hits = []
             total_cells = 0

@@ -36,6 +36,7 @@ def derive_routes() -> list[str]:
     """从分类真相源派生全部示例页路由。
 
     [参数] 无 [返回] 路由列表；每个父分类下的每个子分组对应一个三级路径。
+    最近修改时间：2026-10-19 01:11:31；改动原因：示例守卫体系入库时随该脚本一并引入。
     """
     source = CATEGORY_SOURCE.read_text(encoding="utf-8")
     data_files = re.findall(r"from '\./(component-categories\.[a-z]+\.ts)'", source)
@@ -53,7 +54,12 @@ def derive_routes() -> list[str]:
 
 
 def selftest() -> int:
-    """判据阳性对照：用合成夹具证明缺口判得出、接上了不报、带横线事件名不误报。"""
+    """判据阳性对照：用合成夹具证明缺口判得出、接上了不报、带横线事件名不误报。
+
+    [参数] 无
+    [返回] 0 表示断言全过，1 表示存在失败项
+    最近修改时间：2026-10-19 01:11:31；改动原因：示例守卫体系入库时随该脚本一并引入。
+    """
     cases = [
         ("未接任何处理器必须报缺口", ["close"], [], ["close"], True),
         ("接上 onClose 后不报", ["close"], ["onClose"], [], True),
@@ -77,9 +83,15 @@ def selftest() -> int:
     return 0 if ok else 1
 
 def main() -> int:
-    """逐页逐格对账事件接线；--selftest 时只跑判据阳性对照。"""
+    """逐页逐格对账事件接线；--selftest 时只跑判据阳性对照。
+
+    [参数] 无（命令行参数 --base / --channel / --selftest 由 argparse 解析）
+    [返回] 退出码：0 接线完整，1 存在未接事件或扫描根不可信
+    最近修改时间：2026-12-12 21:40:00；改动原因：新增 --channel 参数，支持本机无 playwright 浏览器包时改用系统浏览器。
+    """
     parser = argparse.ArgumentParser(description="Verify demo cells bind every declared component event")
     parser.add_argument("--base", default="http://localhost:5173")
+    parser.add_argument("--channel", default=None, help="系统浏览器通道（chrome / msedge）；本机无 playwright 浏览器包时必填")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
 
@@ -96,7 +108,7 @@ def main() -> int:
     checked = 0
     exempt = 0
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(**({"channel": args.channel} if args.channel else {}))
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         page.goto(args.base + "/login", wait_until="domcontentloaded", timeout=60000)
         page.evaluate(SIGN_IN, args.base)

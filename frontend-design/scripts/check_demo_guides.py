@@ -57,6 +57,7 @@ def derive_routes() -> list[str]:
     """从分类真相源派生全部示例页路由。
 
     [参数] 无 [返回] 路由列表；每个父分类下的每个子分组对应一个三级路径。
+    最近修改时间：2026-10-19 01:11:31；改动原因：示例守卫体系入库时随该脚本一并引入。
     """
     source = CATEGORY_SOURCE.read_text(encoding="utf-8")
     data_files = re.findall(r"from '\./(component-categories\.[a-z]+\.ts)'", source)
@@ -78,6 +79,7 @@ def collect(cells: list[dict]) -> dict:
 
     [参数] cells 全部示例卡的运行时数据
     [返回] dict 各判据的命中清单与统计
+    最近修改时间：2026-10-19 01:11:31；改动原因：示例守卫体系入库时随该脚本一并引入。
     """
     no_icon = [c for c in cells if not c["hasIcon"]]
     no_demo = [c for c in cells if not c["hasDemoPart"]]
@@ -98,9 +100,15 @@ def collect(cells: list[dict]) -> dict:
 
 
 def main() -> int:
-    """逐页扫描示例页并汇总文字提示缺口。"""
+    """逐页扫描示例页并汇总文字提示缺口。
+
+    [参数] 无（命令行参数 --base / --channel / --json 由 argparse 解析）
+    [返回] 退出码：0 无缺口，1 存在缺口或扫描根不可信
+    最近修改时间：2026-12-12 21:40:00；改动原因：新增 --channel 参数，支持本机无 playwright 浏览器包时改用系统浏览器。
+    """
     parser = argparse.ArgumentParser(description="Check demo cards have matching tooltips")
     parser.add_argument("--base", default="http://localhost:5173")
+    parser.add_argument("--channel", default=None, help="系统浏览器通道（chrome / msedge）；本机无 playwright 浏览器包时必填")
     parser.add_argument("--json", action="store_true", help="输出原始 JSON")
     args = parser.parse_args()
 
@@ -112,7 +120,7 @@ def main() -> int:
     cells: list[dict] = []
     empty_pages: list[str] = []
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(**({"channel": args.channel} if args.channel else {}))
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         try:
             page.goto(f"{args.base}/login", wait_until="networkidle")
