@@ -1,0 +1,136 @@
+"""公共规则层中性保证的检测用例。
+
+检测方式是从环境专属数据目录读取禁止词表，对公共规则层、公共测试与本机制收口文档逐字扫描。
+禁止词表本身只作为字面检测清单使用。
+公共性只约束本机制自己的资产，其他任务的收口文档由各自机制负责，不在本用例范围内。
+"""
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+FRAMEWORK_DIR = ROOT / "hook-framework-rules"
+
+TEST_DIR = ROOT / "test" / "hook-framework-rules"
+
+FORBIDDEN_TERMS_FILE = FRAMEWORK_DIR / "environment-data" / "forbidden-terms.txt"
+
+FULL_SCAN_ROOTS = (FRAMEWORK_DIR, TEST_DIR)
+
+DOC_SCAN_ROOTS = (
+    ROOT / "doc" / "2-需求",
+    ROOT / "doc" / "3-实施",
+    ROOT / "doc" / "5-tests",
+    ROOT / "doc" / "6-review",
+)
+
+DOC_MARKER = "HOOK-FRAMEWORK-001"
+
+REQUIRED_DOC_NAMES = (
+    "2026-12-13_184757_REQ-HOOK-FRAMEWORK-001_公共Hook机制需求.md",
+    "2026-12-13_201000_IMPL-HOOK-FRAMEWORK-001_公共Hook机制实施总览.md",
+    "2026-12-13_202000_TEST-HOOK-FRAMEWORK-001_公共Hook机制真实测试记录.md",
+    "2026-12-13_204000_STYLE-HOOK-FRAMEWORK-001_公共Hook机制_6-review.md",
+)
+
+EXCLUDED_PARTS = ("environment-data",)
+
+SCAN_SUFFIXES = (".py", ".md", ".json", ".txt")
+
+
+def load_forbidden_terms() -> list[str]:
+    """读取禁止词表。
+
+    [参数] 无。
+    [返回] list[str]：非空非注释的检测词列表。
+    最近修改时间：2026-12-13 20:20:00；新增禁止词表读取。
+    """
+    # 1. 以井号开头的行是注释，不参与检测。
+    lines = FORBIDDEN_TERMS_FILE.read_text(encoding="utf-8").splitlines()
+    return [line.strip() for line in lines if line.strip() and not line.strip().startswith("#")]
+
+
+def iter_public_files():
+    """枚举公共层待检测文件。
+
+    [参数] 无。
+    [返回] 迭代器：公共层文件路径序列。
+    最近修改时间：2026-12-13 21:38:00；文档扫描范围收敛到本机制收口文档，避免与其他任务收口文档耦合。
+    """
+    # 1. 环境专属数据目录整体排除，它就是允许出现环境标识的位置。
+    for base in FULL_SCAN_ROOTS:
+        for path in sorted(base.rglob("*")):
+            if not path.is_file() or path.suffix not in SCAN_SUFFIXES:
+                continue
+            relative = path.relative_to(base).as_posix()
+            if any(part in EXCLUDED_PARTS for part in relative.split("/")):
+                continue
+            yield path
+    # 2. 文档只扫描本机制的收口文档，其他任务的文档不纳入本机制公共性判定。
+    for base in DOC_SCAN_ROOTS:
+        if not base.exists():
+            continue
+        for path in sorted(base.iterdir()):
+            if not path.is_file() or path.suffix not in SCAN_SUFFIXES:
+                continue
+            if DOC_MARKER not in path.name:
+                continue
+            yield path
+
+
+class PublicNeutralityTest(unittest.TestCase):
+    """公共规则层中性保证验证。
+
+    [参数] 无。
+    [返回] 无：测试类只承载用例。
+    最近修改时间：2026-12-13 20:20:00；新增公共性检测用例集。
+    """
+
+    def test_forbidden_terms_file_is_readable(self) -> None:
+        """禁止词表必须可读且非空。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-13 20:20:00；新增词表可读性用例。
+        """
+        terms = load_forbidden_terms()
+        self.assertTrue(terms)
+
+    def test_public_layer_has_no_environment_identifier(self) -> None:
+        """公共层不得出现禁止词表中的环境标识。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-13 20:20:00；新增公共性逐字检测用例。
+        """
+        terms = load_forbidden_terms()
+        hits: list[str] = []
+        for path in iter_public_files():
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            for term in terms:
+                if term in text:
+                    hits.append(f"{path.relative_to(ROOT).as_posix()} 命中 {term}")
+        self.assertEqual([], hits, "公共规则层出现环境专属标识")
+
+    def test_public_layer_has_files_to_scan(self) -> None:
+        """公共层扫描范围必须非空，避免空跑假绿。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-13 20:20:00；新增扫描范围非空用例。
+        """
+        files = list(iter_public_files())
+        self.assertGreater(len(files), 5)
+
+    def test_all_closure_documents_are_scanned(self) -> None:
+        """本机制的四份收口文档必须全部纳入扫描范围。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-13 21:38:00；新增收口文档扫描覆盖守卫用例。
+        """
+        scanned = {path.name for path in iter_public_files()}
+        missing = [name for name in REQUIRED_DOC_NAMES if name not in scanned]
+        self.assertEqual([], missing, "本机制的收口文档未被纳入公共性扫描")

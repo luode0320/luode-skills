@@ -1,4 +1,5 @@
 {
+  "_invalid_notice": "该文件在当前公共 Hook 机制下不会被任何宿主加载。它是宿主专属的 Plugin Hook 文档格式，而宿主加载的是用户级或项目级 hooks 配置文件，skill 目录不是加载点。同时其中的 prompt 类型处理器在当前宿主的命令型处理器契约下不被支持。正确做法是改用仓库公共 Hook 机制：在 hook-framework-rules 下写中立声明与运行环境档案，再由自举装载器同步到宿主配置。参见 hook-framework-rules/references/hook-spec.md。",
   "hooks": {
     "PreToolUse": [
       {

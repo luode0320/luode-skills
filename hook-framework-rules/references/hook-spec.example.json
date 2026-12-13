@@ -1,0 +1,15 @@
+{
+  "spec_version": "1.0",
+  "hooks": [
+    {
+      "id": "bootstrap-sync",
+      "event": "session_start",
+      "handler": {
+        "name": "hook-framework:bootstrap-sync",
+        "command": "python3 \"{repo_root}/hook-framework-rules/scripts/hooks/bootstrap_sync.py\"",
+        "command_windows": "python \"{repo_root}\\hook-framework-rules\\scripts\\hooks\\bootstrap_sync.py\"",
+        "timeout_seconds": 5
+      }
+    }
+  ]
+}

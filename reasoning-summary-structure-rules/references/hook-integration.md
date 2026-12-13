@@ -1,3 +1,9 @@
+> [!WARNING]
+> 本文件描述的 Hook 配置方式在当前公共 Hook 机制下已失效，仅作历史上下文保留。
+> 文件中给出的配置路径与处理器字段属于特定宿主的专属约定，已随公共机制落地而被替代；
+> 把其中的内容照抄到当前宿主的配置文件里不会生效。
+> 当前正确做法：按仓库公共 Hook 机制写中立声明与运行环境档案，再由自举装载器同步到宿主配置。
+> 声明规范见 `hook-framework-rules/references/hook-spec.md`，装载行为见 `hook-framework-rules/references/loader_contract.md`。
 # WorkBuddy Hook 增强触发（reasoning-summary-structure-rules）
 
 本文件记录如何用 WorkBuddy 的 hook 功能提高 `reasoning-summary-structure-rules` 的触发准确率——把「模型自觉套总结结构」升级为「平台强制校验」，并把「后台异步任务」的收口信号做成可校验的固定结构。

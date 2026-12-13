@@ -1,0 +1,24 @@
+# 公共规则层禁止出现的具体环境标识清单。
+# 本文件只作为逐字检测清单使用，不作为环境标识来源。
+# 每行一个检测词，检测时按整词逐字匹配。
+minimax
+MiniMax
+MINIMAX
+.minimax
+app.asar
+mavis
+plugin-hooks
+PLUGIN_ROOT
+PLUGIN_DATA
+SessionStart
+SessionEnd
+UserPromptSubmit
+PreToolUse
+PermissionRequest
+PostToolUse
+SubagentStart
+SubagentStop
+PreCompact
+PostCompact
+commandWindows
+hook_event_name

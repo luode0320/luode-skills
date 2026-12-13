@@ -1,0 +1,69 @@
+{
+  "profile_version": "1.0",
+  "profile_id": "reference-agent",
+  "default_scope": "user",
+  "bootstrap": {
+    "project_dir_env": "MINIMAX_PROJECT_DIR",
+    "hooks_dir_env": "MINIMAX_HOOKS_DIR",
+    "hooks_data_env": "MINIMAX_HOOKS_DATA"
+  },
+  "events": {
+    "session_start": "SessionStart",
+    "session_end": "SessionEnd",
+    "user_prompt_submit": "UserPromptSubmit",
+    "pre_tool_use": "PreToolUse",
+    "permission_request": "PermissionRequest",
+    "post_tool_use": "PostToolUse",
+    "subagent_start": "SubagentStart",
+    "subagent_stop": "SubagentStop",
+    "stop": "Stop",
+    "pre_compact": "PreCompact",
+    "post_compact": "PostCompact"
+  },
+  "load_points": [
+    {
+      "scope": "user",
+      "config_path": "hooks.json",
+      "base": "data_dir"
+    },
+    {
+      "scope": "project",
+      "config_path": ".minimax/hooks.json",
+      "base": "project_root"
+    }
+  ],
+  "handler_fields": {
+    "type": "type",
+    "type_value": "command",
+    "command": "command",
+    "command_windows": "commandWindows",
+    "name": "name",
+    "timeout_seconds": "timeout"
+  },
+  "limits": {
+    "max_handlers": 64,
+    "max_config_bytes": 262144,
+    "max_name_length": 64,
+    "min_timeout_seconds": 1,
+    "max_timeout_seconds": 10
+  },
+  "matcher": {
+    "unsupported_events": [
+      "user_prompt_submit",
+      "stop"
+    ],
+    "max_length": 256,
+    "case_sensitive": true,
+    "alternative_separator": "|"
+  },
+  "document": {
+    "root_key": "hooks",
+    "group_key": "hooks",
+    "group_matcher_key": "matcher",
+    "indent": 2,
+    "trailing_newline": true,
+    "enabled_key": "enabled",
+    "enabled_value": true
+  },
+  "data_dir_relative": ".minimax"
+}

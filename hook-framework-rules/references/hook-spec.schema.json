@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hook-spec.schema.json",
+  "title": "中立 Hook 声明结构描述",
+  "description": "描述环境无关的中立 Hook 声明文件的结构约束。字段取值上限由运行环境档案提供，本文件不固化任何具体环境的上限数值。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec_version",
+    "hooks"
+  ],
+  "properties": {
+    "spec_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "中立声明规范版本。"
+    },
+    "hooks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "中立 Hook 声明列表，每项描述一个处理器。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "event",
+          "handler"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "声明的稳定标识，同一文件内唯一，发布后不得改动。"
+          },
+          "event": {
+            "type": "string",
+            "description": "中立事件别名，使用下划线小写。",
+            "enum": [
+              "session_start",
+              "session_end",
+              "user_prompt_submit",
+              "pre_tool_use",
+              "permission_request",
+              "post_tool_use",
+              "subagent_start",
+              "subagent_stop",
+              "stop",
+              "pre_compact",
+              "post_compact"
+            ]
+          },
+          "matcher": {
+            "type": "string",
+            "description": "可选匹配表达式；是否受支持由运行环境档案判定。",
+            "maxLength": 256
+          },
+          "handler": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "command"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "处理器显示名，长度上限由运行环境档案确认。"
+              },
+              "command": {
+                "type": "string",
+                "minLength": 1,
+                "description": "处理器执行的命令，必须非空。"
+              },
+              "command_windows": {
+                "type": "string",
+                "minLength": 1,
+                "description": "可选的 Windows 专用命令形态。"
+              },
+              "timeout_seconds": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "处理器超时秒数，上限由运行环境档案确认。"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

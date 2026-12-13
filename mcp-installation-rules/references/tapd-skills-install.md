@@ -32,8 +32,10 @@ TAPD_SITE_URL = "https://www.tapd.cn"
 
 | skill | 必须存在的资源 | 缺失时处理 |
 | --- | --- | --- |
-| tapd-openapi | `SKILL.md` + `references/` + `scripts/` + `hooks/hooks.json` | 重新解包复制该目录 |
+| tapd-openapi | `SKILL.md` + `references/` + `scripts/` | 重新解包复制该目录 |
 | tapd-cli | `SKILL.md`（聚合包内仅此一份，脚本见下） | 聚合包内 tapd-cli 无脚本属官方现状，不算安装损坏 |
+
+`hooks/hooks.json` 不再列入必需资源：它在当前公共 Hook 机制下不会被宿主加载，保留它只为历史上下文，详见 `tapd-openapi/hooks/README.md`。
 
 校验命令示例（bash，`$SKILLS_ROOT` 为技能根目录）：
 
