@@ -1,4 +1,4 @@
 interface:
   display_name: "Git Worktree"
-  short_description: "规范项目 worktree 的落点、分支前缀、忽略规则与清理流程"
-  default_prompt: "使用 $git-worktree-rules 在当前项目创建并使用 Git worktree。新 worktree 一律创建在项目根目录的 worktree/ 子目录下，新分支统一使用 worktree/ 前缀，并确保项目 .gitignore 包含 worktree/ 规则；创建后校验 worktree list、toplevel、分支名与工作区状态，使用完毕必须完成 worktree remove、删分支与 worktree prune 的清理闭环。"
+  short_description: "规范项目 worktree 的落点、分支前缀、忽略规则、清理流程，以及主分支被其他会话推进时的隔离与合回"
+  default_prompt: "使用 $git-worktree-rules 在当前项目创建并使用 Git worktree。新 worktree 一律创建在项目根目录的 worktree/ 子目录下，新分支统一使用 worktree/ 前缀，并确保项目 .gitignore 包含 worktree/ 规则；创建后校验 worktree list、toplevel、分支名与工作区状态，使用完毕必须完成 worktree remove、删分支与 worktree prune 的清理闭环。若检测到用户正在使用的主分支已被另一个会话推进、出现非本会话产生的提交或脏文件，立即停止在主工作区继续改动，记录会话基线并切到 worktree/ 下的隔离 worktree（基点用基线提交号）完成本会话任务，把已写入改动逐文件迁移进 worktree；任务完成后先向用户呈现合回方案并请求确认，确认后做前置复验并用 squash 语义一次性合回主分支，再补 commit 落地，冲突保留现场交用户裁决，未确认或冲突未裁决时保留 worktree 与分支标记为已完成待合回。"

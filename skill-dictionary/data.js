@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-13 23:14:23",
+  "generated_at": "2026-12-14 01:37:34",
   "repo_root": "D:\\谷歌云盘\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -9,7 +9,7 @@ window.SKILL_DICTIONARY = {
     "planned_missing": 7,
     "seed_total": 116,
     "doc_total": 12,
-    "references_total": 1139,
+    "references_total": 1141,
     "agents_total": 73
   },
   "downloaded_seeds": {
@@ -4505,21 +4505,24 @@ window.SKILL_DICTIONARY = {
           "domain_description": "已入库但未并入主规划的参考 skill",
           "domain_order": 10,
           "item_order": 36,
-          "auto_trigger": "当用户要求为项目创建 Git worktree、开新工作区并行开发、隔离分支做并行任务时自动触发。规定 worktree 落点固定为当前项目根目录的 worktree/ 子目录、新分支统一使用 worktree/ 前缀、并在 .gitignore 中忽略 worktree/ 目录，以及创建、使用、清理的完整流程与并发写入隔离纪律。只负责 worktree 的开与用，不代替 git-collaboration-rules 的提交与推送授权，也不负责并行任务本身的调度与裁决。",
+          "auto_trigger": "当用户要求为项目创建 Git worktree、开新工作区并行开发、隔离分支做并行任务时自动触发；也在检测到用户正在使用的主分支已被另一个会话推进、出现非本会话产生的提交或脏文件时命中，用于判定停止在主工作区继续改动、默认开 worktree 隔离完成本会话任务，并在任务完成且经用户主动确认后用 squash 语义一次性合回主分支。规定 worktree 落点固定为当前项目根目录的 worktree/ 子目录、新分支统一使用 worktree/ 前缀、.gitignore 忽略 worktree/ 目录，以及创建、使用、隔离、合回与清理的完整流程和并发写入隔离纪律。只负责 worktree 的开与用，不代替 git-collaboration-rules 的提交与推送授权，也不负责并行任务本身的调度与裁决。",
           "core_responsibility": "当前已在仓库中，但尚未并入主规划域表。",
           "skill_path": "git-worktree-rules/SKILL.md",
           "directory_path": "git-worktree-rules",
           "directory": "git-worktree-rules",
           "sections": [
-            "0. 四条硬规则",
+            "0. 五条硬规则",
             "1. 创建流程",
             "2. 使用纪律",
             "3. 清理流程",
             "4. 常见问题排查",
-            "5. 职责边界",
-            "6. references"
+            "5. 跨会话隔离与合回",
+            "6. 职责边界",
+            "7. references"
           ],
           "references": [
+            "git-worktree-rules/references/concurrent-branch-isolation.md",
+            "git-worktree-rules/references/merge-back-protocol.md",
             "git-worktree-rules/references/troubleshooting.md"
           ],
           "agents": [
@@ -12311,21 +12314,24 @@ window.SKILL_DICTIONARY = {
       "domain_description": "已入库但未并入主规划的参考 skill",
       "domain_order": 10,
       "item_order": 36,
-      "auto_trigger": "当用户要求为项目创建 Git worktree、开新工作区并行开发、隔离分支做并行任务时自动触发。规定 worktree 落点固定为当前项目根目录的 worktree/ 子目录、新分支统一使用 worktree/ 前缀、并在 .gitignore 中忽略 worktree/ 目录，以及创建、使用、清理的完整流程与并发写入隔离纪律。只负责 worktree 的开与用，不代替 git-collaboration-rules 的提交与推送授权，也不负责并行任务本身的调度与裁决。",
+      "auto_trigger": "当用户要求为项目创建 Git worktree、开新工作区并行开发、隔离分支做并行任务时自动触发；也在检测到用户正在使用的主分支已被另一个会话推进、出现非本会话产生的提交或脏文件时命中，用于判定停止在主工作区继续改动、默认开 worktree 隔离完成本会话任务，并在任务完成且经用户主动确认后用 squash 语义一次性合回主分支。规定 worktree 落点固定为当前项目根目录的 worktree/ 子目录、新分支统一使用 worktree/ 前缀、.gitignore 忽略 worktree/ 目录，以及创建、使用、隔离、合回与清理的完整流程和并发写入隔离纪律。只负责 worktree 的开与用，不代替 git-collaboration-rules 的提交与推送授权，也不负责并行任务本身的调度与裁决。",
       "core_responsibility": "当前已在仓库中，但尚未并入主规划域表。",
       "skill_path": "git-worktree-rules/SKILL.md",
       "directory_path": "git-worktree-rules",
       "directory": "git-worktree-rules",
       "sections": [
-        "0. 四条硬规则",
+        "0. 五条硬规则",
         "1. 创建流程",
         "2. 使用纪律",
         "3. 清理流程",
         "4. 常见问题排查",
-        "5. 职责边界",
-        "6. references"
+        "5. 跨会话隔离与合回",
+        "6. 职责边界",
+        "7. references"
       ],
       "references": [
+        "git-worktree-rules/references/concurrent-branch-isolation.md",
+        "git-worktree-rules/references/merge-back-protocol.md",
         "git-worktree-rules/references/troubleshooting.md"
       ],
       "agents": [

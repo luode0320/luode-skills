@@ -115,10 +115,53 @@ git check-ignore -v worktree/probe
 
 **处理**：已合并用 `git branch -d`；确需强删用 `git branch -D`。强删前确认该分支提交已进入目标分支或已有备份。
 
-## 6. 排查用命令速查
+## 6. 跨会话隔离与合回排查
+
+### 6.1 检测到外来改动但迁移被硬停
+
+**含义**：外来推进涉及的文件与本会话写集相交，复制加恢复会摧毁他人内容，迁移被拒绝。
+
+**处理顺序**：
+
+1. 列出冲突文件清单：他人已提交部分（`git diff --name-only <基线提交号>..<当前HEAD>`）与基线后新增未跟踪文件（`git ls-files --others --exclude-standard`）的并集，再与本会话写集求交。
+2. 确认该文件当前是否含他人未提交改动：`git status --porcelain -- <path>`。
+3. 交用户裁决：把本会话改动留在主工作区不动，或由用户指定以哪一侧内容为准。
+4. 硬停期间不执行 `git stash`、`git reset --hard`、`git clean`。
+
+### 6.2 合回时主分支工作区脏
+
+**含义**：目标分支工作区有他人未提交改动。
+
+**处理**：停下并报告，不 stash 他人改动。等对方完成或用户裁决后重新走合回前置复验。
+
+### 6.3 合回冲突
+
+**含义**：`merge --squash` 产生冲突。
+
+**处理**：保留冲突现场，不执行 `git checkout --ours` 或 `git checkout --theirs`；报告冲突文件清单交用户裁决。冲突未裁决前保留 worktree 与分支，状态标记「已完成待合回」。
+
+### 6.4 目标分支已被他人再次推进
+
+**含义**：合回请求发出后，目标分支 HEAD 又前进了。
+
+**处理**：停下，重新计算差异文件与预判冲突，重新向用户请求确认，不直接合回。
+
+### 6.5 删分支报 not fully merged（squash 场景）
+
+**含义**：squash 不留 ancestry，被 squash 的分支在 Git 看来仍属未合并。
+
+**处理**：确认成果已合入目标分支后用 `git branch -D`；用 `-d` 会因 not fully merged 失败。
+
+### 6.6 主工作区文件恢复不准确
+
+**含义**：恢复主工作区文件时误用了 `git checkout --`，它按索引恢复而非按基线提交恢复。
+
+**处理**：用 `git -C <主工作区> restore --source=<基线提交号> --worktree -- <path>` 精确回到基线提交内容。
+
+## 7. 排查用命令速查
 
 ```bash
-git worktree list                              # 全部 worktree
+git worktree list                              # 全部 worktree                              # 全部 worktree
 git -c core.quotepath=false worktree list      # 不转义显示路径
 git rev-parse --git-dir                       # gitdir 真实位置
 git rev-parse --git-common-dir                # 共享仓库位置
