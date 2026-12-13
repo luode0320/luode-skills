@@ -1,5 +1,13 @@
 
 
+## 2026-12-14 三笔规则提交与推送收口（已完成）
+
+- 当前状态: 用户要求「按 git 提交规则把所有文件提交 git」。已按业务目标拆 3 笔提交并推送 `origin/main`；工作区仅剩 337 项 `doc/` 删除（宿主运行时迁移产物，按 `PROJECT_MEMORY.md` 判定不入库，是否从版本库移除待用户裁决）。
+- 提交清单: `f5d34528` 代码实现规则门禁（45 文件 +2819/-143）、`56238157` 跨轮资源台账构建产物（11 文件 +508/-97）、`6d29e2b6` 公共 Hook 机制（56 文件 +6137/-277）。
+- 逐笔门禁: 三笔均 `git diff --cached --check` 通过、污染扫描 `POLLUTION: PASS`、`pre_commit_gate.sh` 与 `post_commit_gate.sh` 退出码 0（HEADER / CREDENTIAL / HARDCODE 全 PASS，MICRO / PLACEMENT 因无代码项目标记 SKIP）。
+- 编译证据: 仓库根无构建标记故闸门输出 `N/A`，另跑 `frontend-design/component-library` 的 `npm run build` → `✓ built in 4.65s`、退出码 0。
+- 推送对账: `e9bbf23d..6d29e2b6  main -> main`；HEAD 与 `origin/main` 同为 `6d29e2b6fdaf5a333dff669b1925c4f4b5b95d21`，`git rev-list --left-right --count HEAD...origin/main` = `0 0`。
+- 遗留风险: `doc/1-架构/` 在工作区不可达后，`code-style-consistency-rules/references/style-review-pipeline.md:76` 与 `artifact-storage-rules` 仍以 `doc/1-架构/3-模块职责.md` 作为公共工具索引合法落点；该文件在 HEAD 中仍存在，属工作区不可达而非库内断链，本轮未修。
 ## 2026-12-13 公共 Hook 批量装载（实施与收口均已完成、未提交）
 
 - 当前状态: 用户要求「任意项目的新会话在会话启动时一次性把声明目录下全部合法声明同步进用户级配置，非法声明跳过不阻断其余，后续新增声明无需人工介入即自动生效」，并冻结两条边界（失败语义为跳过不合法的其余照装、作用域只做用户级）。本轮已完成目录发现模块、跨文件聚合校验与跳过分流、批量合并写入、命令行目录入口、自举改整目录扫描、规则入口与契约文档同步、五份新用例模块、四份落盘文档，停在「已改动未提交」，未执行任何 Git 写历史动作。
