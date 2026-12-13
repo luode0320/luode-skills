@@ -12,6 +12,8 @@ import unittest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 GATE_SCRIPT = REPO_ROOT / "git-collaboration-rules" / "scripts" / "pre_commit_gate.sh"
+GATE_COMPILE_SCRIPT = REPO_ROOT / "git-collaboration-rules" / "scripts" / "pre_commit_gate_compile.sh"
+CODE_RULES_GATE_SCRIPT = REPO_ROOT / "git-collaboration-rules" / "scripts" / "code_rules_gate.py"
 BASH_EXECUTABLE = next(
     (
         str(candidate)
@@ -33,20 +35,39 @@ class GateTestCase(unittest.TestCase):
     HOST_RG = shutil.which("rg")
 
     def run_gate(
-        self, *, title: str, files: dict[str, str], fake_node: str | None = None
+        self,
+        *,
+        title: str,
+        files: dict[str, str],
+        fake_node: str | None = None,
+        code_rules_gate: str | None = "default",
     ) -> subprocess.CompletedProcess[str]:
         """在临时 Git 仓库中 staged 指定文件并执行真实 gate 脚本。
 
         [参数] title: 提交标题；files: 临时仓库中的 staged 文件及内容；
-               fake_node: 非空时在 PATH 前置同内容的 node 桩，用于模拟工具链异常。
+               fake_node: 非空时在 PATH 前置同内容的 node 桩，用于模拟工具链异常；
+               code_rules_gate: "default" 写入放行桩；"missing" 不写脚本；
+                               "fail" 写入失败桩；None 表示不写任何内容。
         [返回] subprocess.CompletedProcess[str]：gate 执行结果。
-        最近修改时间：2026-10-22 10:40:00；支持注入失效 node 桩验证工具链异常分支。
+        最近修改时间：2026-12-14 00:00:00；支持覆盖代码规则门禁脚本的有无与成败。
         """
         with tempfile.TemporaryDirectory(dir=self.temp_root()) as directory:
             root = Path(directory)
 
             # 1. 准备隔离的 Git 仓库、README 日志与 rg 依赖。
             shutil.copy2(GATE_SCRIPT, root / "pre_commit_gate.sh")
+            # 2. 编译闸门实现由 pre_commit_gate.sh source 引入，必须一起复制。
+            shutil.copy2(GATE_COMPILE_SCRIPT, root / "pre_commit_gate_compile.sh")
+            # 3. 代码规则门禁桩：默认放行，测试可覆盖为失败或缺失。
+            if code_rules_gate is not None:
+                body = "import sys\nsys.exit(0)\n"
+                if code_rules_gate == "fail":
+                    body = "import sys\nprint('stub gate failed')\nsys.exit(1)\n"
+                self.write_file(
+                    root,
+                    "git-collaboration-rules/scripts/code_rules_gate.py",
+                    body,
+                )
             if self.HOST_RG is None:
                 self.write_rg_shim(root)
             if fake_node is not None:

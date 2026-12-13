@@ -31,6 +31,7 @@ OWNER_NAMES = {
     "frontend-ui-visual-rules",
     "golang-patterns",
     "logging-trace-rules",
+    "micro-function-rules",
     "naming-rules",
     "package-structure-rules",
     "test-program-rules",
@@ -207,6 +208,19 @@ def route_owners(changed_files: Iterable[str], signals: Iterable[str] = ()) -> l
         add("package-structure-rules")
     if has_path_term("util", "utils", "common", "shared") or "common-util" in signal_set:
         add("common-util-rules")
+    if has_path_term(
+        "service",
+        "services",
+        "controller",
+        "controllers",
+        "router",
+        "routers",
+        "handler",
+        "handlers",
+        "migrate",
+        "migration",
+    ) or signal_set.intersection({"micro-function", "micro_function"}):
+        add("micro-function-rules")
     if has_file_suffix(".go", "go.mod", "go.sum", "go.work"):
         add("golang-patterns")
 
@@ -553,6 +567,12 @@ REVIEW_STEPS = (
         "name": "测试资产与编码前契约",
         "dimensions": "维度5 静态风格命名与位置（测试资产归位）",
         "owners": ("test-program-rules", "code-generation-style-rules"),
+    },
+    {
+        "step_id": "STYLE-10",
+        "name": "微函数结构（单一调用方 / 单文件单函数 / 版本化承接迭代）",
+        "dimensions": "维度1 架构与模块划分（函数级隔离与版本治理）",
+        "owners": ("micro-function-rules",),
     },
 )
 

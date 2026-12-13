@@ -60,7 +60,7 @@ class CheckFunctionHeaderTests(unittest.TestCase):
             target = Path(directory) / "sample.py"
             target.write_text(source, encoding="utf-8")
             return subprocess.run(
-                [sys.executable, str(SCRIPT), "--root", str(ROOT), "--path", str(target)],
+                [sys.executable, "-B", str(SCRIPT), "--root", str(ROOT), "--path", str(target)],
                 capture_output=True,
                 text=True,
                 encoding="utf-8",

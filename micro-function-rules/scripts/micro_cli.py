@@ -83,7 +83,10 @@ def cmd_check(args):
         moved = moved_unit_sources(baseline, violations)
         check_append_only(baseline, HistoryCheck(violations, moved))
         samples = verified_sample_files(baseline, SampleOptions(args.evidence, moved, args.nonbusiness_path, args.local_verified))
-        business_files, unknown = collect_scope(baseline, ScopeOptions(args.business_dir, args.nonbusiness_path, samples))
+        business_files, unknown, manual_review = collect_scope(baseline, ScopeOptions(args.business_dir, args.nonbusiness_path, samples))
+        if manual_review:
+            # 1. 非 Go 业务源码不阻断提交，但必须显式提示需人工核验。
+            log("以下业务路径变更不由本检查器覆盖，需人工核验: " + ", ".join(manual_review))
         if unknown:
             log("未分类或不受支持的源码变更: " + ", ".join(unknown))
             return 2

@@ -296,6 +296,41 @@
       ]
     },
     {
+      "owner": "micro-function-rules",
+      "sites": [
+        {
+          "source_paths": [
+            "micro-function-rules/SKILL.md",
+            "micro-function-rules/references/INDEX.md",
+            "micro-function-rules/references/boundaries.md",
+            "micro-function-rules/references/caller-classification.md"
+          ],
+          "source_globs": [],
+          "consumption": "static-only"
+        },
+        {
+          "source_paths": [
+            "micro-function-rules/SKILL.md",
+            "micro-function-rules/references/contract-freeze.md",
+            "micro-function-rules/references/function-versioning.md",
+            "micro-function-rules/references/single-file-single-function.md"
+          ],
+          "source_globs": [],
+          "consumption": "static-only"
+        },
+        {
+          "source_paths": [
+            "micro-function-rules/SKILL.md",
+            "micro-function-rules/references/incremental-unit-test-gate.md",
+            "micro-function-rules/references/micro-business-groups.md",
+            "micro-function-rules/references/trigger-and-marker.md"
+          ],
+          "source_globs": [],
+          "consumption": "static-only"
+        }
+      ]
+    },
+    {
       "owner": "naming-rules",
       "sites": [
         {

@@ -350,6 +350,29 @@ class StaticOwnerRouterTests(unittest.TestCase):
         with self.assertRaisesRegex(OwnerSourceMapError, "跨 Owner"):
             load_owner_source_map(holder.name)
 
+    def test_micro_function_owner_is_registered_and_routed(self) -> None:
+        """验证微函数 Owner 已登记且按业务目录路由命中。
+
+        [参数] 无
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-13 16:20:00；覆盖 micro-function-rules 登记与路由条件。
+        """
+
+        # 1. 微函数 Owner 必须进入登记集合、来源映射与流水线步骤。
+        self.assertIn("micro-function-rules", OWNER_NAMES)
+        mapping = load_owner_source_map(REPO_ROOT)
+        self.assertIn("micro-function-rules", mapping)
+        self.assertTrue(mapping["micro-function-rules"]["source_paths"])
+        step_ids = [step["step_id"] for step in REVIEW_STEPS]
+        self.assertIn("STYLE-10", step_ids)
+        micro_step = [step for step in REVIEW_STEPS if step["step_id"] == "STYLE-10"][0]
+        self.assertEqual(micro_step["owners"], ("micro-function-rules",))
+
+        # 2. 业务目录与显式信号都必须路由到微函数 Owner。
+        self.assertIn("micro-function-rules", route_owners(["src/service/user.go"]))
+        self.assertIn("micro-function-rules", route_owners(["src/app/main.go"], ["micro-function"]))
+        self.assertNotIn("micro-function-rules", route_owners(["docs/readme.md"]))
+
     def test_review_pipeline_covers_every_registered_owner(self) -> None:
         """验证九步流水线覆盖全部已登记 Owner 且不引用未登记 Owner。
 

@@ -472,6 +472,20 @@ BODY_MICRO_FUNCTION=$(cat <<'EOF'
 EOF
 )
 
+# 代码实现规则机器门禁：登记七类规则的稳定强制点与调用口径，判据仍归各自 Owner skill
+BODY_CODE_RULES_GATE=$(cat <<'EOF'
+> 本节只登记「代码实现规则的机器强制点」与调用口径；各规则判据仍归各自 Owner skill，本节不复制判据。
+
+- **七类代码实现规则已具备稳定机器强制点**：注释规则（`comment-rules`）、代码风格（`code-style-consistency-rules`）、静态属性硬编码（`common-util-rules`）、代码目录落点（`package-structure-rules`）、公共工具代码复用（`common-util-rules`）、凭据落点（`knowledge-flow` + 本文件凭据章节）、微函数形态（`micro-function-rules`）。
+- **统一入口**：`python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only` 是唯一聚合入口；它是 `pre_commit_gate.sh` 第 9 步的内部实现，不作为第二个顶层门禁编排器暴露。
+- **提交前强制点**：`git-collaboration-rules/scripts/pre_commit_gate.sh` 第 9 步执行聚合门禁，失败退出码 20；聚合器脚本缺失同样按 20 阻断，不得因「脚本找不到」静默放行。
+- **Git hook 强制点**：`python -B git-collaboration-rules/scripts/install_precommit_hook.py --install` 幂等安装 `pre-commit` 与 `commit-msg` 两个钩子；`pre-commit` 跑代码规则子门禁（git 不传参），`commit-msg` 校验标题格式与 README 改动日志一致性（git 传信息文件路径）。回退只用 `--uninstall`，不提供永久全局跳过开关。
+- **退出码语义**：子门禁 0=通过、1=存在违规、2=不适用或范围问题；聚合器对「扫描未完成」按失败关闭处理，真正不适用时显式输出 SKIP 原因，不静默放行。落点门禁的 2 需解析其 JSON `ok` 字段消歧。
+- **已知限制**：硬编码门禁只判定含中文的业务字面量与 map key 硬编码，纯英文业务枚举需人工复核；微函数自动校验只覆盖 Go，其他语言按同一形态约定人工核验；落点门禁只在仓库被识别为代码项目时运行，不适用时显式输出 SKIP 原因而不是从报告中消失；凭据落点门禁排除测试资产（`test/` 目录与测试文件命名），测试目录里若真出现凭据原值不会被本门禁拦下，需人工核对；门禁通过不等于功能已验证。
+- **凭据口径**：凭据落点门禁判定「是否该走知识库却没走且无回退留痕」，不把「把真实凭据写进代码」本身判为违规；门禁输出永不回显凭据原值。
+EOF
+)
+
 BODY_OUTPUT_FORMAT=$(cat <<'EOF'
 - AI 输出统一使用 markdown，不依赖 HTML 渲染（多数 agent 环境不渲染 HTML，会退化成噪声）。
 - 视觉层级靠 markdown 语义结构（标题、分隔线、表格、引用块），不靠绝对字号；字号由渲染端决定。
@@ -974,6 +988,7 @@ sync_agents_file() {
   sync_section "$file" "改bug/补逻辑禁止打补丁且需重构立即提示（强制）" "$BODY_NO_PATCH_REFACTOR_PROMPT"
   sync_section "$file" "计划完善度闸门（强制）" "$BODY_PLAN_READINESS_GATE"
   sync_section "$file" "微函数优先实现规则（强制）" "$BODY_MICRO_FUNCTION"
+  sync_section "$file" "代码实现规则机器门禁（强制）" "$BODY_CODE_RULES_GATE"
 
   if is_godot_project; then
     sync_section "$file" "Godot 项目工具配置" "$GODOT_TOOLING_SECTION"

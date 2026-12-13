@@ -1,0 +1,108 @@
+"""代码规则子门禁聚合器。
+
+本脚本只编排既有门禁脚本并汇总判定，不复制任何 Owner 的判据。
+它是 `git-collaboration-rules/scripts/pre_commit_gate.sh` 第 9 步的内部实现，
+不对外作为顶层门禁入口暴露，避免与 `code-change-finalization-gate-rules/scripts/review.sh`
+形成两个平行的门禁编排器。
+
+退出码约定沿用子门禁自身语义：0 通过、1 存在违规、2 配置或范围问题。
+退出码 2 的归属由子门禁定义决定：真正不适用（例如仓库不是代码项目）归为 SKIP 并说明原因；
+扫描范围未能确定这类「扫描未完成」按失败关闭处理，避免本可检出的违规被跳过。
+
+用法：
+    python git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only
+    python git-collaboration-rules/scripts/code_rules_gate.py --root . --selftest
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from code_rules_gates import STATUS_FAIL, collect_gates  # noqa: E402
+from code_rules_gates_run import run_gates  # noqa: E402
+
+
+def render(results: list[dict]) -> str:
+    """把子门禁结论渲染为可读报告。
+
+    [参数] results: 子门禁结论列表。
+    [返回] str: 渲染后的报告文本。
+    最近修改时间：2026-12-13 18:30:00；由 code_rules_gate 拆出为独立渲染函数。
+    """
+
+    # 1. 先给总览，再展开每个非通过子门禁的关键输出。
+    lines = ["[code-rules-gate] 子门禁结论："]
+    for item in results:
+        lines.append(f"  {item['label']}: {item['status']}")
+    lines.append("")
+    for item in results:
+        if item["status"] == "PASS":
+            continue
+        lines.append(f"--- {item['label']} ({item['status']}) ---")
+        output = item["output"].strip()
+        if output:
+            lines.append(output)
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _selftest(root: Path) -> int:
+    """运行聚合器自检：子门禁集合必须完整且脚本必须存在。
+
+    [参数] root: 仓库根目录。
+    [返回] int: 自检通过返回 0，否则返回 1。
+    最近修改时间：2026-12-13 18:30:00；由 code_rules_gate 拆出为独立自检函数。
+    """
+
+    # 1. 子门禁定义必须覆盖注释、硬编码与凭据三项基础检查。
+    gates = collect_gates(root)
+    labels = {gate["label"] for gate in gates}
+    for required in ("HEADER", "HARDCODE", "CREDENTIAL"):
+        if required not in labels:
+            print(f"[FAIL] 缺少子门禁：{required}")
+            return 1
+    # 2. 每个子门禁都必须落在仓库内，脚本缺失时按不适用处理。
+    for gate in gates:
+        if not (root / gate["script"]).is_file():
+            print(f"[FAIL] 子门禁脚本不存在：{gate['script']}")
+            return 1
+    print("[selftest] CODE-RULES-GATE: PASS")
+    return 0
+
+
+def main() -> int:
+    """解析命令行参数并输出子门禁汇总结论。
+
+    [参数] 无: 全部参数来自命令行。
+    [返回] int: 存在违规子门禁时返回 1，否则返回 0。
+    最近修改时间：2026-12-13 18:30:00；由 code_rules_gate 拆出为独立入口函数。
+    """
+
+    parser = argparse.ArgumentParser(description="代码规则子门禁聚合器")
+    parser.add_argument("--root", default=".")
+    parser.add_argument("--diff-only", action="store_true", default=True)
+    parser.add_argument("--all", action="store_true", help="改为检查全部文件而非增量")
+    parser.add_argument("--selftest", action="store_true")
+    args = parser.parse_args()
+
+    root = Path(args.root).resolve()
+    if args.selftest:
+        return _selftest(root)
+
+    results = run_gates(root, collect_gates(root), diff_only=not args.all)
+    print(render(results))
+    failed = [item for item in results if item["status"] == STATUS_FAIL]
+    if failed:
+        print(f"[code-rules-gate] 失败子门禁：{', '.join(item['label'] for item in failed)}")
+        return 1
+    print("[code-rules-gate] CODE RULES GATE: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

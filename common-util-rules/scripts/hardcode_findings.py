@@ -1,0 +1,60 @@
+"""硬编码违例判定主流程。
+
+把「同一业务字面量重复出现」与「map + 字面量 key 硬编码解析」两类判定
+从命令行入口中拆出，保持入口文件只承担参数解析与输出。
+
+判据仍归 `common-util-rules`；本模块只提供可复用的违例明细结构。
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from pathlib import Path
+
+from hardcode_literals import collect_literals, collect_map_key_usage
+
+
+def check_files(paths: list[Path], root: Path) -> list[dict]:
+    """对给定文件集合执行硬编码判定。
+
+    [参数] paths: 待检查文件列表；root: 仓库根目录。
+    [返回] list[dict]：违例明细，每项含 path、line、kind、detail。
+    最近修改时间：2026-12-13 17:50:00；由 check_hardcode_constants 拆出为独立判定模块。
+    """
+
+    # 1. 汇总全部文件的业务字面量出现位置。
+    occurrences: dict[str, list[tuple[Path, int]]] = defaultdict(list)
+    for path in paths:
+        for literal, lines in collect_literals(path).items():
+            for line in lines:
+                occurrences[literal].append((path, line))
+    findings: list[dict] = []
+    # 2. 同一业务字面量出现在 2 处及以上时判为重复硬编码。
+    for literal, places in occurrences.items():
+        if len(places) < 2:
+            continue
+        first_path, first_line = places[0]
+        detail = "、".join(f"{p.relative_to(root).as_posix()}:{ln}" for p, ln in places[:5])
+        findings.append(
+            {
+                "path": first_path.relative_to(root).as_posix(),
+                "line": first_line,
+                "kind": "重复业务字面量",
+                "detail": f"字面量 {literal!r} 出现 {len(places)} 处，应抽成共享常量或复用既有常量：{detail}",
+            }
+        )
+    # 3. map 加字面量 key 的硬编码解析按位点逐条报告。
+    for path in paths:
+        for line, key in collect_map_key_usage(path):
+            findings.append(
+                {
+                    "path": path.relative_to(root).as_posix(),
+                    "line": line,
+                    "kind": "map 硬编码解析",
+                    "detail": f"疑似用 map + 字面量 key {key!r} 解析字段，应经 DTO 或结构体解析层访问",
+                }
+            )
+    findings.sort(key=lambda item: (item["path"], item["line"], item["kind"]))
+    return findings
+
+
+__all__ = ["check_files"]

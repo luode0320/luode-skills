@@ -32,13 +32,15 @@ class ScopeTest(unittest.TestCase):
             other.parent.mkdir()
             other.write_text("package orders\nfunc Confirm() {}\n", encoding="utf-8")
             baseline = Baseline(root, base)
-            files, unknown = collect_scope(baseline, ScopeOptions(".", [], set()))
+            files, unknown, manual_review = collect_scope(baseline, ScopeOptions(".", [], set()))
             self.assertIn(migration, files)
             self.assertEqual(unknown, ["orders/confirm.go"])
+            self.assertEqual(manual_review, [])
             baseline = Baseline(root, base, normalize_paths(root, ["orders"]))
-            files, unknown = collect_scope(baseline, ScopeOptions(".", [], set()))
+            files, unknown, manual_review = collect_scope(baseline, ScopeOptions(".", [], set()))
             self.assertIn(other, files)
             self.assertEqual(unknown, [])
+            self.assertEqual(manual_review, [])
             result = subprocess.run([sys.executable, "-B", str(SCRIPTS / "micro_function.py"), "check",
                                      "--root", str(root), "--base", base, "--business-dir", ".",
                                      "--nonbusiness-path", "orders"], capture_output=True, text=True, encoding="utf-8")
@@ -100,8 +102,17 @@ class ScopeTest(unittest.TestCase):
             source = root / "internal/service/handler.py"
             source.parent.mkdir(parents=True)
             source.write_text("def handle():\n    return 1\n", encoding="utf-8")
-            _, unknown = collect_scope(Baseline(root, base), ScopeOptions("internal", [], set()))
-            self.assertTrue(any("非 Go" in item for item in unknown), unknown)
+            _, unknown, manual_review = collect_scope(Baseline(root, base), ScopeOptions("internal", [], set()))
+            # 1. 非 Go 业务变更不得被静默跳过，必须进入待人工核验列表。
+            self.assertTrue(any("非 Go" in item for item in manual_review), manual_review)
+            # 2. 它不属于「无法分类」，不该按扫描范围问题阻断整个仓库提交。
+            self.assertEqual(unknown, [])
+            # 3. CLI 层必须显式提示需人工核验，而不是报「未分类」阻断。
+            result = subprocess.run([sys.executable, "-B", str(SCRIPTS / "micro_function.py"), "check",
+                                     "--root", str(root), "--base", base, "--business-dir", "internal"],
+                                    capture_output=True, text=True, encoding="utf-8")
+            self.assertIn("需人工核验", result.stdout)
+            self.assertNotIn("未分类或不受支持的源码变更", result.stdout)
 
 
 if __name__ == "__main__":

@@ -24,6 +24,9 @@ description: '用户要求审核某个提交、审核当前改动的代码、代
 7. **测试资产清理**：本轮产生临时测试数据时按 test-asset-lifecycle 清理，`__pycache__` 一并清理；未产生则写 `N/A + 无临时数据产生`。
 8. **`internal/router` 风格**：改动包含 `internal/router` 时检查——无 `.GET(`/`.PUT(`/`.PATCH(`/`.DELETE(`、无 `:id` / `{id}` 路径参数、无 `registerPostRoutes` 或 route 列表驱动注册、路由 path 未经本地常量引用（允许全局根前缀常量）。任一不满足先回改。
 9. **用户手改保护**：与旧上下文冲突时先重读当前文件再改，确认最终 diff 未回退用户内容。
+10. **硬编码与常量复用**：`python common-util-rules/scripts/check_hardcode_constants.py --root . --diff-only`。重复业务字面量或 map 硬编码解析为违规；脚本只判定含中文的业务字面量，纯英文业务枚举需人工复核后补记证据。
+11. **凭据落点**：`python knowledge-flow/scripts/check_credential_placement.py --root . --diff-only`。判据源为 `AGENTS.md` 受管章节「凭据与服务器信息默认存知识库」——原值写入代码 / 配置本身允许，本项检查的是「未走知识库且未登记回退理由」；输出永不含凭据原值，核查结论不得回显原值。
+12. **微函数结构**：改动包含业务函数时执行 `python micro-function-rules/scripts/micro_function.py check --root . --base HEAD`；脚本只覆盖 Go，其他语言按同一形态约定人工核验并写明依据，不得据「脚本没报错」推断合规。三项的聚合入口是 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only`，任一子门禁违规即阻断。
 
 本轮无代码改动、但命中多个 skill 时：
 

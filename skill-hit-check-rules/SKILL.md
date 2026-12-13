@@ -22,6 +22,27 @@ description: 每轮任务开始时用于判断本轮应加载哪些 skill。触�
 - 新会话或消息含「继续/接着做/恢复任务」→ 先读 `PROJECT_CURRENT.md` 确认上次停在哪。
 - 用户说「更新 md / 更新项目规则 / 补充仓库级规则」→ `context-recovery-rules`。
 
+### 代码实现基线七规则（写码前必须命中）
+
+本组规则容易被当成「风格建议」而漏加载，命中后按对应 Owner 执行；机器强制点在提交前门禁第 9 步，
+漏加载最坏结果是提交被拦，而不是规则静默失效。
+
+| 规则类别 | 命中 Owner | 机器强制点 |
+|---|---|---|
+| 注释分层与函数头元信息 | `comment-rules` | `comment-rules/scripts/check_function_header.py` |
+| 代码风格与 6-review 十步回归 | `code-style-consistency-rules` | `code-style-consistency-rules/scripts/static_owner_router.py` |
+| 静态属性 / 业务字面量硬编码 | `common-util-rules`（辅以 `code-quality-rules`） | `common-util-rules/scripts/check_hardcode_constants.py` |
+| 代码目录存放与依赖方向 | `package-structure-rules` | `package-structure-rules/scripts/placement_catalog.py check` |
+| 公共工具复用与工具索引 | `common-util-rules` | `common-util-rules/scripts/check_hardcode_constants.py` + 落点门禁 |
+| 凭据落点（默认真源知识库，回退须留痕） | `knowledge-flow`（判据源为 `AGENTS.md` 受管章节） | `knowledge-flow/scripts/check_credential_placement.py` |
+| 微函数结构与版本化承接 | `micro-function-rules` | `micro-function-rules/scripts/micro_function.py check` |
+
+触发信号：新写或修改业务函数、补注释、改命名、加常量或枚举、挪目录、加工具函数、
+写入凭据、拆分或迭代已有函数版本 —— 命中上表对应 Owner 后再落笔。
+门禁只覆盖可机器判定的部分，纯英文业务枚举、跨语言微函数等仍需人工复核。
+凭据相关一律按 `AGENTS.md` 受管章节「凭据与服务器信息默认存知识库」执行：
+凭据原值禁止在日志、回复、证据与提交说明等过程性输出中回显，默认落点是知识库 `60-Secrets/`。
+
 ## 漏触发防护
 
 - 宿主只显示名称不显示 `description` 时，名称相关的先读 frontmatter 再判定。

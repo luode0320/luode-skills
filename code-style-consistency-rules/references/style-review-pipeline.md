@@ -5,7 +5,7 @@
 本文件是 `6-review` 的**步骤口径**：每一步查什么、判什么、留下什么证据。步骤本身不手写，由 `scripts/static_owner_router.py` 的 `route_review_pipeline()` 从**已加载的来源映射**推导，因此"检查哪些 Owner"永远与 `references/static-owner-source-map.json` 保持一致，不需要人工同步。
 
 - 步骤来源（数据）：`references/static-owner-source-map.json`（Owner → 规则来源文件）。
-- 步骤顺序（方法）：`scripts/static_owner_router.py` 的 `REVIEW_STEPS` 九步表。
+- 步骤顺序（方法）：`scripts/static_owner_router.py` 的 `REVIEW_STEPS` 十步表。
 - 步骤触发（范围）：`route_owners(changed_files, signals)` 先算出本轮相关 Owner，流水线只保留命中的步骤与其命中的 Owner。
 - 收口格式（记录）：`references/style-regression-contract.md`。
 
@@ -21,7 +21,7 @@ python code-style-consistency-rules/scripts/static_owner_router.py \
 - 来源映射校验失败时退出码为 `2`，并打印具体违例项；此时不得继续 `6-review`。
 - 输出即 `6-review` 记录里"检查步骤"段落的正文，逐步检查后再逐项写证据。
 
-## 九步口径
+## 十步口径
 
 ### STYLE-01
 
@@ -73,8 +73,9 @@ python code-style-consistency-rules/scripts/static_owner_router.py \
 **公共复用与工具落点（纯转换函数 / 工具索引）**（覆盖维度8、维度9）
 
 - 规则 Owner：`common-util-rules`
-- 检查项：新增工具函数是否先检索既有实现、有无同语义重复封装；纯转换函数（确定性 / 无副作用 / 无 IO / 无项目依赖）是否落在根 `utils/<pkg>/`，需要项目依赖的是否落在 `common/util/<函数>.<ext>`；导出工具函数是否已在项目内公共工具索引登记（`doc/1-架构/3-模块职责.md` 的 `## 公共工具索引` 小节）。
-- 判定：同语义重复封装、纯转换函数落在业务层、导出工具函数未登记索引 → `FIX_REQUIRED`。
+- 检查项：新增工具函数是否先检索既有实现、有无同语义重复封装；纯转换函数（确定性 / 无副作用 / 无 IO / 无项目依赖）是否落在根 `utils/<pkg>/`，需要项目依赖的是否落在 `common/util/<函数>.<ext>`；导出工具函数是否已在项目内公共工具索引登记（`doc/1-架构/3-模块职责.md` 的 `## 公共工具索引` 小节）；业务枚举、分类名称、状态文案、前缀标识等稳定字面量是否在 2 处及以上重复硬编码（应抽成共享常量或复用既有常量）；是否存在 `map` + 字面量 key 的硬编码字段解析。
+- 判定：同语义重复封装、纯转换函数落在业务层、导出工具函数未登记索引、重复业务字面量未抽常量、map 硬编码解析 → `FIX_REQUIRED`。
+- 机器辅助：`python common-util-rules/scripts/check_hardcode_constants.py --root . --diff-only`；该脚本只判定含中文的业务字面量与 map key 硬编码，纯英文业务枚举需人工复核，不得据「脚本没报错」推断合规。
 - 证据：`STYLE-06：<文件:函数> → <结论>`
 
 ### STYLE-07
@@ -104,6 +105,16 @@ python code-style-consistency-rules/scripts/static_owner_router.py \
 - 判定：测试资产落在 `doc/`、编码前契约缺失却宣称一致性 → `FIX_REQUIRED`。
 - 证据：`STYLE-09：<路径> → <结论>`
 
+### STYLE-10
+
+**微函数结构（单一调用方 / 单文件单函数 / 版本化承接迭代）**（覆盖维度1 架构与模块划分）
+
+- 规则 Owner：`micro-function-rules`
+- 检查项：业务函数是否按「1 个无后缀入口函数 + 全部 `_vN` 实现 + 私有 helper」的单文件单元组织；外部调用方是否只调入口函数；已提交的 `_vN` 实现函数体是否被原地修改（应改为新增 `_vN+1` 并只改入口一行转发）；`helper` 是否被本文件之外引用；纯工具函数是否被误套微函数形态。
+- 判定：业务函数存在第二调用方、已提交实现被原地改写、helper 越界引用、业务函数未按单文件单元落地 → `FIX_REQUIRED`。
+- 机器辅助：`python micro-function-rules/scripts/micro_function.py check --root . --base HEAD`；脚本只覆盖 Go，其他语言按同一形态约定人工核验，不得据「脚本没报错」推断合规。
+- 证据：`STYLE-10：<文件:符号> → <结论>`
+
 ## 加载契约（强制）
 
 来源映射必须通过以下断言后才允许进入流水线，任一不通过即失败关闭：
@@ -112,7 +123,7 @@ python code-style-consistency-rules/scripts/static_owner_router.py \
 - 文本层声明数与解析数必须一致（Owner 数、来源分组数双重对账），同一 Owner 名不得重复出现。
 - `OWNER_NAMES` 与来源映射的 Owner 集合必须**完全一致**，任一方向漂移都失败关闭。
 - 每组 `source_paths` 必须非空，且只允许仓库相对路径、必须位于该 Owner 目录下、禁止绝对路径与路径穿越、文件必须真实存在；`source_globs` 不得含空 glob。
-- 流水线不得引用未登记 Owner，也不得让任何已登记 Owner 失去检查落点（九步必须覆盖全部 `OWNER_NAMES`）。
+- 流水线不得引用未登记 Owner，也不得让任何已登记 Owner 失去检查落点（十步必须覆盖全部 `OWNER_NAMES`）。
 - **覆盖率必须完整**：Owner 目录下的规则 Markdown 必须全部登记为来源，否则该规则存在却没有检查落点；枚举口径与豁免名单见 `references/static-owner-routing-contract.md` 的覆盖率断言小节。
 - 加载失败只允许「先修映射再重跑」，不得降级为手写步骤或跳过检查。
 

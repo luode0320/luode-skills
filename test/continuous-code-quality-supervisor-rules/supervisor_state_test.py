@@ -167,6 +167,7 @@ class SupervisorStateTests(unittest.TestCase):
             "frontend-ui-visual-rules",
             "golang-patterns",
             "logging-trace-rules",
+            "micro-function-rules",
             "naming-rules",
             "package-structure-rules",
             "test-program-rules",

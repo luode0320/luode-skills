@@ -14,7 +14,7 @@
 - `owner_source_paths(repository_root, owner)`：返回单个 Owner 的去重来源路径元组。
 - `route_review_pipeline(changed_files, signals=(), repository_root=".")`：由已加载的来源映射推导 `6-review` 的有序检查步骤。
 - `render_review_pipeline(pipeline)`：把步骤渲染为可粘贴进 `6-review` 记录的 Markdown 清单。
-- `REVIEW_STEPS`、`SOURCE_MAP_VERSION`、`OwnerSourceMapError`：流水线九步表、映射版本与加载异常。
+- `REVIEW_STEPS`、`SOURCE_MAP_VERSION`、`OwnerSourceMapError`：流水线十步表、映射版本与加载异常。
 - `iter_rule_reference_files(repository_root, owner)`：按统一口径枚举某 Owner 目录下应当登记的规则 Markdown 文件。
 - `RULE_REFERENCE_SUFFIX`、`NON_RULE_FILE_NAMES`、`NON_RULE_FILE_PATTERN`、`NON_RULE_DIR_NAMES`：覆盖率断言的枚举口径与豁免名单。
 
@@ -47,7 +47,7 @@
 
 - 文本层 Owner 声明数与解析数一致、来源分组数一致；同一 Owner 名不得重复。
 - 来源映射的 Owner 集合与 `OWNER_NAMES` **完全一致**，任一方向漂移都失败关闭。
-- 流水线（`REVIEW_STEPS`）引用的 Owner 必须已登记，且九步必须覆盖全部已登记 Owner。
+- 流水线（`REVIEW_STEPS`）引用的 Owner 必须已登记，且十步必须覆盖全部已登记 Owner。
 - **覆盖率断言**：Owner 目录下的规则 Markdown 必须全部登记。`iter_rule_reference_files()` 是唯一枚举口径，漏登记即失败关闭，避免规则文件存在却没有 6-review 检查落点。
 
 覆盖率断言的枚举口径与豁免：

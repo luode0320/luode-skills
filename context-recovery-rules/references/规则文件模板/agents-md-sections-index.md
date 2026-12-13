@@ -39,8 +39,9 @@
 | 33 | 改bug/补逻辑禁止打补丁且需重构立即提示（强制） | `BODY_NO_PATCH_REFACTOR_PROMPT` |
 | 34 | 计划完善度闸门（强制） | `BODY_PLAN_READINESS_GATE` |
 | 35 | 微函数优先实现规则（强制） | `BODY_MICRO_FUNCTION` |
-| 36 | Godot 项目工具配置（仅 Godot 项目） | `GODOT_TOOLING_SECTION` |
-| 37 | 图像生成配置（仅 Godot 项目） | `GODOT_IMAGEGEN_SECTION` |
+| 36 | 代码实现规则机器门禁（强制） | `BODY_CODE_RULES_GATE` |
+| 37 | Godot 项目工具配置（仅 Godot 项目） | `GODOT_TOOLING_SECTION` |
+| 38 | 图像生成配置（仅 Godot 项目） | `GODOT_IMAGEGEN_SECTION` |
 
 ## 首段受管小节：用户托付与 PUA 施压规则
 

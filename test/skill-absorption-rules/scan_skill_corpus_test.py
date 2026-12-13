@@ -21,7 +21,12 @@ import validate_engineering_docs as validator  # noqa: E402
 
 
 def load_scan_module():
-    """按文件路径加载扫描脚本，避免依赖包目录结构。"""
+    """按文件路径加载扫描脚本，避免依赖包目录结构。
+
+    [参数] 无。
+    [返回] 无；异常时由 unittest 抛出异常。
+    最近修改时间：2026-12-14 02:00:00；新增按文件路径加载扫描脚本的辅助函数。
+    """
     spec = importlib.util.spec_from_file_location(
         "scan_skill_corpus", SCRIPT_DIR / "scan_skill_corpus.py"
     )
@@ -41,12 +46,18 @@ class ScanSkillCorpusOutputTest(unittest.TestCase):
     """校验扫描清单的 YAML 头、白话摘要与表格数据。"""
 
     def setUp(self) -> None:
-        """在临时目录生成一份真实清单，供各用例复用。"""
+        """在临时目录生成一份真实清单，供各用例复用。
+
+        [参数] 无。
+        [返回] 无；异常时由 unittest 抛出异常。
+        最近修改时间：2026-12-14 02:00:00；补充临时清单准备阶段的元信息说明。
+        """
         self._tmp = tempfile.TemporaryDirectory()
         self.output = Path(self._tmp.name) / "skill-corpus-scan.md"
         result = subprocess.run(
             [
                 sys.executable,
+                "-B",
                 str(SCRIPT_DIR / "scan_skill_corpus.py"),
                 "--root",
                 str(ROOT),
@@ -65,11 +76,21 @@ class ScanSkillCorpusOutputTest(unittest.TestCase):
         self.text = self.output.read_text(encoding="utf-8") if self.output.exists() else ""
 
     def tearDown(self) -> None:
-        """清理临时目录。"""
+        """清理临时目录。
+
+        [参数] 无。
+        [返回] 无；异常时由 unittest 抛出异常。
+        最近修改时间：2026-12-14 02:00:00；补充临时目录清理阶段的元信息说明。
+        """
         self._tmp.cleanup()
 
     def test_cli_exit_code_and_scan_line(self) -> None:
-        """退出码为 0，末行保持下游依赖的扫描摘要格式。"""
+        """退出码为 0，末行保持下游依赖的扫描摘要格式。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-14 02:00:00；补充扫描摘要格式用例的元信息说明。
+        """
         self.assertEqual(self.exit_code, 0, self.stdout)
         lines = [line for line in self.stdout.splitlines() if line.strip()]
         self.assertTrue(lines)
@@ -77,7 +98,12 @@ class ScanSkillCorpusOutputTest(unittest.TestCase):
         self.assertRegex(lines[-1], r"^SCAN OK skills=\d+ total_desc_chars=\d+$")
 
     def test_frontmatter_carries_required_fields(self) -> None:
-        """YAML 头包含契约要求的全部字段且取值正确。"""
+        """YAML 头包含契约要求的全部字段且取值正确。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-14 02:00:00；补充 YAML 头字段用例的元信息说明。
+        """
         metadata = validator.frontmatter_metadata(self.text)
         for field in (
             "schema_version",
@@ -103,12 +129,22 @@ class ScanSkillCorpusOutputTest(unittest.TestCase):
         self.assertRegex(str(metadata["updated_at"]), r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
 
     def test_doc_id_follows_output_file_name(self) -> None:
-        """文档标识随输出文件名变化，便于同一任务复用。"""
+        """文档标识随输出文件名变化，便于同一任务复用。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-14 02:00:00；补充文档编号用例的元信息说明。
+        """
         metadata = validator.frontmatter_metadata(self.text)
         self.assertIn("skill-corpus-scan", str(metadata["doc_id"]))
 
     def test_opening_has_eight_plain_language_fields(self) -> None:
-        """H1 后的一段白话摘要包含八项固定字段且不含稳定 ID 与路径。"""
+        """H1 后的一段白话摘要包含八项固定字段且不含稳定 ID 与路径。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-14 02:00:00；补充开篇八字段用例的元信息说明。
+        """
         opening = validator.h1_opening(self.text)
         for label in validator.PLAIN_LANGUAGE_SUMMARY_LABELS:
             self.assertIn(label, opening, f"missing summary field: {label}")
@@ -121,7 +157,12 @@ class ScanSkillCorpusOutputTest(unittest.TestCase):
         )
 
     def test_document_passes_test_profile_contract(self) -> None:
-        """按 test profile 校验时状态为 PASS 且错误为空。"""
+        """按 test profile 校验时状态为 PASS 且错误为空。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-14 02:00:00；补充测试档位契约用例的元信息说明。
+        """
         payload = validator.load_profiles(PROFILE_FILE)
         profile = payload["profiles"]["test"]
         report = validator.validate_document(self.output, "test", profile, payload, ROOT)
@@ -129,7 +170,12 @@ class ScanSkillCorpusOutputTest(unittest.TestCase):
         self.assertEqual(report["status"], "PASS")
 
     def test_table_lists_all_skills_with_stable_numbers(self) -> None:
-        """表格列出全部技能，描述字符数与扫描结果一致。"""
+        """表格列出全部技能，描述字符数与扫描结果一致。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-14 02:00:00；补充表格稳定编号用例的元信息说明。
+        """
         rows = scanner.scan(ROOT)
         expected_total = sum(int(row["description_chars"]) for row in rows)
         data_rows = [
@@ -154,13 +200,23 @@ class ScanSkillCorpusOutputTest(unittest.TestCase):
         self.assertIn(f"total_desc_chars={expected_total}", summary)
 
     def test_no_placeholder_terms_leak_into_output(self) -> None:
-        """产物不残留交付契约列为模糊词的字样。"""
+        """产物不残留交付契约列为模糊词的字样。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-14 02:00:00；补充占位词泄漏用例的元信息说明。
+        """
         payload = validator.load_profiles(PROFILE_FILE)
         for term in payload.get("placeholder_terms", []):
             self.assertNotIn(str(term), self.text, f"placeholder term leaked: {term}")
 
     def test_output_uses_utf8_and_lf_line_endings(self) -> None:
-        """产物为 UTF-8 且使用 LF 换行。"""
+        """产物为 UTF-8 且使用 LF 换行。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-14 02:00:00；补充 UTF-8 与 LF 换行用例的元信息说明。
+        """
         raw = self.output.read_bytes()
         self.assertNotIn(b"\r\n", raw)
         raw.decode("utf-8")
