@@ -37,6 +37,60 @@
 
 > 由 `context-recovery-rules/scripts/archive_project_current.py` 自动迁入，新条目置顶、只保留最近 20 条。当前交接点仍以 `PROJECT_CURRENT.md` 为准。
 
+### 2026-12-13 公共 Hook 机制落地（实施与收口均已完成、未提交）
+
+- 当前状态: 用户批准公共 Hook 机制实施方案并要求实施。本轮已完成中立声明规范、档案驱动的通用适配层、自举装载器、一条会话启动自同步 Hook、四处存量失效资产标注、四份落盘文档与配套测试，停在「已改动未提交」状态，未执行任何 Git 写历史动作。
+- 架构: 四层——中立声明（`hook-framework-rules/references/`）、档案驱动适配层（`scripts/adapters/`）、自举装载器（`scripts/hook_loader.py`）、运行环境档案（`environment-data/`）。框架只认中立 snake_case 别名与档案契约，事件名、字段名、加载点与上限全部来自档案，缺项显式报错拒绝写入，不猜默认值。
+- 硬约束: 读合并保留、最多 64 handler、文件 ≤256 KiB、同目录临时文件加 `os.replace`、字节级幂等、失败不破坏原文件。首次人工装载不可消除，之后新增声明由 `SessionStart` 自举同步接管。
+- 公共层中性: 公共规则层（`hook-framework-rules/` 除 `environment-data/` 外全部文件）、公共测试与公共文档禁止出现具体环境的产品名、品牌名、专属目录名、专属配置键名与原生事件名；环境事实只落在 `environment-data/` 与知识库笔记。禁止词表逐字扫描测试覆盖机制目录、测试目录与四份落盘文档（实测扫描范围 32 个文件 = 19 公共层 + 9 测试模块 + 4 文档）。
+- 触发验收方法论（关键）: 装载器字节级幂等使「配置文件未变」失去判别力，因此本轮改用「人为制造必然差异 + 观测是否被校正回声明值 + 无操作对照实验」三件套取证。三路独立证据：① 标记文件法（临时处理器只写标记文件，创建真实会话 `mvs_a12b870388b7405b8642637a7aa6c915` 后标记文件出现，内容 `fired`，mtime 19:59 与会话创建一致）；② 写盘校正法（把托管条目 `timeout` 人为改为 3，创建真实会话 `mvs_9fd73082a5e94cbcb696547c1c4dc951` 后配置被自举脚本校正回 `timeout: 5`，md5 回到基线 `4bb12122315136a2e20e09c4192bc007`）；③ 对照实验（同样装 `timeout: 3` 但不创建任何会话，等待 25 秒后 md5 仍为 `72a29b...`，排除「后台进程周期性改写配置」这一替代解释）。另有宿主原生解析器 `parsePluginHookDocuments` 一手复核：1 条 handler、0 条 diagnostics。
+- 如实纠正: 运行环境主日志**不记录 Hook 执行行**，日志中两处 `bootstrap_sync.py` 是本会话自身的 `WRITE_STALE_READ` 写守卫告警，与宿主执行无关；「配置文件未变」「解析器接受」「日志里有记录」三者均不构成执行证据，已在测试文档与知识库笔记中写明。
+- 正式用户级配置: `C:\Users\luode\.minimax\hooks.json`（498 字节，md5 `4bb12122315136a2e20e09c4192bc007`，`enabled: true` + `SessionStart` 自举条目 `timeout: 5`），是最终交付物，验收后保留不删。
+- 代码质量收口: 三参数以上函数统一收敛为上下文对象（`BaseQuery`、`MergeContext`、`BootstrapContext`、`ManagedEntry`）；档案嵌套字段缺项显式 `ProfileError`；托管查找跟随档案 `handler_fields["name"]`；适配层按职责拆成 `host_profile.py`（档案校验）、`host_adapter.py`（档案读取与路径解析）、`host_document.py`（合并与序列化）；声明校验测试按「声明校验 / 档案校验」拆为两个模块并抽出共享夹具。全部源文件实测行数 ≤198 行，未超 200 行红线。
+- 收口时实测发现并修掉的缺陷: ① 拆分过程中中立别名表与处理器字段闭集的归属漂移（声明校验模块仍从旧模块导入），已统一导入来源并补齐闭集定义；② `bootstrap_sync.py` 在 `sys.path.insert` 之后才导入装载器，导入过程写出 `__pycache__` 字节码到仓库目录，已在导入前置 `sys.dont_write_bytecode = True`，实测残留归零；③ 需求主文档结尾缺换行符，已补齐并回读校验；④ 契约文档的适配层落点表未反映拆分，已补「档案校验层」一行。
+- 收口阶段实测发现并修掉的两个真实缺陷: ① **测试会写真实用户级配置**——`bootstrap_sync_test.py` 直接调 `bootstrap_sync.main()` 且 `apply=True`，作用域由档案 `default_scope: "user"` 解析为用户级，落点经 `resolve_load_point` → 档案 `data_dir` 基准 → `Path.home()/.minimax/hooks.json`，即真实用户配置文件。当前未造成破坏仅因字节恰好与声明一致而走了幂等跳过分支，一旦声明内容变化测试就会直接改写真实配置。已新建 `test/hook-framework-rules/bootstrap_fixture.py`，用 `mock.patch.object(Path, "home", return_value=...)` 把用户主目录替换为临时目录；目标路径解析仍走生产入口（`bootstrap_sync.resolve_scope` + `host_adapter.resolve_load_point` + `host_context.LoadPointQuery`），测试不自行拼装落点结构；并新增守卫用例断言隔离目标位于临时主目录内、隔离目标 ≠ 真实目标、真实目标不在临时主目录内。跑完全量测试后真实配置 md5 仍为 `4bb12122315136a2e20e09c4192bc007`、mtime 未变。② **公共性扫描范围过宽导致跨任务耦合**——`public_neutrality_test.py` 的 `iter_public_files()` 原先把整个 `doc/` 目录纳入扫描，其他会话新落的 `SESSION-CLEANUP-001` 文档合法使用运行时原生事件名，导致本机制用例被他人文档污染而失败。已把文档扫描根收敛为 `doc/2-需求`、`doc/3-实施`、`doc/5-tests`、`doc/6-review` 四个目录 + `HOOK-FRAMEWORK-001` 标记过滤 + 四份文档白名单，并新增守卫用例断言四份文档全部在扫描范围内，防止范围被收窄造成假绿。
+- 落盘文档: 需求主文档 `doc/2-需求/2026-12-13_184757_REQ-HOOK-FRAMEWORK-001_公共Hook机制需求.md`（requirement profile PASS）；实施总览 `doc/3-实施/2026-12-13_201000_IMPL-HOOK-FRAMEWORK-001_公共Hook机制实施总览.md`（implementation_overview profile PASS，含 3 张 Mermaid 图）；测试记录 `doc/5-tests/2026-12-13_202000_TEST-HOOK-FRAMEWORK-001_公共Hook机制真实测试记录.md`（test profile PASS）；风格回归 `doc/6-review/2026-12-13_204000_STYLE-HOOK-FRAMEWORK-001_公共Hook机制_6-review.md`（style_regression profile PASS，结论 `STYLE: PASS`）。四份文档 `validate_engineering_docs.py` 全部 `valid: true` / `status: PASS` / `errors: []`。
+- 收口阶段文档与证据链收口: ① 6-review、实施总览、测试记录中的「三份落盘文档」全部修正为「四份」；文件计数统一为两套口径并写明组成——被审 38 个文件（机制目录 22 个含环境专属数据目录 3 个 + 测试目录 9 个模块 + 四份文档 + 四处存量标注），公共性扫描范围 32 个文件（19 公共层 + 9 测试 + 4 文档）；测试模块数由「六份」修正为「九份」，用例数由「三十三条」修正为「三十五条」，两套口径不再互相矛盾。② OCR 逐文件证据链重新采集快照后，为全部 35 个文件生成 JSON Lines 证据（首行 `{"snapshot": ...}`，其余每行含 `path` + `checks`（键为规则文件名）+ `conclusion`），`review.sh verify` 输出 `[ocr-evidence-ok] files=35`。
+- 知识沉淀: 笔记 `D:\谷歌云盘\知识库\20-Knowledge\研发流程\2026-12-13_Hook运行环境机制探针与档案化方法.md`（4721 字节，UTF-8 无 BOM、LF、以换行结尾，回读校验通过），核心沉淀「宿主机制一手读」「环境知识进档案」「幂等系统用人为制造差异验收」三条判据。
+- 验证状态（最终）: 单元测试 `Ran 35 tests / OK`（收口阶段新增自举隔离守卫与公共性扫描范围守卫两条）；`code_rules_gate.py --root . --diff-only` → CODE RULES GATE: PASS；`check_function_header.py --root . --diff-only` → PASS=287 / INVALID=0 / MISSING=0（扫描文件数随其他会话并行改动漂移，不作为判据）；`scan_test_pollution.py --root . --diff-only` → POLLUTION: PASS；公共性扫描 32 个文件、禁止词命中为零；四份文档 `validate_engineering_docs.py` 四个 profile 全部 `valid: true` / `status: PASS` / `errors: []`，6-review 结论行仍唯一为 `STYLE: PASS`；OCR 逐文件证据链 `review.sh verify` → `[ocr-evidence-ok] files=35`；编码格式核验 36 个文件，BOM/CRLF/制表符/尾随空白/非 UTF-8/缺结尾换行均为 0；`archive_project_current.py --check` → ARCHIVE: PASS；自举脚本对真实用户级配置实跑 → 「结果：字节一致，跳过写入」、退出码 0，真实配置 md5 与 mtime 保持基线；字典已刷新（`skill-dictionary/data.js` 与 `字典.md`）；本轮临时产物已全部删除并回读确认。
+- 未做与边界: 未实现任何业务 Hook；未验证第二个运行环境的兼容性；未做并发与压力测试；未执行 Git 提交或推送（当前轮无提交授权）。工作区中同时存在其他会话与宿主运行时产生的改动，本轮不纳入也不回退。收口阶段未改动正式用户级配置内容（md5 与 mtime 保持基线），只验证自举脚本在真实落点上的字节级幂等跳过行为。
+
+### 2026-12-14 代码实现规则弱约束优化升级（已实施并收口、未提交）
+
+- 当前状态: 用户提出「很多代码实现规则很弱，怀疑是重要规则混在一个大 skill 里导致命中被降低」，点名七类规则：注释规则、代码风格规则、静态属性硬编码规则、代码目录存放规则、公共工具代码规则、密码密钥允许写进代码配置提交规则、微函数规则。用户已批准实施方向为 C 方案「两者都做（先补门禁止血，再拆 Skill 提精度）」，范围限定为只改本仓库 `luode-skills`。本轮完成阶段一至阶段四全部实施，停在「已改动未提交」状态，未执行任何 Git 写历史动作。
+- 诊断结论（推翻用户假设）: 实测「Skill 太大导致命中降低」不成立——description 稀释与多规则混合假设经实测均被否证。真正根因是这七类规则只有软约束（文字描述），没有稳定的机器强制执行点，全看当轮 agent 是否自觉调用。因此首要修复是把软约束转成可执行门禁，而不是盲目拆分 Skill。
+- 阶段一（门禁主体，已完成）: 新增硬编码门禁 `common-util-rules/scripts/check_hardcode_constants.py` + `hardcode_literals.py` + `hardcode_findings.py`；新增凭据落点门禁 `knowledge-flow/scripts/check_credential_placement.py` + `credential_patterns.py` + `credential_findings.py`；新增聚合器 `git-collaboration-rules/scripts/code_rules_gate.py` + `code_rules_gates.py` + `code_rules_gates_run.py` + `code_project_shape.py` + `scan_scope.py`；新增 hook 安装器 `install_precommit_hook.py` + `precommit_hook_templates.py` + `precommit_hook_paths.py`；`pre_commit_gate.sh` 新增第 9 步（失败退出码 20），编译闸门拆出 `pre_commit_gate_compile.sh`。
+- 阶段一修正（三处沉默放行漏洞）: ① 硬编码门禁收窄为含中文的业务字面量与 map key 硬编码，纯英文业务枚举漏检的限制已写进文档；② 微函数门禁在无 `go.mod` / 无 `internal` 业务目录时显式输出 SKIP 与原因，不再把「无扫描范围」当违规；③ 凭据回退留痕从仓库级改为按凭据逐条匹配，匹配线索只用赋值键名与知识库文件名以免回显原值，并新增 `is_sentinel()` 与 `looks_like_secret()` 区分测试哨兵与高熵混合串。
+- 阶段一回归修复: 第 9 步引入后既有门禁测试失败，原因是夹具未提供 `GATE_COMPILE_SCRIPT` 与 `code_rules_gate` 桩；已在 `test/git-collaboration-rules/pre_commit_gate_fixture.py` 补齐并新增 `pre_commit_gate_code_rules_test.py`（3 条：放行通过 / 子门禁失败阻断 / 脚本缺失阻断）。
+- 阶段一文档同步: `style-review-pipeline.md` 九步→十步并补 `STYLE-10` 微函数结构步骤、STYLE-06 补硬编码维度；`static-owner-routing-contract.md` 九步→十步；`pre-post-gates.md` 补第 9 步与退出码索引表（11/12/13/14/15/16/18/19/20）与 hook 强制点说明；静态 Owner 路由 `OWNER_NAMES` 21→22（加 `micro-function-rules`），来源映射 +3 site，Owner 22 / source_paths 273 / sites 30。
+- 阶段二（命中路由，已完成）: `skill-hit-check-rules/SKILL.md` 新增「代码实现基线七规则（写码前必须命中）」表格（规则类别 → Owner → 机器强制点）与触发信号；`code-change-finalization-gate-rules/SKILL.md` 收口清单补第 10/11/12 项；`references/script-inventory.md` 新增「代码规则子门禁」章节（5 子门禁对照表 + 聚合入口说明）。
+- 阶段三（拆分评估，已完成）: 评估 `micro-function-rules`（SKILL.md 293 行、scripts 13 个 py、references 3 份、go_symbols 与 evidence_ast 子目录已分离），三条拆分门槛均不满足，**不拆分**。按同一门槛评估 `code-quality-rules`、`comment-rules`、`package-structure-rules` 亦均不拆。不新建「硬编码 Skill」「凭据 Skill」。
+- 阶段四（规则文件与记忆同步，已完成）: 在 `context-recovery-rules/scripts/bootstrap_agents.sh` 新增 `BODY_CODE_RULES_GATE` 正文变量与 `sync_agents_file` 注册，自举同步后 `AGENTS.md` 与 `CLAUDE.md` 各新增受管章节「代码实现规则机器门禁（强制）」（各 12 行），同步 `context-recovery-rules/references/规则文件模板/agents-md-sections-index.md` 章节索引（序号 36-38 重编）；连续两次自举 md5 不变，幂等 PASS。`PROJECT_MEMORY.md` 新增稳定规则条目「代码实现规则机器门禁与拆分门槛（2026-12-14 固化）」。
+- 阶段四测试补齐: 新建 `test/common-util-rules/check_hardcode_constants_test.py`（5 条）与 `test/knowledge-flow/check_credential_placement_test.py`（7 条），全部落在根 `test/` 镜像目录、不用 `test_` 前缀。写测试时发现两个测试辅助函数误用循环残留变量 `relative` 作为送检路径，导致 `test_registered_fallback_passes` 假通过，已改为显式传 `target` 参数并重跑全绿。
+- 已知限制: 硬编码门禁只覆盖含中文的业务字面量，纯英文业务枚举漏检需人工复核；微函数门禁只覆盖 Go，其他语言需人工核验；落点门禁在本仓库按设计不运行（仓库非代码项目：无 build 脚本的 `package.json`）；凭据门禁判据源仍是 `AGENTS.md` 受管章节，未单独成文；跨 Skill 导入 `git-collaboration-rules/scripts/scan_scope.py` 的耦合边界未收口。
+- 阶段四修正（本轮收口时实测发现并修掉）: ① 双 hook 幂等对账 PASS（连装两次 md5 一致），但实跑 `pre-commit` 时门禁把新建测试文件里的夹具样本判为疑似凭据落点——根因是凭据门禁未排除测试资产，与硬编码门禁口径漂移；已把测试资产判定上提到共享模块 `git-collaboration-rules/scripts/scan_scope.py` 的 `is_test_asset()`，两个门禁共用同一份判定。② 私钥检测收窄为「独占一行」，避免把 `re.compile(r"-----BEGIN ... PRIVATE KEY-----")` 这类检测正则定义误判成私钥本体（`render_execution_case.py` 与 `validate_handoff_packet.py` 都有此形态）。③ 补 `test_private_key_pattern_definition_not_flagged` 用例，凭据测试从 7 条扩到 8 条。④ 全量测试暴露 2 条本轮引入的回归：`credential_policy_contract_test.test_05_reading_skill_hit_check`（`skill-hit-check-rules` 补入凭据触发行后从 skip 变为真实执行，但正文缺「禁止回显」口径，已按 `AGENTS.md` 凭据章节补齐）与 `supervisor_state_test.test_owner_routing_covers_api_and_excludes_stage_skills`（Owner 名单新增 `micro-function-rules` 后硬编码断言过时，已同步断言名单）。⑤ 编码体检发现 7 个本轮文件缺末尾换行，已补齐并复验 `BAD_COUNT=0`。⑥ 收口复核时实测发现私钥检测只认「独占一行」，单行内联私钥（`PRIVATE_KEY = "-----BEGIN RSA PRIVATE KEY-----..."`）会漏检；已改为「行内任意位置命中私钥标记」，同时新增 `PRIVATE_KEY_REGEX_DEFINITION_PATTERN` 排除「检测私钥的正则定义」形态（`re.compile(r"-----BEGIN ... PRIVATE KEY-----")`），三种形态（独占行 / 单行内联 / 正则定义）实测分别命中、命中、排除，凭据测试补 `test_inline_private_key_blocks` 用例，从 8 条扩到 9 条。⑦ 「测试资产被凭据门禁排除」这一口径此前只体现在代码里，已在 `AGENTS.md` / `CLAUDE.md` 受管章节「已知限制」与 `check_credential_placement.py` 文件头同步写明：测试目录里若真出现凭据原值不会被本门禁拦下，需人工核对。
+- 收口阶段二次修正（本轮最后一轮实测发现）: ① advisor 复核发现落点门禁（PLACEMENT）在非代码项目仓库**完全不出现在结论列表里**（连 SKIP 都没有），而微函数门禁同场景有显式 SKIP 原因——口径不一致，属于「静默放行」；已改为始终出现在集合中、不适用时输出 `PLACEMENT_SKIP_REASON`（`仓库无代码项目构建标记，落点门禁的项目形态判定不适用`），并同步 `AGENTS.md` / `CLAUDE.md` 受管章节「已知限制」的对应措辞。② 新增 `test/git-collaboration-rules/code_rules_gates_test.py`（3 条）锁定「落点门禁必须显式出现并带 SKIP 原因」「微函数门禁必须带 SKIP 原因」「基础子门禁恒定参与」。③ 实跑 hook 时注释头门禁拦下 `test/skill-absorption-rules/scan_skill_corpus_test.py`（11 个函数）与 `test/run_python_tests.py`（3 个函数）缺 `[参数]`/`[返回]`/`最近修改时间` 三要素——这是门禁上线后新暴露的**既有缺口**，已全部补齐（复验 PASS=11 / PASS=3），否则 hook 会拦死所有提交。④ 追查 `__pycache__` 残留根因：`test/run_python_tests.py` 用 importlib 加载测试文件时，被测生产模块被编译成 `.pyc` 写回生产目录；已在测试运行器加 `sys.dont_write_bytecode = True`，并给 `test/common-util-rules/check_hardcode_constants_test.py`、`test/comment-rules/check_function_header_test.py`、`test/skill-absorption-rules/scan_skill_corpus_test.py` 三处 subprocess 调用补 `-B`，实测跑测试后 `__pycache__` 残留归零。⑤ 用临时 `go.mod` + `internal/service` 夹具实测落点门禁在代码项目形态下**真正执行**并返回结构化 JSON（`ok: false`，缺 `Dockerfile`），MICRO 也真正跑 Go 符号分析——两条分支均确认可用，夹具已删除并回读确认。⑥ 实测凭据门禁输出 `疑似凭据原值落点 app/secret_a.py:1 -> 凭据原值不得回显`，原值泄漏检测 `False`，确认只报路径+行号+类别、不回显原值。
+- 收口阶段三次修正: ① `test/run_python_tests.py` 的函数头 `[参数]`/`[返回]` 标签写错（`load_test_file` 标了「无」但实际有 `path` 参数；另有两处 `[返回]` 标签重复），已逐条改正并复验 HEADER PASS=3。② 微函数门禁在混合仓库会误拦：`collect_scope` 把「非 Go 文件」一律归入 `unknown` → 退出码 2 → 聚合器按失败关闭 → 含 `scripts/` 目录的 Go 仓库全部提交被拦。已把非 Go 文件拆成独立的 `manual_review`（需人工核验，不阻断），只有 Go 文件未归类才阻断；同步改 `micro_scope.py` 返回三元组、更新 `micro_cli.py` 输出提示、改 `test/micro-function-rules/scope_test.py` 三处解包并补断言、新增 `code_rules_gates_test.test_non_go_change_not_blocked_as_unclassified`；用临时 `go.mod` + `internal/service` 夹具实测确认「未分类」阻断已消除、真实微函数违规仍被检出（夹具已删除并回读确认）。③ 6-review 与静态 Owner 路由实测：`bash code-change-finalization-gate-rules/scripts/review.sh code <路径>` 退出码 0 并输出 `ocr-ready`；`static_owner_router.py` 对业务代码路径正确路由出 STYLE-10 → `micro-function-rules`（该 Owner 按业务目录名与 `micro-function` 信号触发，不按自身目录触发）。
+- 验证状态（最终）: `code_rules_gate.py --root . --diff-only` → HEADER/CREDENTIAL/HARDCODE 全 PASS、MICRO SKIP（仓库无 go.mod）、PLACEMENT SKIP（仓库无代码项目构建标记），退出码 0；三个 `--selftest`（聚合门禁 / 硬编码 / 凭据落点）全部 PASS；`pre_commit_gate_scope_test.py`、`pre_commit_gate_compile_test.py`、`pre_commit_gate_code_rules_test.py`（3 条）、`code_rules_gates_test.py`（3 条，本轮新增）、`check_hardcode_constants_test.py`（5 条）、`check_credential_placement_test.py`（9 条）、`credential_policy_contract_test.py`（6 条）、`supervisor_state_test.py`（17 条）、`static_owner_router_test.py`（21 条）全绿；`bash -n` 两个门禁脚本退出码 0；双 hook 连装两次 md5 一致（幂等 PASS），`bash <hooks>/pre-commit` 实跑退出码 0；`scan_test_pollution.py --diff-only` → POLLUTION: PASS；`archive_project_current.py --check` → ARCHIVE: PASS；`description_audit.py --selftest` → failures=0；全量测试 `Ran 538 tests in 249.249s / FAILED (failures=28, errors=16, skipped=2)`，与基线 31 条失败项**逐条完全一致**（零新增、零消失），skipped 由 3 降到 2 是因为 `test_05_reading_skill_hit_check` 从 skip 转为真实执行并通过；本轮 42 个文件全部 UTF-8、无 BOM、无 CRLF、无替换字符、无尾随空格、有末尾换行，脚本全部 ≤200 行（最大 194 行 `credential_patterns.py`）。
+- 凭据回退登记位点: 本仓库当前**没有**需要回退的凭据落点；如后续出现「知识库不可读或用户当轮明确要求写入项目」的情况，回退理由必须按凭据逐条登记在本文件的「凭据回退」小节（写明键名 + 回退原因），凭据门禁才会豁免对应条目。回退留痕线索只用键名与知识库文件名，不得写入凭据原值。
+- 收口阶段四次修正（本轮终审 advisor 复核后）: ① advisor 复核推翻上一轮「`doc/` 被其他会话删除」的错误判断——实测 `doc/` 是被**宿主运行时**整体迁移到 gitignore 备份目录 `.legacy-primary-runtime-doc-1797112201161-*`（341 个文件与工作树 `D` 状态一一对应，`.gitignore` 第 10-11 行已声明该目录属宿主本地备份），因此本轮已按 `artifact-storage-rules/references/path-map.yaml` 的 `review_records: "doc/6-review"` 重建 `doc/6-review/` 并落盘本轮 6-review 记录，机器校验 `validate_engineering_docs.py --profile style_regression` → status PASS / `style_regression.result` PASS / `error_codes` 空；`check_punctuation.py --lang zh` → ok。② 字节码残留根因经隔离实验锁定为**真凶是 `test/knowledge-flow/check_credential_placement_test.py:76` 的子进程调用漏了 `-B`**（上一轮只补了另外三个测试文件，遗漏本文件），该调用把被测生产模块 `credential_patterns.py` 编译成 `.pyc` 写回 `knowledge-flow/scripts/__pycache__`；已在该调用补 `-B`，并在 `check_function_header.py` / `check_hardcode_constants.py` / `check_credential_placement.py` 三个门禁脚本的本地模块导入前设置 `sys.dont_write_bytecode = True`（使脚本即使被 `python` 直接调用也不写字节码）；四个入口逐一隔离实测均不再产生 `__pycache__`，实测残留归零。③ 补齐 advisor 点名的剩余验收项：A16 拦截实测（临时仓库放入高熵凭据样例，`check_credential_placement.py --root <临时仓库> --diff-only` → 输出 `疑似凭据原值落点 app/secret_a.py:1` 且不回显原值，退出码 1）、A9 description 审计实测（`average=94`、`no-trigger=0`、`no-boundary=0`、`placeholder=0`，退出码 0）、A17 shell 语法实测（`bash -n pre_commit_gate.sh` 与 `bash -n pre_commit_gate_compile.sh` 均通过）、凭据门禁 `--selftest` PASS。④ 阶段三拆分评估结论保持不变：`micro-function-rules` / `code-quality-rules` / `comment-rules` / `package-structure-rules` 三条拆分门槛均不满足，均不拆分，不新建「硬编码 Skill」「凭据 Skill」。
+- 6-review 记录: `doc/6-review/2026-12-13_170629_CODE-RULES-GATE-001_代码实现规则机器门禁_6-review.md`（6669 字节，文件名不含 `REQ-` 前缀，因本轮未单独产出需求主文档），结论 `STYLE: PASS`，覆盖 STYLE-01/02/03/04/05/06/09/10 八个命中步骤；机器校验 `validate_engineering_docs.py --profile style_regression` → `style_regression.result` PASS / `error_codes` 空；`check_punctuation.py --lang zh` → ok。
+- 提交前提醒（宿主运行时迁移未回退）: 工作树中 341 项 `doc/` 删除属宿主运行时把文档目录搬到 gitignore 备份目录所致、非本轮业务改动，本轮**未回退**这批删除。后续提交若用 `git add -A` 会把这 341 项删除一并纳入，建议提交时按路径精确暂存本轮目标文件，或先与用户确认这批删除是否要恢复。
+- 计划验收项文件名与实测的差异: 实施计划验收项 A6 写的是 `test/git-collaboration-rules/pre_commit_gate_test.py`，实测该文件**不存在**；仓库里对应的是 `pre_commit_gate_scope_test.py`（5 条）、`pre_commit_gate_compile_test.py`、`pre_commit_gate_code_rules_test.py`（3 条）、`code_rules_gates_test.py`（4 条，本轮新增），均已随全量测试跑通，结论以实际存在的文件为准。
+- 未提交状态: 本轮全部改动停留在工作区未提交，未执行 `git commit` / `git push`。提交时需注意 `pre_commit_gate.sh` 第 9 步会真实运行上述门禁，且提交标题必须匹配 `README.md`「改动日志」末条标题。
+
+### 2026-12-13 对话结尾资源清理规则 v1.2（构建产物纳入清理范围、已实施并收口、未提交）
+
+- 当前状态: 用户当轮追加「构建完成，后续对话不会再使用的构建产物是属于被清理的范围」。已按 `requirement-change-rules` 走 `CHG-CLEANUP-002` 范围变更：需求主文档升 v1.2、新增 `REQ-CLEANUP-007`、`RULE-CLEANUP-007`、`RULE-CLEANUP-008`、`BOUND-CLEANUP-007`、`AC-CLEANUP-007`、`DEC-CLEANUP-007`、`DEC-CLEANUP-008`，实施总览新增不覆盖已完成周期的 `CYCLE-SESSION-CLEANUP-03`。规则层、契约测试与四份文档全部落地并通过机器校验，停在「已改动未提交」，本轮未执行任何 Git 写历史动作，两处 hooks.json 全程未创建未修改。
+- 核心裁决（DEC-CLEANUP-007 / 008）: ① 构建产物按**产物根目录整体登记与整体删除**，不逐文件登记、不逐文件删除；②「构建完成且后续对话不再使用」本身不可证伪，拆成四项当场可核验判定（构建已完成退出码为 0、无进程正在占用、不是本会话交付物、不被版本控制跟踪），任一不成立或证据不足即保留并报告，禁止按执行者主观意图解释；③ 通用目录名（dist / build / target）不构成删除依据，只有台账登记的绝对路径才是；④ 临时目录靠「目录为空」判定，构建产物靠「四项判定成立且不含台账外文件」判定，两条依据分开写以消除表面冲突。
+- 规则层落点: `runtime-process-cleanup-rules/SKILL.md`（194 行，新增构建产物登记行，边界由四条扩为五条）；`references/session-ledger-contract.md`（199 行，新增「二之二、构建产物对象」章节与四项判定口径）；新建 `references/build-output-verification.md`（44 行，四项判定的取证命令，因细则超 200 行上限而下沉，主入口与细则双向引用）；契约测试三个模块共 24 条：`session_ledger_contract_test.py`（176 行 12 条）、`build_output_contract_test.py`（152 行 9 条）、`build_output_verification_command_test.py`（107 行 3 条）。
+- 收口阶段实测修正的两个真实缺陷: ① 细则 206 行超 200 行硬上限，取证命令下沉到独立 references 文件后降到 199 行；② 顾问复核发现 `git ls-files` 在非 Git 仓库内退出码为 128（实测 `cd /tmp && git ls-files -- /tmp` → fatal: not a git repository，EXIT=128），原写法「输出为空即等价于不被跟踪」把命令失败当成了检查通过，已改为「必须退出码为 0 且输出为空才算通过，命令失败按证据不足保留产物」并补断言固化。
+- 占用检查的可运行替代方案（本机实测）: `handle.exe` 来自 Sysinternals Suite，本机实测 `command -v handle.exe` 无输出；PowerShell `Get-Process` 只能匹配进程主程序路径、检不出目录句柄占用。**改用重命名探测**：把产物根目录内每个条目原地重命名再改回，全部成功即判定无占用，任一条目被 Windows 以 `PermissionError` 拒绝即判定被占用。实测三态：无持有者 RENAME_OK / DELETE_OK，持有读句柄时 RENAME_BLOCKED / DELETE_BLOCKED，句柄释放后恢复 OK。该探测只改条目名、不删数据，已写入 `references/build-output-verification.md` 第三节并由契约断言固化，因此本机判定范围不为空。
+- 验证状态（v1.2）: 契约测试主模块 `Ran 12 tests in 0.002s / OK`、构建产物模块 `Ran 9 tests in 0.002s / OK`、取证命令模块 `Ran 3 tests in 0.001s / OK`；全仓 `python -X utf8 -B test/run_python_tests.py` 最终重跑 601 项、`FAILED (failures=28, errors=16, skipped=2)`（日志 2147 行），台账相关失败检索命中 0，44 条失败与错误（去重 31 个标题）与拆分前那轮标题集合逐条一致；`check_function_header.py` 主契约模块 PASS=13、构建产物模块 PASS=10、取证命令模块 PASS=4，INVALID=0 MISSING=0；`scan_test_pollution.py --diff-only` 扫描本轮改动文件零污染（扫描器唯一命中的阻断级条目 `hook-framework-rules/scripts/validate_hook_spec.py:83` 属另一条工作线的未跟踪目录，不在本轮范围）；七个改动文件实测无 BOM、CRLF 0、尾随空白 0、末尾有换行；四份文档 requirement / implementation_overview / test / style_regression 全部 status PASS、errors []，check_punctuation 全 ok；字典刷新退出码 0（implemented 58 / planned_missing 7 / seed 116）；静态 Owner 路由命中 STYLE-01/02/03/04/09 五步；描述审计 local=128、placeholder=0；归档闸门 ARCHIVE: PASS。
+- 全仓 44 条失败与错误的真实归因: ① 宿主运行时迁移整体删除历史文档后，`validate_engineering_docs_test` 两条用例因夹具文档缺失报错；② `asset_eol_health` 的 CRLF 报错指向 `.system` 下三个 openai.yaml；③ `asset_location` 的 test_ 前缀报错指向 knowledge-flow 与 frontend-design 下既有文件；④ 其余为 review_evidence / review_nested_scope / review_scope / review_snapshot / review_snapshot_invalid / review_snapshot_versions 六组既有基线。相对 v1.1 记录的 27 失败 / 15 错误，本轮为 28 / 16，因 v1.1 全仓日志未留存，该增量归因属推断而非实测对账，但台账相关命中为 0。
+- 文档: 需求主文档 `doc/2-需求/2026-12-13_025500_对话结尾资源清理规则.md`（v1.2，29515 字节，md5 `595a3965c357eac0f21ee5979d302df4`）；实施总览 `doc/3-实施/2026-12-13_025500_REQ-SESSION-CLEANUP-001_跨轮资源台账规则实施总览.md`；验证记录 `doc/5-tests/2026-12-13_025500_REQ-SESSION-CLEANUP-001_跨轮资源台账契约验证记录.md`；风格回归 `doc/6-review/2026-12-13_025500_跨轮资源台账规则_6-review.md`（结论 `STYLE: PASS`）。
+- 未验证项与遗留: hook 真实触发能力未实测（用户要求不碰钩子）；宿主会话数据与宿主进程只实现只报告口径；四条判定均为「不再使用」的代理指标，没有一条直接检验「后续对话不再使用」本身，该缺口已在 `DEC-CLEANUP-008` 中以「不确定即保留」兜底；本轮未执行 Git 提交或推送（当轮无提交授权）。
+
 ### 2026-12-12 Skill 治理总任务：描述质量 + 四组合并 + 四件拆分 + 五组裁决（已落盘、未提交）
 
 - 当前状态: 执行 SKILL-GOV-001，分六批推进（P0 基线、P1 占位说明、P2 四组合并、P3 四件拆分、P3.5 前缀清理、P4 五组裁决）。P1 重写 40 个占位式 description；P2 合并四组真重复（docx (1)/tapd-addcomment/apikey/agent-sprite-forge-design），删除 4 个目录并迁移其实质资产（425 行 add_comment.py 脚本、凭据流程、sprite-forge 七节工作流）；P3 拆分四个过载件（3 件下沉 references、goal-loop-rules 补第一节正文）；P3.5 清理 39 个残余机械前缀 description；P4 裁决五组疑似重复。工作区保持已改动未提交，未执行任何 Git 写历史动作。
@@ -55,7 +109,6 @@
 - 关键决策: 建议五保留为用户二选一（`--skip-worktree` 标记方案或提交流程隔离方案），提示词不替用户默认选定；建议七的前置问题是宿主以 frontmatter `name` 还是目录名发现技能，须先查宿主实现再决定是否改名；建议三对四个无 skill 正文引用的低风险 CSV 优先改造，五个被正文直接引用的中高风险文件要求先确认整读路径依赖，CLI 实现脚本改不动则写入未执行项。
 - 验证状态: 文档契约校验 valid=true / status=PASS / error_codes 为空；标点检查 punctuation: ok；提示词引用的 16 条命令与必读文件路径逐条核对全部存在；裁决表涉及的 10 个大体量文件、6 个 INDEX.md、3 个待清临时文件逐条核对与实测一致；归档闸门 ARCHIVE: PASS（33088 字节 / 11 个日期小节）。
 - 交接点: 提示词正文本身未执行，建议三到七中标注免做的三条维持现状；仓库根目录的 `.tmp_wrt_backup.py`、`.tmp_wrt_headings.py`、`.tmp_wrt_scan.py` 与 `.tmp_wrt_backup/` 属另一条跨项目任务的产物，与本轮零关联，未删除未修改；本轮全部改动停在工作区未提交状态，提交与推送需用户当轮明确授权后执行。
-
 
 ### 2026-12-12 skill 正文大章下沉与 references 索引补齐（已落盘、未提交）
 
@@ -276,51 +329,3 @@
 - 冻结面新增两处破例: `ui/Modal.vue`、`layout/CommandPalette.vue` 登记进 `LOCAL_MANAGED`。**现有 5 个 `src` 例外**（Select / HoverCard / Modal / Topbar / CommandPalette），代价在累积，已在 LOCAL-GUIDE 与代码注释里写明。
 - 验证: `vue-tsc rc=0`；`OVERLAY_MOTION: PASS`；`FIDELITY: PASS`（7 条 OVERRIDE 显式打印）；`DEMO_HEALTH` 双主题 101 页 763 卡零命中；`KEYBOARD_VERIFY: PASS`。
 - 交接点: 无阻断。`Image` 族的预览需要 demo 侧开启属性才触发，本轮只做了静态检查与逻辑复核，**未做运行时逐帧实测**——下次动它时要补。
-
-### 2026-10-31 A+ 全量生效：修掉一处漏改并收紧守卫（同日第二十八笔，未提交）
-
-- 当前状态: `Dropdown` 补接统一入口，A+ 现在全库一致（`Select` / `Dropdown` / `Cascader` 实测 198–202ms 到位）。守卫升级为拦所有直写 kind。全守卫 PASS。
-- 用户指令: 「先用 A+ 改一版我们看看效果」——A+ 在上一笔已落地，本笔是**复核时发现漏改**。
-- 发现的漏改: `Dropdown` 起始仍是 `0.86`、到位 `327ms`，走的是旧 `modal` 分支。
-  - 原因：第 23 笔我直接把 Dropdown 改成了 `'modal'`，而第 25 笔批量替换的锚点是 `'pop'` 版本，**正好跳过它**。
-  - 教训：**批量替换必须按「直写任意 kind」匹配，不能只匹配一种**；改完要用运行时数据验收，不能只看"替换成功 N 个"。
-- 守卫升级（`check_overlay_motion.py`）:
-  - 判据从「只拦 `'pop'`」扩到「拦 `'pop'` / `'modal'` / `'drawer'` 任意直写」。
-  - 豁免清单写明确理由：`Modal` / `CommandPalette`（居中弹窗）、`Image` / `ImagePreview` / `ImagePreviewGroup`（全屏遮罩）、`Drawer`（用 `'drawer'` 分支的共享元素 ghost，是它专属形变）。
-  - 双向验证：当前 PASS；把 Modal 移出豁免后能精确报出 2 处。
-- 实测一致性: Select `0.914 → 200ms`、Dropdown `0.914 → 202ms`、Cascader `0.912 → 198ms`。
-- 验证: `vue-tsc rc=0`；`OVERLAY_MOTION: PASS`；`FIDELITY: PASS`；`DEMO_HEALTH` 双主题 101 页 763 卡零命中。
-- 交接点: 无阻断。A+ 参数：`scale 0.88` / `280ms` / `power4.out` / 顶边轴心 / 入场期 `will-change`。
-
-### 2026-10-31 浮层入场改为「优化版缩放」：用户实测推翻规范推断（同日第二十七笔，未提交）
-
-- 当前状态: 内容面板入场回到**从锚点缩放**，并修掉上游 `modal` 分支的三个缺陷。全守卫 PASS。
-- 用户反馈: 「A 缩放是最好的，丝滑，还可以更好吗？」——**推翻了上一笔的判断**。
-- 判断反转（必须记住的教训）:
-  - 上一笔我按 Material 规范（对话框 `scale 0.86` / 菜单 fade + slide）把下拉改成位移，理由是缩放会让文字重栅格化、背景模糊跟着缩放。
-  - 但实测观感相反：**缩放有「从触发器长出来」的来源感，位移只是「滑进来」，缺来源**。
-  - 结论：规范是通用参考，**实际观感优先**。技术缺陷应该被修掉，而不是用换语法来回避。
-- 三项修复（`morph.ts` 自己实现，参数可控）:
-  1. **长尾**：`expo.out` 46ms 就到 0.944、之后 150ms 只再走 0.05。换 `glide`（`power4.out`），时长 380 → **280ms**。
-  2. **文字重栅格化**：入场挂 `will-change: transform, opacity` 提升合成层，`onComplete` 立即 `clearProps` 清理（实测 310ms 后回到 `auto`）。
-  3. **原点不准**：上游按面板几何算 `transformOrigin`，轴心可能落在中部像「从肚子鼓起来」。固定为**顶边中心**（面板在视口上半则底边）。
-- 实测: scale `0.914 → 0.955 → 0.98 → 0.992 → 1`，**209ms 到位**（原版 262ms 才到 0.995）。
-- 对比工具: `frontend-design/references/overlay-motion-compare.html` 已改为三栏——A 原版缩放 / **A+ 优化缩放（现在）** / B 位移对照，带真实 `backdrop-filter` 材质。
-- 顺带记录一个被证伪的假设: 之前怀疑「掉帧 / 背景模糊重算」导致卡顿，实测 rAF 稳定 16.7ms、零超 20ms 帧，**主线程没压力**；首帧宽度也单调递增无跳变。观感问题来自曲线与栅格化。
-- 验证: `vue-tsc rc=0`；`OVERLAY_MOTION: PASS`；`FIDELITY: PASS`；`DEMO_HEALTH` 双主题 101 页 763 卡零命中。
-- 交接点: 无阻断。若还需更「贴手」，可试 A+ 的时长再压到 0.24s，或 scale 收到 0.9。
-
-### 2026-10-31 浮层入场改位移：定位「不丝滑」的真因（同日第二十六笔，未提交）
-
-- 当前状态: 内容面板入场从「锚点缩放」改为「位移 12px + 淡入」；小气泡仍走 `pop`。全守卫 PASS。
-- 用户反馈: 「弹出窗口还是不够丝滑，有一叠卡顿感，为什么？」
-- 排查（三个假设逐个证伪/证实）:
-  1. **掉帧？否**。实测 rAF 平均 16.7ms、最大 16.8ms、超 20ms 帧 **0**；关掉 `backdrop-filter` 后数据相同。
-  2. **首帧跳变？否**。逐帧记录面板宽度单调递增 `221.9 → 256.6`，无「先大后小」。
-  3. **真因：语法用错 + 材质冲突**。`.m-float` 带 `backdrop-filter: blur(28px)`，对它做 `scale` 会让浏览器每帧按新尺寸重采样背景并重算高斯模糊——**透过面板看到的卡片也在缩放**；同时面板内文字被重新栅格化，动画中发虚。叠加 `expo` 曲线长尾（262ms 时 scale 仍停在 0.995），观感就是「一叠卡顿」。
-- 规范依据: Material 把对话框（从中心升起）用 `scale 0.86`，**菜单用 fade + slide**。下拉紧贴触发器，属于后者。上一笔把 dialog 的语法套到了 menu 上。
-- 修复: `overlayMenuEnter` 自己实现位移入场（`y 12 → 0` + 淡入，0.26s `--ease-reveal`），**完全不缩放**；方向按面板落在视口上半/下半决定；退场只淡出 0.14s。小气泡仍调上游 `pop`。
-- 实测新入场: scale **恒为 1**；`y 7.9 → 3.3 → 1.3 → 0.4 → 0.1 → 0`；opacity `0.35 → 0.73 → 0.89 → 0.96 → 1`；**216ms 完全落定**（此前 262ms 还停在 0.995）。
-- 对比 demo: `frontend-design/references/overlay-motion-compare.html` —— 三栏并排（A 缩放 / B 位移 12px / C 位移 8px 更快），**带真实 `backdrop-filter` 材质**，否则看不出差别。已实测可运行、零报错。
-- 验证: `vue-tsc rc=0`；`OVERLAY_MOTION: PASS`；`FIDELITY: PASS`；`DEMO_HEALTH` 双主题 101 页 763 卡零命中；`A11Y_WIRING` / `KEYBOARD_VERIFY` PASS。
-- 交接点: 无阻断。若用户觉得 12px 仍偏弱，C 方案（8px + 0.20s）已在 demo 里备好。
