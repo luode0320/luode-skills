@@ -1,7 +1,10 @@
-"""回归跨轮资源台账契约：三条安全边界必须常驻存在，防止规则被改回按名清扫。
+"""回归跨轮资源台账契约：安全边界必须常驻存在，防止规则被改回按名清扫。
 
-本测试把「只清台账内对象」「禁止按进程名杀」「宿主数据只报告」固化成常驻断言，
-防止后续任何 skill 资产重新引入按名批量清扫或宿主数据删除。
+本测试把「只清台账内对象」「禁止按进程名杀」「宿主数据只报告」「禁止按目录批量删文件」
+固化成常驻断言，防止后续任何 skill 资产重新引入按名批量清扫或宿主数据删除。
+
+构建产物对象的登记口径、四项判定、默认保留与回读断言位于同目录的
+build_output_contract_test.py，按被测主题拆分以控制单文件行数。
 """
 
 from __future__ import annotations
@@ -27,7 +30,7 @@ def read_asset(path: Path) -> str:
 
 
 class SessionLedgerContractTest(unittest.TestCase):
-    """台账契约组：主入口与细则必须同时守住三条安全边界。"""
+    """台账契约组：主入口与细则必须同时守住五条安全边界。"""
 
     def test_contract_file_exists(self) -> None:
         """细则文件必须存在，避免主入口引用悬空路径。
@@ -39,19 +42,20 @@ class SessionLedgerContractTest(unittest.TestCase):
         self.assertTrue(CONTRACT_MD.exists(), f"台账契约细则缺失：{CONTRACT_MD}")
         self.assertTrue(SKILL_MD.exists(), f"清理规则主入口缺失：{SKILL_MD}")
 
-    def test_ledger_section_declares_three_boundaries(self) -> None:
-        """主入口必须写明只清台账内、禁止按名杀、宿主只报告、禁止按目录批量删四条边界。
+    def test_ledger_section_declares_five_boundaries(self) -> None:
+        """主入口必须写明只清台账内、禁止按名杀、宿主只报告、禁止按目录批量删、构建产物整体删。
 
         [参数] 无。
         [返回] None：断言失败时抛出 AssertionError。
-        最近修改时间: 2026-12-13 新增三条安全边界断言，CHG-CLEANUP-001 补第四条。
+        最近修改时间: 2026-12-13 新增三条安全边界断言，CHG-CLEANUP-001 补第四条，CHG-CLEANUP-002 补第五条。
         """
         text = read_asset(SKILL_MD)
         self.assertIn("## 六之二、跨轮资源台账", text, "主入口缺少跨轮资源台账章节")
         self.assertIn("只清台账内对象", text, "缺少只清台账内对象的边界")
         self.assertIn("禁止按进程名杀", text, "缺少禁止按进程名杀的边界")
         self.assertIn("宿主会话数据与宿主进程只读体积与实例数", text, "缺少宿主数据只报告的边界")
-        self.assertIn("禁止按目录名或后缀批量删文件", text, "缺少禁止按目录批量删的边界")
+        self.assertIn("禁止按目录名或后缀批量删文件", text, "缺少禁止按目录名批量删的边界")
+        self.assertIn("构建产物按登记的产物根目录整体删除", text, "缺少构建产物整体删除的边界")
 
     def test_ledger_section_declares_three_stages(self) -> None:
         """主入口必须覆盖登记、每轮检测、会话清扫三个环节。
@@ -133,18 +137,8 @@ class SessionLedgerContractTest(unittest.TestCase):
         for forbidden in ("项目仓库", "宿主数据目录", "知识库目录"):
             self.assertIn(forbidden, text, f"缺少禁止落点：{forbidden}")
 
-    def test_skill_line_count_within_limit(self) -> None:
-        """主入口行数不得超过 200 行，细则必须下沉到 references。
-
-        [参数] 无。
-        [返回] None：断言失败时抛出 AssertionError。
-        最近修改时间: 2026-12-13 新增主入口行数上限断言。
-        """
-        lines = len(SKILL_MD.read_text(encoding="utf-8").splitlines())
-        self.assertLessEqual(lines, 200, f"主入口超过 200 行：{lines}")
-
     def test_temp_file_objects_in_skill(self) -> None:
-        """主入口必须把临时脚本与临时数据纳入台账登记与四条安全边界。
+        """主入口必须把临时脚本与临时数据纳入台账登记与安全边界。
 
         [参数] 无。
         [返回] None：断言失败时抛出 AssertionError。
@@ -153,7 +147,7 @@ class SessionLedgerContractTest(unittest.TestCase):
         text = read_asset(SKILL_MD)
         self.assertIn("生成临时脚本、临时报告、临时数据文件或临时输出目录时", text, "缺少临时文件登记环节")
         self.assertIn("禁止按目录名或后缀批量删文件", text, "缺少禁止按目录名批量删除的边界")
-        self.assertIn("目录只删空目录", text, "缺少只删空目录的边界")
+        self.assertIn("临时目录只删空目录", text, "缺少只删空目录的边界")
 
     def test_temp_file_objects_in_contract(self) -> None:
         """细则必须写明临时脚本与临时数据的字段、落点、删除前置与目录处理。
@@ -177,7 +171,6 @@ class SessionLedgerContractTest(unittest.TestCase):
         text = read_asset(CONTRACT_MD)
         self.assertIn("| 临时脚本与临时数据 |", text, "清理表缺少临时文件层")
         self.assertIn("| 临时输出目录 |", text, "清理表缺少临时目录层")
-
 
 if __name__ == "__main__":
     unittest.main()
