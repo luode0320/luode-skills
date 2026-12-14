@@ -19,6 +19,9 @@ SKILL = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
 MERGE_BACK = (SKILL_ROOT / "references" / "merge-back-protocol.md").read_text(
     encoding="utf-8"
 )
+WORKFLOW = (SKILL_ROOT / "references" / "isolation-and-merge-back-workflow.md").read_text(
+    encoding="utf-8"
+)
 
 
 class MergeBackContractTests(unittest.TestCase):
@@ -31,15 +34,18 @@ class MergeBackContractTests(unittest.TestCase):
         self.assertIn("用户主动确认", SKILL)
 
     def test_confirmation_scope_excludes_push(self) -> None:
-        """[参数] 无；[返回] None；最近修改时间：2026-12-14 01:50:00，锁定授权范围不含推送。"""
+        """[参数] 无；[返回] None；最近修改时间：2026-12-14 15:35:00，锁定授权范围不含推送。"""
         self.assertIn("不含 push", MERGE_BACK)
-        self.assertIn("不含 push", SKILL)
+        # 授权范围口径由 merge-back-protocol.md 单一维护，流程文件只留指针。
+        self.assertIn("按 `merge-back-protocol.md` 第 1 节执行", WORKFLOW)
+        self.assertIn("push 更不在规则 5 的授权范围内", SKILL)
 
     def test_squash_requires_following_commit(self) -> None:
-        """[参数] 无；[返回] None；最近修改时间：2026-12-14 01:50:00，锁定 squash 后必须补提交。"""
+        """[参数] 无；[返回] None；最近修改时间：2026-12-14 15:35:00，锁定 squash 后必须补提交。"""
         self.assertIn("merge --squash", MERGE_BACK)
         self.assertIn("必须补 commit 才落地", MERGE_BACK)
-        self.assertIn("merge --squash", SKILL)
+        self.assertIn("merge --squash", WORKFLOW)
+        self.assertIn("squash 语义一次性合回", SKILL)
 
     def test_precondition_recheck_list_is_complete(self) -> None:
         """[参数] 无；[返回] None；最近修改时间：2026-12-14 01:50:00，锁定合回前置复验三项。"""

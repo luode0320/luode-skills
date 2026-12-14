@@ -158,13 +158,36 @@ git check-ignore -v worktree/probe
 
 **处理**：用 `git -C <主工作区> restore --source=<基线提交号> --worktree -- <path>` 精确回到基线提交内容。
 
+### 6.7 用了 `git -C` 却以为已经切换工作目录
+
+**含义**：在原会话里用 `git -C "worktree/<名>"` 操作新 worktree。会话的工作目录与 Git 根目录仍是主工作区，相对路径解析、默认 diff 范围、默认分支假设都仍指向主工作区，会话层面并未隔离。
+
+**处理**：按规则 7 新建独立会话并绑定到该 worktree 路径，绑定核对与派发步骤见 `independent-session-binding.md`。宿主缺少会话派发能力时停下报告，不在原会话继续操作该 worktree。
+
+### 6.8 新建会话后仍落在主工作区
+
+**含义**：在项目内新建了会话，但没把工作目录绑定到目标 worktree，宿主不会自动切到该分支。
+
+**处理**：会话创建时显式指定 worktree 路径，并让该会话按 `independent-session-binding.md` 第 2.3 节做两层核对（Git 层：`--show-toplevel`、`--git-dir`、`--git-common-dir`、`branch --show-current`；会话工作目录层：`pwd -W` 与 `--show-toplevel` 对照）。注意 `pwd` 在 Git Bash 下输出 `/g/...` 逻辑路径，与 Git 的 `D:/...` 形态不是同一形态，直接比字符串会误判成「不在 worktree 内」。核对不通过时不开工，回报实际路径与实际形态并停下。
+
 ## 7. 排查用命令速查
 
 ```bash
-git worktree list                              # 全部 worktree                              # 全部 worktree
+git worktree list                              # 全部 worktree
 git -c core.quotepath=false worktree list      # 不转义显示路径
 git rev-parse --git-dir                       # gitdir 真实位置
 git rev-parse --git-common-dir                # 共享仓库位置
+git rev-parse --path-format=absolute --git-dir       # 绝对路径形式，隔离判定用
+git rev-parse --path-format=absolute --git-common-dir # 绝对路径形式，隔离判定用
+git rev-parse --show-superproject-working-tree        # 非空即在子模块内
 git worktree prune --expire now               # 清理失效注册项
 git branch --list "worktree/*"                 # 本 skill 创建的分支
 ```
+
+## 8. references
+
+- 隔离自检与基线验证的专项排查见 `isolation-troubleshooting.md`
+- 跨会话外来改动的检测协议、归属判定矩阵与迁移协议见 `concurrent-branch-isolation.md`
+- 转入隔离与合回主分支的阶段顺序见 `isolation-and-merge-back-workflow.md`
+- 合回请求内容、前置复验、冲突处理与终态见 `merge-back-protocol.md`
+- 独立会话承载流程、绑定核对与能力边界见 `independent-session-binding.md`

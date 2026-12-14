@@ -113,3 +113,60 @@ def cleanup_allowed(merged: bool, user_confirmed: bool, conflict_pending: bool) 
     """
     # 1. 成果未合回、用户未确认或冲突未裁决时一律保留 worktree 与分支。
     return bool(merged and user_confirmed and not conflict_pending)
+
+@dataclass(frozen=True)
+class IsolationPrecheck:
+    """创建前隔离自检的判定结论。
+
+    字段：already_isolated 表示当前是否已处在隔离工作区；location 为位置类型；
+    should_create 表示是否需要新建 worktree；detached_head 表示当前是否处于 detached HEAD；
+    reason 为判定依据说明。
+    最近修改时间：2026-12-14 15:20:00，新增创建前隔离自检的判定模型。
+    """
+
+    already_isolated: bool = False
+    location: str = "normal"
+    should_create: bool = True
+    detached_head: bool = False
+    reason: str = ""
+
+
+def decide_isolation_precheck(
+    git_dir: str,
+    common_dir: str,
+    superproject: str,
+    detached_head: bool = False,
+) -> IsolationPrecheck:
+    """按隔离自检口径判定当前所处位置与是否需要新建 worktree。
+
+    [参数] git_dir 为本工作区 git 目录的绝对路径；common_dir 为共享仓库目录的绝对路径；
+    superproject 为子模块上级的仓库路径，空串表示不在子模块内；detached_head 表示是否 detached。
+    [返回] IsolationPrecheck：是否已在隔离区、位置类型、是否需要新建与判定依据。
+    最近修改时间：2026-12-14 15:20:00，覆盖普通检出、链接 worktree 与子模块三种位置。
+    """
+    # 1. 两个绝对路径不同即表示当前处在链接 worktree 中，已处于隔离区。
+    if git_dir != common_dir:
+        return IsolationPrecheck(
+            already_isolated=True,
+            location="linked_worktree",
+            should_create=False,
+            detached_head=detached_head,
+            reason="git 目录与共享仓库目录不同，已在链接 worktree 中",
+        )
+    # 2. 路径相同但子模块守卫非空，说明在子模块内；子模块自带独立仓库，不算隔离区。
+    if superproject:
+        return IsolationPrecheck(
+            already_isolated=False,
+            location="submodule",
+            should_create=True,
+            detached_head=detached_head,
+            reason="位于子模块内，按普通检出处理",
+        )
+    # 3. 两者相同且不在子模块内，即普通检出，未隔离。
+    return IsolationPrecheck(
+        already_isolated=False,
+        location="normal",
+        should_create=True,
+        detached_head=detached_head,
+        reason="普通检出，未处于隔离工作区",
+    )

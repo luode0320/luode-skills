@@ -18,6 +18,9 @@ SKILL_ROOT = Path(__file__).resolve().parents[2] / "git-worktree-rules"
 SKILL = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
 ISOLATION = (SKILL_ROOT / "references" / "concurrent-branch-isolation.md").read_text(encoding="utf-8")
 TROUBLESHOOTING = (SKILL_ROOT / "references" / "troubleshooting.md").read_text(encoding="utf-8")
+WORKFLOW = (SKILL_ROOT / "references" / "isolation-and-merge-back-workflow.md").read_text(
+    encoding="utf-8"
+)
 PROMPT = (SKILL_ROOT / "agents" / "openai.yaml").read_text(encoding="utf-8")
 FORBIDDEN_COMMANDS = ("git stash", "git reset --hard", "git clean")
 
@@ -25,11 +28,16 @@ FORBIDDEN_COMMANDS = ("git stash", "git reset --hard", "git clean")
 class BranchIsolationContractTests(unittest.TestCase):
     """验证跨会话隔离的触发口径、归属矩阵与迁移协议。"""
 
-    def test_skill_declares_fifth_hard_rule(self) -> None:
-        """[参数] 无；[返回] None；最近修改时间：2026-12-14 01:45:00，锁定第五条硬规则。"""
-        self.assertIn("## 0. 五条硬规则", SKILL)
+    def test_skill_declares_hard_rules(self) -> None:
+        """[参数] 无；[返回] None；最近修改时间：2026-12-14 18:20:00，锁定硬规则数量与前两条小节。"""
+        self.assertIn("## 0. 七条硬规则", SKILL)
         self.assertIn("## 5. 跨会话隔离与合回", SKILL)
+        self.assertNotIn("## 0. 六条硬规则", SKILL)
+        self.assertNotIn("## 0. 五条硬规则", SKILL)
         self.assertNotIn("## 0. 四条硬规则", SKILL)
+        self.assertIn("| 6 | 隔离自检与失败处置 |", SKILL)
+        self.assertIn("| 7 | 独立会话承载 |", SKILL)
+        self.assertIn("### 1.2 隔离自检", SKILL)
 
     def test_description_covers_isolation_and_merge_back(self) -> None:
         """[参数] 无；[返回] None；最近修改时间：2026-12-14 01:45:00，锁定触发语义。"""
@@ -62,9 +70,12 @@ class BranchIsolationContractTests(unittest.TestCase):
         self.assertIn("git checkout -- <path>", ISOLATION)
 
     def test_worktree_base_point_is_baseline_commit(self) -> None:
-        """[参数] 无；[返回] None；最近修改时间：2026-12-14 01:45:00，锁定隔离 worktree 的基点。"""
-        self.assertIn('git worktree add -b worktree/<名> "worktree/<名>" <基线提交号>', ISOLATION)
-        self.assertIn("<基线提交号>", SKILL)
+        """[参数] 无；[返回] None；最近修改时间：2026-12-14 15:35:00，锁定隔离 worktree 的基点。"""
+        # 迁移命令的唯一 owner 是流程文件，并发隔离文件只留前置事实口径。
+        self.assertIn('git worktree add -b worktree/<名> "worktree/<名>" <基线提交号>', WORKFLOW)
+        self.assertIn("基点用基线提交号，不是当前 HEAD", ISOLATION)
+        self.assertIn("<基线提交号>", WORKFLOW)
+        self.assertIn("基线提交号", SKILL)
 
     def test_migration_intersection_hard_stop_is_declared(self) -> None:
         """[参数] 无；[返回] None；最近修改时间：2026-12-14 01:45:00，锁定迁移交集硬停口径。"""
