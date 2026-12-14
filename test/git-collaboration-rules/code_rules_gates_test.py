@@ -22,6 +22,10 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from code_rules_gates import PLACEMENT_SKIP_REASON, collect_gates  # noqa: E402
+from gate_context import GateContext  # noqa: E402
+
+# 门禁上下文：被检仓库根与规则资产根分离，规则资产固定为当前仓库。
+GATE_CONTEXT = GateContext(target_root=REPO_ROOT, rules_root=REPO_ROOT)
 
 
 class CollectGatesTests(unittest.TestCase):
@@ -36,7 +40,7 @@ class CollectGatesTests(unittest.TestCase):
         """
 
         # 1. 本仓库是规则资产仓库，不是代码项目，落点门禁应判定为不适用。
-        gates = collect_gates(REPO_ROOT)
+        gates = collect_gates(GATE_CONTEXT)
         placement = [item for item in gates if item["label"] == "PLACEMENT"]
         self.assertEqual(len(placement), 1, "落点门禁必须始终出现在子门禁集合中")
 
@@ -52,7 +56,7 @@ class CollectGatesTests(unittest.TestCase):
         """
 
         # 1. 本仓库无 go.mod，微函数门禁应判定为不适用。
-        gates = collect_gates(REPO_ROOT)
+        gates = collect_gates(GATE_CONTEXT)
         micro = [item for item in gates if item["label"] == "MICRO"]
         self.assertEqual(len(micro), 1, "微函数门禁必须始终出现在子门禁集合中")
 
@@ -68,7 +72,7 @@ class CollectGatesTests(unittest.TestCase):
         """
 
         # 1. 基础子门禁必须在任何仓库形态下都参与。
-        labels = {item["label"] for item in collect_gates(REPO_ROOT)}
+        labels = {item["label"] for item in collect_gates(GATE_CONTEXT)}
         self.assertIn("HEADER", labels)
         self.assertIn("CREDENTIAL", labels)
 

@@ -327,8 +327,9 @@
 
 - **七类代码实现规则已具备稳定机器强制点**：注释规则（`comment-rules`）、代码风格（`code-style-consistency-rules`）、静态属性硬编码（`common-util-rules`）、代码目录落点（`package-structure-rules`）、公共工具代码复用（`common-util-rules`）、凭据落点（`knowledge-flow` + 本文件凭据章节）、微函数形态（`micro-function-rules`）。
 - **统一入口**：`python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only` 是唯一聚合入口；它是 `pre_commit_gate.sh` 第 9 步的内部实现，不作为第二个顶层门禁编排器暴露。
+- **路径分离口径**：门禁脚本与子门禁随 Skill 分发，从**规则资产根**（脚本自身目录上溯两级）加载；增量改动与项目形态判定取自 `--root` 指定的**被检仓库根**。业务仓库不需要存在 `git-collaboration-rules/` 等规则目录，被检仓库内的同名脚本不会被加载；跨项目调用共享 Skill 只读脚本不构成跨项目写入。
 - **提交前强制点**：`git-collaboration-rules/scripts/pre_commit_gate.sh` 第 9 步执行聚合门禁，失败退出码 20；聚合器脚本缺失同样按 20 阻断，不得因「脚本找不到」静默放行。
-- **Git hook 强制点**：`python -B git-collaboration-rules/scripts/install_precommit_hook.py --install` 幂等安装 `pre-commit` 与 `commit-msg` 两个钩子；`pre-commit` 跑代码规则子门禁（git 不传参），`commit-msg` 校验标题格式与 README 改动日志一致性（git 传信息文件路径）。回退只用 `--uninstall`，不提供永久全局跳过开关。
-- **退出码语义**：子门禁 0=通过、1=存在违规、2=不适用或范围问题；聚合器对「扫描未完成」按失败关闭处理，真正不适用时显式输出 SKIP 原因，不静默放行。落点门禁的 2 需解析其 JSON `ok` 字段消歧。
+- **Git hook 强制点**：`python -B git-collaboration-rules/scripts/install_precommit_hook.py --install` 幂等安装 `pre-commit` 与 `commit-msg` 两个钩子；钩子正文写入规则资产绝对路径，跨仓库可用。`pre-commit` 跑代码规则子门禁（git 不传参），`commit-msg` 校验标题格式与 README 改动日志一致性（git 传信息文件路径）。回退只用 `--uninstall`，不提供永久全局跳过开关。
+- **退出码语义**：子门禁 0=通过、1=存在违规、2=不适用或范围问题；聚合器对「扫描未完成」按失败关闭处理，真正不适用时显式输出 SKIP 原因，不静默放行。子门禁脚本缺失、Owner 路由缺失、退出码超出 0/1/2 属基础设施失败，一律按 FAIL 阻断。落点门禁的 2 需解析其 JSON `ok` 字段消歧。
 - **已知限制**：硬编码门禁只判定含中文的业务字面量与 map key 硬编码，纯英文业务枚举需人工复核；微函数自动校验只覆盖 Go，其他语言按同一形态约定人工核验；落点门禁只在仓库被识别为代码项目时运行，不适用时显式输出 SKIP 原因而不是从报告中消失；凭据落点门禁排除测试资产（`test/` 目录与测试文件命名），测试目录里若真出现凭据原值不会被本门禁拦下，需人工核对；门禁通过不等于功能已验证。
 - **凭据口径**：凭据落点门禁判定「是否该走知识库却没走且无回退留痕」，不把「把真实凭据写进代码」本身判为违规；门禁输出永不回显凭据原值。

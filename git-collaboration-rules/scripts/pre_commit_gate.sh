@@ -103,8 +103,9 @@ git status --short
 git diff --cached --stat || true
 
 # 9) 代码规则子门禁：注释头、硬编码、凭据落点、微函数结构、目录落点
-#    聚合器缺失时必须阻断，不得因「脚本找不到」而静默放行。
-if [[ ! -f git-collaboration-rules/scripts/code_rules_gate.py ]]; then
+#    聚合器按脚本自身目录定位（规则资产随 Skill 分发），不要求业务仓库根目录存在规则目录；
+#    被检范围仍取当前业务仓库，聚合器缺失时必须阻断，不得因「脚本找不到」而静默放行。
+if [[ ! -f "$SCRIPT_DIR/code_rules_gate.py" ]]; then
   echo "BLOCK: code rules gate script missing" >&2
   exit 20
 fi
@@ -112,7 +113,7 @@ PYTHON_BIN="$(resolve_python)" || {
   echo "BLOCK: 缺少 python 工具链，无法执行代码规则门禁" >&2
   exit 20
 }
-if ! "$PYTHON_BIN" -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only; then
+if ! "$PYTHON_BIN" -B "$SCRIPT_DIR/code_rules_gate.py" --root . --diff-only; then
   echo "BLOCK: code rules gate failed" >&2
   exit 20
 fi

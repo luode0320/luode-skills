@@ -5,6 +5,9 @@
 不对外作为顶层门禁入口暴露，避免与 `code-change-finalization-gate-rules/scripts/review.sh`
 形成两个平行的门禁编排器。
 
+路径口径：门禁脚本与子门禁从规则资产根（随 Skill 分发）加载，
+增量改动与项目形态判定取自 `--root` 指定的业务仓库根，两者互不依赖。
+
 退出码约定沿用子门禁自身语义：0 通过、1 存在违规、2 配置或范围问题。
 退出码 2 的归属由子门禁定义决定：真正不适用（例如仓库不是代码项目）归为 SKIP 并说明原因；
 扫描范围未能确定这类「扫描未完成」按失败关闭处理，避免本可检出的违规被跳过。
@@ -25,6 +28,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from code_rules_gates import STATUS_FAIL, collect_gates  # noqa: E402
 from code_rules_gates_run import run_gates  # noqa: E402
+from gate_context import GateContext  # noqa: E402
 
 
 def render(results: list[dict]) -> str:
@@ -51,24 +55,24 @@ def render(results: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def _selftest(root: Path) -> int:
+def _selftest(context: GateContext) -> int:
     """运行聚合器自检：子门禁集合必须完整且脚本必须存在。
 
-    [参数] root: 仓库根目录。
+    [参数] context: 门禁运行上下文。
     [返回] int: 自检通过返回 0，否则返回 1。
     最近修改时间：2026-12-13 18:30:00；由 code_rules_gate 拆出为独立自检函数。
     """
 
     # 1. 子门禁定义必须覆盖注释、硬编码与凭据三项基础检查。
-    gates = collect_gates(root)
+    gates = collect_gates(context)
     labels = {gate["label"] for gate in gates}
     for required in ("HEADER", "HARDCODE", "CREDENTIAL"):
         if required not in labels:
             print(f"[FAIL] 缺少子门禁：{required}")
             return 1
-    # 2. 每个子门禁都必须落在仓库内，脚本缺失时按不适用处理。
+    # 2. 每个子门禁脚本都必须落在规则资产根内，脚本缺失时按失败处理。
     for gate in gates:
-        if not (root / gate["script"]).is_file():
+        if not (context.rules_root / gate["script"]).is_file():
             print(f"[FAIL] 子门禁脚本不存在：{gate['script']}")
             return 1
     print("[selftest] CODE-RULES-GATE: PASS")
@@ -90,11 +94,11 @@ def main() -> int:
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
 
-    root = Path(args.root).resolve()
+    context = GateContext.for_target(args.root)
     if args.selftest:
-        return _selftest(root)
+        return _selftest(context)
 
-    results = run_gates(root, collect_gates(root), diff_only=not args.all)
+    results = run_gates(context, collect_gates(context))
     print(render(results))
     failed = [item for item in results if item["status"] == STATUS_FAIL]
     if failed:
