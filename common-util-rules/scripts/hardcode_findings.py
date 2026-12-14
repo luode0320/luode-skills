@@ -13,19 +13,22 @@ from pathlib import Path
 from hardcode_literals import collect_literals, collect_map_key_usage
 
 
-def check_files(paths: list[Path], root: Path) -> list[dict]:
+def check_files(paths: list[Path], root: Path, line_filter: dict[Path, set[int]] | None = None) -> list[dict]:
     """对给定文件集合执行硬编码判定。
 
-    [参数] paths: 待检查文件列表；root: 仓库根目录。
+    [参数] paths: 待检查文件列表；root: 仓库根目录；line_filter: 仅统计这些行号的字面量，None 表示统计全文。
     [返回] list[dict]：违例明细，每项含 path、line、kind、detail。
-    最近修改时间：2026-12-13 17:50:00；由 check_hardcode_constants 拆出为独立判定模块。
+    最近修改时间：2026-12-14 17:20:00；新增增量行过滤，避免存量重复字面量阻断无关提交。
     """
 
-    # 1. 汇总全部文件的业务字面量出现位置。
+    # 1. 按增量行过滤后汇总业务字面量出现位置。
     occurrences: dict[str, list[tuple[Path, int]]] = defaultdict(list)
     for path in paths:
+        allowed = line_filter.get(path.resolve()) if line_filter is not None else None
         for literal, lines in collect_literals(path).items():
             for line in lines:
+                if allowed is not None and line not in allowed:
+                    continue
                 occurrences[literal].append((path, line))
     findings: list[dict] = []
     # 2. 同一业务字面量出现在 2 处及以上时判为重复硬编码。

@@ -1295,3 +1295,4 @@ feat: [worktree] 新增第7条硬规则：worktree 必须由独立新会话承�
 2026-12-14 21:00:21 feat: [手工用例交付] 吸收 code-to-excel-testcase 为 manual-testcase-delivery-rules
 2026-12-14 21:01:44 docs: [Git授权口径] 取消本项目提交即推送的默认闭环
 2026-12-14 21:02:13 refactor: [代码规则门禁] 分离规则资产根与被检仓库根并阻断基础设施失败
+2026-12-14 21:02:39 fix: [硬编码门禁] 增量检查只统计本轮新增行
