@@ -82,3 +82,4 @@ python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only
 - 决定测试主文档与多轮拆分方式时读 `../artifact-storage-rules/references/path-map.yaml` 与 `../artifact-storage-rules/references/update-policy.md`。
 - 创建或修改测试策略主文档时读 `../artifact-delivery-gate-rules/references/plain-language-document-contract.md`；涉及浏览器联调或第三方验证时读 `../artifact-delivery-gate-rules/references/review-acceptance-gate-contract.md`。
 - Markdown 呈现统一读 `../markdown-document-authoring-rules/SKILL.md`，本 skill 不复制呈现规则。
+- 需要把源码或需求整理成人工可执行的手工测试用例表时读 `../manual-testcase-delivery-rules/SKILL.md`；本 skill 只定测什么与优先级，不产交付表。
