@@ -26,7 +26,7 @@
 
 不是每份文档都要过门禁。按资料类型判断：
 
-| 本轮资料包含 | 必须读取 | 记录什么 |
+| 本轮资料包含 | 查阅文件 | 记录什么 |
 |---|---|---|
 | 历史审查、历史验收、功能验证、浏览器联调、第三方接口验证 | `review-acceptance-gate-contract.md` | 既有 `review_acceptance_gates` 的适用性、替代验证与受限交接 |
 | 真实任务阻断（不可继续且无替代路径） | `task-blocker-closure-contract.md` | `BLK-*` 阻断收口字段 |

@@ -26,7 +26,7 @@ export function demoSlots(name: string): Record<string, (props?: Record<string, 
     case 'Tag': return { default: () => '启用' }
     case 'Field': return { default: () => h(TextInput, { modelValue: '罗德', placeholder: '请输入负责人' }) }
     /* 作用域插槽样本：从插槽参数取 errors 与 submit，演示「点提交→必填未过→错误态落在字段下方」。
-       输入框取值必须读本格的 model 样本，否则「已填全」与「只填姓名」两格渲染成一样的空框。 */
+       输入框取值须读本格的 model 样本，否则「已填全」与「只填姓名」两格渲染成一样的空框。 */
     case 'Form': return {
       default: (p?: Record<string, unknown>) => {
         const errors = (p?.errors ?? {}) as Record<string, string | undefined>

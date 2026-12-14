@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from review_scope_test import REVIEW_SCRIPT, ReviewScopeFixture
+from review_scope_test import BASH, REVIEW_SCRIPT, ReviewScopeFixture
 
 
 class ReviewNestedScopeTests(ReviewScopeFixture):
@@ -28,7 +28,7 @@ class ReviewNestedScopeTests(ReviewScopeFixture):
         for args in (["worktree"], ["code", "nested repo"], ["code", "nested repo/example.py"], ["code", "."]):
             with self.subTest(args=args):
                 result = subprocess.run(
-                    ["bash", REVIEW_SCRIPT.as_posix(), *args],
+                    [BASH, REVIEW_SCRIPT.as_posix(), *args],
                     cwd=self.repo,
                     env=self.env,
                     capture_output=True,
@@ -53,7 +53,7 @@ class ReviewNestedScopeTests(ReviewScopeFixture):
         self.run_command(["git", "init", "--quiet", str(nested)])
         (nested / "example.py").touch()
 
-        result = self.run_command(["bash", REVIEW_SCRIPT.as_posix(), "code", "src"])
+        result = self.run_command([BASH, REVIEW_SCRIPT.as_posix(), "code", "src"])
         self.assertIn('"src/中文 文件.txt"\tdefault.md', result)
         self.assertIn("[ocr-ready] files=1 rules=1", result)
 
@@ -71,7 +71,7 @@ class ReviewNestedScopeTests(ReviewScopeFixture):
         (nested / "example.py").touch()
         (self.repo / "ignored.txt").touch()
 
-        result = self.run_command(["bash", REVIEW_SCRIPT.as_posix(), "worktree"])
+        result = self.run_command([BASH, REVIEW_SCRIPT.as_posix(), "worktree"])
         self.assertNotIn("ignored repo", result)
         self.assertNotIn("ignored.txt", result)
         self.assertIn("[ocr-ready] files=0 rules=0", result)
@@ -100,12 +100,12 @@ class ReviewNestedScopeTests(ReviewScopeFixture):
         # 2. 两种子模块改动均进入工作树范围，指定子模块仍可选取。
         module = self.repo / "module"
         (module / "tracked.txt").write_text("changed\n", encoding="utf-8")
-        result = self.run_command(["bash", REVIEW_SCRIPT.as_posix(), "worktree"])
+        result = self.run_command([BASH, REVIEW_SCRIPT.as_posix(), "worktree"])
         self.assertIn("[unstaged]\nM\tmodule\n", result)
-        self.assertIn('"module"\tdefault.md', self.run_command(["bash", REVIEW_SCRIPT.as_posix(), "code", "module"]))
+        self.assertIn('"module"\tdefault.md', self.run_command([BASH, REVIEW_SCRIPT.as_posix(), "code", "module"]))
         self.run_command(["git", "checkout", "--", "tracked.txt"], module)
         (module / "new.txt").touch()
-        result = self.run_command(["bash", REVIEW_SCRIPT.as_posix(), "worktree"])
+        result = self.run_command([BASH, REVIEW_SCRIPT.as_posix(), "worktree"])
         self.assertIn("[unstaged]\nM\tmodule\n", result)
 
 

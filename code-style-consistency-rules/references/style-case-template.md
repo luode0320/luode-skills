@@ -1,7 +1,7 @@
 # 用户风格反例条目模板
 
 只在向全局用户风格反例库 `user-style-feedback-library.md` 写入或更新一条条目时使用本模板。
-条目借鉴 `execution-failure-learning-rules/references/case-template.md` 的生命周期与去重思路，但只承载“代码风格正反例”，不承载执行失败案例。
+条目借鉴 ops-rules 中执行失败案例的生命周期与去重思路，但只承载“代码风格正反例”，不承载执行失败案例。
 
 ## 单条 style case 字段
 

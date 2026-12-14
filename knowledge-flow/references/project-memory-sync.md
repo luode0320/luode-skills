@@ -2,7 +2,7 @@
 
 本文件说明 `project-memory-rules` / `project-style-rules` 标记为跨项目候选的条目如何同步到知识库。
 
-`project-memory-rules/references/project-knowledge-source-contract.md`、`project-memory-rules/SKILL.md` 与 `project-style-rules/SKILL.md` 都把判断标准、标记字段、复核流程、落点目录和去重规则委派给本文件作为唯一事实源，因此本文件必须保持这五项完整可解析。
+`memory-rules/SKILL.md` 把判断标准、标记字段、复核流程、落点目录和去重规则委派给本文件作为唯一事实源，因此本文件必须保持这五项完整可解析。
 
 ## 初判标准（project-memory-rules / project-style-rules 侧）
 

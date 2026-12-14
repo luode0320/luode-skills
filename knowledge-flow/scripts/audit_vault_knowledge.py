@@ -27,7 +27,9 @@ KB_ROOT_CANDIDATES = (
 def resolve_kb_root() -> Path:
     """按环境变量与宿主候选解析知识库根目录。
 
+    [参数] 无。
     [返回] Path: 命中的知识库根目录；全部候选不存在时返回首个候选。
+    最近修改时间: 2026-12-14 补齐函数头注释，满足改动文件头部门禁。
     """
     override = os.environ.get(KB_ROOT_ENV)
     if override:
@@ -379,7 +381,7 @@ def build_report(notes: list[NoteFacts], orphan_paths: list[str]) -> dict[str, A
             "superseded_without_pointer": dangling,
         },
         "unreadable_notes": unreadable,
-        "disposition_hint": "仅为候选清单；处置前必须先读笔记正文，并按分级处置规则决定标记取代、归档还是删除",
+        "disposition_hint": "仅为候选清单；处置前须先读笔记正文，并按分级处置规则决定标记取代、归档还是删除",
     }
 
 

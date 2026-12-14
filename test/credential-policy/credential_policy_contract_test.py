@@ -43,15 +43,11 @@ def _read_skill(name: str) -> str:
 class CredentialPolicyContractTest(unittest.TestCase):
     """凭据政策契约测试：验证九个 Skill 口径统一。"""
 
+    # 瘦身后保留凭据落点与禁回显口径的活跃 skill：知识库默认落点 + 过程性输出禁回显。
     SKILLS = [
-        "godot-project-bootstrap-rules",
         "context-recovery-rules",
         "imagegen",
-        "mcp-installation-rules",
-        "authenticated-url-routing-rules",
-        "browser-use-cloud-rules",
-        "tapd-cli",
-        "tapd-openapi",
+        "knowledge-flow",
     ]
 
     # 旧口径模式 - 出现即视为残留

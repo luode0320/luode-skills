@@ -1,20 +1,7 @@
 # 追加内容到在线文档 — `wecom-cli doc contents append`
 
-在**doc文档**的末尾追加新的文本内容，不影响已有内容。
+> 字段索引：保留命令、参数与返回字段名；调用前以 `wecom-cli --help` 与实测返回为准。
 
-## 命令
-
-```bash
-wecom-cli doc contents append --json '<JSON 参数>'
-```
-
-## 参数
-
-| 字段 | 类型 | 必填 | 默认值 | 语义                        |
-|---|---|---|---|---------------------------|
-| `docid` | string | 是 | — | doc文档 ID                  |
-| `content` | string | 是 | — | 要追加的文本内容；支持格式：`text`（纯文本） |
-
-## 返回
-
-追加成功返回空对象。
+- 命令：`wecom-cli doc contents append`、`wecom-cli doc contents append --json`
+- 参数：`docid`*、`content`*（* 为必填）
+- 主题：命令 / 参数 / 返回

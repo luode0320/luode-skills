@@ -51,9 +51,11 @@ class BootstrapAgentsWindowsTempTests(unittest.TestCase):
             agents = snapshots[0].decode("utf-8")
             headings = [line for line in agents.splitlines() if line.startswith("## ")]
 
-            # 3. 前言小节置顶且唯一，未被 Windows 临时目录清理章节挤占
-            self.assertEqual("## 用户托付与 PUA 施压规则（最高优先级）", headings[0])
-            self.assertEqual(1, headings.count("## 用户托付与 PUA 施压规则（最高优先级）"))
+            # 3. 受管首章「语言」置顶且唯一，未被 Windows 临时目录清理章节挤占；
+            #    瘦身已退役的 PUA 施压章节不得由自举脚本重新注入。
+            self.assertEqual("## 语言", headings[0])
+            self.assertEqual(1, headings.count("## 语言"))
+            self.assertNotIn("用户托付与 PUA 施压规则", agents)
 
             # 4. 未受管章节不被脚本改写：用户既有正文原样保留
             self.assertIn("- 需用户手动清理。", agents)

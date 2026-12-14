@@ -1,5 +1,21 @@
 
 
+## 2026-12-15 Skill 体系瘦身：删除模型可替代的规则（已实施并收口、未提交）
+
+- 当前状态: 用户当轮指令「按照这个计划执行。」，按计划母本《Skill 体系瘦身：删除模型可替代的规则》完成 TASK-0 至 TASK-9 全部实施与收口。治理对象 175 个收敛为 32 个可加载 skill（KEEP 14 / SHRINK 5 / MERGE 69 / ARCHIVE 35 / DELETE 52），归档 35 个目录、`git rm -r` 删除 121 个目录（含合并后源目录）与 83 项重命名；6 个脚本 100% 重命名到 `code-conventions-rules/scripts/`，新增 13 个 owner。全部改动已 `git add -A` 暂存，未执行任何 Git 写历史动作，停在「已改动未提交」。
+- 起点与前置: 基线 HEAD `5bd97969`（上一轮未提交改动已先落库为 `92d86d68` 与 `5bd97969`）；本轮收口时 HEAD 仍为 `5bd97969`。
+- 指标结果（实测）: 可加载 32、全仓 `SKILL.md` 39、本地规则正文 2,780 行（≤3,000）、references 18,426 行 / 491 文件 / 23 skill（≤20,000）、三词关键字「强制/必须/禁止」225（≤250；五词含「不得/严禁」320）、强制读取条款 0、悬挂 references 引用 0、`AGENTS.md` 102 行（≤120）且只点名 7 个 skill（≤8）；`AGENTS.md` 与 `CLAUDE.md` 由 `bootstrap_agents.sh --target both` 生成，两份 102 行 / 11,800 字节、`cmp` 一致、连续两次运行幂等。
+- 门禁复核（最终暂存态，全部退出码 0）: `generate_dictionary.py --check` PASS（implemented_total 11 / planned_missing 55 / seed_total 21）；`code_rules_gate.py --root . --diff-only` HEADER PASS / CREDENTIAL PASS / HARDCODE PASS / PLACEMENT SKIP / DICTIONARY PASS 整体 PASS；`--selftest` PASS；`description_audit.py` local=32 excluded=0 average=97、四类缺口 0、boundary strong=32；`scan_test_pollution.py --root . --diff-only` 49 个生产文件、8 条命中（ORPHAN 3 / EXEMPTED 5）`POLLUTION: PASS`。
+- 全量测试（`test/` 90 个测试文件）: 标准入口 `python test/run_python_tests.py` 在首个加载失败文件 `test/agent-runtime-recovery-rules/blocker_fact_test.py`（`No module named 'recovery_engine'`）中断，改用临时逐文件容错 runner：运行 451 条，失败 94 条、错误 136 条、加载失败文件 26 个，共 51 个不同文件；按互斥根因归五类：类 1 引用已删 skill 目录或 references 160 条（11 运行失败 + 23 加载失败）、类 2 测试指向已迁移脚本旧路径 16 条（4 + 3）、类 3 按计划变更断言 13 条（4 文件）、类 4 Windows 子进程 bash 解析到 WSL stub 环境基线 40 条（6 文件）、类 5 `.system` 下 YAML 工作树 CRLF 检出存量 1 条（1 文件）。关键字改写前后两次全量结果一致，唯一差异为 `review_snapshot_versions_test.py` 随机临时提交哈希参数。`test/` 目录零修改（`git status --short test/` 与 `git diff --cached --name-only -- test/` 均无输出）。
+- 待裁决失效用例: 46 个测试文件直接引用已删 skill 目录（其中 3 个仍通过、17 个失败或出错、26 个加载失败），另有 8 个失败/加载失败文件不在该清单；明细与逐条归因见测试记录「待裁决失效用例清单」。处置选项：删除用例 / 改写为新 owner 或新脚本路径 / 更新断言 / 保留不动，等待用户裁决。
+- 未执行项: 行为抽样验证（计划 321–325）按用户侧约定本轮省略，测试记录与实施记录均标为未执行/未验证。
+- 落盘文档: 实施记录 `doc/3-实施/2026-12-15_015300_Skill瘦身实施记录.md`（26,114 字节，profile `implementation_cycle` → `valid: true` / `errors: []`）；测试记录 `doc/5-tests/2026-12-15_015800_Skill瘦身测试记录.md`（31,353 字节，profile `test` → `valid: true` / `errors: []`）；判决台账 `doc/3-实施/2026-12-14_233027_Skill瘦身判决台账.md`。
+- 临时产物: 系统临时目录 `t2b_*`、`t5_*`、`t6_*`、`t7_*`、`t9_*` 与 `/tmp/t7_a1`、`/tmp/t9_boot1.txt`、`/tmp/t9_boot2.txt` 已在收口前删除并回读确认无残留。
+- 后续清理（2026-12-15 02:20）: 用户当轮指令「删除 35 个归档目录」，已对本地 12 个 + 种子 23 个共 35 个归档目录（454 文件、约 5.8 MB，`SKILL.md.disabled` + `ARCHIVED.md`）执行 `git rm -r -f` 并从磁盘移除，回读确认 0 个归档残留；在用可加载 skill 仍为 32 个。字典 `--check`、`code_rules_gate --diff-only`、`--selftest`、`description_audit`、`scan_test_pollution --diff-only` 复核全部 PASS。原文件仍可从 Git 历史 `5bd97969`（备份分支 `main-200`）找回。
+- 未决决策（等用户裁决）: D1 待裁决失效用例处置方式；D2 行为抽样是否补做；D3 本轮全部改动是否提交与推送（本项目默认提交即推送，但须用户当轮显式授权）；D4 五词关键字口径 320 已附列，主指标以三词 225 为准。
+- 待办与阻断: 无阻断。工作树改动已暂存未提交，恢复工作前需取当前轮显式提交授权。
+
+
 ## 2026-12-14 Skill 治理体系升级：字典门禁接入与任务规模分级（已实施并收口、未提交）
 
 - 当前状态: 用户批准《Skill 治理体系升级 · 实施计划（v2）》并要求按其实现、运行相关测试。本轮完成 G1（字典校验接入提交门禁）与 G3（任务规模分级映射）两类确证缺口修补，G2 经诊断判为不实施，G4 / G5 只做只读取证与选项输出。全部改动停在「已改动未提交」，未执行任何 Git 写历史动作。

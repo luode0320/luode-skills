@@ -18,36 +18,18 @@ from typing import Iterable
 
 
 OWNER_NAMES = {
-    "api-contract-rules",
-    "comment-rules",
-    "code-generation-style-rules",
-    "code-quality-rules",
+    "backend-rules",
+    "code-conventions-rules",
     "code-style-consistency-rules",
-    "common-util-rules",
-    "database-query-rules",
-    "database-schema-rules",
-    "error-handling-rules",
-    "frontend-component-rules",
-    "frontend-ui-visual-rules",
-    "golang-patterns",
-    "logging-trace-rules",
-    "micro-function-rules",
-    "naming-rules",
+    "frontend-rules",
     "package-structure-rules",
-    "test-program-rules",
-    "time-util-rules",
-    "vercel-react-best-practices",
-    "vue-best-practices",
-    "vue-router-best-practices",
+    "testing-rules",
     "windows-encoding-rules",
 }
 
 BASE_OWNER_NAMES = (
-    "code-generation-style-rules",
-    "code-quality-rules",
+    "code-conventions-rules",
     "code-style-consistency-rules",
-    "naming-rules",
-    "comment-rules",
 )
 
 FRONTEND_SUFFIXES = (".vue", ".ts", ".tsx", ".js", ".jsx")
@@ -191,59 +173,42 @@ def route_owners(changed_files: Iterable[str], signals: Iterable[str] = ()) -> l
     if has_path_term("api", "controller", "controllers", "handler", "handlers", "openapi", "swagger") or signal_set.intersection(
         {"http-api", "api-endpoint", "api-request", "api-response", "api-swagger"}
     ):
-        add("api-contract-rules")
+        add("backend-rules")
     if has_path_term("migration", "migrations", "schema", "schemas") or signal_set.intersection({"database-schema", "schema"}):
-        add("database-schema-rules")
+        add("backend-rules")
     if has_file_suffix(".sql") or has_path_term("repository", "repositories", "repo", "dao", "mapper", "query", "queries") or signal_set.intersection(
         {"database-query", "sql", "transaction", "lock"}
     ):
-        add("database-query-rules")
+        add("backend-rules")
     if has_path_term("exception", "exceptions", "error", "errors") or signal_set.intersection({"error-handling", "retry"}):
-        add("error-handling-rules")
+        add("backend-rules")
     if has_path_term("logger", "logging", "tracing") or signal_set.intersection({"logging", "trace", "span"}):
-        add("logging-trace-rules")
+        add("backend-rules")
     if has_path_term("timezone", "scheduler", "cron") or signal_set.intersection({"time", "date", "time-window", "schedule"}):
-        add("time-util-rules")
+        add("backend-rules")
     if has_path_term("package", "module") or any(item.endswith("/main.go") or item == "main.go" for item in normalized_files) or "package-structure" in signal_set:
         add("package-structure-rules")
     if has_path_term("util", "utils", "common", "shared") or "common-util" in signal_set:
-        add("common-util-rules")
-    if has_path_term(
-        "service",
-        "services",
-        "controller",
-        "controllers",
-        "router",
-        "routers",
-        "handler",
-        "handlers",
-        "migrate",
-        "migration",
-    ) or signal_set.intersection({"micro-function", "micro_function"}):
-        add("micro-function-rules")
-    if has_file_suffix(".go", "go.mod", "go.sum", "go.work"):
-        add("golang-patterns")
+        add("code-conventions-rules")
+    if has_path_term("service", "services", "controller", "controllers", "router", "routers", "handler", "handlers", "migrate", "migration") or signal_set.intersection({"backend", "backend-service"}):
+        add("backend-rules")
 
     vue_file = has_file_suffix(".vue")
     frontend_code_file = has_file_suffix(*FRONTEND_SUFFIXES)
     if vue_file or "vue" in signal_set:
-        add("vue-best-practices")
+        add("frontend-rules")
     if signal_set.intersection(COMPONENT_SIGNALS) or has_same_file_term_and_suffix({"component", "components"}, FRONTEND_SUFFIXES):
-        add("frontend-component-rules")
+        add("frontend-rules")
     if signal_set.intersection(VISUAL_SIGNALS) or has_file_suffix(".css", ".scss", ".less", ".html") or has_same_file_term_and_suffix({"style", "styles", "theme", "themes", "layout"}, FRONTEND_SUFFIXES):
-        add("frontend-ui-visual-rules")
+        add("frontend-rules")
     if signal_set.intersection(VUE_ROUTER_SIGNALS) or has_same_file_term_and_suffix({"router", "routers", "route", "routes"}, FRONTEND_SUFFIXES):
         if vue_file or frontend_code_file or "vue" in signal_set or "vue-router" in signal_set:
-            add("vue-best-practices", "vue-router-best-practices")
+            add("frontend-rules")
     react_file = has_file_suffix(*REACT_SUFFIXES)
     if react_file or signal_set.intersection(REACT_SIGNALS):
-        add("vercel-react-best-practices")
-        if react_file or signal_set.intersection(COMPONENT_SIGNALS):
-            add("frontend-component-rules")
-        if signal_set.intersection(VISUAL_SIGNALS):
-            add("frontend-ui-visual-rules")
+        add("frontend-rules")
     if any(TEST_FILE_PATTERN.search(item) for item in normalized_files) or signal_set.intersection({"test-program", "fixture", "mock", "stub"}):
-        add("test-program-rules")
+        add("testing-rules")
     if has_file_suffix(*WINDOWS_SCRIPT_SUFFIXES) or any(Path(item).name in ENCODING_FILES for item in normalized_files) or signal_set.intersection(ENCODING_SIGNALS):
         add("windows-encoding-rules")
     return result
@@ -508,71 +473,33 @@ REVIEW_STEPS = (
     },
     {
         "step_id": "STYLE-02",
-        "name": "命名与符号引用一致",
-        "dimensions": "维度3 命名方式；维度4 引用方式、方法名、包别名",
-        "owners": ("naming-rules",),
+        "name": "写法与约定（命名 / 注释 / 函数结构 / 公共复用）",
+        "dimensions": "维度3 命名方式与注释；维度4 引用方式；维度6 函数签名与参数结构；维度8 纯转换工具落点",
+        "owners": ("code-conventions-rules",),
     },
     {
         "step_id": "STYLE-03",
-        "name": "注释分层与定义位置",
-        "dimensions": "维度3 注释与代码、变量的定义位置",
-        "owners": ("comment-rules",),
-    },
-    {
-        "step_id": "STYLE-04",
-        "name": "函数签名与参数结构",
-        "dimensions": "维度6 函数参数顺序、数量与单参数/结构体取舍",
-        "owners": ("code-quality-rules",),
-    },
-    {
-        "step_id": "STYLE-05",
         "name": "结构与落点（结构体角色 / 目录位置 / 依赖方向）",
         "dimensions": "维度1 架构与模块划分；维度7 结构体按类型与作用分层",
         "owners": ("package-structure-rules",),
     },
     {
+        "step_id": "STYLE-04",
+        "name": "后端契约与数据访问（接口 / 数据 / 错误 / 日志 / 时间）",
+        "dimensions": "维度1 架构与模块划分（接口与数据边界）；维度2 后端语言与框架写法",
+        "owners": ("backend-rules",),
+    },
+    {
+        "step_id": "STYLE-05",
+        "name": "前端写法与视觉规范（组件 / 交互 / 可访问性）",
+        "dimensions": "维度2 前端框架与视觉写法",
+        "owners": ("frontend-rules",),
+    },
+    {
         "step_id": "STYLE-06",
-        "name": "公共复用与工具落点（纯转换函数 / 工具索引）",
-        "dimensions": "维度8 纯转换工具函数落点；维度9 工具函数索引文档",
-        "owners": ("common-util-rules",),
-    },
-    {
-        "step_id": "STYLE-07",
-        "name": "接口契约与数据访问",
-        "dimensions": "维度1 架构与模块划分（接口与数据边界）",
-        "owners": (
-            "api-contract-rules",
-            "database-query-rules",
-            "database-schema-rules",
-            "error-handling-rules",
-            "logging-trace-rules",
-            "time-util-rules",
-        ),
-    },
-    {
-        "step_id": "STYLE-08",
-        "name": "语言与框架特异写法",
-        "dimensions": "维度2 编写习惯与代码风格（语言与框架层）",
-        "owners": (
-            "golang-patterns",
-            "vue-best-practices",
-            "vue-router-best-practices",
-            "vercel-react-best-practices",
-            "frontend-component-rules",
-            "frontend-ui-visual-rules",
-        ),
-    },
-    {
-        "step_id": "STYLE-09",
-        "name": "测试资产与编码前契约",
+        "name": "测试资产与测试写法",
         "dimensions": "维度5 静态风格命名与位置（测试资产归位）",
-        "owners": ("test-program-rules", "code-generation-style-rules"),
-    },
-    {
-        "step_id": "STYLE-10",
-        "name": "微函数结构（单一调用方 / 单文件单函数 / 版本化承接迭代）",
-        "dimensions": "维度1 架构与模块划分（函数级隔离与版本治理）",
-        "owners": ("micro-function-rules",),
+        "owners": ("testing-rules",),
     },
 )
 

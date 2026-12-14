@@ -19,7 +19,7 @@
 - 测试主文档必须链接根 `test/` 中的被测测试文件，避免产生孤立附件。
 - 不得将测试文档归档到 `testing/`、`analysis/`、仓库根目录或业务代码目录。
 
-完整规则见 [白话文档与附录分层契约](../../artifact-delivery-gate-rules/references/plain-language-document-contract.md)。
+完整规则见 [白话文档与附录分层契约](../../delivery-rules/references/plain-language-document-contract.md)。
 
 ## 执行附录
 

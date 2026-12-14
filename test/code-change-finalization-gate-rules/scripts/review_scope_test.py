@@ -20,6 +20,20 @@ REVIEW_SCRIPT = (
 )
 OCR_DIRECTORY = REVIEW_SCRIPT.parents[1] / "references" / "ocr-review"
 
+# Windows 上裸 "bash" 可能解析到 System32 的 WSL stub 导致脚本不执行，
+# 优先使用真实 Git Bash 绝对路径（与 bootstrap_agents_test 同一解析口径）。
+BASH = next(
+    (
+        str(candidate)
+        for candidate in (
+            Path(r"C:\Program Files\Git\bin\bash.exe"),
+            Path(r"C:\Program Files\Git\usr\bin\bash.exe"),
+        )
+        if candidate.exists()
+    ),
+    shutil.which("bash") or "bash",
+)
+
 
 class ReviewScopeFixture(unittest.TestCase):
     """为审核范围测试提供隔离 Git 仓库。"""
@@ -87,7 +101,7 @@ class ReviewScopeTests(ReviewScopeFixture):
         (self.repo / "ignored.txt").touch()
 
         # 2. 两层差异同时可见，Git 忽略文件保持排除。
-        result = self.run_command(["bash", REVIEW_SCRIPT.as_posix(), "worktree"])
+        result = self.run_command([BASH, REVIEW_SCRIPT.as_posix(), "worktree"])
         scope, separator, evidence = result.partition("[ocr-files]\n")
         self.assertTrue(separator)
         self.assertEqual(
@@ -108,7 +122,7 @@ class ReviewScopeTests(ReviewScopeFixture):
         # 1. 模拟用户默认只显示当前目录差异的 Git 配置。
         self.run_command(["git", "config", "diff.relative", "true"])
         # 2. 从子目录审核首提交，仓库根和子目录文件均应保留。
-        result = self.run_command(["bash", REVIEW_SCRIPT.as_posix(), "commit", "HEAD"], self.repo / "src")
+        result = self.run_command([BASH, REVIEW_SCRIPT.as_posix(), "commit", "HEAD"], self.repo / "src")
         self.assertIn("[base]\n(empty tree)\n", result)
         self.assertIn("A\troot.txt\n", result)
         self.assertIn("A\tsrc/中文 文件.txt\n", result)
@@ -140,7 +154,7 @@ class ReviewScopeTests(ReviewScopeFixture):
             path = self.repo / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.touch()
-        result = self.run_command(["bash", REVIEW_SCRIPT.as_posix(), "worktree"])
+        result = self.run_command([BASH, REVIEW_SCRIPT.as_posix(), "worktree"])
 
         # 2. 核对文件级映射及每份命中规则的完整正文。
         for path, rule_names in expected.items():

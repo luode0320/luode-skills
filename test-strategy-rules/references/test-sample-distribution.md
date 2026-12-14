@@ -16,7 +16,7 @@
 
 ### 三、写接口样本分布（4 级样本矩阵，独立内嵌）
 
-> 原 `project-interface-release-execution-rules/references/test-data-construction-rules.md` 的数据来源优先级与响应判定规则已并入 `apifox-cli__skillhub/modules/test-data-and-judgement.md`；本节的 4 级样本定义保持不变。
+> 原 `project-interface-release-execution-rules` 的数据来源优先级与响应判定规则已并入 `apifox-cli__skillhub/modules/test-data-and-judgement.md`；本节的 4 级样本定义保持不变。
 
 - 写接口策略必须显式回答 4 类样本如何获取：
   - `historical_succeeded`：`orderUser` 等业务表中 `status=4`（或其他业务终态成功码）的最近 N 条。

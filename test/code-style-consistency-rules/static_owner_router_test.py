@@ -125,12 +125,14 @@ class StaticOwnerRouterTests(unittest.TestCase):
         最近修改时间：2026-08-01 00:00:00；覆盖数据库、Go、React 和测试资产路由。
         """
 
-        # 1. 专项路径和信号必须附加对应 Owner 并保留既有先后关系。
+        # 1. 瘦身后专项域收敛：数据库/后端归 backend-rules、Go 入口归 package-structure-rules、
+        #    React 归 frontend-rules、测试资产归 testing-rules。
         owners = route_owners(["db/migrations/001_user_schema.sql"], ["database-query"])
-        self.assertLess(owners.index("database-schema-rules"), owners.index("database-query-rules"))
-        self.assertIn("golang-patterns", route_owners(["cmd/app/main.go"]))
-        self.assertIn("vercel-react-best-practices", route_owners(["src/App.tsx"]))
-        self.assertIn("test-program-rules", route_owners(["tests/fixtures/user_stub.py"]))
+        self.assertEqual(owners[: len(BASE_OWNER_NAMES)], list(BASE_OWNER_NAMES))
+        self.assertIn("backend-rules", owners)
+        self.assertIn("package-structure-rules", route_owners(["cmd/app/main.go"]))
+        self.assertIn("frontend-rules", route_owners(["src/App.tsx"]))
+        self.assertIn("testing-rules", route_owners(["tests/fixtures/user_stub.py"]))
 
     def test_frontend_signals_do_not_overroute(self) -> None:
         """验证前端语义信号不会过度路由无关 Owner。
@@ -140,14 +142,15 @@ class StaticOwnerRouterTests(unittest.TestCase):
         最近修改时间：2026-08-01 00:00:00；覆盖组件、视觉和路由信号的负向边界。
         """
 
-        # 1. 组件与视觉信号各自只引入对应前端 Owner。
+        # 1. 组件与视觉信号都收敛到 frontend-rules，且不得过度路由到后端、测试与编码 Owner。
         computed = route_owners(["src/views/User.vue"], ["computed"])
-        self.assertIn("vue-best-practices", computed)
-        self.assertIn("frontend-component-rules", computed)
-        self.assertNotIn("frontend-ui-visual-rules", computed)
+        self.assertIn("frontend-rules", computed)
+        self.assertNotIn("testing-rules", computed)
+        self.assertNotIn("windows-encoding-rules", computed)
         visual = route_owners(["src/views/User.vue"], ["aria", "css"])
-        self.assertIn("frontend-ui-visual-rules", visual)
-        self.assertNotIn("vue-router-best-practices", visual)
+        self.assertIn("frontend-rules", visual)
+        self.assertNotIn("backend-rules", visual)
+        self.assertNotIn("windows-encoding-rules", visual)
 
     def test_path_tokens_and_encoding_boundaries(self) -> None:
         """验证带空格路径、后缀和编码信号的边界。
@@ -157,11 +160,13 @@ class StaticOwnerRouterTests(unittest.TestCase):
         最近修改时间：2026-08-01 00:00:00；覆盖路径 token 与编码条件路由。
         """
 
-        # 1. 文件名 token 必须独立匹配，不能由普通文本误触发语言 Owner。
+        # 1. 文件名 token 必须独立匹配，不能由普通文本误触发专项 Owner。
         owners = route_owners(["tests with spaces/fixtures/user stub.py", "src with spaces/App.tsx"])
-        self.assertIn("test-program-rules", owners)
-        self.assertIn("vercel-react-best-practices", owners)
-        self.assertNotIn("golang-patterns", route_owners(["docs/draft.go notes/readme.txt"]))
+        self.assertIn("testing-rules", owners)
+        self.assertIn("frontend-rules", owners)
+        plain = route_owners(["docs/draft.go notes/readme.txt"])
+        self.assertNotIn("package-structure-rules", plain)
+        self.assertNotIn("backend-rules", plain)
         self.assertIn("windows-encoding-rules", route_owners(["scripts/build.ps1"]))
         self.assertIn("windows-encoding-rules", route_owners(["config/app.yaml"], ["bom"]))
 
@@ -209,10 +214,11 @@ class StaticOwnerRouterTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual(set(names), set(OWNER_NAMES))
 
-        # 2. 文本层分组数必须与解析层分组数一致，防止结构退回会被覆盖的形态。
+        # 2. 文本层分组数必须与解析层分组数一致，防止结构退回会被覆盖的形态；
+        #    每个 Owner 至少一个位点，允许一 Owner 一位点。
         site_total = sum(len(item["sites"]) for item in document["owners"])
         self.assertEqual(text.count('"source_paths"'), site_total)
-        self.assertGreater(site_total, len(names))
+        self.assertGreaterEqual(site_total, len(names))
 
     def test_source_map_paths_are_scoped_and_exist(self) -> None:
         """验证来源路径限定在所属 Owner 目录且真实存在。
@@ -240,9 +246,9 @@ class StaticOwnerRouterTests(unittest.TestCase):
         """
 
         # 1. 返回路径必须属于该 Owner，未登记 Owner 必须失败关闭。
-        paths = owner_source_paths(REPO_ROOT, "naming-rules")
+        paths = owner_source_paths(REPO_ROOT, "code-conventions-rules")
         self.assertTrue(paths)
-        self.assertTrue(all(item.startswith("naming-rules/") for item in paths))
+        self.assertTrue(all(item.startswith("code-conventions-rules/") for item in paths))
         with self.assertRaises(OwnerSourceMapError):
             owner_source_paths(REPO_ROOT, "not-a-registered-owner")
 
@@ -259,8 +265,8 @@ class StaticOwnerRouterTests(unittest.TestCase):
             {
                 "version": 1,
                 "owners": {
-                    "naming-rules": {
-                        "source_paths": ["naming-rules/SKILL.md"],
+                    "code-conventions-rules": {
+                        "source_paths": ["code-conventions-rules/SKILL.md"],
                         "source_globs": [],
                         "consumption": "static-only",
                     }
@@ -281,7 +287,7 @@ class StaticOwnerRouterTests(unittest.TestCase):
 
         # 1. 同一 Owner 的多个位点必须写进 sites 数组，不能重复声明 Owner。
         site = {
-            "source_paths": ["naming-rules/SKILL.md"],
+            "source_paths": ["code-conventions-rules/SKILL.md"],
             "source_globs": [],
             "consumption": "static-only",
         }
@@ -289,8 +295,8 @@ class StaticOwnerRouterTests(unittest.TestCase):
             {
                 "version": 2,
                 "owners": [
-                    {"owner": "naming-rules", "sites": [dict(site)]},
-                    {"owner": "naming-rules", "sites": [dict(site)]},
+                    {"owner": "code-conventions-rules", "sites": [dict(site)]},
+                    {"owner": "code-conventions-rules", "sites": [dict(site)]},
                 ],
             }
         )
@@ -312,10 +318,10 @@ class StaticOwnerRouterTests(unittest.TestCase):
                 "version": 2,
                 "owners": [
                     {
-                        "owner": "naming-rules",
+                        "owner": "code-conventions-rules",
                         "sites": [
                             {
-                                "source_paths": ["naming-rules/not-there.md"],
+                                "source_paths": ["code-conventions-rules/not-there.md"],
                                 "source_globs": [],
                                 "consumption": "static-only",
                             }
@@ -334,7 +340,7 @@ class StaticOwnerRouterTests(unittest.TestCase):
                 "version": 2,
                 "owners": [
                     {
-                        "owner": "naming-rules",
+                        "owner": "code-conventions-rules",
                         "sites": [
                             {
                                 "source_paths": ["comment-rules/SKILL.md"],
@@ -350,31 +356,8 @@ class StaticOwnerRouterTests(unittest.TestCase):
         with self.assertRaisesRegex(OwnerSourceMapError, "跨 Owner"):
             load_owner_source_map(holder.name)
 
-    def test_micro_function_owner_is_registered_and_routed(self) -> None:
-        """验证微函数 Owner 已登记且按业务目录路由命中。
-
-        [参数] 无
-        [返回] 无；断言失败时由 unittest 抛出异常。
-        最近修改时间：2026-12-13 16:20:00；覆盖 micro-function-rules 登记与路由条件。
-        """
-
-        # 1. 微函数 Owner 必须进入登记集合、来源映射与流水线步骤。
-        self.assertIn("micro-function-rules", OWNER_NAMES)
-        mapping = load_owner_source_map(REPO_ROOT)
-        self.assertIn("micro-function-rules", mapping)
-        self.assertTrue(mapping["micro-function-rules"]["source_paths"])
-        step_ids = [step["step_id"] for step in REVIEW_STEPS]
-        self.assertIn("STYLE-10", step_ids)
-        micro_step = [step for step in REVIEW_STEPS if step["step_id"] == "STYLE-10"][0]
-        self.assertEqual(micro_step["owners"], ("micro-function-rules",))
-
-        # 2. 业务目录与显式信号都必须路由到微函数 Owner。
-        self.assertIn("micro-function-rules", route_owners(["src/service/user.go"]))
-        self.assertIn("micro-function-rules", route_owners(["src/app/main.go"], ["micro-function"]))
-        self.assertNotIn("micro-function-rules", route_owners(["docs/readme.md"]))
-
     def test_review_pipeline_covers_every_registered_owner(self) -> None:
-        """验证九步流水线覆盖全部已登记 Owner 且不引用未登记 Owner。
+        """验证六步流水线覆盖全部已登记 Owner 且不引用未登记 Owner。
 
         [参数] 无
         [返回] 无；断言失败时由 unittest 抛出异常。
@@ -456,10 +439,10 @@ class StaticOwnerRouterTests(unittest.TestCase):
         self.assertEqual(unregistered, [])
 
         # 2. 非规则资产必须被枚举口径排除，避免把溯源与吸收记录当成判定依据。
-        exempt = iter_rule_reference_files(REPO_ROOT, "api-contract-rules")
-        self.assertNotIn("api-contract-rules/references/source-notes.md", exempt)
-        self.assertNotIn("api-contract-rules/workbuddy-absorption-map.md", exempt)
-        self.assertIn("api-contract-rules/references/endpoint-examples.md", exempt)
+        exempt = iter_rule_reference_files(REPO_ROOT, "package-structure-rules")
+        self.assertNotIn("package-structure-rules/references/source-notes.md", exempt)
+        self.assertNotIn("package-structure-rules/workbuddy-absorption-map.md", exempt)
+        self.assertIn("package-structure-rules/references/core-boundaries.md", exempt)
         self.assertTrue(NON_RULE_FILE_NAMES)
 
     def test_coverage_assertion_rejects_unregistered_rule_file(self) -> None:
@@ -471,7 +454,7 @@ class StaticOwnerRouterTests(unittest.TestCase):
         """
 
         # 1. 新增规则文件但不登记，必须在加载期报错而不是静默漏检。
-        holder = _build_minimal_repo({"naming-rules": ["references/brand-new-rule.md"]})
+        holder = _build_minimal_repo({"code-conventions-rules": ["references/brand-new-rule.md"]})
         self.addCleanup(holder.cleanup)
         with self.assertRaisesRegex(OwnerSourceMapError, "未在来源映射登记"):
             load_owner_source_map(holder.name)
@@ -487,7 +470,7 @@ class StaticOwnerRouterTests(unittest.TestCase):
         # 1. 溯源登记、吸收映射与吸收案例都允许不登记，加载仍须通过。
         holder = _build_minimal_repo(
             {
-                "naming-rules": [
+                "code-conventions-rules": [
                     "references/source-notes.md",
                     "workbuddy-absorption-map.md",
                     "references/case-naming-absorption.md",

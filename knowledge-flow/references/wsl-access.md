@@ -41,7 +41,7 @@ agent 本身跑在 WSL 内时，那套命令不可用，但**知识库仍然完�
    `find <符号链接>` 默认不进入目标目录，**静默返回零结果且退出码 0**——会被误读成"库里没有
    这条笔记"。起点加尾斜杠、改用 `find -L`，或先 `readlink -f` 解出真实路径。
    完整机理与其余 6 个静默失败陷阱见 `wsl-windows-bridge__skillhub` 的
-   `references/wsl-windows-comm-pitfalls.md`。
+   `wsl-windows-bridge__skillhub/references/wsl-windows-comm-pitfalls.md`。
 
 ## 三、POSIX 工具对照（与 file-operations.md 的 PowerShell 表一一对应）
 

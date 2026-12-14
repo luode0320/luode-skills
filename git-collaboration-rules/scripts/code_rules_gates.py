@@ -18,7 +18,7 @@ import hashlib
 import importlib.util
 from pathlib import Path
 
-from code_project_shape import detect_code_project, micro_function_applicable
+from code_project_shape import detect_code_project
 from gate_context import GateContext
 
 # 子门禁退出码语义：0 通过、1 存在违规、2 配置或范围问题（不适用）。
@@ -38,7 +38,7 @@ PLACEMENT_SKIP_REASON = "仓库无代码项目构建标记，落点门禁的项�
 DICTIONARY_SKIP_REASON = "被检根与规则资产根不同，字典产物校验只适用于规则资产仓库自身"
 
 # 共享 Owner 路由缺失时的阻断说明。
-# 路由不可用会让硬编码、微函数等子门禁直接消失，属于基础设施失败而不是不适用，
+# 路由不可用会让硬编码、落点等子门禁直接消失，属于基础设施失败而不是不适用，
 # 因此必须阻断，不得退回最小子门禁集合后静默放行。
 ROUTER_MISSING_REASON = "共享 Owner 路由模块不可用，无法判定本轮应跑的子门禁"
 
@@ -84,7 +84,7 @@ def _base_gates() -> list[dict]:
     return [
         {
             "label": "HEADER",
-            "script": "comment-rules/scripts/check_function_header.py",
+            "script": "code-conventions-rules/scripts/check_function_header.py",
             "args": ["--diff-only"],
         },
         {
@@ -133,30 +133,16 @@ def collect_gates(context: GateContext) -> list[dict]:
         return gates
     owners = set(router.OWNER_NAMES)
     gates: list[dict] = list(_base_gates())
-    # 2. 硬编码检查：公共工具与代码质量 Owner 命中时参与。
-    if owners.intersection({"common-util-rules", "code-quality-rules"}):
+    # 2. 硬编码检查：代码约定 Owner 命中时参与。
+    if "code-conventions-rules" in owners:
         gates.append(
             {
                 "label": "HARDCODE",
-                "script": "common-util-rules/scripts/check_hardcode_constants.py",
+                "script": "code-conventions-rules/scripts/check_hardcode_constants.py",
                 "args": ["--diff-only"],
             }
         )
-    # 3. 微函数门禁：微函数 Owner 命中时参与；首版只跑结构判定，不要求 local 证据。
-    if "micro-function-rules" in owners:
-        inapplicable = micro_function_applicable(context.target_root)
-        gate = {
-            "label": "MICRO",
-            "script": "micro-function-rules/scripts/micro_function.py",
-            "args": ["check", "--root", ".", "--base", "HEAD"],
-            # 4. 退出码 2 表示扫描范围未能确定，按失败关闭处理，避免漏检被当成通过。
-            "fail_on_incomplete": True,
-        }
-        if inapplicable is not None:
-            # 5. 仓库形态不适用时显式给出 SKIP 原因，不执行也不静默放行。
-            gate["skip_reason"] = inapplicable
-        gates.append(gate)
-    # 6. 落点门禁只在被检仓库是代码项目时实际执行检查；不适用时也要显式给出 SKIP 原因。
+    # 3. 落点门禁只在被检仓库是代码项目时实际执行检查；不适用时也要显式给出 SKIP 原因。
     shape = detect_code_project(context.target_root)
     placement_gate = {
         "label": "PLACEMENT",
@@ -164,7 +150,7 @@ def collect_gates(context: GateContext) -> list[dict]:
         "json_output": True,
     }
     if shape is None:
-        # 7. 非代码项目不适用时也显式给出 SKIP 原因，不让该子门禁从报告中消失。
+        # 4. 非代码项目不适用时也显式给出 SKIP 原因，不让该子门禁从报告中消失。
         placement_gate["args"] = []
         placement_gate["skip_reason"] = PLACEMENT_SKIP_REASON
     else:
@@ -178,7 +164,7 @@ def collect_gates(context: GateContext) -> list[dict]:
             shape["project_kind"],
         ] + (["--language", shape["language"]] if shape.get("language") else [])
     gates.append(placement_gate)
-    # 8. 字典产物校验只在规则资产仓库自身适用，其余场合由子门禁定义给出 SKIP 原因。
+    # 5. 字典产物校验只在规则资产仓库自身适用，其余场合由子门禁定义给出 SKIP 原因。
     gates.append(_dictionary_gate(context))
     return gates
 

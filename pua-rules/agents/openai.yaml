@@ -1,4 +1,0 @@
-interface:
-  display_name: "PUA 施压与证据化交付"
-  short_description: "失败计数升压 + 方法论切换 + 证据化交付，专治敷衍、放弃与空口完成"
-  default_prompt: "使用 $pua-rules，先按任务类型选起始风味与方法论，写下 [PUA-DIAGNOSIS] 后立即执行；失败按已失败实验数升压并换本质不同的方法，宣称完成前必须有验证证据。不代替业务域 skill，不改变宿主权限，不伪造事实。"

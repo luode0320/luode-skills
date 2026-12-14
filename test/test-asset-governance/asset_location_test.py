@@ -26,19 +26,9 @@ from layout_policy import (  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "test" / "shared" / "legacy_doc5_tests_manifest.json"
 PATH_MAP = ROOT / "artifact-storage-rules" / "references" / "path-map.yaml"
-BUG_DOMAIN_SKILLS = (
-    "bug-intake-rules",
-    "bug-fix-proposal-rules",
-    "bug-reproduction-rules",
-    "bug-root-cause-rules",
-    "bug-validation-rules",
-)
-TEST_DOMAIN_SKILLS = (
-    "test-strategy-rules",
-    "test-program-rules",
-    "test-regression-rules",
-    "functional-validation-rules",
-)
+# 瘦身后 Bug 域与测试域各收敛为单一入口 skill。
+BUG_DOMAIN_SKILLS = ("bug-rules",)
+TEST_DOMAIN_SKILLS = ("test-strategy-rules", "testing-rules")
 # 历史归档只读，规则文本允许提到旧目录形态；这一行是唯一豁免。
 TEST_DOMAIN_LEGACY_ALLOWLIST = frozenset({
     "test-strategy-rules/references/test-asset-governance.md:25",
@@ -49,11 +39,17 @@ class TestAssetLocation(unittest.TestCase):
     """验证测试代码根、镜像命名和历史包只读边界。"""
 
     def test_repository_layout_matches_root_test_contract(self) -> None:
-        """活动测试必须全部归位到根 test 目录。"""
+        """活动测试必须全部归位到根 test 目录。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         self.assertEqual(validate_root_test_layout(ROOT), [])
 
     def test_single_file_test_mirrors_source_path(self) -> None:
-        """单文件测试路径必须镜像被测源码目录。"""
+        """单文件测试路径必须镜像被测源码目录。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         self.assertEqual(
             validate_test_file_location(
                 ROOT,
@@ -64,7 +60,10 @@ class TestAssetLocation(unittest.TestCase):
         )
 
     def test_wrong_test_directory_is_rejected(self) -> None:
-        """不镜像被测源码的测试目录必须失败。"""
+        """不镜像被测源码的测试目录必须失败。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         errors = validate_test_file_location(
             ROOT,
             Path("src/order/service.py"),
@@ -74,7 +73,10 @@ class TestAssetLocation(unittest.TestCase):
         self.assertIn("test/src/order/service_test.py", errors[0])
 
     def test_legacy_python_name_and_source_go_test_are_rejected(self) -> None:
-        """旧 Python 命名和源码目录 Go 测试都必须被拒绝。"""
+        """旧 Python 命名和源码目录 Go 测试都必须被拒绝。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         # 1. 在隔离仓库中构造两个违规文件，避免改变真实工作树。
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -87,7 +89,10 @@ class TestAssetLocation(unittest.TestCase):
         self.assertTrue(any("*_test.go" in error for error in errors))
 
     def test_legacy_manifest_rejects_changed_or_new_executables(self) -> None:
-        """历史文档目录的可执行资产不得被新增或篡改。"""
+        """历史文档目录的可执行资产不得被新增或篡改。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         # 1. 先固化临时历史包基线，再分别验证修改和新增都会触发同一边界。
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -102,15 +107,21 @@ class TestAssetLocation(unittest.TestCase):
             self.assertEqual(len(validate_legacy_manifest(root, manifest)), 1)
 
     def test_repository_legacy_manifest_matches_current_history(self) -> None:
-        """当前历史测试包必须与首次迁移时的指纹基线一致。"""
+        """当前历史测试包必须与首次迁移时的指纹基线一致。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         self.assertEqual(validate_legacy_manifest(ROOT, MANIFEST), [])
 
     def test_active_rules_keep_test_code_and_evidence_separate(self) -> None:
-        """活动规则必须共同声明测试代码根与证据根。"""
+        """活动规则必须共同声明测试代码根与证据根。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         documents = (
             ROOT / "artifact-storage-rules" / "SKILL.md",
             ROOT / "test-strategy-rules" / "SKILL.md",
-            ROOT / "test-program-rules" / "SKILL.md",
+            ROOT / "testing-rules" / "SKILL.md",
             ROOT / "code-change-finalization-gate-rules" / "SKILL.md",
         )
         for document in documents:
@@ -120,7 +131,10 @@ class TestAssetLocation(unittest.TestCase):
                 self.assertIn("`doc/5-tests/`", content)
 
     def test_path_map_declares_flat_bug_and_test_docs(self) -> None:
-        """路径真相源必须声明扁平 md，并移除全部任务子目录键位。"""
+        """路径真相源必须声明扁平 md，并移除全部任务子目录键位。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         # 1. 单一真相源必须可解析，否则下游 skill 无法引用统一模板。
         path_map = yaml.safe_load(PATH_MAP.read_text(encoding="utf-8"))
         entry_files = path_map["entry_files"]
@@ -157,7 +171,10 @@ class TestAssetLocation(unittest.TestCase):
             self.assertNotIn(removed, policies)
 
     def test_bug_domain_rules_drop_subdirectory_terminology(self) -> None:
-        """Bug 域规则必须统一到扁平主文档口径，不残留根目录与 README 入口。"""
+        """Bug 域规则必须统一到扁平主文档口径，不残留根目录与 README 入口。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         # 1. 逐个 skill 扫描，命中即报出精确文件行，便于定位漏改。
         offenders: list[str] = []
         for skill in BUG_DOMAIN_SKILLS:
@@ -171,7 +188,10 @@ class TestAssetLocation(unittest.TestCase):
         self.assertEqual(offenders, [])
 
     def test_test_domain_rules_drop_subdirectory_terminology(self) -> None:
-        """测试域规则必须统一到扁平测试主文档，不残留任务子目录与证据子目录。"""
+        """测试域规则必须统一到扁平测试主文档，不残留任务子目录与证据子目录。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         # 1. 同时拦截旧路径模板与 evidence/artifacts 子目录表述。
         forbidden = ("doc/5-tests/<时间戳>", "/README.md", "`evidence/`", "`artifacts/`", "时间戳目录")
         offenders: list[str] = []
@@ -189,14 +209,20 @@ class TestAssetLocation(unittest.TestCase):
         self.assertEqual(offenders, [])
 
     def test_test_naming_template_is_flat_markdown(self) -> None:
-        """测试命名模板必须是扁平 md，并保留基线目录豁免。"""
+        """测试命名模板必须是扁平 md，并保留基线目录豁免。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         naming = (ROOT / "artifact-storage-rules" / "references" / "naming-templates.md").read_text(encoding="utf-8")
         self.assertIn("doc/5-tests/YYYY-MM-DD_HHmmss_<测试任务中文主题>.md", naming)
         self.assertNotIn("doc/5-tests/YYYY-MM-DD_HHmmss/README.md", naming)
         self.assertIn("doc/5-tests/基线/", naming)
 
     def test_bug_naming_template_is_flat_markdown(self) -> None:
-        """Bug 命名模板必须是扁平 md，且不再声明 README 主入口。"""
+        """Bug 命名模板必须是扁平 md，且不再声明 README 主入口。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         naming = (ROOT / "artifact-storage-rules" / "references" / "naming-templates.md").read_text(encoding="utf-8")
         self.assertIn("doc/4-bugs/YYYY-MM-DD_HHmmss_问题中文简介.md", naming)
         self.assertNotIn("doc/4-bugs/YYYY-MM-DD_HHmmss_问题中文简介/", naming)

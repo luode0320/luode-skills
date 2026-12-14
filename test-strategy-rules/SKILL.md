@@ -56,7 +56,7 @@ python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only
 3. 用 `references/strategy-dimensions.md` 梳理维度，需要排序时读 `references/priority-model.md`，需要模板时读 `references/strategy-template.md`。
 4. 输出策略摘要：任务类型、风险来源、测试类型与优先级、待补测说明；策略摘要写进 `artifact-storage-rules` 约定的测试主文档，不新开策略 md。
 5. 分流到 `functional-validation-rules`、`test-regression-rules`、`test-program-rules` 或浏览器执行通道。
-6. 收口前确认摘要已真实落盘；进入最终回复前联动 `artifact-delivery-gate-rules` 核对。
+6. 收口前确认摘要已真实落盘；进入最终回复前联动 `delivery-rules` 核对。
 
 ## 权责边界
 
@@ -80,6 +80,6 @@ python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only
 - 需要用例设计方法、覆盖维度、黑盒五法与用例质量四性时读 `references/test-case-design-methods.md`；接口级字段模板与 RTM 以 `apifox-cli__skillhub/modules/test-case-from-requirement.md` 为准。
 - 需要风险分层结论时读 `references/risk-based-test-conclusion.md`。
 - 决定测试主文档与多轮拆分方式时读 `../artifact-storage-rules/references/path-map.yaml` 与 `../artifact-storage-rules/references/update-policy.md`。
-- 创建或修改测试策略主文档时读 `../artifact-delivery-gate-rules/references/plain-language-document-contract.md`；涉及浏览器联调或第三方验证时读 `../artifact-delivery-gate-rules/references/review-acceptance-gate-contract.md`。
+- 创建或修改测试策略主文档时读 `../delivery-rules/references/plain-language-document-contract.md`；涉及浏览器联调或第三方验证时读 `../delivery-rules/references/review-acceptance-gate-contract.md`。
 - Markdown 呈现统一读 `../markdown-document-authoring-rules/SKILL.md`，本 skill 不复制呈现规则。
 - 需要把源码或需求整理成人工可执行的手工测试用例表时读 `../manual-testcase-delivery-rules/SKILL.md`；本 skill 只定测什么与优先级，不产交付表。

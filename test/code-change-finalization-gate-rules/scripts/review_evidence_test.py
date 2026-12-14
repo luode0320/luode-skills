@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,20 @@ REVIEW_SCRIPT = (
     / "code-change-finalization-gate-rules"
     / "scripts"
     / "review.sh"
+)
+
+# Windows 上裸 "bash" 可能解析到 System32 的 WSL stub 导致脚本不执行，
+# 优先使用真实 Git Bash 绝对路径（与 bootstrap_agents_test 同一解析口径）。
+BASH = next(
+    (
+        str(candidate)
+        for candidate in (
+            Path(r"C:\Program Files\Git\bin\bash.exe"),
+            Path(r"C:\Program Files\Git\usr\bin\bash.exe"),
+        )
+        if candidate.exists()
+    ),
+    shutil.which("bash") or "bash",
 )
 
 
@@ -66,13 +81,13 @@ class ReviewEvidenceTests(unittest.TestCase):
             if args[:1] == ("--",):
                 command = [sys.executable, "-X", "utf8", "-B", REVIEW_SCRIPT.with_name("load_review_rules.py").as_posix(), *args]
             else:
-                command = ["bash", REVIEW_SCRIPT.as_posix(), *args]
+                command = [BASH, REVIEW_SCRIPT.as_posix(), *args]
             output = subprocess.run(command, cwd=self.repo, env=self.env, capture_output=True,
                                     encoding="utf-8", check=True, timeout=30).stdout
             snapshot = next(line.split(" ", 1)[1] for line in output.splitlines() if line.startswith("[ocr-snapshot] "))
         payload = "\n".join(json.dumps(row, ensure_ascii=False) for row in [{"snapshot": snapshot}, *rows])
         return subprocess.run(
-            ["bash", REVIEW_SCRIPT.as_posix(), "verify", *args],
+            [BASH, REVIEW_SCRIPT.as_posix(), "verify", *args],
             cwd=self.repo,
             env=self.env,
             input=payload,

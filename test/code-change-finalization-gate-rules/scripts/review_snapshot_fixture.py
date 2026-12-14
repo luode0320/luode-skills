@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -11,6 +12,20 @@ from pathlib import Path
 
 
 REVIEW = Path(__file__).resolve().parents[3] / "code-change-finalization-gate-rules" / "scripts" / "review.sh"
+
+# Windows 上裸 "bash" 可能解析到 System32 的 WSL stub 导致脚本不执行，
+# 优先使用真实 Git Bash 绝对路径（与 bootstrap_agents_test 同一解析口径）。
+BASH = next(
+    (
+        str(candidate)
+        for candidate in (
+            Path(r"C:\Program Files\Git\bin\bash.exe"),
+            Path(r"C:\Program Files\Git\usr\bin\bash.exe"),
+        )
+        if candidate.exists()
+    ),
+    shutil.which("bash") or "bash",
+)
 
 
 class SnapshotFixture(unittest.TestCase):
@@ -80,7 +95,7 @@ class SnapshotFixture(unittest.TestCase):
             command = [os.fspath(Path(os.sys.executable)), "-X", "utf8", "-B",
                        REVIEW.with_name("load_review_rules.py").as_posix(), *args]
         else:
-            command = ["bash", REVIEW.as_posix(), *args]
+            command = [BASH, REVIEW.as_posix(), *args]
         result = self.run_process(command, options.get("snippet", "").encode("utf-8"))
         self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", errors="replace"))
         output = result.stdout.decode("utf-8").replace("\r\n", "\n")
@@ -98,7 +113,7 @@ class SnapshotFixture(unittest.TestCase):
         if options["args"][:1] == ("snippet",):
             metadata["snippet"] = options["snippet"]
         payload = "\n".join(json.dumps(row, ensure_ascii=True) for row in [metadata, *options["rows"]])
-        return self.run_process(["bash", REVIEW.as_posix(), "verify", *options["args"]], payload.encode("utf-8"))
+        return self.run_process([BASH, REVIEW.as_posix(), "verify", *options["args"]], payload.encode("utf-8"))
 
     def record(self, path: str, names: tuple[str, ...]) -> dict:
         """生成带真实条款的逐文件证据。

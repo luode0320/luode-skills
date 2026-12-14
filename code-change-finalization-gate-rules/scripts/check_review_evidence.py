@@ -4,9 +4,31 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+
+def resolve_bash() -> str:
+    """定位可用于执行审核入口的 bash 可执行文件。
+
+    [参数] 无。
+    [返回] 可执行 bash 的路径；已知位置都不存在时回退到 PATH 中的 bash 名称。
+    最近修改时间：2026-12-15，修复 Windows 下裸 bash 命中 WSL 存根导致校验失败。
+
+    Windows 的 CreateProcess 搜索顺序优先系统目录，裸 "bash" 会命中
+    C:/Windows/System32/bash.exe（WSL 存根），即使 PATH 中 Git Bash 在前；
+    因此优先使用 Git for Windows 自带的 bash 绝对路径。
+    """
+    if sys.platform == "win32":
+        for candidate in (
+            Path(r"C:\Program Files\Git\bin\bash.exe"),
+            Path(r"C:\Program Files\Git\usr\bin\bash.exe"),
+        ):
+            if candidate.is_file():
+                return str(candidate)
+    return shutil.which("bash") or "bash"
 
 
 def read_ocr_manifest(args: list[str], snippet: str | None) -> dict:
@@ -21,7 +43,7 @@ def read_ocr_manifest(args: list[str], snippet: str | None) -> dict:
     if args[:1] == ["--"] and len(args) > 1:
         command = [sys.executable, "-X", "utf8", "-B", str(scripts / "load_review_rules.py"), *args]
     elif not args or args[0] in {"worktree", "commit", "range", "code", "snippet"}:
-        command = ["bash", (scripts / "review.sh").as_posix(), *args]
+        command = [resolve_bash(), (scripts / "review.sh").as_posix(), *args]
     else:
         raise ValueError("verify 后应提供原审核参数，或 -- 和已确认的文件路径。")
     result = subprocess.run(command, input=None if snippet is None else snippet.encode("utf-8"),

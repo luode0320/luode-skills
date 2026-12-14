@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """大章下沉与 references 索引守卫。
 
-本轮把 35 个超过 4 KB 的二级章节从 SKILL.md 正文搬进同 skill 的 references/
+本轮把 8 个超过 4 KB 的二级章节从 SKILL.md 正文搬进同 skill 的 references/
 正文只留触发条件、要点与一句路由。搬走之后有三个地方会静默出错：
 
 1. 细则原文没进 references，规则语义随正文一起丢失；
@@ -25,39 +25,18 @@ CASES = ROOT / "test" / "skill-body-slim" / "cases.json"
 
 # 本轮新建 INDEX 的 references 目录。这些目录此前没有索引入口。
 INDEXED_SKILLS = (
-    "database-schema-rules",
     "code-change-finalization-gate-rules",
-    "apifox-cli__skillhub",
-    "tapd-task-executor",
     "imagegen",
     "artifact-storage-rules",
 )
 
 # 本轮新增 reference 的 skill 中，需要索引登记的其余目录。
 REFERENCED_SKILLS = (
-    "codex-custom-models",
-    "doubao-creative-drama",
-    "doubao-creative-video",
     "frontend-design",
-    "game-asset-design-gate-rules",
-    "github-release-pipeline",
-    "github-repo-env-config",
-    "goal-loop-rules",
-    "implementation-planning-rules",
-    "mcp-installation-rules",
     "package-structure-rules",
     "pptx",
-    "reference-parity-golden-test-rules",
-    "skill-absorption-rules",
-    "tapd-openapi",
-    "vercel-react-best-practices",
-    "vue-best-practices",
     "wecom-unified",
-    "windows-c-drive-cleanup",
     "windows-encoding-rules",
-    "work-report-summary-rules",
-    "code-quality-rules",
-    "comment-rules",
 )
 
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})([\w-]*)\s*$")
@@ -65,11 +44,22 @@ LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 
 
 def load_cases() -> list[dict]:
+    """读取大章下沉样本清单。
+
+    [参数] 无。
+    [返回] list[dict]：cases.json 中的样本条目。
+    最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+    """
     return json.loads(CASES.read_text(encoding="utf-8"))
 
 
 def section_of(lines: list[str], title: str) -> list[str] | None:
-    """返回以 H2 标题为界的那一段正文，不含标题行本身。"""
+    """返回以 H2 标题为界的那一段正文，不含标题行本身。
+
+    [参数] lines: SKILL.md 按行切分后的文本；title: 目标二级标题。
+    [返回] list[str] | None：目标章节正文行；标题缺失时返回 None。
+    最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+    """
     heads: list[tuple[int, int, str]] = []
     inside = False
     marker = ""
@@ -106,13 +96,26 @@ class DownstreamReferenceTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
+        """加载大章下沉样本清单。
+
+        [参数] cls: 测试类自身。
+        [返回] None：无返回值。
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         cls.cases = load_cases()
 
     def test_case_count_matches_baseline(self) -> None:
-        self.assertEqual(len(self.cases), 35)
+        """验证样本条数与基线一致。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
+        self.assertEqual(len(self.cases), 8)
 
     def test_reference_holds_original_detail(self) -> None:
-        """细则原文进了 reference，原章节关键词可找到。"""
+        """细则原文进了 reference，原章节关键词可找到。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         for case in self.cases:
             with self.subTest(case=case["key"]):
                 path = ROOT.joinpath(case["skill"], *case["ref"].split("/"))
@@ -120,7 +123,10 @@ class DownstreamReferenceTest(unittest.TestCase):
                 self.assertIn(case["keyword"], path.read_text(encoding="utf-8"))
 
     def test_body_keeps_route_to_reference(self) -> None:
-        """正文保留指向该 reference 的路由句，且章节标题仍在。"""
+        """正文保留指向该 reference 的路由句，且章节标题仍在。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         for case in self.cases:
             with self.subTest(case=case["key"]):
                 skill_path = ROOT / case["skill"] / "SKILL.md"
@@ -132,7 +138,10 @@ class DownstreamReferenceTest(unittest.TestCase):
                 self.assertIn("按需读取", body)
 
     def test_body_section_has_trigger_and_points(self) -> None:
-        """正文摘要保留触发条件与可执行要点。"""
+        """正文摘要保留触发条件与可执行要点。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         for case in self.cases:
             with self.subTest(case=case["key"]):
                 skill_path = ROOT / case["skill"] / "SKILL.md"
@@ -159,6 +168,12 @@ class ReferenceIndexTest(unittest.TestCase):
     """INDEX.md 条目与磁盘文件一一对应。"""
 
     def _assert_index_matches_disk(self, skill: str) -> None:
+        """核对指定 skill 的 INDEX.md 与磁盘文件是否一致。
+
+        [参数] skill: 待核对的 skill 目录名。
+        [返回] None：断言通过时无返回值。
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         directory = ROOT / skill / "references"
         index_path = directory / "INDEX.md"
         self.assertTrue(index_path.exists(), f"缺少索引：{index_path}")
@@ -178,16 +193,28 @@ class ReferenceIndexTest(unittest.TestCase):
             self.assertTrue((directory / name).exists(), f"登记了不存在的文件：{name}")
 
     def test_target_six_directories_have_matching_index(self) -> None:
+        """验证目标 skill 目录索引与磁盘一致。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         for skill in INDEXED_SKILLS:
             with self.subTest(skill=skill):
                 self._assert_index_matches_disk(skill)
 
     def test_referenced_skills_have_matching_index(self) -> None:
+        """验证其余被引用 skill 目录索引与磁盘一致。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         for skill in REFERENCED_SKILLS:
             with self.subTest(skill=skill):
                 self._assert_index_matches_disk(skill)
 
     def test_index_declares_matching_count(self) -> None:
+        """验证 INDEX.md 声明数量与磁盘一致。
+
+        最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
+        """
         for skill in INDEXED_SKILLS + REFERENCED_SKILLS:
             with self.subTest(skill=skill):
                 directory = ROOT / skill / "references"

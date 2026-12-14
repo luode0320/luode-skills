@@ -17,7 +17,7 @@
 
 ### 执行工具：agent 内置浏览器优先，系统默认浏览器兜底（强制）
 
-- 执行工具**不新设矩阵**，统一按 `../mcp-installation-rules/references/tool-priority.md` 的统一浏览器工具路由矩阵选择；本节只固定「页面点击测试」场景的默认优先级。
+- 执行工具**不新设矩阵**，统一按 `browser-rules` 的浏览器工具路由矩阵选择；本节只固定「页面点击测试」场景的默认优先级。
 - **默认（优先）**：使用 agent 可自主驱动的内置浏览器通道——`Chrome DevTools MCP`（独立 profile 的 DOM / 控制台 / Network 观测），或在不依赖用户真实 profile 的基础自动化场景下用 `browser-session-automation-rules`（agent-browser：隔离 profile、具名 session、可脚本化 batch）。
 - **兜底（回退）**：当验证必须复用用户真实 profile 中**已有**的登录态、已有标签页、Cookie 或扩展（真实账号会话、SSO、难以自行获取的授权态）时，回退 `Chrome Plugin`（即用户系统默认浏览器）。此时须先按 `browser-session-automation-rules` 的联调授权要求索取可用账号 / token，不得自行绕过授权边界。
 - **「需要登录」不构成回退理由（强制）**：本地调试系统（`localhost` / `127.0.0.1` 等 local 环境）的登录凭据由调试侧提供，属可自行注入的授权；此时仍走内置浏览器通道，由 agent 用调试账号 / token 完成登录，不得因为页面需要登录就切到系统默认浏览器。

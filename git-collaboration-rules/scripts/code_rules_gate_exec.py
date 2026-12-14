@@ -114,7 +114,7 @@ def _run_json_gate(execution: GateExecution) -> dict:
     最近修改时间：2026-12-14 15:40:00；ok 为 false 一律按失败关闭，不再降级为 SKIP。
     """
 
-    # 1. 落点门禁的退出码 2 同时表示「违规」与「参数缺失」，必须读 JSON 的 ok 字段消歧。
+    # 1. 落点门禁的退出码 2 同时表示「违规」与「参数缺失」，须读 JSON 的 ok 字段消歧。
     completed, error = _execute(execution.command, execution.cwd)
     if completed is None:
         return {
