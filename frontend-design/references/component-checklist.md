@@ -80,7 +80,7 @@ python scripts/check_state_wiring.py                     # STATE_WIRING: PASS
 python scripts/check_merged_claims.py --selftest         # MERGED_CLAIMS_SELFTEST: PASS
 python scripts/check_merged_claims.py                    # MERGED_CLAIMS: PASS
 python scripts/verify_fidelity.py --offline              # FIDELITY: PASS
-python scripts/test_component_inventory.py               # INVENTORY: PASS
+python scripts/component_inventory_test.py               # INVENTORY: PASS
 node   scripts/check_component_categories.mjs            # CATEGORIES: PASS（154 组件恰好归类一次）
 python scripts/check_form_vocabulary.py                  # FORM_VOCABULARY: PASS
 node   scripts/build_component_catalog.mjs --check       # CATALOG: PASS

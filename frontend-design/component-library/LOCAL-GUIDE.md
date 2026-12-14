@@ -363,7 +363,7 @@ h('div', { class: 'm-groove',
   - `python ../scripts/check_contrast.py` → `CONTRAST: PASS`（字色令牌铺到白 / 画布 / 阅读面三个内容面取最差值的 WCAG 对比度：正文 4.5:1、非文本档 3:1；`--selftest` 跑「注入低对比必报错、提亮必放行」两条阳性对照。只判定令牌层，不判定页面里是否用对了令牌）
   - `python ../scripts/build_accent_palette.py --check` → `ACCENT_PALETTES: PASS`（主色色板派生块同步校验：从 `../references/accent-palettes.json` 的种子色派生 12 令牌 × 5 套 × 2 主题，种子色不达标时按 HSL 明度自动修正；`--report` 打印每套的实测对比度。加色板只改 JSON 后重跑，禁止手改块内内容）
   - `python ../scripts/verify_fidelity_selftest.py` → `GUARD_SELFTEST: PASS`
-  - `python ../scripts/test_component_inventory.py` → `INVENTORY: PASS`
+  - `python ../scripts/component_inventory_test.py` → `INVENTORY: PASS`
   - `python ../scripts/check_component_contracts.py` → `CONTRACTS: PASS`（死契约守卫：声明了却从未使用的 props / emits 即 FAIL。计数前遮蔽类型字面量与 `withDefaults` 默认值对象，否则只在默认值里回过一次名的 prop 会被算成已使用。`--selftest` 断言三类必报、正常组件零误报）
   - `python ../scripts/check_a11y_wiring.py` → `A11Y_WIRING: PASS`（接线守卫：派发了未声明的事件、绑了 `@click` 却没有 role/tabindex 的元素即 FAIL。豁免面集中在 `exempt_reason()` 一处，与「交互无障碍」节逐条对应。`--selftest` 断言七类豁免零上抛、两类缺口各报 1 项）
   - `python ../scripts/check_arco_parity.py` → `PARITY: PASS`（缺口 0）

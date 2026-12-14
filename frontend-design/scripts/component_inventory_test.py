@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """组件齐全性测试：断言珍珠玻璃组件库的组件清单、导出契约与七层样式完整。
 
-[用法] python test_component_inventory.py
+[用法] python component_inventory_test.py
 [返回] 退出码 0=全部通过；1=存在缺失。
 覆盖：ui 27 控件 + business 20 + charts 6 + layout 6 + workspace 8（本地扩展，另有 AppearanceSettings
 归入外壳语义、物理在工作台层）+ extend 57（Arco 品类对齐层中被本测试显式断言的子集，该目录磁盘实为 84 个）

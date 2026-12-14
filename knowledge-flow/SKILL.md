@@ -93,7 +93,7 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
 
 目录纪律、命名规范与禁令清单见知识库 `60-Secrets/_README.md`；索引表与模板在同目录。凭据写入的边界与活动区禁令见 [conflict-staleness.md](references/conflict-staleness.md) 的「敏感信息」节。
 
-机器校验：`python knowledge-flow/scripts/check_secrets.py`，五项检查（文件名合规、索引双向对齐、id 与文件名一致、泄漏检测、git 忽略），退出码非零即不合规。回归夹具：`python knowledge-flow/tests/test_check_secrets.py`。
+机器校验：`python knowledge-flow/scripts/check_secrets.py`，五项检查（文件名合规、索引双向对齐、id 与文件名一致、泄漏检测、git 忽略），退出码非零即不合规。回归夹具：`python knowledge-flow/tests/check_secrets_test.py`。
 
 **独立触发短语**：用户说「apikey: <值>」「apikey <服务> <值>」「存一下这个 key/token/密钥」「这个密钥存知识库」「以后要用这个 key」「apikey 查 <服务>」「<服务> 的 key 在哪」「用一下 <服务> 的凭据」时，直接按本 skill 的凭据存取细则执行，不另起第二套存储。
 

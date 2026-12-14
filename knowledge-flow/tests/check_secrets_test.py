@@ -9,7 +9,7 @@
     C 文件名不合规：`github密钥.yaml` → FAIL(1)，filename 命中
     D 泄漏：把凭据值复制进活动区笔记 → FAIL(1)，leak 命中
 
-用法：python tests/test_check_secrets.py
+用法：python tests/check_secrets_test.py
 退出码：0 全通过 / 1 有场景不符预期。
 """
 

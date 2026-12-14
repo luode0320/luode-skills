@@ -36,7 +36,7 @@ run() {
 # ---- 静态（不需要服务） ----
 run "verify_fidelity"            $PY scripts/verify_fidelity.py --offline
 run "fidelity_selftest"          $PY scripts/verify_fidelity_selftest.py
-run "component_inventory"        $PY scripts/test_component_inventory.py
+run "component_inventory"        $PY scripts/component_inventory_test.py
 run "contracts_selftest"         $PY scripts/check_component_contracts.py --selftest
 run "contracts"                  $PY scripts/check_component_contracts.py
 run "component_categories"        node  scripts/check_component_categories.mjs

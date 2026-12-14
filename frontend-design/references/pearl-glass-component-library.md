@@ -72,7 +72,7 @@
 - 每次涉及组件库的改动收口前运行：
   - `python frontend-design/scripts/verify_fidelity.py`（联网权威）或 `--offline` → 必须 `FIDELITY: PASS`（上游 61 组件与七层样式逐字节一致；`workspace/`、`extend/`、`mock/`、`src/views/gallery/` 等本地新增只记 `LOCAL_ONLY`；`src/composables/auth.ts` 的登记缝隙记 `SEAM`，剥离声明行后必须与上游逐字节相等）
   - `python frontend-design/scripts/verify_fidelity_selftest.py` → 必须 `GUARD_SELFTEST: PASS`（反向变异：本地漂移/缺失/CRLF、基线篡改/自证派生都必须被抓到）
-  - `python frontend-design/scripts/test_component_inventory.py` → 必须 `INVENTORY: PASS`（上游 61 + 本地 workspace 8 + extend 品类对齐层，含 barrel 导出契约；extend 名单由 `references/arco-parity.json` 动态派生）
+  - `python frontend-design/scripts/component_inventory_test.py` → 必须 `INVENTORY: PASS`（上游 61 + 本地 workspace 8 + extend 品类对齐层，含 barrel 导出契约；extend 名单由 `references/arco-parity.json` 动态派生）
   - `python frontend-design/scripts/check_arco_parity.py` → 必须 `PARITY: PASS`（品类粒度三重校验：`DANGLING` 标 covered 但组件缺失、`STALE_GAP` 标 gap 却已实现、`PHANTOM_CATEGORY`/`MISSING_CATEGORY` 与真实 Arco 品类对不上）
   - `python frontend-design/scripts/check_arco_component_parity.py` → 必须 `COMPONENT_PARITY: PASS`（**组件粒度**校验：`arco-parity.json` 只对齐到 74 个品类目录，而 Arco 实际对外导出 131 个组件名（含 Col/Row、InputSearch、RangePicker、MonthPicker 等子组件）；本守卫逐条校验 `references/arco-component-parity.json` 的 `kind`（covered 有独立实现 / merged 由已有组件配置或插槽覆盖 / gap 真实缺口），`gap` 必须清零）
   - 两份 Arco 真相源均从 npm 包 `@arco-design/web-vue@2.58.0` 的 `es/index.js` 派生、文件内 `extract_command` 可复现重建：`references/arco-categories.json`（74 个品类目录）与 `references/arco-components.json`（131 个导出组件名）；不手抄清单
