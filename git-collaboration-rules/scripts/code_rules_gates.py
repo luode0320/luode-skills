@@ -31,6 +31,12 @@ STATUS_SKIP = "SKIP"
 # 直接全仓扫描会产生与业务无关的落点噪音，因此标记为不适用而不是静默消失。
 PLACEMENT_SKIP_REASON = "仓库无代码项目构建标记，落点门禁的项目形态判定不适用"
 
+# 字典产物门禁在业务仓库不适用的原因。
+# generate_dictionary.py 的 ROOT 由脚本自身位置推导且没有 --root 参数，
+# 在业务仓库运行时它仍然校验规则资产仓库自己的字典，结论与被检仓库无关；
+# 这种「检测对象不是被检仓库」的情形必须显式标记不适用，不得输出误导性的 PASS。
+DICTIONARY_SKIP_REASON = "被检根与规则资产根不同，字典产物校验只适用于规则资产仓库自身"
+
 # 共享 Owner 路由缺失时的阻断说明。
 # 路由不可用会让硬编码、微函数等子门禁直接消失，属于基础设施失败而不是不适用，
 # 因此必须阻断，不得退回最小子门禁集合后静默放行。
@@ -87,6 +93,27 @@ def _base_gates() -> list[dict]:
             "args": ["--diff-only"],
         },
     ]
+
+
+def _dictionary_gate(context: GateContext) -> dict:
+    """返回字典产物与规则资产是否同步的子门禁定义。
+
+    [参数] context: 门禁运行上下文，区分规则资产根与被检仓库根。
+    [返回] dict: 含 label、script、args，不适用的场合还含 skip_reason。
+    最近修改时间：2026-12-14 21:35:00；新增字典产物同步校验子门禁。
+    """
+
+    # 1. 脚本路径相对规则资产根；--check 只读比较不写盘，退出码 1 即存在漂移违规。
+    gate = {
+        "label": "DICTIONARY",
+        "script": "skill-dictionary/generate_dictionary.py",
+        "args": ["--check"],
+    }
+    # 2. 字典脚本无 --root，只能校验规则资产仓库自身；其它被检仓库显式标记不适用。
+    if context.target_root.resolve() != context.rules_root.resolve():
+        gate["args"] = []
+        gate["skip_reason"] = DICTIONARY_SKIP_REASON
+    return gate
 
 
 def collect_gates(context: GateContext) -> list[dict]:
@@ -151,10 +178,13 @@ def collect_gates(context: GateContext) -> list[dict]:
             shape["project_kind"],
         ] + (["--language", shape["language"]] if shape.get("language") else [])
     gates.append(placement_gate)
+    # 8. 字典产物校验只在规则资产仓库自身适用，其余场合由子门禁定义给出 SKIP 原因。
+    gates.append(_dictionary_gate(context))
     return gates
 
 
 __all__ = [
+    "DICTIONARY_SKIP_REASON",
     "PLACEMENT_SKIP_REASON",
     "ROUTER_MISSING_REASON",
     "STATUS_FAIL",

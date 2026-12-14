@@ -15,6 +15,18 @@
 
 # 项目长期记忆
 
+## Skill 治理体系升级：字典门禁与任务规模分级（2026-12-14 固化）
+
+- 稳定决策：**字典漂移校验接入提交门禁，但不登记 Owner**。`skill-dictionary/generate_dictionary.py --check` 已作为第 6 个条件子门禁并入 `git-collaboration-rules/scripts/code_rules_gates.py` 的 `collect_gates()`，标签 `DICTIONARY`；它模仿 `PLACEMENT` 做成非 Owner 条件子门禁，理由是登记新 Owner 会连带要求改 `static-owner-source-map.json` 与 6-review 流水线的一致性断言，属超范围且高回归风险。新增门禁的默认取向是「先看能否复用既有非 Owner 槽位，再考虑登记 Owner」。
+- 稳定决策：**条件门禁必须以 `target_root` 与 `rules_root` 是否同源作为适用判据，并给显式 skip 原因**。字典校验只对规则资产仓库自身成立，因为 `generate_dictionary.py` 的 `ROOT` 由脚本自身位置推导、没有 `--root` 参数，在业务仓库运行会静默校验错误的树。判据写作 `target_root.resolve() != context.rules_root.resolve()`，命中时给 `skip_reason` 并把 `args` 置空，与 `PLACEMENT` 的不适用处理保持一致；不适用不得静默放行，也不得从结论列表整体消失。
+- 稳定决策：**字典漂移的根因优先按产物结构字段定位，不按提交历史猜**。2026-12-14 实测 `--check` 为 `DRIFT` 时的真实根因是 `manual-testcase-delivery-rules/references/source-notes.md` 未被纳入字典（`references_total` 1148 → 1149），与计划推测的「脚本改名提交」无关。核对口径应比对 `references_total`、`sections`、`auto_trigger` 等结构字段，而非整文件哈希——字典每次重生成都会刷新 `generated_at` 时间戳。
+- 稳定决策：**文档 profile 表新增顶层键时，必须先实跑既有校验器证伪「未破坏」**。`document-quality-profiles.yaml` 由 v4 递增到 v5 并新增 `task_grades:` 后，用同一份现存文档在新旧两版 yaml 下对照跑 `validate_engineering_docs.py`，两次报出的既有错误完全一致才算未被破坏；只靠读 `load_profiles()` 只强校验 `profiles` 为推论，不作为证据。
+- 稳定决策：**规则映射不得只落数据而无消费者**。`task_grades` 的唯一消费者是 `artifact-delivery-gate-rules/SKILL.md` 的「任务规模分级与最小文档集合」一节（判定顺序 S0 → S1 → S2 → S3、最小文档集合口径、人工回放方法、死配置警告）；在不存在能自动消费该映射的现成入口时，先落规则加人工回放，不为它新建脚本——预留脚本属于提前抽象，脚本化列入未决决策。
+- 稳定决策：**任务规模分级只减重型文档，不减红线**。S0 / S1 只减少需求、实施总览、测试记录、6-review 等重型产出，`red_lines_unchanged` 六项（Git 写历史授权、跨项目写入、测试污染、凭据脱敏、local 连接、编译闸门）在全部等级一律不减免；`downgrade_forbidden: true` 表示不得为降级而改写档位定义。
+- 稳定决策：**新增 `##` 级标题必然改变字典章节列表，因此改 Skill 正文标题后必须重生成字典**。`artifact-delivery-gate-rules/SKILL.md` 新增一节后若只跑 `--check` 会判 DRIFT；正确顺序是先重生成再 `--check`，否则新接入的字典门禁会拦下自己的提交。
+- 稳定决策：**description 审计的候选口径以排除判据为准，不以 glob 计数为准**。`description_audit_collect.py` 的排除只按目录名判断（`__skillhub` 后缀 45 个加 `^skill_\d+$` 2 个合计 47），所以 `local=128` 与「130 本地 + 45 hub = 175」差 2 项属口径差异而非遗漏；两套数字并存时必须能逐项对账。
+- 来源：本轮《Skill 治理体系升级 · 实施计划（v2）》用户批准稿 + `git-collaboration-rules/scripts/code_rules_gates.py`、`gate_context.py` + `artifact-delivery-gate-rules/references/document-quality-profiles.yaml`、`SKILL.md` + `skill-dictionary/generate_dictionary.py` + `code-change-finalization-gate-rules/scripts/description_audit_collect.py`；实施记录 `doc/3-实施/2026-12-14_213415_Skill治理体系升级_G1字典门禁与G3规模分级.md`。
+- 更新时间：2026-12-14。
 ## 代码实现规则机器门禁与拆分门槛（2026-12-14 固化）
 
 - 稳定决策：代码实现类规则的首要修复手段是「把软约束转成机器强制点」，而不是拆分 Skill。2026-12-13 实测「大 Skill 混合导致命中降低」的假设不成立（description 稀释与混合假设经实测均被否证），因此确立「先补门禁、再选择性拆分」的顺序。

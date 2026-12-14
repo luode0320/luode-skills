@@ -1,4 +1,4 @@
-version: 4
+version: 5
 task_blocker_closure:
   section: 任务阻断收口
   required_fields: [阻断记录 ID, 任务状态, 阻断阶段, 阻断依据与证据, 已尝试与停止边界, 影响, 解决计划, 恢复后重入点, 去重键, 用户授权操作]
@@ -233,3 +233,63 @@ profiles:
     diagrams: {}
     min_tables: 0
     required_phrases: [N/A]
+
+# 任务规模分级：只决定「本轮最小应产出文档集合」，不取代需求、Bug、测试、6-review 各域自身的文档义务。
+# 判定顺序自上而下取第一个命中的等级，再按 upgrade_when 单向升级；命中多个等级时取最高等级。
+# red_lines_unchanged 列出的红线不随等级降低而减免，分级不得作为跳过授权、测试或门禁的依据。
+task_grades:
+  decision_order: [S0, S1, S2, S3]
+  selection_rule: 先按 signals 取候选等级，再按 upgrade_when 单向升到更高等级，禁止向下降级
+  profile_source: profiles
+  downgrade_forbidden: true
+  red_lines_unchanged:
+    - Git 写历史授权
+    - 跨项目写入边界
+    - 测试不得污染生产代码
+    - 凭据脱敏与知识库落点
+    - local 本地连接口径
+    - 提交前编译闸门与门禁阻断结论
+  grades:
+    S0:
+      label: 单点微改
+      signals:
+        - 单文件局部修改，不触及规则口径、对外契约、数据结构与测试
+        - 纯文案、注释、排版、错别字，或单一常量、路径、命名改名
+      required_profiles: []
+      optional_profiles: []
+      upgrade_when:
+        - 改动落在 Skill 资产（SKILL.md、references、scripts）内，升到 S1
+        - 出现跨模块引用或对外契约变化，升到 S2
+    S1:
+      label: 单模块小改
+      signals:
+        - 单个模块内多文件或多函数改动，模块外无引用变化
+        - 不涉及接口契约、数据结构与规则口径
+      required_profiles: [delivery]
+      optional_profiles: [style_regression]
+      upgrade_when:
+        - 出现跨模块改动或公共 API 变化，升到 S2
+        - 出现接口契约、schema 或数据模型变化，升到 S2
+    S2:
+      label: 跨模块或契约级改动
+      signals:
+        - 跨模块改动或公共 API 变化
+        - 接口契约、schema、数据模型或目录结构、模块边界调整
+      required_profiles: [implementation_cycle]
+      optional_profiles: [test, style_regression, architecture]
+      upgrade_when:
+        - 涉及 AGENTS.md 或 CLAUDE.md 受管章节，升到 S3
+        - 涉及 Skill description、触发规则或职责边界变更，升到 S3
+        - 涉及红线规则正文（Git、跨项目写入、测试污染、凭据、local 连接），升到 S3
+    S3:
+      label: 规则资产与治理级改动
+      signals:
+        - AGENTS.md 或 CLAUDE.md 受管章节变更
+        - Skill description、触发规则或职责边界变更
+        - 需求、Bug、测试、6-review 流程契约或文档质量 profile 变更
+        - 规则门禁、红线判定口径或项目记忆文件内容变更
+      required_profiles: [implementation_cycle, test]
+      optional_profiles: [requirement, implementation_overview, style_regression, architecture]
+      terminal: true
+      upgrade_when: []
+      note: 已是最高等级，不设升级条件；命中 S3 信号时不得因文档量大而降级到 S2

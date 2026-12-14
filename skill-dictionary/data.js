@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-14 17:58:18",
+  "generated_at": "2026-12-14 21:32:30",
   "repo_root": "D:\\谷歌云盘\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -9,7 +9,7 @@ window.SKILL_DICTIONARY = {
     "planned_missing": 7,
     "seed_total": 116,
     "doc_total": 12,
-    "references_total": 1148,
+    "references_total": 1149,
     "agents_total": 73
   },
   "downloaded_seeds": {
@@ -2809,14 +2809,15 @@ window.SKILL_DICTIONARY = {
             "9. 相邻 skill 分工",
             "10. references 读取规则"
           ],
-          "references": [],
+          "references": [
+            "manual-testcase-delivery-rules/references/source-notes.md"
+          ],
           "agents": [],
           "has_license": false,
           "focus_points": [
             "优先检查 description 是否具体到触发信号，而不是只写抽象用途。",
             "检查 references 是否足以承接复杂场景，避免 SKILL.md 过厚或过空。",
-            "重点看测试策略、资源、功能验证、联调、回归是否已经拆开。",
-            "当前没有 references，可考虑补最小示例或边界文档以降低后续维护成本。"
+            "重点看测试策略、资源、功能验证、联调、回归是否已经拆开。"
           ]
         },
         {
@@ -3350,6 +3351,7 @@ window.SKILL_DICTIONARY = {
             "研发文档落盘触发信号",
             "研发文档落盘前置检查",
             "极致完整性机器门禁",
+            "任务规模分级与最小文档集合",
             "研发文档落盘执行流程",
             "研发文档落盘职责边界",
             "研发文档落盘暂停条件",
@@ -10687,14 +10689,15 @@ window.SKILL_DICTIONARY = {
         "9. 相邻 skill 分工",
         "10. references 读取规则"
       ],
-      "references": [],
+      "references": [
+        "manual-testcase-delivery-rules/references/source-notes.md"
+      ],
       "agents": [],
       "has_license": false,
       "focus_points": [
         "优先检查 description 是否具体到触发信号，而不是只写抽象用途。",
         "检查 references 是否足以承接复杂场景，避免 SKILL.md 过厚或过空。",
-        "重点看测试策略、资源、功能验证、联调、回归是否已经拆开。",
-        "当前没有 references，可考虑补最小示例或边界文档以降低后续维护成本。"
+        "重点看测试策略、资源、功能验证、联调、回归是否已经拆开。"
       ]
     },
     {
@@ -11204,6 +11207,7 @@ window.SKILL_DICTIONARY = {
         "研发文档落盘触发信号",
         "研发文档落盘前置检查",
         "极致完整性机器门禁",
+        "任务规模分级与最小文档集合",
         "研发文档落盘执行流程",
         "研发文档落盘职责边界",
         "研发文档落盘暂停条件",

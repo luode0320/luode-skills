@@ -1,5 +1,24 @@
 
 
+## 2026-12-14 Skill 治理体系升级：字典门禁接入与任务规模分级（已实施并收口、未提交）
+
+- 当前状态: 用户批准《Skill 治理体系升级 · 实施计划（v2）》并要求按其实现、运行相关测试。本轮完成 G1（字典校验接入提交门禁）与 G3（任务规模分级映射）两类确证缺口修补，G2 经诊断判为不实施，G4 / G5 只做只读取证与选项输出。全部改动停在「已改动未提交」，未执行任何 Git 写历史动作。
+- 起点事实纠正: 计划 F8 假设的「工作树 426 项改动 + 32 项未跟踪阻塞阶段 0」已失效——开工复核 `git status --porcelain` 输出 0 行、`git rev-parse HEAD` 为 `d7bde6836cac3c1a47886bffe704d57e3db8a407`（分支 `main`）。阶段 0 因此只记录基线提交号，不做任何清理。
+- 阶段 1 字典漂移（根因与计划推测不同）: 开工 `generate_dictionary.py --check` 即输出 `{"check":"DRIFT","files":["skill-dictionary/data.js","字典.md"]}`、退出码 1；重新生成后 `--check` 转 PASS、退出码 0。差异仅 2 文件 12 / 10 行，根因是 `manual-testcase-delivery-rules/references/source-notes.md` 未被纳入字典（`references_total` 1148 → 1149，该 skill 的 references 由 `[]` 变为一项），并非计划推测的提交 `20ac105a` 脚本改名，也无大面积重排。
+- G1 落点与形态: `git-collaboration-rules/scripts/code_rules_gates.py` 新增模块常量 `DICTIONARY_SKIP_REASON`、新函数 `_dictionary_gate(context)`（19 行），并在 `collect_gates()` 末尾追加 `gates.append(_dictionary_gate(context))`，`__all__` 增加导出名。`collect_gates` 现 65 行、文件 194 行，均在基准线内。
+- G1 关键裁决: 字典门禁**不登记 Owner**，仿 `PLACEMENT` 做成非 Owner 条件子门禁。登记新 Owner 会连带要求改 `static-owner-source-map.json` 与 6-review 流水线的一致性断言，属超范围且高回归风险。不适用判据为 `target_root.resolve() != context.rules_root.resolve()`，命中时给 `skip_reason` 并把 `args` 置空——因为 `generate_dictionary.py` 的 `ROOT` 由脚本自身位置推导、没有 `--root`，在业务仓库运行会静默校验错误的树。
+- G1 三态验证（全部真实执行）: T1 干净仓库 → `HEADER PASS / CREDENTIAL PASS / HARDCODE PASS / MICRO SKIP / PLACEMENT SKIP / DICTIONARY PASS`、整体退出码 0；T2 临时改 `database-schema-rules/SKILL.md` 的 description → `DICTIONARY: FAIL` 并输出 `{"check":"DRIFT","files":["skill-dictionary/data.js"]}`、整体退出码 1；T3 用 `git checkout -- database-schema-rules/SKILL.md` 恢复后与 T1 逐项一致、退出码 0。原有 5 个子门禁结论在三态中未被改变；另跑 `--selftest` 得 `CODE-RULES-GATE: PASS`。
+- G3 落点: `artifact-delivery-gate-rules/references/document-quality-profiles.yaml` 的 `version` 由 4 递增为 5，新增顶层 `task_grades:`（`decision_order [S0, S1, S2, S3]`、`selection_rule`、`profile_source: profiles`、`downgrade_forbidden: true`、`red_lines_unchanged` 六条红线、四档 `grades`）。PyYAML 复核: version 为 5、profiles 仍为 14 个未增减、越界 profile 引用为空、判定顺序四档齐备。
+- G3 唯一消费者: `artifact-delivery-gate-rules/SKILL.md` 在「极致完整性机器门禁」与「研发文档落盘执行流程」之间新增 `## 任务规模分级与最小文档集合`（9 行，含判定顺序、最小集合口径、人工回放方法、死配置警告）。该节是本轮唯一消费者，避免新增顶层键成为死配置。因新增 `##` 标题会进入字典章节列表，随后重生成字典，`--check` 仍 PASS。
+- G3 T4 回归: 用现存 `doc/6-review/2026-12-14_184031_STYLE-MANUAL-TESTCASE-001_..._6-review.md` 跑 `--profile style_regression`；新版与 `HEAD` 版 yaml（经 `--profile-file` 传对照副本）报出**完全相同**的两条既有错误（`front matter missing non-empty field: current_slice`、`N/A requires reason/evidence at line 77`），证明新增顶层键未破坏既有校验器。
+- G2 判不实施: `description_audit.py` 只读运行 `local=128 excluded=47 average=94`、`boundary {'strong': 125, 'weak': 3, 'none': 0}`，`no-description` / `no-trigger` / `no-boundary` / `placeholder` 全为 0；「主裁决」在全部 `*/SKILL.md` 中 0 命中，`唯一 owner` 命中项分属互不相同的主题，未发现同域重复声明。按用户设定的降级条件判「重叠候选很低 → 仅记录，不实施改造」，阶段 3 取消。
+- 未闭合观测已查明: `description_audit` 报 `local=128 / excluded=47` 与 glob 的「130 本地 + 45 hub = 175」差 2 项，原因是 `description_audit_collect.py` 的排除判据为目录名 `__skillhub` 后缀（45 个）加正则 `^skill_\d+$`（2 个）合计 47，130 减 2 即 128。两套口径已完全对账。
+- G5 只读溯源结论: `skill_2053082027691548672`（name 为 `github-cli`）与 `skill_2054901716814716928`（name 为 `github-pages-auto-deploy`）带 `_skillhub_meta.json`，均于 `5aad58d9`（2026-09-24）引入，且是这两个 skill 的唯一落点（无同名正常目录）。删除等于删能力，建议改为重命名治理，不执行删除。
+- 收口检查: `scan_test_pollution.py --root . --diff-only` → `POLLUTION: PASS`（2 文件命中 0）；`description_audit.py --selftest` → `failures=0`；`review.sh` 退出码 0（生成 `[ocr-snapshot] sha256:8b6687...` 上下文快照）。
+- 落盘文档: `doc/3-实施/2026-12-14_213415_Skill治理体系升级_G1字典门禁与G3规模分级.md`（18101 字节，`validate_engineering_docs.py --profile implementation_cycle` → `valid: true` / `errors: []`；`check_punctuation.py --lang zh` → `punctuation: ok`）。本轮属 S3 且 `style_regression` 是可选 profile，未单独建 `doc/6-review` 文档，`STYLE: PASS` 结论直接记在该实施记录的「执行附录 / 风格回归结论」节。
+- 未决决策（等用户裁决，不在本轮写集内）: D1（G4）116 个种子的治理口径——纳入 `编码skill.md` 主规划 / 保持 seed / 字典显式标注不参与治理；D2（G5）两个数字 ID 目录是否移除（需单独授权）；D3（G3 脚本化）是否把 `task_grades` 交给一个小型消费脚本做机器判定；D4（可选）是否把 `scan_test_pollution.py` 以「仅在 `detect_code_project` 命中时」条件接入门禁。
+- 待办与阻断: 无阻断。工作树只含本轮预期改动（`code_rules_gates.py`、`document-quality-profiles.yaml`、`artifact-delivery-gate-rules/SKILL.md`、`skill-dictionary/data.js`、`字典.md`）加新建的实施记录；未执行 `git commit` 与 `git push`，恢复工作前需先取当前轮的显式提交授权。
+- 临时产物: `/tmp/yq_head.yaml`（`HEAD` 版 yaml 对照副本）已在收口阶段删除并回读确认不存在。
 ## 2026-12-14 worktree 跨会话隔离与合回规则（已实施并收口）
 
 - 当前状态: 用户要求给 worktree 规则加第五条机制——会话检测到用户正在使用的主分支已被另一个会话推进时，停止在主工作区继续改动，默认开 worktree 隔离完成本会话任务，任务完成并经用户主动确认后用 squash 语义一次性合回主分支。经三轮 advisor 复核后计划获批，本轮已完成规则改写、两份细则、排查附录扩充、默认提示词同步、三份测试模块、四份落盘文档、字典刷新与全量门禁；用户在后续轮次明确要求「按 git 提交规则把所有文件提交 git」，本轮据此执行提交与推送。

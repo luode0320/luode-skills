@@ -47,6 +47,15 @@ python artifact-delivery-gate-rules/scripts/validate_engineering_docs.py --profi
 - 普通模型执行演练中的 `unresolved_decisions` 必须为零个 P0/P1；演练发现需要自行补决策时，回流需求或实施规划 skill。
 - 真实任务阻断必须遵守 `references/task-blocker-closure-contract.md`：当文档 `status: blocked`，或历史审查结论为“阻断”、历史最终验收结论为“不通过/待重验”时，正文必须包含“任务阻断收口”、唯一 `BLK-*` 记录和可验证解决计划；`STYLE: FIX_REQUIRED` 只要求修复后再次回归，不触发该章节。
 
+## 任务规模分级与最小文档集合
+
+- 分级只决定「本轮最小应产出文档集合」，不取代需求、Bug、测试、`6-review` 各域自身的文档义务：对应域一旦触发，仍按该域 profile 产出并通过机器校验。
+- 分级取值与 profile 引用见 `references/document-quality-profiles.yaml` 的 `task_grades` 段；`required_profiles` 与 `optional_profiles` 只能引用同文件 `profiles:` 下已存在的 profile 名，新增档位时必须先有对应 profile，不得在分级里凭空造 profile。
+- 判定顺序：先按 `signals` 取候选等级，再按 `upgrade_when` 单向升级；命中多个等级时取最高等级，禁止向下降级。
+- 最小集合口径：S0 不强制研发文档，结论写在最终回复即可；S1 至少落盘 `delivery`；S2 至少落盘 `implementation_cycle`；S3 至少落盘 `implementation_cycle` 与 `test`。S0/S1 只减少重型文档，不减免 `task_grades.red_lines_unchanged` 列出的 Git 写历史授权、跨项目写入边界、测试污染禁令、凭据脱敏、`local` 连接口径与编译闸门。
+- 人工回放方法：取一笔已完成提交，用 `git show --stat` 取改动面判定候选等级，再把本轮实际落盘文档与 `required_profiles` 逐项比对；不一致时在实施或审查记录里写明差异原因，不回改历史文档、不据分级删除既有文档。
+- 该映射当前只由本节人工消费，没有自动判定脚本；若后续要机器判定，先补齐消费入口再改分级实现，避免出现无人读取的死配置。
+
 ## 研发文档落盘执行流程
 1. 默认先读 `../artifact-storage-rules/references/path-map.yaml`。
 2. 再读 `../artifact-storage-rules/references/update-policy.md`，确认同一需求 / Bug / 测试轮次 / `6-review` 来源对象应复用还是新建。
