@@ -1,9 +1,9 @@
-## 2026-12-15 Goal 模式阻塞自解决规则实施（已实施、未提交）
+## 2026-12-15 Goal 模式阻塞自解决规则实施（已提交并推送）
 
-- 当前状态: 按实施计划完成 TASK-01 至 TASK-05，新增 goal-blocker-self-resolution-rules skill 与契约测试，同步跨项目只读红线、权限规则说明、字典与项目记忆，清理旧 Goal 现行引用。本轮未执行 Git 提交、推送或任何写历史动作，工作区保持已改动未提交，HEAD 仍为 fd7f60f7dd53e28c1bcd533dd5ed93356edbc47e，无暂存内容。
+- 当前状态: 按实施计划完成 TASK-01 至 TASK-05，新增 goal-blocker-self-resolution-rules skill 与契约测试，同步跨项目只读红线、权限规则说明、字典与项目记忆，清理旧 Goal 现行引用。用户在本轮显式授权“提交推送”，已按项目级“提交即推送”闭环完成本地提交并推送 origin/main，业务提交为 f89d32c2（feat: [Goal阻塞自解决] 新增阻塞自查规则并同步受管规则与字典），工作树无剩余未提交改动。
 - 改动落点: 新增 goal-blocker-self-resolution-rules/SKILL.md 与 references/INDEX.md、self-resolution-channels.md、evidence-budget-and-handoff.md、authorization-boundaries.md；修改 context-recovery-rules/scripts/bootstrap_agents.sh、test-strategy-rules/references/local-environment-connection.md、planning-rules/SKILL.md，并由 bootstrap_agents.sh --repo . --target both 同步生成 AGENTS.md 与 CLAUDE.md；新增 test/goal-blocker-self-resolution-rules/skill_contract_test.py，修改 test/context-recovery-rules/bootstrap_agents_test.py 与 test/shared/meta_rule_purge_test.py；修改 编码skill.md、PROJECT_MEMORY.md、项目设计.md，并由 generate_dictionary.py 刷新 字典.md 与 skill-dictionary/data.js；新增测试主文档 doc/5-tests/2026-12-15_201533_Goal模式阻塞自解决规则测试.md；更新 PROJECT_CURRENT.md。
 - 验证证据: TEST-01 quick_validate.py 输出 Skill is valid! 且规则文件恰 5 个非空；TEST-02 bootstrap_agents.sh 连续两次退出码 0、生成哈希一致、cmp -s AGENTS.md CLAUDE.md 退出码 0、文本断言通过；TEST-03 契约测试 7 项、自举测试 5 项、红线测试 8 项均 OK；TEST-04 generate_dictionary.py 与 --check 退出码 0，check 为 PASS，文本断言通过；TEST-05 三份文档 profile 校验 valid 为 true 且 errors 为空、三份标点校验 punctuation: ok；TEST-06 全量测试 Ran 498 tests in 276.456s、OK (skipped=4)、退出码 0；TEST-07 code_rules_gate.py PASS（HEADER/CREDENTIAL/HARDCODE/DICTIONARY PASS，PLACEMENT SKIP）、scan_test_pollution.py POLLUTION: PASS、git diff --check 退出码 0、编码检查 PASS；TEST-08 git status --short 与 git diff --cached --name-only 显示无暂存内容且 HEAD 未变。
-- 待办与阻断: 无阻断，也无范围外既有失败。本轮改动停在已改动未提交状态，需用户在当前轮显式授权后才可提交与推送。
+- 待办与阻断: 无阻断，也无范围外既有失败。本轮已完成提交、推送与工作树清空；后续改动需重新获取当前轮显式授权。
 
 ## 2026-12-15 环境红线调整为 MySQL 写限定 local、读不限环境但须控频（已实施并收口、未提交）
 
