@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-15 11:01:11",
+  "generated_at": "2026-12-15 15:20:45",
   "repo_root": "G:\\home\\luode\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -9,7 +9,7 @@ window.SKILL_DICTIONARY = {
     "planned_missing": 55,
     "seed_total": 21,
     "doc_total": 12,
-    "references_total": 491,
+    "references_total": 497,
     "agents_total": 10
   },
   "downloaded_seeds": {
@@ -2088,7 +2088,7 @@ window.SKILL_DICTIONARY = {
           "domain_description": "Git 协作与交付说明",
           "domain_order": 9,
           "item_order": 1,
-          "auto_trigger": "【强制触发】当前轮用户消息出现 Git 协作动作即触发，含显式关键词与隐式语义。边界：只负责本轮 Git 协作的执行闭环与证据留痕；本地提交与推送仍以当轮显式授权为前提，缺少授权时停在「已改动未提交」，不得以惯例或任务收尾为由写历史。",
+          "auto_trigger": "【强制触发】当前轮用户消息出现 Git 协作动作即触发，含显式关键词与隐式语义；用户要求创建 Git worktree、开隔离工作区并行开发、隔离分支做并行任务，或检测到用户正在使用的主分支已被另一个会话推进、出现非本会话产生的提交或脏文件时，同样按本 Skill 的 Worktree 规则处理。边界：只负责本轮 Git 协作的执行闭环与证据留痕，以及 worktree 的落点、分支前缀、忽略规则、创建、隔离自检、独立会话承载、跨会话隔离与合回清理；不代替并行任务调度裁决，不代为放行推送；本地提交与推送仍以当轮显式授权为前提，缺少授权时停在「已改动未提交」，不得以惯例或任务收尾为由写历史。",
           "core_responsibility": "统一 Git 协作规则。",
           "skill_path": "git-collaboration-rules/SKILL.md",
           "directory_path": "git-collaboration-rules",
@@ -2108,6 +2108,7 @@ window.SKILL_DICTIONARY = {
             "1. 执行短清单（强制按顺序）",
             "1.0 代码项目最基本编译闸门（新增，强制）",
             "1.1 脚本查找与缺失回退（强制）",
+            "1.2 Worktree 规则（强制，按需读取）",
             "2. 阻断条件（脚本化/回退等价）",
             "3. 统一证据输出（强制）",
             "4. 通过标准",
@@ -2123,7 +2124,12 @@ window.SKILL_DICTIONARY = {
             "git-collaboration-rules/references/current-turn-authorization.md",
             "git-collaboration-rules/references/pre-post-gates.md",
             "git-collaboration-rules/references/staged-review-and-evidence.md",
-            "git-collaboration-rules/references/sync-and-pr-scope.md"
+            "git-collaboration-rules/references/sync-and-pr-scope.md",
+            "git-collaboration-rules/references/worktree-independent-session.md",
+            "git-collaboration-rules/references/worktree-isolation.md",
+            "git-collaboration-rules/references/worktree-lifecycle.md",
+            "git-collaboration-rules/references/worktree-merge-back.md",
+            "git-collaboration-rules/references/worktree-troubleshooting.md"
           ],
           "agents": [
             "git-collaboration-rules/agents/openai.yaml"
@@ -2346,7 +2352,8 @@ window.SKILL_DICTIONARY = {
             "delivery-rules/references/report-format.md",
             "delivery-rules/references/review-acceptance-gate-contract.md",
             "delivery-rules/references/style-regression-template.md",
-            "delivery-rules/references/task-blocker-closure-contract.md"
+            "delivery-rules/references/task-blocker-closure-contract.md",
+            "delivery-rules/references/weekly-report-archive.md"
           ],
           "agents": [],
           "has_license": false,
@@ -5168,7 +5175,7 @@ window.SKILL_DICTIONARY = {
       "domain_description": "Git 协作与交付说明",
       "domain_order": 9,
       "item_order": 1,
-      "auto_trigger": "【强制触发】当前轮用户消息出现 Git 协作动作即触发，含显式关键词与隐式语义。边界：只负责本轮 Git 协作的执行闭环与证据留痕；本地提交与推送仍以当轮显式授权为前提，缺少授权时停在「已改动未提交」，不得以惯例或任务收尾为由写历史。",
+      "auto_trigger": "【强制触发】当前轮用户消息出现 Git 协作动作即触发，含显式关键词与隐式语义；用户要求创建 Git worktree、开隔离工作区并行开发、隔离分支做并行任务，或检测到用户正在使用的主分支已被另一个会话推进、出现非本会话产生的提交或脏文件时，同样按本 Skill 的 Worktree 规则处理。边界：只负责本轮 Git 协作的执行闭环与证据留痕，以及 worktree 的落点、分支前缀、忽略规则、创建、隔离自检、独立会话承载、跨会话隔离与合回清理；不代替并行任务调度裁决，不代为放行推送；本地提交与推送仍以当轮显式授权为前提，缺少授权时停在「已改动未提交」，不得以惯例或任务收尾为由写历史。",
       "core_responsibility": "统一 Git 协作规则。",
       "skill_path": "git-collaboration-rules/SKILL.md",
       "directory_path": "git-collaboration-rules",
@@ -5188,6 +5195,7 @@ window.SKILL_DICTIONARY = {
         "1. 执行短清单（强制按顺序）",
         "1.0 代码项目最基本编译闸门（新增，强制）",
         "1.1 脚本查找与缺失回退（强制）",
+        "1.2 Worktree 规则（强制，按需读取）",
         "2. 阻断条件（脚本化/回退等价）",
         "3. 统一证据输出（强制）",
         "4. 通过标准",
@@ -5203,7 +5211,12 @@ window.SKILL_DICTIONARY = {
         "git-collaboration-rules/references/current-turn-authorization.md",
         "git-collaboration-rules/references/pre-post-gates.md",
         "git-collaboration-rules/references/staged-review-and-evidence.md",
-        "git-collaboration-rules/references/sync-and-pr-scope.md"
+        "git-collaboration-rules/references/sync-and-pr-scope.md",
+        "git-collaboration-rules/references/worktree-independent-session.md",
+        "git-collaboration-rules/references/worktree-isolation.md",
+        "git-collaboration-rules/references/worktree-lifecycle.md",
+        "git-collaboration-rules/references/worktree-merge-back.md",
+        "git-collaboration-rules/references/worktree-troubleshooting.md"
       ],
       "agents": [
         "git-collaboration-rules/agents/openai.yaml"
@@ -5414,7 +5427,8 @@ window.SKILL_DICTIONARY = {
         "delivery-rules/references/report-format.md",
         "delivery-rules/references/review-acceptance-gate-contract.md",
         "delivery-rules/references/style-regression-template.md",
-        "delivery-rules/references/task-blocker-closure-contract.md"
+        "delivery-rules/references/task-blocker-closure-contract.md",
+        "delivery-rules/references/weekly-report-archive.md"
       ],
       "agents": [],
       "has_license": false,

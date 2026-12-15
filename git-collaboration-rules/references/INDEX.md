@@ -1,6 +1,6 @@
 # git-collaboration-rules References 索引
 
-本文件是 git-collaboration-rules 全部 8 个 references 的可导航索引。SKILL.md 的主流程是路由入口，本表补充到每个 reference 的定位方式。
+本文件是 git-collaboration-rules 全部 13 个 references 的可导航索引。SKILL.md 的主流程是路由入口，本表补充到每个 reference 的定位方式。
 
 > 使用原则：先按 SKILL.md 确定阶段与职责边界，再在本表定位具体 reference；严禁凭本表描述或记忆拼参数，必须进入对应 reference 读取完整规范。
 
@@ -21,6 +21,16 @@
 | 文件 | 说明 |
 |---|---|
 | [sync-and-pr-scope.md](sync-and-pr-scope.md) | 同步与 PR 范围 |
+
+## worktree 组（5）
+
+| 文件 | 说明 |
+|---|---|
+| [worktree-lifecycle.md](worktree-lifecycle.md) | Worktree 七条硬规则、创建自检、依赖基线、快照迁移与清理 |
+| [worktree-isolation.md](worktree-isolation.md) | 跨会话隔离判定、写入前闸门与迁移流程 |
+| [worktree-merge-back.md](worktree-merge-back.md) | worktree 成果合回协议与终态 |
+| [worktree-independent-session.md](worktree-independent-session.md) | 独立会话承载、三层绑定核对与派发要素 |
+| [worktree-troubleshooting.md](worktree-troubleshooting.md) | Worktree 报错排查、失效注册项定向清理与基线归因 |
 
 ## 其他（5）
 
