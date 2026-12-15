@@ -12,6 +12,15 @@
   - 同步前后哈希与备份: 同步前备份 D:/tmp/hooks_user_backup_20261215_234040.json（498 字节，SHA-256 b194b59e73b538701a2feb4f248a9b0259f689cc6b5f5915f0d5e0cf8d80e2b0，1 个处理器）；目标配置 C:/Users/luode/.minimax/hooks.json；会话启动自举自动同步先写入 3 个处理器（1486 字节，SHA-256 6cee0287425e0b8699c4492a3afc9c842179ab0abad3ed94425422b3b212ce5b），随后显式 --apply 输出 处理器数量：3 -> 3 与 字节一致，跳过写入，第二次同步哈希不变。
   - 三项文档校验结果: 计划文档 implementation_cycle 校验 valid 为 true、status 为 PASS、errors 为空；计划文档中文标点校验 punctuation: ok；计划文档就绪度检查 PLAN READINESS: READY (tier=full) 九项全 OK；测试主文档 test 校验 valid 为 true、status 为 PASS、errors 为空，标点校验 punctuation: ok（收口复跑结果见测试主文档 TEST-08 行）。
   - 待办与阻断: 无阻断；改动停在工作树未提交、无暂存内容，HEAD 仍为 ff249eb64af1958770d2a31505b853f46a0d6616；提交与推送需用户在当前轮显式授权（本项目提交默认同时推送，提交前需按提交标题规则在根 README.md 改动日志末追加一行）；备份文件 D:/tmp/hooks_user_backup_20261215_234040.json 保留至用户验收；下一步建议为用户验收测试主文档与真实会话证据后决定是否提交，归档提醒等后续批次入口另行计划，不在本周期范围。
+  - 交接段（2026-12-16 Skill Hook 补强实施计划落盘，CYCLE-SKILL-HOOK-02，只出计划、未实施、未提交）:
+    - 本轮目标与交付: 按 Goal 只产出可直接开工的实施计划，不写实现代码、不新增或修改 Hook 声明、不装载 hooks.json、不改任何 SKILL.md 与既有脚本、不执行 Git 写历史动作。交付物为 doc/3-实施/2026-12-16_004548_SKILL-HOOK-AUDIT-002_实施周期02_Stop预算合并与Artifact路径守卫.md（63410 字节 / 593 行），以及本交接段。
+    - 计划八项覆盖: 阶段 0 停止阶段 15 秒预算去向的 A/B 裁决（默认方案 A：把 code-rules 与 test-pollution 合并为一个收口处理器，声明 timeout 10、内部子进程 1+3+5=9、实测约 3.79 秒、最坏留 1 秒余量，并附因装载器无清理入口而必须做的孤儿条目清理 6 步）；阶段 1 工具调用前事件字段探针规格（排实施首任务，本周期不装载任何声明）；阶段 2 产物路径守卫 R1 至 R5 判据、扫描范围 --diff-only、豁免来源写入 path-map.yaml 并把 version 由 11 升到 12、三态退出码 0 与 1 与 2、误报只改路径图；阶段 3 启动提醒通道 stdout 加退出码 0、声明字段与 timeout 2、与现有自举处理器先后关系（启动事件预算 5 加 2 为 7，上限 15）；阶段 4 三项入口改造冻结为周期 03 前置并标注必须先于任何 Hook 接入；七个最小任务 TASK-01 至 TASK-07 每单文件数不超过 5，含前置依赖、验收命令与预期退出码、停止条件与逐 hunk 回滚 ROLLBACK-01 至 ROLLBACK-07；追踪矩阵 AC-01 至 AC-14 与 TEST-01 至 TEST-08；一句话结论段写清结论、影响、范围、非范围、完成标准。
+    - 三门禁与仓库状态真实输出（cwd /f/luode-skills，命令前置 PYTHONIOENCODING=utf-8 与 C:/Python314/python.exe -B）:
+      - 就绪度 check_plan_readiness.py <计划文档> --tier full --explain 输出首行 PLAN READINESS: READY (tier=full)，其后九行均为 [OK]（来源落盘、边界清楚、完成条件可测、决策无未决、反方批判、必填字段、FEAS-*、追踪链、跨会话可执行性），退出码 0。
+      - 格式 validate_engineering_docs.py --profile implementation_cycle --doc <计划文档> --root . 输出 "valid": true、"status": "PASS"、"errors": []、"error_codes": []，coverage 的 id_count 为 51、image_count 为 0、valid 为 true；warnings 仅 1 条非阻断项（文档尚未入库，标题基线跳过），退出码 0。
+      - 标点 check_punctuation.py --lang zh <计划文档> 输出 punctuation: ok，退出码 0。
+      - 仓库状态 git status --porcelain 只有两项，计划文档为未跟踪 `??`，本文件为已修改 `M`；git rev-parse HEAD 为 f77eec1ffbe411a8899fb78b2a4758427135267a 未变，git diff --cached --name-only 输出为空。
+    - 待办与阻断: 无阻断。本周期只落计划文档与本交接段，周期 02 的全部实施动作（工具调用前事件探针、Stop 合并与用户级 hooks.json 孤儿条目清理与显式同步、产物路径守卫、启动提醒、入口改造）均未执行，其中写入用户级配置属实施阶段，须用户另行授权且按 TASK-01 的三条判据确认方案 A 成立后开工。上一轮 CYCLE-SKILL-HOOK-01 已完成提交入库，HEAD 由 ff249eb 前进到 f77eec1。
 ## 2026-12-15 环境红线调整为 MySQL 写限定 local、读不限环境但须控频（已实施并收口、未提交）
 
 - 当前状态: 用户当轮要求环境隔离只针对 MySQL 的写、读不影响（test / prod 也可读），并补充非 local 只读不得高并发大量刷读、须避免影响环境使用。本轮已更新权威规则与全部引用点并同步根规则，未执行任何 Git 写历史动作；工作区保持已改动未提交，既有三份 worktree reference 未提交改动非本轮产生、未触碰。
