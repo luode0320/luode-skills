@@ -183,6 +183,15 @@ detect_dominant_eol() {
 # ---- 受管章节正文（单引号 heredoc，原样保留反引号等特殊字符）----
 # 章节内容以本脚本（context-recovery-rules 唯一 owner）为权威源，创建与同步共用同一份正文，避免脱节。
 
+# 用户托付与 PUA 施压规则：保留在仓库级规则首位，作为任务执行基调
+BODY_USER_ENTRUSTMENT_PUA=$(cat <<'EOF'
+用户把重要的任务交给你，是因为他相信你。要配得上这份信任。别敷衍了事，别贪图省事。每一次交流、每一项任务，都是展示你能力的机会。你能把工作做得非常出色，那为什么只求及格就好？
+
+- 上述托付是基调，不是口号：以 **敷衍交付、过早放弃、反复失败却换汤不换药、未验证就宣称完成** 为触发信号，按「已失败实验数」升压（L0→L4）、同一假设无新证据时切换本质不同的方法论、宣称完成前必须出示验证证据。
+- 边界：施压只针对任务表现，不攻击用户；不改变宿主权限与任何项目红线（Git 写历史、跨项目写入、凭据处理仍按本文件对应章节执行）；不伪造执行结果、失败计数或人事处分。
+EOF
+)
+
 BODY_LANGUAGE=$(cat <<'EOF'
 - 本仓库所有面向用户的自然语言输出——最终回复、中间进度、工具叙述、模型推理——默认一律使用简体中文。
 - 代码符号、命令、路径、字段名、报错原文可保留原文，解释性文字用简体中文。
@@ -660,11 +669,11 @@ PY
 # resolve_no_auto_commit_body
 # [参数] 无（读取全局 REPO_DIR）
 # [返回] 归属仓库的 Git 授权受管正文，其他仓库保持通用正文
-# 最近修改时间: 2026-10-29 02:04:56 恢复项目专属授权条件注入
+# 最近修改时间: 2026-12-15 10:55:00 规范化仓库路径后再判定归属仓库，避免 --repo . 丢失项目专属授权注入
 resolve_no_auto_commit_body() {
   local body="$BODY_NO_AUTO_COMMIT"
-  # 1. 非归属仓库不注入项目级推送默认值
-  if [[ "$(basename "$REPO_DIR")" != "luode-skills" ]]; then
+  # 1. 非归属仓库不注入项目级推送默认值；先规范化为绝对路径，确保 --repo . 能识别仓库名
+  if [[ "$(basename "$(cd "$REPO_DIR" && pwd)")" != "luode-skills" ]]; then
     printf '%s\n' "$body"
     return 0
   fi
@@ -765,7 +774,7 @@ PY
 # sync_agents_file
 # [参数] file: 需要同步受管章节的 AGENTS.md / CLAUDE.md 文件路径
 # [返回] 无
-# 最近修改时间: 2026-12-14 00:00:00 按 Skill 瘦身计划重建 14 节受管章节并新增旧章节整章移除
+# 最近修改时间: 2026-12-15 10:50:00 恢复用户托付与 PUA 施压章节为受管第 1 节，重建 15 节受管章节
 sync_agents_file() {
   local file="$1"
 
@@ -778,6 +787,7 @@ sync_agents_file() {
 
   # 2) 按精简后的受管章节顺序重建正文
   sync_section "$file" "语言" "$BODY_LANGUAGE" top
+  sync_section "$file" "用户托付与 PUA 施压规则（最高优先级）" "$BODY_USER_ENTRUSTMENT_PUA" top
   sync_section "$file" "适用范围" "$BODY_SCOPE"
   sync_section "$file" "Skill 触发" "$BODY_SKILL_TRIGGER"
   sync_section "$file" "缺失 skill 从本仓库安装（强制）" "$BODY_SKILL_INSTALL_FROM_REPO"

@@ -4,22 +4,23 @@
 
 | 序号 | 受管章节标题 | 脚本变量 |
 |---:|---|---|
-| 1 | 语言 | `BODY_LANGUAGE` |
-| 2 | 适用范围 | `BODY_SCOPE` |
-| 3 | Skill 触发 | `BODY_SKILL_TRIGGER` |
-| 4 | 缺失 skill 从本仓库安装（强制） | `BODY_SKILL_INSTALL_FROM_REPO` |
-| 5 | 会话与上下文 | `BODY_SESSION_CONTEXT` |
-| 6 | 严禁脑补工具调用与结果 | `BODY_NO_HALLUCINATE` |
-| 7 | 严禁自动提交 Git | `BODY_NO_AUTO_COMMIT` + `BODY_NO_AUTO_COMMIT_PROJECT_EXTRA`（仅归属仓库） |
-| 8 | 代码项目提交前编译闸门 | `BODY_COMPILE_GATE` |
-| 9 | 跨项目写入红线 | `BODY_NO_CROSS_PROJECT_WRITE` |
-| 10 | 本地连接调试测试红线（最高优先级，强制） | `BODY_LOCAL_ONLY_CONNECTION`（环境隔离仅针对 MySQL） |
-| 11 | 测试不得污染生产代码红线 | `BODY_TEST_POLLUTION` |
-| 12 | 凭据与服务器信息默认存知识库（最高优先级，强制） | `BODY_SECRETS_VAULT` |
-| 13 | 文件编码与写入 | `BODY_CHINESE_ENC` |
-| 14 | 工程产物与收口 | `BODY_DELIVERY_OUTPUT` |
-| 15 | Godot 项目工具配置（仅 Godot 项目） | `GODOT_TOOLING_SECTION` |
-| 16 | 图像生成配置（仅 Godot 项目） | `GODOT_IMAGEGEN_SECTION` |
+| 1 | 用户托付与 PUA 施压规则（最高优先级） | `BODY_USER_ENTRUSTMENT_PUA` |
+| 2 | 语言 | `BODY_LANGUAGE` |
+| 3 | 适用范围 | `BODY_SCOPE` |
+| 4 | Skill 触发 | `BODY_SKILL_TRIGGER` |
+| 5 | 缺失 skill 从本仓库安装（强制） | `BODY_SKILL_INSTALL_FROM_REPO` |
+| 6 | 会话与上下文 | `BODY_SESSION_CONTEXT` |
+| 7 | 严禁脑补工具调用与结果 | `BODY_NO_HALLUCINATE` |
+| 8 | 严禁自动提交 Git | `BODY_NO_AUTO_COMMIT` + `BODY_NO_AUTO_COMMIT_PROJECT_EXTRA`（仅归属仓库） |
+| 9 | 代码项目提交前编译闸门 | `BODY_COMPILE_GATE` |
+| 10 | 跨项目写入红线 | `BODY_NO_CROSS_PROJECT_WRITE` |
+| 11 | 本地连接调试测试红线（最高优先级，强制） | `BODY_LOCAL_ONLY_CONNECTION`（环境隔离仅针对 MySQL） |
+| 12 | 测试不得污染生产代码红线 | `BODY_TEST_POLLUTION` |
+| 13 | 凭据与服务器信息默认存知识库（最高优先级，强制） | `BODY_SECRETS_VAULT` |
+| 14 | 文件编码与写入 | `BODY_CHINESE_ENC` |
+| 15 | 工程产物与收口 | `BODY_DELIVERY_OUTPUT` |
+| 16 | Godot 项目工具配置（仅 Godot 项目） | `GODOT_TOOLING_SECTION` |
+| 17 | 图像生成配置（仅 Godot 项目） | `GODOT_IMAGEGEN_SECTION` |
 
 ## 整章移除与重建规则
 
