@@ -131,7 +131,7 @@ git check-ignore -v worktree/probe
 
 ### 5.1 `git worktree remove` 报 `contains modified or untracked files`
 
-**处理**：先看清单再决定。确认可丢弃才用 `--force`；有需要保留的改动先复制到 worktree 外或用提交保留，确认保留完整后再移除。不使用 `git stash`：stash 是整仓共享资源，会把其他工作区的未提交改动一起卷走。
+**处理**：先看清单再决定。确认可丢弃才用 `--force`；有需要保留的改动先复制到 worktree 外或用提交保留，确认保留完整后再移除。不使用 `git stash`：stash 列表整仓共享，一次 stash 会收走当前工作区的全部已跟踪改动；若该工作区混有他人的改动，会一并被带走（不会收集其他 worktree 的改动）。
 
 ### 5.2 移除后目录仍在
 
