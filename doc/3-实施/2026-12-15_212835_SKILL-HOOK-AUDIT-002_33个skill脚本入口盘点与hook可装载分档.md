@@ -15,7 +15,7 @@ appendix_policy: preserve_existing_or_one_terminal_appendix
 
 # 33 个 skill 脚本入口盘点与 Hook 可装载分档（SKILL-HOOK-AUDIT-002）
 
-结论：瘦身后仓库共 33 个 skill，其中 25 个含脚本（448 个脚本文件、153 个 .py），具备入口形态的脚本 94 个，能被 Hook 直接驱动的只有 A 档 7 个、补齐参数来源后可装载的 B 档 10 个、不具备装载条件的 C 档 16 个；影响：Hook 化率从瘦身前 5.7% 提高到 A 档 7/33 的 21.2%，但真正开箱即用的仍是带 --diff-only 的 4 个扫描门禁；范围：仓库根一层含 SKILL.md 的 33 个 skill 目录、其下 448 个脚本的静态扫描、28 条只读入口的真实耗时实测与三档分档；非范围：不改造任何 skill、不新增 Hook 声明、不修改 hooks.json、不执行任何 Git 写历史动作；变化：本轮为瘦身后重新盘点，新增本盘点文档，旧盘点 SKILL-HOOK-AUDIT-001 已由他人清理不在工作树；完成标准：33 个 skill 全量入册、94 个入口静态分类、28 条入口实测命令与退出码可复现、文档通过 validate_engineering_docs 与 check_punctuation 校验；术语说明：A 档指只读且参数可由 --root 或命令行常量决定并实测不超过十秒的入口档位，B 档指只读但参数依赖运行时上下文或输出超量的入口档位，C 档指需网络凭据、必然写文件、属 AI 判断类或无脚本入口的档位；验证状态：扫描、实测与文档校验均已有真实命令与返回码；审计后经用户授权完成字典刷新与项目状态归档，处置记录见第十三节。
+结论：瘦身后仓库共 33 个 skill，其中 25 个含脚本（448 个脚本文件、153 个 .py），具备入口形态的脚本 94 个，能被 Hook 直接驱动的只有 A 档 7 个、补齐参数来源后可装载的 B 档 10 个、不具备装载条件的 C 档 16 个；影响：Hook 化率从瘦身前 5.7% 提高到 A 档 7/33 的 21.2%，但真正开箱即用的仍是带 --diff-only 的 4 个扫描门禁；范围：仓库根一层含 SKILL.md 的 33 个 skill 目录、其下 448 个脚本的静态扫描、28 条只读入口的真实耗时实测与三档分档；非范围：审计阶段不改造任何 skill、不新增 Hook 声明、不修改 hooks.json、不执行任何 Git 写历史动作（审计后的授权处置见第十三节）；变化：本轮为瘦身后重新盘点，新增本盘点文档，旧盘点 SKILL-HOOK-AUDIT-001 已由他人清理不在工作树；完成标准：33 个 skill 全量入册、94 个入口静态分类、28 条入口实测命令与退出码可复现、文档通过 validate_engineering_docs 与 check_punctuation 校验；术语说明：A 档指只读且参数可由 --root 或命令行常量决定并实测不超过十秒的入口档位，B 档指只读但参数依赖运行时上下文或输出超量的入口档位，C 档指需网络凭据、必然写文件、属 AI 判断类或无脚本入口的档位；验证状态：扫描、实测与文档校验均已有真实命令与返回码；审计后经用户授权完成字典刷新与项目状态归档，处置记录见第十三节。
 
 ## 文档信息
 
@@ -33,7 +33,7 @@ appendix_policy: preserve_existing_or_one_terminal_appendix
 
 图片资产决策：N/A，原因：本盘点只记录文本与命令证据且未引用位图，证据：正文没有 Markdown 图片语法
 
-**范围外**：本轮不改造任何 skill、不新增 Hook 声明、不修改 hooks.json、不提交。
+**范围外**：审计阶段不改造任何 skill、不新增 Hook 声明、不修改 hooks.json、不提交；审计后的授权处置见第十三节。
 
 ## 一、结论
 
@@ -320,7 +320,7 @@ hook-framework-rules/scripts/hooks/bootstrap_sync.py 是唯一现役 Hook 处理
 
 ## 完成标准
 
-本盘点达到以下条件即完成：33 个 skill 全部入册且合计校验一致（448 脚本 / 94 入口 / A 7 + B 10 + C 16）；每条实测记录带命令、退出码、最短耗时与 stdout 字节数；4 处基线红灯有证据；文档通过 validate_engineering_docs.py --profile test 与 check_punctuation.py --lang zh；未执行 Git 写历史动作，工作树停在未提交状态。
+本盘点达到以下条件即完成：33 个 skill 全部入册且合计校验一致（448 脚本 / 94 入口 / A 7 + B 10 + C 16）；每条实测记录带命令、退出码、最短耗时与 stdout 字节数；4 处基线红灯有证据；文档通过 validate_engineering_docs.py --profile test 与 check_punctuation.py --lang zh；审计阶段未执行 Git 写历史动作，工作树停在未提交状态；审计后的授权处置见第十三节。
 
 ## 十二、遗留项
 
