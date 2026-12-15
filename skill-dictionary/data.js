@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-15 21:45:01",
+  "generated_at": "2026-12-15 23:51:44",
   "repo_root": "D:\\谷歌云盘\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -9,7 +9,7 @@ window.SKILL_DICTIONARY = {
     "planned_missing": 55,
     "seed_total": 21,
     "doc_total": 12,
-    "references_total": 501,
+    "references_total": 503,
     "agents_total": 10
   },
   "downloaded_seeds": {
@@ -2504,6 +2504,8 @@ window.SKILL_DICTIONARY = {
             "hook-framework-rules/references/hook-spec.md",
             "hook-framework-rules/references/hook-spec.schema.json",
             "hook-framework-rules/references/hooks/bootstrap-sync.hook.json",
+            "hook-framework-rules/references/hooks/repo-diff-gate.hook.json",
+            "hook-framework-rules/references/hooks/repo-test-pollution-gate.hook.json",
             "hook-framework-rules/references/loader_contract.md"
           ],
           "agents": [],
@@ -5621,6 +5623,8 @@ window.SKILL_DICTIONARY = {
         "hook-framework-rules/references/hook-spec.md",
         "hook-framework-rules/references/hook-spec.schema.json",
         "hook-framework-rules/references/hooks/bootstrap-sync.hook.json",
+        "hook-framework-rules/references/hooks/repo-diff-gate.hook.json",
+        "hook-framework-rules/references/hooks/repo-test-pollution-gate.hook.json",
         "hook-framework-rules/references/loader_contract.md"
       ],
       "agents": [],
