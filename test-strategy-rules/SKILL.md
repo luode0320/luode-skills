@@ -19,7 +19,7 @@ description: '适用于需要先回答「这次应该怎么测」的场景：确
 |---|---|---|
 | 测试隔离红线 | `references/test-isolation-redline.md` | 禁止为测试改动生产代码，按引用面判据判定 |
 | 测试进程生命周期 | `references/test-process-lifecycle.md` | 测试收口必关进程与临时数据；执行细节见 `runtime-process-cleanup-rules` |
-| 本地环境配置发现与连接 | `references/local-environment-connection.md` | 判定本地环境看配置归属，不看物理地址 |
+| 本地环境配置发现与连接 | `references/local-environment-connection.md` | MySQL 写只认 local 配置来源，读不限环境但非 local 须控频 |
 | 生产代码测试污染扫描 | `references/production-test-pollution.md` | 五类污染模式与治理四步；扫描脚本硬阻断 |
 
 其他 skill 引用上述名称时以对应 reference 为准，本文件不复制正文。
@@ -42,7 +42,7 @@ python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only
 | 接口级 | `references/api-test-channel.md` | 有 method + path、经 HTTP 调用的接口 |
 | 页面前端级 | `references/ui-test-channel.md` | 页面、组件、路由、用户交互路径 |
 
-- 接口级统一在 apifox「AI 团队」项目真实运行并落地用例；环境按任务选择，MySQL 遵循本地配置规则；本地脚本覆盖不构成豁免。
+- 接口级统一在 apifox「AI 团队」项目真实运行并落地用例；环境按任务选择，MySQL 写操作遵循本地配置规则，只读查询不限环境但不得高并发刷读非 local；本地脚本覆盖不构成豁免。
 - 页面前端级必须用真实浏览器完成至少一条用户路径的点击与交互，断言结果并留证；接口全绿不能替代前端点击。
 - 同一轮可能同时含三层：按对象分类各层执行，证据分列，任一层不得顶替另一层。
 - 三层之外的条件化补充：`references/integration-test-rules.md`（项目联调）、`references/doc-stage-test-requirement.md`（写需求/实施/Bug 文档时预埋测试要求）、`references/test-sample-distribution.md`（读写接口的样本分布要求，禁伪造数据当通过）。

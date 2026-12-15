@@ -14,7 +14,7 @@
 | 8 | 严禁自动提交 Git | `BODY_NO_AUTO_COMMIT` + `BODY_NO_AUTO_COMMIT_PROJECT_EXTRA`（仅归属仓库） |
 | 9 | 代码项目提交前编译闸门 | `BODY_COMPILE_GATE` |
 | 10 | 跨项目写入红线 | `BODY_NO_CROSS_PROJECT_WRITE` |
-| 11 | 本地连接调试测试红线（最高优先级，强制） | `BODY_LOCAL_ONLY_CONNECTION`（环境隔离仅针对 MySQL） |
+| 11 | 本地连接调试测试红线（最高优先级，强制） | `BODY_LOCAL_ONLY_CONNECTION`（环境隔离仅针对 MySQL 写操作，非 local 只读须控频） |
 | 12 | 测试不得污染生产代码红线 | `BODY_TEST_POLLUTION` |
 | 13 | 凭据与服务器信息默认存知识库（最高优先级，强制） | `BODY_SECRETS_VAULT` |
 | 14 | 文件编码与写入 | `BODY_CHINESE_ENC` |

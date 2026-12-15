@@ -1,3 +1,11 @@
+## 2026-12-15 环境红线调整为 MySQL 写限定 local、读不限环境但须控频（已实施并收口、未提交）
+
+- 当前状态: 用户当轮要求环境隔离只针对 MySQL 的写、读不影响（test / prod 也可读），并补充非 local 只读不得高并发大量刷读、须避免影响环境使用。本轮已更新权威规则与全部引用点并同步根规则，未执行任何 Git 写历史动作；工作区保持已改动未提交，既有三份 worktree reference 未提交改动非本轮产生、未触碰。
+- 口径: 环境隔离只针对 MySQL 写操作（INSERT / UPDATE / DELETE / DDL 等改变数据或结构的操作），写操作连接只能来自项目 local 配置，按配置来源判断而非物理地址或库标签；SELECT 等只读查询可使用 test / prod 等任意环境配置，但对非 local 环境不得高并发或大量刷读请求，须控制查询频率与数据量；其他数据库、缓存、消息队列、HTTP/RPC、前后端服务、外部接口无需环境隔离。
+- 改动落点: 权威 test-strategy-rules/references/local-environment-connection.md；context-recovery-rules/scripts/bootstrap_agents.sh 的 BODY_LOCAL_ONLY_CONNECTION（已运行 bootstrap_agents.sh --repo . --target both 同步 AGENTS.md / CLAUDE.md）；context-recovery-rules/SKILL.md 与 references/规则文件模板/agents-md-sections-index.md；test-strategy-rules/SKILL.md 与 references/api-test-channel.md；package-structure-rules/references/configuration-layout.md、vscode-launch-tasks.md、core-boundaries.md；artifact-storage-rules/references/path-map.yaml；PROJECT_MEMORY.md；测试断言 test/context-recovery-rules/bootstrap_agents_test.py。
+- 验证证据: test/context-recovery-rules/bootstrap_agents_test.py 4 tests OK（新增 MySQL 读操作不受环境隔离限制断言并保留旧锚点）；test/shared/meta_rule_purge_test.py 7 tests OK；skill-dictionary/generate_dictionary.py --check PASS；git diff --check 退出码 0；code_rules_gate.py --root . --diff-only PASS（HEADER / CREDENTIAL / HARDCODE / DICTIONARY PASS，PLACEMENT SKIP）。
+- 待办与阻断: 无阻断。本轮改动已改动未提交，需用户当轮显式授权后才提交与推送。
+
 
 ## 2026-12-15 周报内网归档规则恢复到 delivery-rules（已实施并收口、未提交）
 

@@ -69,7 +69,7 @@ class BootstrapAgentsTests(unittest.TestCase):
 
         [参数] 无。
         [返回] 无。
-        最近修改时间：2026-12-09 14:30:00 补齐环境规则同步测试注释。
+        最近修改时间：2026-12-15 18:50:00 补断言 MySQL 写限定 local、只读不受环境隔离限制。
         """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -86,6 +86,7 @@ class BootstrapAgentsTests(unittest.TestCase):
             self.assertEqual(snapshots[0], snapshots[1])
             agents = snapshots[0].decode("utf-8")
             self.assertIn("环境隔离只针对 MySQL", agents)
+            self.assertIn("MySQL 读操作不受环境隔离限制", agents)
             self.assertIn("该数据库同时用于测试或生产", agents)
             self.assertIn("其他数据库、缓存、消息队列", agents)
             self.assertIn("请保留这条内容。", agents)

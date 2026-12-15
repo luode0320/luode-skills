@@ -46,7 +46,7 @@ entry_files:
   test_python_runner: "run_python_tests.py"
   test_startup_backend_script: "start-backend.sh"
   test_startup_frontend_script: "start-frontend.sh"
-  test_startup_script_note: "测试启动脚本参考项目 .vscode/launch.json（或等价启动配置）生成，落在 test/shared/scripts/，跨轮复用；后端固定 start-backend.sh，前端固定 start-frontend.sh；同端存在多服务时追加 ASCII 后缀，如 start-backend-gateway.sh。脚本须输出关键过程日志，且只引用 local 配置，严禁连接非 local 环境。"
+  test_startup_script_note: "测试启动脚本参考项目 .vscode/launch.json（或等价启动配置）生成，落在 test/shared/scripts/，跨轮复用；后端固定 start-backend.sh，前端固定 start-frontend.sh；同端存在多服务时追加 ASCII 后缀，如 start-backend-gateway.sh。脚本须输出关键过程日志，MySQL 写操作只引用 local 配置，严禁使用非 local 配置写 MySQL；MySQL 只读查询不限环境但不得对 test / prod 高并发刷读。"
   review_doc: "{datetime}_{source_object_id}_6-review.md"
   review_index_readme: "README.md"
   project_design_doc: "项目设计.md"

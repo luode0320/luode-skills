@@ -73,8 +73,9 @@
 
 ## 本地连接调试测试红线（最高优先级，强制）
 
-- 环境隔离只针对 MySQL：Agent 连接 MySQL 时只能使用项目已有的 local 配置（如 `config_local*`、`.env.local`、`.env.development`），不得直接使用 test / prod 等非 local 配置中的 MySQL 连接信息。
-- 只要 MySQL 已配置在 local 中就允许使用，即使该数据库同时用于测试或生产；不以地址或数据库标签判断。
+- 环境隔离只针对 MySQL 的写操作：Agent 对 MySQL 执行写操作（INSERT / UPDATE / DELETE / DDL 等任何会改变数据或结构的操作）时，只能使用项目已有的 local 配置（如 `config_local*`、`.env.local`、`.env.development`），不得使用 test / prod 等非 local 配置中的 MySQL 连接信息。
+- MySQL 读操作不受环境隔离限制：SELECT 等只读查询可以使用 test / prod 等任意环境配置中的 MySQL 连接信息；但对 test / prod 等非 local 环境不得高并发或大量刷读请求，须控制查询频率与数据量，避免影响环境正常使用。
+- 只要 MySQL 写操作使用的连接已配置在 local 中即允许，即使该数据库同时用于测试或生产；不以地址或数据库标签判断。
 - 其他数据库、缓存、消息队列、HTTP/RPC、前后端服务和外部官方接口无需环境隔离，可按任务需要连接。
 
 ## 测试不得污染生产代码红线

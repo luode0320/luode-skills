@@ -1,6 +1,6 @@
 ## 环境连接边界（2026-12-09）
 
-- MySQL 连接信息只使用项目 local 配置；只要 local 已配置，即使指向测试或生产共用数据库也允许使用，按配置来源而非物理地址或库标签判断。
+- MySQL 写操作的连接信息只使用项目 local 配置，MySQL 只读查询可使用 test / prod 等任意环境配置，但不得对 test / prod 高并发或大量刷读，须控制查询频率与数据量以免影响环境使用；写操作只要 local 已配置，即使指向测试或生产共用数据库也允许使用，按配置来源而非物理地址或库标签判断。
 - 缓存、消息队列、HTTP/RPC、前后端服务和外部官方接口不受 MySQL 的 local 来源限制；涉及副作用仍遵循独立授权与数据保护规则。
 - 权威规则：`test-strategy-rules/references/local-environment-connection.md`；根规则和生成模板同步维护。
 

@@ -20,7 +20,7 @@ description: >-
 
 - 规则文件按当前 AI 选择：Codex 用 `AGENTS.md`，Claude Code 用 `CLAUDE.md`；`--target both` 以 `AGENTS.md` 为唯一正文源。确切文字以脚本内 heredoc 为唯一权威源（索引 `references/规则文件模板/agents-md-sections-index.md`）。
 - 受管章节共 15 节（红线与入口），由脚本 `MANAGED_SECTION_TITLES` 与 `sync_agents_file` 维护：每次同步先用 `remove_managed_sections` 把旧版已退役标题与当前受管标题整章移除，再按固定顺序调用 `sync_section` 重建；手写章节原样保留，重复运行字节不变。要调整受管章节只改脚本，禁止在各仓库规则文件里手改。
-- 环境隔离章节由脚本 `BODY_LOCAL_ONLY_CONNECTION` 维护：仅 MySQL 使用项目已有 local 配置，其他连接无需环境隔离。
+- 环境隔离章节由脚本 `BODY_LOCAL_ONLY_CONNECTION` 维护：仅 MySQL 写操作限定使用项目已有 local 配置，MySQL 只读查询及其他连接无需环境隔离，但非 local 只读不得高并发刷读。
 - 子目录规则文件含独占一行 `<!-- bootstrap-agents:skip-managed-sections -->` 时跳过；根目录始终同步。`.gitattributes` / `.editorconfig` 缺失时创建最小版本，已存在不覆盖。
 - 记忆文件只管存在性、结构与 UTF-8；容量上限、事实抽取与风格记忆内容归 `memory-rules`。
 - 必须真实执行脚本并逐文件输出新建 / 更新 / 跳过及原因；脚本失败、部分完成、覆盖非受管内容、`PROJECT_CURRENT.md` 超限均阻断。
