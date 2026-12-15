@@ -93,6 +93,46 @@ class BootstrapAgentsTests(unittest.TestCase):
             self.assertNotIn("所有服务只能使用 local。", agents)
             self.assertEqual(snapshots[0], (root / "CLAUDE.md").read_bytes())
 
+    def test_goal_blocker_readonly_exception_is_scoped_and_synced(self) -> None:
+        """验证 Goal 阻塞自解决只读例外的生成内容、幂等与两份文件一致。
+
+        [参数] 无。
+        [返回] 无。
+        最近修改时间：2026-12-15 19:35:00 新增 Goal 只读例外自举同步回归。
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            snapshots = []
+            for _ in range(2):
+                result = subprocess.run(
+                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "both"],
+                    capture_output=True,
+                    check=False,
+                    cwd=ROOT,
+                    text=True,
+                    encoding="utf-8",
+                    env=os.environ.copy(),
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                snapshots.append((root / "AGENTS.md").read_bytes())
+            self.assertEqual(snapshots[0], snapshots[1])
+            self.assertEqual(snapshots[0], (root / "CLAUDE.md").read_bytes())
+            agents = snapshots[0].decode("utf-8")
+            required = [
+                "goal-blocker-self-resolution-rules",
+                "仅当用户显式开启",
+                "MySQL、Redis、MongoDB 的 local、test、prod 数据",
+                "只读身份",
+                "事前已有用户明确授权或已登记的范围限定只读授权",
+                "发现凭据本身不构成使用许可",
+                "不得将其他项目配置中的凭据用于写操作、范围外访问或回显",
+                "会话级跨项目写入授权",
+                "个人文件安全与删除保护",
+            ]
+            for token in required:
+                self.assertIn(token, agents)
+            self.assertNotIn("不得用其配置连接数据库、缓存、消息队列或上下游服务", agents)
+
     def test_commit_implies_push_extra_is_scoped_to_owner_repo(self) -> None:
         """验证「提交即推送」只注入归属仓库。
 

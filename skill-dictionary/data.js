@@ -1,15 +1,15 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-15 15:20:45",
+  "generated_at": "2026-12-15 20:08:15",
   "repo_root": "G:\\home\\luode\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
   "summary": {
-    "planned_total": 66,
-    "implemented_total": 11,
+    "planned_total": 67,
+    "implemented_total": 12,
     "planned_missing": 55,
     "seed_total": 21,
     "doc_total": 12,
-    "references_total": 497,
+    "references_total": 501,
     "agents_total": 10
   },
   "downloaded_seeds": {
@@ -24,10 +24,10 @@ window.SKILL_DICTIONARY = {
       "label": "总控层",
       "description": "流程分流、冲突裁决、阶段阻断与全局基础约定",
       "order": 1,
-      "implemented_count": 2,
+      "implemented_count": 3,
       "planned_count": 11,
       "seed_count": 0,
-      "total_count": 13,
+      "total_count": 14,
       "items": [
         {
           "id": "artifact-storage-rules",
@@ -458,6 +458,48 @@ window.SKILL_DICTIONARY = {
           "focus_points": [
             "先补齐触发 description、邻接边界和最小 references，再决定是否正式建目录。",
             "优先确认它与同域相邻 skill 的拆分边界，避免新建后职责重叠。",
+            "重点看是否只做分流、阻断或全局基础约定，没有越权覆盖单域 skill。"
+          ]
+        },
+        {
+          "id": "goal-blocker-self-resolution-rules",
+          "name": "goal-blocker-self-resolution-rules",
+          "title": "Goal 模式阻塞自解决",
+          "status": "implemented",
+          "status_label": "已实现",
+          "domain_id": "orchestration",
+          "domain_label": "总控层",
+          "domain_description": "流程分流、冲突裁决、阶段阻断与全局基础约定",
+          "domain_order": 1,
+          "item_order": 14,
+          "auto_trigger": "【适用】用户显式开启 /goal，或用户已确认且处于 active 的 Goal 模式中，出现配置、密钥、连接信息、账户、环境参数或业务数据缺失、不明并可能阻塞任务时，先按本 skill 规定渠道、预算与只读边界做自查、证据分类、脱敏和集中交接。【边界】只负责 Goal 模式阻塞前自查的渠道选择、证据与尝试预算、只读连接授权边界和受阻交接；不改变普通任务审批，不新增写入授权，不绕过登录、验证码或权限审批，不执行破坏性、付费或不可逆动作。【不负责】普通非 Goal 任务的澄清与审批、知识库凭据落点与检索路由（归 knowledge-flow）、本地环境配置发现流程（归 test-strategy-rules 的 local-environment-connection）、跨项目写入授权 WRT 通道（归 git-collaboration-rules）、需求与实施计划编制（归 planning-rules）。【触发】Goal 模式任务卡在缺配置、缺密钥、缺连接信息、缺账户、缺环境参数、缺业务数据、数据库查询无结果、外部平台信息不明，或用户要求为 Goal 模式补齐阻塞自查规则时自动触发。",
+          "core_responsibility": "负责 Goal 模式阻塞前的渠道自查、证据三态与预算、脱敏、事前授权、只读连接边界与集中交接；受阻时继续独立步骤，不改变普通任务审批与跨项目写入授权。",
+          "skill_path": "goal-blocker-self-resolution-rules/SKILL.md",
+          "directory_path": "goal-blocker-self-resolution-rules",
+          "directory": "goal-blocker-self-resolution-rules",
+          "sections": [
+            "适用范围与激活条件",
+            "触发条件",
+            "固定处理流程",
+            "自查渠道与顺序",
+            "证据分类与脱敏",
+            "尝试预算与控频",
+            "授权边界与红线",
+            "集中交接与独立步骤继续",
+            "禁止事项",
+            "参考文档"
+          ],
+          "references": [
+            "goal-blocker-self-resolution-rules/references/INDEX.md",
+            "goal-blocker-self-resolution-rules/references/authorization-boundaries.md",
+            "goal-blocker-self-resolution-rules/references/evidence-budget-and-handoff.md",
+            "goal-blocker-self-resolution-rules/references/self-resolution-channels.md"
+          ],
+          "agents": [],
+          "has_license": false,
+          "focus_points": [
+            "优先检查 description 是否具体到触发信号，而不是只写抽象用途。",
+            "检查 references 是否足以承接复杂场景，避免 SKILL.md 过厚或过空。",
             "重点看是否只做分流、阻断或全局基础约定，没有越权覆盖单域 skill。"
           ]
         }
@@ -3351,6 +3393,48 @@ window.SKILL_DICTIONARY = {
       "agents": [
         "code-change-finalization-gate-rules/agents/openai.yaml"
       ],
+      "has_license": false,
+      "focus_points": [
+        "优先检查 description 是否具体到触发信号，而不是只写抽象用途。",
+        "检查 references 是否足以承接复杂场景，避免 SKILL.md 过厚或过空。",
+        "重点看是否只做分流、阻断或全局基础约定，没有越权覆盖单域 skill。"
+      ]
+    },
+    {
+      "id": "goal-blocker-self-resolution-rules",
+      "name": "goal-blocker-self-resolution-rules",
+      "title": "Goal 模式阻塞自解决",
+      "status": "implemented",
+      "status_label": "已实现",
+      "domain_id": "orchestration",
+      "domain_label": "总控层",
+      "domain_description": "流程分流、冲突裁决、阶段阻断与全局基础约定",
+      "domain_order": 1,
+      "item_order": 14,
+      "auto_trigger": "【适用】用户显式开启 /goal，或用户已确认且处于 active 的 Goal 模式中，出现配置、密钥、连接信息、账户、环境参数或业务数据缺失、不明并可能阻塞任务时，先按本 skill 规定渠道、预算与只读边界做自查、证据分类、脱敏和集中交接。【边界】只负责 Goal 模式阻塞前自查的渠道选择、证据与尝试预算、只读连接授权边界和受阻交接；不改变普通任务审批，不新增写入授权，不绕过登录、验证码或权限审批，不执行破坏性、付费或不可逆动作。【不负责】普通非 Goal 任务的澄清与审批、知识库凭据落点与检索路由（归 knowledge-flow）、本地环境配置发现流程（归 test-strategy-rules 的 local-environment-connection）、跨项目写入授权 WRT 通道（归 git-collaboration-rules）、需求与实施计划编制（归 planning-rules）。【触发】Goal 模式任务卡在缺配置、缺密钥、缺连接信息、缺账户、缺环境参数、缺业务数据、数据库查询无结果、外部平台信息不明，或用户要求为 Goal 模式补齐阻塞自查规则时自动触发。",
+      "core_responsibility": "负责 Goal 模式阻塞前的渠道自查、证据三态与预算、脱敏、事前授权、只读连接边界与集中交接；受阻时继续独立步骤，不改变普通任务审批与跨项目写入授权。",
+      "skill_path": "goal-blocker-self-resolution-rules/SKILL.md",
+      "directory_path": "goal-blocker-self-resolution-rules",
+      "directory": "goal-blocker-self-resolution-rules",
+      "sections": [
+        "适用范围与激活条件",
+        "触发条件",
+        "固定处理流程",
+        "自查渠道与顺序",
+        "证据分类与脱敏",
+        "尝试预算与控频",
+        "授权边界与红线",
+        "集中交接与独立步骤继续",
+        "禁止事项",
+        "参考文档"
+      ],
+      "references": [
+        "goal-blocker-self-resolution-rules/references/INDEX.md",
+        "goal-blocker-self-resolution-rules/references/authorization-boundaries.md",
+        "goal-blocker-self-resolution-rules/references/evidence-budget-and-handoff.md",
+        "goal-blocker-self-resolution-rules/references/self-resolution-channels.md"
+      ],
+      "agents": [],
       "has_license": false,
       "focus_points": [
         "优先检查 description 是否具体到触发信号，而不是只写抽象用途。",

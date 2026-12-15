@@ -53,6 +53,8 @@ RETIRED_SKILL_DIRS = (
     "project-rule-file-bootstrap-rules",
     "skill-execution-compliance-gate-rules",
     "skill-hit-check-rules",
+    "goal-loop-rules",
+    "autonomous-execution-rules",
 )
 
 # 六条安全红线的锚点原文。任何一条从 AGENTS.md 消失即视为破坏了红线。
@@ -164,6 +166,39 @@ class SafetyRedLineTest(unittest.TestCase):
         最近修改时间：2026-10-31；改动原因：重构删规则后守住安全红线。
         """
         self.assertEqual(AGENTS.read_bytes(), CLAUDE.read_bytes(), "两份规则文件不一致")
+
+
+    def test_goal_blocker_readonly_exception_anchors_present(self) -> None:
+        """验证三处规则均包含 Goal 只读例外并清除旧句且红线锚点仍在。
+
+        [参数] 无。
+        [返回] None：断言失败时抛出 AssertionError。
+        最近修改时间：2026-12-15 19:35:00 新增 Goal 只读例外红线回归。
+        """
+        texts = {
+            "AGENTS.md": AGENTS.read_text(encoding="utf-8"),
+            "CLAUDE.md": CLAUDE.read_text(encoding="utf-8"),
+            "bootstrap_agents.sh": BOOTSTRAP.read_text(encoding="utf-8"),
+        }
+        required = [
+            "goal-blocker-self-resolution-rules",
+            "仅当用户显式开启",
+            "只读身份",
+            "事前已有用户明确授权或已登记的范围限定只读授权",
+            "发现凭据本身不构成使用许可",
+            "不得将其他项目配置中的凭据用于写操作、范围外访问或回显",
+            "该例外不覆盖写操作",
+            "会话级跨项目写入授权",
+            "个人文件安全与删除保护",
+        ]
+        old = "不得用其配置连接数据库、缓存、消息队列或上下游服务"
+        for name, text in texts.items():
+            missing = [token for token in required if token not in text]
+            self.assertEqual(missing, [], f"{name} 缺少 Goal 只读例外锚点：{missing}")
+            self.assertNotIn(old, text, f"{name} 仍含旧跨项目连接表述")
+        for label, anchor in RED_LINE_ANCHORS.items():
+            for name, text in texts.items():
+                self.assertIn(anchor, text, f"{name} 丢失红线锚点：{label}")
 
 
 if __name__ == "__main__":
