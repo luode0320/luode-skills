@@ -385,7 +385,7 @@ python skill-dictionary/generate_dictionary.py
 | `"doc"` | 用于读取、创建、编辑 `.docx` 文档并进行版式核验。 |
 | `"pdf"` | 用于读取、创建、审阅 PDF 文档并进行渲染检查。 |
 | `skill-split-preserve-rules` | 用于在不丢失功能前提下拆分臃肿 Skill，并完成承接映射与旧 Skill 下线。 |
-| `work-report-summary-rules` | 用于按项目配置统计本人 Git 提交，并补充各项目未提交改动对应的进行中事项，生成日报/周报/月报/年报。 |
+| `work-report-summary-rules`（已退役） | 原用于按项目配置统计本人 Git 提交、生成日报/周报/月报/年报。已于 2026-12-15 Skill 瘦身后并入本地 skill `delivery-rules`，其内网归档流程见 `delivery-rules/references/weekly-report-archive.md`。 |
 | `golang-patterns` | 外部 Go 通用开发模式与最佳实践补充规则（作为内置 Go 规则补充，不覆盖内置强制约束）。 |
 
 ## 当前规划状态
@@ -1305,3 +1305,4 @@ feat: [worktree] 新增第7条硬规则：worktree 必须由独立新会话承�
 2026-12-14 23:26:33 docs: [skill脚本入口盘点] 新增175个skill脚本入口与Hook可装载分档盘点
 2026-12-15 03:30:23 refactor: [Skill体系瘦身] 规则收敛至32个skill并完成失效用例处置与收口
 2026-12-15 10:59:14 fix: [规则受管章节] 恢复用户托付与PUA施压规则章节并修复归属仓库路径判定
+2026-12-15 16:51:14 docs: [周报内网归档] 恢复周报归档规则到delivery-rules并清理失效引用

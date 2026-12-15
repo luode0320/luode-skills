@@ -1,6 +1,18 @@
 {
   "timezone": "Asia/Shanghai",
   "report_output_dir": "D:/谷歌云盘/code",
+  "weekly_report_archive": {
+    "base_url": "http://192.168.2.18:18080",
+    "api_base": "http://192.168.2.18:18080/api/v1",
+    "space_id": "5d895c1e-5323-476f-831b-7b096516e8c7",
+    "document_title": "罗德",
+    "folder_name_format": "YYYY-MM-wN",
+    "folder_parent_id": "",
+    "tags": ["周报", "研发"],
+    "idempotency_namespace": "uuid.NAMESPACE_URL",
+    "idempotency_name_format": "ellipal-knowledge/{space_id}/{parent_id}/luode",
+    "cli_path": "G:/home/luode/knowledge-cli.py"
+  },
   "tapd_progress_workspace_ids": ["62459836", "36150079", "30399328"],
   "tapd_progress_excluded_workspace_ids": ["30399328"],
   "include_uncommitted_changes": true,

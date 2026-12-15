@@ -42,6 +42,7 @@ description: '【适用】研发文档落点与命名、架构专题与项目设
 - 每个项目固定两段：`项目名：` + `报告内容点：`，按项目分组；默认过滤重命名、回滚、构建、纯文档与纯测试提交。
 - 合并双源周报（叙事版 + Git 事实版）以叙事主线为骨架、Git 事实为证据层，两套口径都保留；章节顺序固定：当前开发迭代进度 → 结论摘要 → 本周概览 → 本周工作展开 → 各项目明细 → 下一步计划 → 执行附录 → 追踪附录。用 `delivery-rules/scripts/build_report_docx.py report.json 输出.docx` 生成后回读校验表格与项目名。
 - 本机无 LibreOffice 时不做页面渲染检查，须如实告知排版未经页面级校验。
+- 周报定稿后默认归档到公司内网知识库，流程与端点契约见 `references/weekly-report-archive.md`，入口配置在 `references/projects.json` 的 `weekly_report_archive` 节。建目录打 `POST /api/v1/folders`（不是 `/documents` 带 `kind`），更新正文必须同时带 `If-Match` 与 `Idempotency-Key`，删除必须带 `If-Match`；回读正文与本地定稿一致才算归档完成，目录无法确认或回读不一致时保留本地稿并说明阻断，不谎报已归档。
 
 ## 项目时间线
 

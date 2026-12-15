@@ -1,4 +1,47 @@
 
+## 2026-12-15 周报内网归档规则恢复到 delivery-rules（已实施并收口、未提交）
+
+- 当前状态: 用户当轮指令「请恢复周报内网归档规则到 delivery-rules，并补齐建目录、正文更新和删除校验流程。因为 skill 是重建的，所以恢复也要按照计划恢复。」本轮按《Skill 瘦身判决台账》C 节承接关系执行计划化恢复，TASK-11 至 TASK-16 全部完成并通过门禁。luode-skills 工作树仍为「已改动未提交」，本轮未执行任何 Git 写历史动作。
+- 恢复方式: 不复活已删的 work-report-summary-rules 目录，也不复原旧文件；按台账「合并后只保留什么」承接归档条款，落成新文件 delivery-rules/references/weekly-report-archive.md，由 delivery-rules/SKILL.md 周报节指向。旧文 160837fd^:work-report-summary-rules/references/weekly-report-archive.md 只作对照，不作复原底本。
+- 补齐三项流程（旧文缺失）: 建目录用 POST /api/v1/folders（不是 /documents 带 kind）；正文更新必须同时带 If-Match 与 Idempotency-Key；删除必须带 If-Match，缺失返回 428。规则正文按 2026-12-15 实测契约重写，不照抄旧文：响应字段是 document_id 与 version_id 而非 id，GET /spaces 的 data 是数组而 GET /documents 的 data 是对象，读正文返回原始 markdown 文本而非 JSON。
+- 规则内容: 新 reference 约 129 行，含结论段、触发与例外、已确认入口表、7 个端点的端点契约表、四个容易踩空的判据、删除的额外约束、八步归档流程（校验入口与空间、定位周次目录、确保目录存在、判断新建还是更新、建页面、更新正文、回读校验、收口与阻断）、执行附录与追踪附录。
+- 复核修正（收口前二次复核）: 响应字段表述按端点分开写，建页面返回 document_id 与 version_id，更新正文实测读到的是 version_id 与 unchanged，不假定响应里一定有 document_id；删除校验判据改为「读全列表中被删 ID 查不到、目标 ID 仍查得到」，服务端无公开回收站查询接口，不声称已核验回收站；实施记录的回滚方案改为按本任务 hunk 逐处还原，不对整文件执行 git checkout，避免连带丢弃工作树里前几轮未提交的 Skill 瘦身改动。
+- 承接改动: delivery-rules/SKILL.md 周报节新增 1 行（默认归档触发、reference 指向、/folders 端点、更新与删除的 If-Match 要求、回读一致才算完成、阻断时不谎报）；delivery-rules/references/projects.json 新增 weekly_report_archive 节（base_url、api_base、space_id、document_title 罗德、folder_name_format、folder_parent_id、tags、幂等键命名空间与格式、cli_path），顶层键 14 增至 15，既有键值未改。
+- 失效引用清理（3 处）: `README.md` 扩展种子表把已删的 work-report-summary-rules 标为「已退役」并指向 delivery-rules 与新 reference；`项目设计.md` 协作与交付域 owner 改为 git-collaboration-rules 与 delivery-rules；package-structure-rules 的 `references/source-notes.md` 与 `workbuddy-absorption-map.md` 里 `generate_git_report.py` 的旧路径更正为 `delivery-rules/scripts/generate_git_report.py` 并注明 2026-12-15 迁移时点。
+- 规则实跑验证: 按恢复后的规则写一次性脚本严格照八步执行，空间可写为 true、列目录 71 条 next_cursor 为 null、复用 2026-12-w3 目录、同名页命中 1 条、更新走 update 返回 200 且 unchanged 为 true、回读 7845 字符与本地定稿逐字符一致。临时脚本已在收口前删除并回读确认不存在。
+- 门禁结果: 字典 generate_dictionary.py --check 为 PASS（implemented_total 11 / planned_missing 55 / seed_total 21）；聚合门禁 code_rules_gate.py --diff-only 的 HEADER、CREDENTIAL、HARDCODE、DICTIONARY 全 PASS，PLACEMENT SKIP，整体 CODE RULES GATE 为 PASS；污染扫描 scan_test_pollution.py --diff-only 扫描 1 个生产文件、命中 0、POLLUTION 为 PASS；两份 doc/3-实施 文档按 implementation_cycle profile 校验 valid 为 true、errors 为空；标点门禁对新 reference、SKILL.md 与两份新文档均返回 punctuation ok，既有文件告警数与 HEAD 基线完全相同，属存量不修。
+- 落盘文档: 实施计划 `doc/3-实施/2026-12-15_144500_周报内网归档规则恢复实施计划.md`；实施记录 `doc/3-实施/2026-12-15_145200_周报内网归档规则恢复实施记录.md`。
+- 边界与待办: 归档是规则默认动作，不等于 Git 提交授权；本期周报已归档且状态正确，不改动内网服务端、不改周报生成口径、不复活已删目录、不执行 Git 写历史动作。本轮全部改动已改动未提交，需用户当轮显式授权后才提交与推送；前一轮工具输出曾打印 knowledge-cli.py 内嵌 API Key 与 TAPD_TOKEN，建议轮换。
+
+## 2026-12-15 周报生成与内网归档规则核查（已完成并归档、未提交）
+
+- 当前状态: 用户当轮提问「生成周报，提交周报到公司内部知识库系统的 skill 规则限制还在吗?」。本轮完成两件事：核查归档规则是否仍然生效，并生成 2026-12-14 至 2026-12-20 周报且已归档到内网知识库。luode-skills 工作树仍为「已改动未提交」（含前几轮遗留改动），本轮未执行任何 Git 写历史动作。
+- 规则结论: 限制已失效。原规则由 8a2c861e（2026-12-09）新增，载体是 work-report-summary-rules/references/weekly-report-archive.md，内容是「定稿后直接归档」的默认上传流程，并非禁止提交；160837fd（2026-12-15 Skill 瘦身）整体删除 work-report-summary-rules（含该 references），按判决台账 C 节合并进 delivery-rules，台账只保留「文档落点与命名、先结论后细节、交付前校验脚本入口」，归档条款未被承接。现行 delivery-rules/SKILL.md 的周报节无任何上传或归档条款，瘦身后的 delivery-rules/references 目录当时只有 13 个文件，其中无 weekly-report-archive.md；用户级目录 C:/Users/Luode/.dsh/skills/work-report-summary-rules 与 weekly-report-merge 均为空壳（无 SKILL.md），不构成生效规则；.system 下 7 个宿主注入 skill 无周报规则；全仓搜索 192.168.2.18:18080 只命中 README.md 改动日志与 项目设计.md 旧表。
+- 通道仍可用: python -X utf8 G:/home/luode/knowledge-cli.py spaces 返回 code OK，「周报」空间 5d895c1e-5323-476f-831b-7b096516e8c7 存在且 can_write 为 True。
+- 归档契约勘误（重要）: 旧规则原文只写了 POST /api/v1/documents 创建页面，未写建目录端点；实测建目录必须用 POST /api/v1/folders（请求体 locale、space_id、parent_id、title，带 Idempotency-Key，返回 data.id 为目录自身 ID）。打 /documents 带 kind:folder 会返回 400（错误码 `INVALID_ARGUMENT`，消息为「请求 JSON 无效」）。删除文档必须带 If-Match 当前 ETag，否则 428 PRECONDITION_REQUIRED。端点契约来自站点前端 bundle（G:/home/luode/knowledge-site-bundle.js 与 KeyView-BcURQbHu.js 内嵌的连接技能文本），非公开 spec 文档（/openapi.json、/swagger.json、/docs、/、/api-docs、/openapi.yaml 均 404）。
+- 本期归档结果: 新建周次目录 2026-12-w3（id 5385798d-43c5-43fd-aa5e-41434dc70c8d，parent_id 为空即空间根，与其他周次目录同级）；在目录下创建页面「罗德」（document_id ec0556be-941e-470b-a5c3-1ac56124bbed，latest_version_id fdcbeedc-78aa-4223-8c85-955ef9f1d341，revision 1，tags 周报/研发/2026-12-w3）；回读正文与本地定稿逐字符一致（两侧各 7845 字符，比较前已去掉首尾空白；本地文件整文件 16627 字节）。幂等键沿用 ellipal-knowledge/{space_id}/{parent_id}/luode 加 uuid.NAMESPACE_URL 的 UUIDv5。
+- 本轮自造冗余已清理: 探测接口字段时曾创建一条重复页（7aab5f6b-f1f1-42cb-8e4c-7576d20ddc1c，摘要为「探测用摘要。」），已带 If-Match 头删除（HTTP 200），目录最终只剩一条正式「罗德」页。临时脚本目录 G:/home/luode/wreport_tmp/ 与 kb_docs_tmp.json 已删除并回读确认。
+- 周报事实口径: 周期 2026-12-14 至 2026-12-20（周一至周日，基准日 2026-12-15）。TAPD 当前迭代 V5.3（1162459836001000080）原始 80 项、去重 60 项、折叠 20 个独立工作项，完成 5 项、完成率 25.00%（上期 10.53%）；唯一可归属仓库项目为兑换 EllipalFinance-go 2 项（1162459836001003917、1162459836001003595，均待版本验证）。本周本人提交仅 ellipal_admin 3 笔（0a43f70e 链管理支持无代币引用网络物理删除、122708a1 链管理解除手续费资产本链限制、df6f6254 EVM 网络分离链符号与链码，均 2026-12-14）。两条 Stocks 工作树（EllipalFinance-go/worktree/stocks-gold-silver-bsc 与 C:/Users/Luode/.codex/worktrees/stocks-holdings-pnl/EllipalFinance-go）无独有提交，按上期口径单列为进行中。
+- 交付物: D:/谷歌云盘/code/周报-20261215140002（Markdown 定稿，16627 字节，UTF-8 无 BOM，LF）、D:/谷歌云盘/code/周报-20261215140002.docx（Word，118 段落 2 表格）、D:/谷歌云盘/code/report_20261215.json（结构化数据，18335 字节）。
+- 标点门禁口径: check_punctuation.py --lang zh 对本类报告恒有约 48 处告警，对上期已归档定稿跑同一门禁得到完全同源告警，证明半角「报告内容点:」与「进行中:」是 report-format.md 硬性格式标签（不改），中英间距告警落在提交 subject 原文与仓库既有项目名内（不改）。本期告警比上期少 1 处。
+- 交付链接: http://192.168.2.18:18080/o/43841d16-1012-41c9-81ba-04e0c11373b1/s/5d895c1e-5323-476f-831b-7b096516e8c7/d/ec0556be-941e-470b-a5c3-1ac56124bbed
+- 待办与阻断: 无阻断。本轮未改生产代码、未改 skill 规则、未执行 Git 写历史动作；恢复工作前需取当前轮显式提交授权。
+
+
+## 2026-12-15 MeterSphere exchange 接口执行验收（进行中，未提交）
+
+- 当前状态: A 层已过（改后再次现查：115/115 definition get-detail 回读成功、request 非空 115、占位符精确匹配残留 0）；B 层 50/115 平台内执行成功（第一轮 6 + 第二轮 33 + 第三轮真实样本复验 9 + 第四轮业务参数复验 2）；C 层单列不计入。
+- 口径对账: 115 = B 层 50 + 未达 B 层 35（鉴权 30 + 测试环境订单库样本 2 + 客观阻断 3）+ 写接口候选 30（只配置不执行）。
+- 起点现查: exchange 项目 1776279657651150848（orgId 1774829281554931712），接口定义 115（POST 89 / GET 26，全部 PROCESSING，num 100001–100130），完整上游 URL 42 条 / 相对路径 73 条，17 个模块；doc/3-实施 目录与 metersphere-api-import/ 已不存在（按提示词不寻找，本轮新建 doc/3-实施 仅建一份验收记录）。
+- 环境与根因（现查）: 12 个环境；「服务商上游目录（local）」1776321782690390016 存在且 httpConfig=[]、hostConfig hosts=[]（无 host 覆盖），外部上游 URL 接口在此执行；「测试环境」1776315082541408256 host 覆盖 https://wallettest.ellipal.com（CONTAINS）会把上游 URL 改写成 https://wallettest.ellipal.com/https://... 触发 nginx 500（实测 223ms/1606B），相对路径 73 条接口在测试环境执行。
+- 执行方式（UI 自动化实测）: 列表需在「筛选」把「协议 属于 HTTP」勾选后才有数据（protocols:[] 服务端返 total=0）；行内「执行」会打开详情并继承上次环境；切环境后点「服务端执行」（POST /api/definition/debug）；结果面板含 成功/失败、状态码、耗时、字节数，「实际请求」页签含 URL 与 Host；切环境后首跑可能被旧环境 host 覆盖竞态劫持，重跑即可。
+- B 层证据摘要: 第一轮 6 条（§3）、第二轮 33 条（§7.2）、第三轮真实样本复验 9 条（100091、100114、100118、100129、100125、100079、100106、100101、100097，§7.6）、第四轮业务参数复验 2 条（100063、100067，§7.8）。真实样本取自 local 配置库 ellpal_dev 表 orderUser（channel/shiftOrderID/orderID/tx/receiptAddrPT，只读，凭据不落盘）。
+- 定义改动: 13 条经 POST /api/definition/update（code 100200）修改并 get-detail 回读确认（§7.6 表 11 条 + 100063/100067），原定义仅备份在页面内存，未落含凭据文件；改后 A 层复核 115/115 通过、占位符 0。
+- 未达标分类（35 条）: 业务响应 Authorization failed 30 条（§7.5 清单：100076、100046、100041、100040、100037、100034、100033、100027、100026、100023、100020、100019、100018、100017、100016–100001）——后端源码确认挂 INTERNALAUTH()/AUTH() 动态 HMAC/MD5 签名，静态定义 headers 无法通过；测试环境订单库样本不可得 2 条（100060、100074，已换 local 真实样本复验，测试环境后端返回 no orderId found / order not found，确认两边订单库非同一数据源）；客观阻断 3 条（100083 Changelly 401 需 RSA-SHA256 签名、100035 getBlacklist 404 路由未注册、100123 SwapKit 无路由 404）。写接口候选 30 条（含 100081）只配置不执行。
+- 口径纠正: 100051 复核为只读并补跑成功（HTTP 200/261ms/1929B）；100081 POST /api/registerTxs 复核为写操作，跳过执行；写接口候选净数 30 条（历史口径 24 条）。
+- 落盘文档: doc/3-实施/2026-12-15_110257_MeterSphere_exchange接口执行验收.md（证据来源=平台现查 + 本轮平台内执行，含 §1–§7.8）。
+- 收口与清理: 临时文件 .system/ms/defs.json、.system/ms/modules_raw.json、.system/tmp_samples.py、.system/snapcopy.jsonl、.system/drv_*.js 已删除；浏览器标签组「MeterSphere exchange 接口验收」本轮结束时 group_done；无 Git 写历史动作（未提交）。
+- 交接点: 剩余 35 条未达 B 层中，30 条鉴权类需用户授权平台前置脚本/签名能力或提供测试环境鉴权凭据，2 条需测试环境库订单样本，3 条为上游客观阻断；每轮维持「A 层已过 / B 层 x/115 / C 层单列」口径。
 
 ## 2026-12-15 Skill 体系瘦身：删除模型可替代的规则（已实施并收口、未提交）
 

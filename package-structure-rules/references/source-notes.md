@@ -13,7 +13,7 @@
 
 - 内部调整：`package-structure-rules`，调整诉求「新增根级 `cachetask/` 目录，专门承载缓存过期驱动的异步重建任务（Stale-While-Revalidate：TTL 到期先返回旧数据，再异步更新新缓存）」。
 - 触发来源：用户会话——`crontask/` 是定时任务目录，但存在"类定时任务"（如缓存 60s 到期先返旧数据再异步重建），希望有专属目录；知识库《配置表驱动缓存五件套》印证现有 `crontask/` 承担的是周期主动刷新（30 分钟 cron），与 SWR 模式触发机制不同。
-- 落点：`project-layout-v2.md`（目录树条目 + 三类任务入口正文说明）、`SKILL.md`（description + 核心边界第 2 条）、`structure-general.md`/`node-python-module-layout.md`/`java-layer-layout.md`（根级目录列表）、`placement_catalog.py`（`ADOPTION_V2_SOURCE_ROOTS["backend"]` 集合）、`work-report-summary-rules/scripts/generate_git_report.py`（目录分类映射）。
+- 落点：`project-layout-v2.md`（目录树条目 + 三类任务入口正文说明）、`SKILL.md`（description + 核心边界第 2 条）、`structure-general.md`/`node-python-module-layout.md`/`java-layer-layout.md`（根级目录列表）、`placement_catalog.py`（`ADOPTION_V2_SOURCE_ROOTS["backend"]` 集合）、`delivery-rules/scripts/generate_git_report.py`（目录分类映射，原 `work-report-summary-rules/scripts/` 路径已于 2026-12-15 Skill 瘦身后迁移）。
 - 顺手修复：`configuration_layout_test.py` `standard_environments` 断言同步 apifox（2026-08-21 引入的标准环境扩展，测试基线未同步的既有漂移）。
 
 ## 2026-08-26
