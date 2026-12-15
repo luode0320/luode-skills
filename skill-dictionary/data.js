@@ -1,6 +1,6 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-15 20:08:15",
-  "repo_root": "G:\\home\\luode\\luode-skills",
+  "generated_at": "2026-12-15 21:45:01",
+  "repo_root": "D:\\谷歌云盘\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
   "summary": {
