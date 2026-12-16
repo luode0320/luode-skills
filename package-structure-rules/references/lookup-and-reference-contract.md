@@ -18,6 +18,8 @@
 4. 新业务、新模块和可独立演进的新逻辑始终通过 Catalog 查询 V2 唯一位置；不得以维护遗留目录为由回退到 `legacy_source_roots`。
 5. `strict` 与 `legacy` 保持既有含义；`adoption` 策略以收敛清单决定 V2 路径扩展与遗留维护边界。`check`、`init`、`render` 都不得写入、更新或自动生成该清单。
 
+**检查范围**：`placement_catalog.py check` 默认执行全树审计；提交门禁使用 `--diff-only` 只检查当前 Git 工作区改动路径。未触及的历史存量违规不阻断当前改动，但改动路径自身位于非法目录时仍按 strict 规则报告；完整合规盘点仍运行不带 `--diff-only` 的全树模式。
+
 ## 引用方向
 
 - 二进制启动装配只从对应入口文件开始：独立后端默认入口为根 `main.<ext>`，额外入口为 `cmd/<binary>/main.<ext>`；同仓后端入口为 `backend/main.<ext>` 或 `backend/cmd/<binary>/main.<ext>`。入口目录不承载可复用业务包，复用逻辑必须回到源码根、业务域或公共技术目录的规范位置。

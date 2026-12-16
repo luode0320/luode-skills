@@ -10,7 +10,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -88,6 +90,75 @@ def is_under(path: str, parent: str) -> bool:
     return path == parent or path.startswith(parent + "/")
 
 
+def git_changed_paths(root: Path) -> tuple[list[tuple[str, bool]], set[str], list[str]]:
+    """枚举当前 Git 工作区改动路径并区分存在路径与触发路径。
+
+    [参数] root：已解析的项目根目录。
+    [返回] tuple：当前存在的改动路径与是否为文件的列表、全部触及路径集合、错误列表。
+    最近修改时间: 2026-12-16 12:16:00 合并 Git 执行失败处理与已暂存路径识别。
+    """
+    # 1. --diff-only 只接受 Git 仓库根目录，避免子目录或非仓库场景静默改变检查范围。
+    try:
+        top = subprocess.run(
+            ["git", "--no-optional-locks", "-C", str(root), "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            check=False,
+        )
+        if top.returncode != 0:
+            message = top.stderr.decode("utf-8", errors="replace").strip()
+            return [], set(), [f"--diff-only 需要 Git 仓库: {message or '不在 Git 仓库中'}"]
+        top_path = Path(top.stdout.decode("utf-8", errors="replace").strip()).resolve()
+        if os.path.normcase(str(top_path)) != os.path.normcase(str(root)):
+            return [], set(), [f"--diff-only 必须在 Git 仓库根目录运行: {root} 不是 {top_path}"]
+        # 2. 使用 NUL 分隔输出，避免空格、中文与重命名路径被转义或截断。
+        result = subprocess.run(
+            [
+                "git", "--no-optional-locks", "-C", str(root),
+                "status", "--porcelain=v1", "-z", "--untracked-files=all",
+            ],
+            capture_output=True,
+            check=False,
+        )
+    except OSError as exc:
+        return [], set(), [f"--diff-only 无法执行 Git: {exc}"]
+    if result.returncode != 0:
+        message = result.stderr.decode("utf-8", errors="replace").strip()
+        return [], set(), [f"--diff-only 读取 Git 改动失败: {message or result.returncode}"]
+    tokens = result.stdout.decode("utf-8", errors="replace").split("\0")
+    existing: dict[str, bool] = {}
+    touched: set[str] = set()
+    index = 0
+    # 3. 解析 porcelain 记录；重命名/复制的第二条记录是原路径，只参与全局触发判定。
+    while index < len(tokens):
+        chunk = tokens[index]
+        index += 1
+        if not chunk:
+            continue
+        if len(chunk) < 4 or chunk[2] != " ":
+            return [], set(), [f"--diff-only 无法解析 Git 状态: {chunk}"]
+        status = chunk[:2]
+        relative = chunk[3:]
+        if status[0] in {"R", "C"} or status[1] in {"R", "C"}:
+            if index >= len(tokens) or not tokens[index]:
+                return [], set(), [f"--diff-only 缺少重命名原路径: {relative}"]
+            touched.add(tokens[index].replace("\\", "/"))
+            index += 1
+        relative = relative.replace("\\", "/")
+        if not relative or relative.startswith("/") or any(part in {"", ".", ".."} for part in relative.split("/")):
+            return [], set(), [f"--diff-only 改动路径非法: {relative}"]
+        touched.add(relative)
+        candidate = root / relative
+        if candidate.is_file():
+            existing[relative] = True
+        elif candidate.exists():
+            existing[relative] = False
+        elif status[0] not in {" ", "?", "D"}:
+            # 已暂存新增或修改但工作区删除（如 AD/MD/RD）时，索引仍包含该路径，需纳入检查。
+            existing[relative] = True
+    changed = [(relative, existing[relative]) for relative in sorted(existing)]
+    return changed, touched, []
+
+
 def query_entries(catalog: dict[str, Any], args: argparse.Namespace) -> list[dict[str, Any]]:
     """根据已提供的筛选字段查询唯一目录条目。
 
@@ -147,6 +218,7 @@ def command_guide(catalog: dict[str, Any], args: argparse.Namespace) -> int:
 
     [参数] catalog 为位置 Catalog，args 为解析后的查询参数。
     [返回] 成功返回 0，无匹配返回 2。
+    最近修改时间: 2026-12-16 12:00:00 补齐函数头缺失的最近修改时间元信息。
     """
     category_aliases = {
         "time": "time",
@@ -522,7 +594,12 @@ def check_binary_entrypoint_path(
 
 
 def legal_main_entrypoint_relative(relative: str, project_kind: str, language: str) -> bool:
-    """判断相对路径是否为当前项目类型合法的 Go 主入口。"""
+    """判断相对路径是否为当前项目类型合法的 Go 主入口。
+
+    [参数] relative：待判断相对路径；project_kind：项目类型；language：项目语言。
+    [返回] bool：路径为合法 Go 主入口时返回 True。
+    最近修改时间: 2026-12-16 12:00:00 补齐函数头参数、返回与修改时间元信息。
+    """
     return Path(relative).name == "main.go" and not check_binary_entrypoint_path(relative, True, project_kind, language)
 
 
@@ -538,19 +615,23 @@ def configuration_root(project_kind: str | None) -> str | None:
 
 
 def check_environment_config_mutual_exclusion(
-    root: Path, project_kind: str | None,
+    root: Path, project_kind: str | None, touched_paths: set[str] | None = None,
 ) -> list[str]:
     """校验 config/embedded/ 已废弃，存在即报错。
 
-    [参数] root：待检查项目根；project_kind：项目类型。
+    [参数] root：待检查项目根；project_kind：项目类型；touched_paths：增量触及路径集合。
     [返回] list[str]：废弃配置目录或非法配置根的错误列表。
-    最近修改时间: 2026-08-20 config/embedded/ 废弃，config/yaml/ 唯一模式。
+    最近修改时间: 2026-12-16 11:45:00 支持 --diff-only 按触及路径触发废弃目录检查。
     """
     if project_kind not in {"backend", "fullstack"}:
         return []
     errors: list[str] = []
     config_root = configuration_root(project_kind)
     assert config_root is not None
+    embedded_relative = f"{config_root}/embedded"
+    # 1. 增量范围下仅当改动触及废弃目录时才报告存量目录存在。
+    if touched_paths is not None and not any(is_under(touched, embedded_relative) for touched in touched_paths):
+        return []
     embedded_dir = root / config_root / "embedded"
     if embedded_dir.exists():
         errors.append(f"{config_root}/embedded/ 已废弃，配置统一放入 {config_root}/yaml/")
@@ -621,13 +702,13 @@ def check_environment_config_path(
 
 
 def check_required_file_content_contracts(
-    catalog: dict[str, Any], root: Path, project_kind: str | None,
+    catalog: dict[str, Any], root: Path, project_kind: str | None, touched_paths: set[str] | None = None,
 ) -> list[str]:
     """校验同项目根受 Catalog 约束的文件正文保持一致。
 
-    [参数] catalog 为位置 Catalog，root 为待检查项目根，project_kind 为项目类型。
+    [参数] catalog 为位置 Catalog，root 为待检查项目根，project_kind 为项目类型，touched_paths 为增量触及路径集合。
     [返回] list[str]：存在且应当同内容的文件不一致时返回稳定错误。
-    最近修改时间: 2026-07-29 23:45:00 新增 AGENTS.md 与 CLAUDE.md 的只读一致性检查。
+    最近修改时间: 2026-12-16 11:45:00 支持 --diff-only 在相关文件被改动时才校验一致性。
     """
     if project_kind is None:
         return []
@@ -636,6 +717,8 @@ def check_required_file_content_contracts(
     for entry in catalog["entries"]:
         expected_path = entry.get("content_must_match")
         if entry["project_kind"] != project_kind or entry.get("node_kind") != "file" or not expected_path:
+            continue
+        if touched_paths is not None and entry["canonical_path"] not in touched_paths and expected_path not in touched_paths:
             continue
         target = root / entry["canonical_path"]
         expected = root / expected_path
@@ -646,13 +729,13 @@ def check_required_file_content_contracts(
 
 
 def check_required_root_files(
-    catalog: dict[str, Any], root: Path, project_kind: str | None,
+    catalog: dict[str, Any], root: Path, project_kind: str | None, touched_paths: set[str] | None = None,
 ) -> list[str]:
     """校验 Catalog 声明的必需项目根文件实际存在。
 
-    [参数] catalog 为位置 Catalog，root 为待检查项目根，project_kind 为项目类型。
+    [参数] catalog 为位置 Catalog，root 为待检查项目根，project_kind 为项目类型，touched_paths 为增量触及路径集合。
     [返回] list[str]：必需根文件缺失或被目录占用时返回稳定错误。
-    最近修改时间: 2026-08-04 新增三类项目根 Dockerfile 的 strict 存在性检查。
+    最近修改时间: 2026-12-16 11:45:00 支持 --diff-only 在根必需文件被改动时才校验存在性。
     """
     if project_kind is None:
         return []
@@ -668,6 +751,8 @@ def check_required_root_files(
         ):
             continue
         relative = entry["canonical_path"]
+        if touched_paths is not None and not any(is_under(touched, relative) for touched in touched_paths):
+            continue
         target = root / relative
         if target.is_dir():
             errors.append(f"必需根文件不能是目录: {relative}")
@@ -968,11 +1053,11 @@ def check_adoption_path(
 
 
 def command_check(catalog: dict[str, Any], args: argparse.Namespace) -> int:
-    """只读扫描项目目录并输出严格错误或兼容告警。
+    """只读扫描项目目录或增量改动路径并输出严格错误或兼容告警。
 
     [参数] catalog 为位置 Catalog，args 为检查参数。
     [返回] strict 违规或参数缺失返回 2，其余返回 0。
-    最近修改时间: 2026-08-04 00:46:50 新增 strict 下三类项目根 Dockerfile 的只读存在性检查。
+    最近修改时间: 2026-12-16 11:45:00 新增 --diff-only 只检查当前 Git 改动路径。
     """
     root = Path(args.root).resolve()
     if not root.is_dir():
@@ -988,7 +1073,15 @@ def command_check(catalog: dict[str, Any], args: argparse.Namespace) -> int:
         print(json.dumps({"ok": False, "policy": args.policy, "errors": argument_errors}, ensure_ascii=False, indent=2))
         return 2
 
-    # 2. adoption 先验证人工清单；任何格式或基线冲突都失败关闭，避免自动扩大遗留范围。
+    # 2. --diff-only 先校验 Git 仓库根并枚举改动路径，任何 Git 失败都失败关闭。
+    diff_changed: list[tuple[str, bool]] | None = None
+    touched_paths: set[str] | None = None
+    if args.diff_only:
+        diff_changed, touched_paths, diff_errors = git_changed_paths(root)
+        if diff_errors:
+            print(json.dumps({"ok": False, "policy": args.policy, "errors": diff_errors, "warnings": []}, ensure_ascii=False, indent=2))
+            return 2
+    # 3. adoption 先验证人工清单；任何格式或基线冲突都失败关闭，避免自动扩大遗留范围。
     adoption_state: dict[str, Any] | None = None
     if args.policy == "adoption":
         adoption_state, manifest_errors = load_adoption_manifest(catalog, root, args)
@@ -996,20 +1089,29 @@ def command_check(catalog: dict[str, Any], args: argparse.Namespace) -> int:
             print(json.dumps({"ok": False, "policy": args.policy, "errors": manifest_errors, "warnings": []}, ensure_ascii=False, indent=2))
             return 2
     errors: list[str] = []
-    # 3. 扫描始终只读；legacy 降级为 warnings，adoption 仅对清单快照保留历史兼容。
-    for path in sorted(root.rglob("*")):
-        relative = normalize_path(path.relative_to(root))
-        if adoption_state is not None:
-            errors.extend(check_adoption_path(catalog, adoption_state, relative, path, args.project_kind, args.language))
-        else:
-            errors.extend(check_path(catalog, relative, path.is_file(), args.project_kind, args.language))
-    # 3.1 config/embedded/ 废弃检查依赖全目录事实，单独在扫描后执行。
+    # 4. 扫描始终只读；legacy 降级为 warnings，adoption 仅对清单快照保留历史兼容。
+    if diff_changed is not None:
+        # 4.1 增量模式只检查当前存在的改动路径，已删除路径仅参与全局约束触发。
+        for relative, is_file in diff_changed:
+            path = root / relative
+            if adoption_state is not None:
+                errors.extend(check_adoption_path(catalog, adoption_state, relative, path, args.project_kind, args.language))
+            else:
+                errors.extend(check_path(catalog, relative, is_file, args.project_kind, args.language))
+    else:
+        for path in sorted(root.rglob("*")):
+            relative = normalize_path(path.relative_to(root))
+            if adoption_state is not None:
+                errors.extend(check_adoption_path(catalog, adoption_state, relative, path, args.project_kind, args.language))
+            else:
+                errors.extend(check_path(catalog, relative, path.is_file(), args.project_kind, args.language))
+    # 4.2 config/embedded/ 废弃检查在全树模式依赖全目录事实；增量模式仅在改动触及时执行。
     if args.policy == "strict":
-        errors.extend(check_environment_config_mutual_exclusion(root, args.project_kind))
-    # 4. strict 校验新项目根 Dockerfile 和双平台规则正文；adoption 不借此强迫旧项目补迁移文件。
+        errors.extend(check_environment_config_mutual_exclusion(root, args.project_kind, touched_paths))
+    # 5. strict 校验新项目根 Dockerfile 和双平台规则正文；adoption 不借此强迫旧项目补迁移文件。
     if args.policy == "strict":
-        errors.extend(check_required_root_files(catalog, root, args.project_kind))
-        errors.extend(check_required_file_content_contracts(catalog, root, args.project_kind))
+        errors.extend(check_required_root_files(catalog, root, args.project_kind, touched_paths))
+        errors.extend(check_required_file_content_contracts(catalog, root, args.project_kind, touched_paths))
     payload = {
         "ok": not errors or args.policy == "legacy",
         "policy": args.policy,
@@ -1071,6 +1173,7 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--project-kind", choices=["fullstack", "backend", "frontend"])
     check.add_argument("--language", choices=["go", "java", "node", "python"])
     check.add_argument("--adoption-manifest")
+    check.add_argument("--diff-only", action="store_true")
     guide = subparsers.add_parser("guide")
     guide.add_argument("--category", default="all")
     guide.add_argument("--technology")

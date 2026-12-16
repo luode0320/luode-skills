@@ -30,7 +30,7 @@
 - staged 不命中 `internal/service/[^/]+.go`。
 - `git diff --cached --check` 通过。
 - 代码项目最基本编译通过：按 `references/baseline-compile-gate.md` 选择入口并取得退出码 0；失败、超时或工具链缺失退出码为 19。
-- 代码规则子门禁通过：第 9 步调用 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only`，覆盖注释头、硬编码、凭据落点、微函数结构、目录落点五项；任一子门禁判定为违规时退出码为 20。子门禁脚本缺失时同样以退出码 20 阻断，不得静默放行；真正不适用的子门禁按 `SKIP` 处理并在输出中说明原因。
+- 代码规则子门禁通过：第 9 步调用 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only`，覆盖注释头、硬编码、凭据落点、微函数结构、目录落点五项，其中目录落点子门禁以 `--diff-only` 只检查当前改动路径；任一子门禁判定为违规时退出码为 20。子门禁脚本缺失时同样以退出码 20 阻断，不得静默放行；真正不适用的子门禁按 `SKIP` 处理并在输出中说明原因。
 
 机械 gate 不替代 staged 基础代码核查与基础验收。
 

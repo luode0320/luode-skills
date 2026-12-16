@@ -12,6 +12,7 @@ from __future__ import annotations
 unittest = __import__("unittest")
 
 import sys
+import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -44,6 +45,30 @@ class CollectGatesTests(unittest.TestCase):
 
         # 2. 不适用时必须带 SKIP 原因，不允许无理由消失。
         self.assertEqual(placement[0].get("skip_reason"), PLACEMENT_SKIP_REASON)
+
+    def test_placement_gate_uses_diff_only_for_code_project(self) -> None:
+        """验证代码项目的落点门禁显式只检查当前改动路径。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-16 11:45:00；覆盖 PLACEMENT 增量门禁参数。
+        """
+
+        # 1. 临时目录中的 go.mod 让项目形态判定为独立后端代码项目。
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            (target / "go.mod").write_text("module example.com/demo\n\ngo 1.22\n", encoding="utf-8")
+            context = GateContext(target_root=target, rules_root=REPO_ROOT)
+            gates = collect_gates(context)
+            placement = [item for item in gates if item["label"] == "PLACEMENT"]
+            self.assertEqual(1, len(placement), "落点门禁必须始终出现在子门禁集合中")
+
+            # 2. 代码项目不得带 SKIP 原因，参数必须包含增量范围开关与预期项目形态。
+            self.assertNotIn("skip_reason", placement[0])
+            self.assertIn("--diff-only", placement[0]["args"])
+            self.assertEqual("check", placement[0]["args"][0])
+            project_kind_index = placement[0]["args"].index("--project-kind")
+            self.assertEqual("backend", placement[0]["args"][project_kind_index + 1])
 
     def test_base_gates_always_included(self) -> None:
         """验证注释头与凭据落点两项基础子门禁恒定参与。

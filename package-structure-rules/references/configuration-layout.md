@@ -84,7 +84,7 @@ func Load(env string) ([]byte, error) {
 `config/embedded/`（含同仓 `backend/config/embedded/`）已废弃，统一使用 `config/yaml/`：
 
 - 新项目不得创建 `config/embedded/` 目录或文件。
-- 检查工具（`check` 命令）在 strict 策略下，若发现 `config/embedded/` 存在，必须报错并拒绝（提示已废弃、统一放入 `config/yaml/`）。
+- 检查工具（`check` 命令）在 strict 策略下，全树模式发现 `config/embedded/` 存在即报错并拒绝（提示已废弃、统一放入 `config/yaml/`）；使用 `--diff-only` 时仅当本次改动触及 `config/embedded/`（含同仓 `backend/config/embedded/`）路径才执行这项全局检查。
 - 旧项目渐进采纳时，若收敛清单已将已存在的 `config/embedded/` 目录登记为 `legacy_source_roots`，已登记内容可继续维护，但新配置一律写入 `config/yaml/`；未登记则拒绝。
 
 配置加载、默认值和结构定义只能位于 `config/load.<ext>` 与 `config/model.<ext>`（或同仓的 `backend/config/` 对应文件）；配置数据目录只存放配置数据，不承载加载与结构定义逻辑。禁止创建 `config/examples/`、`config/schema/`、`config/loader/`、`config/defaults/`。

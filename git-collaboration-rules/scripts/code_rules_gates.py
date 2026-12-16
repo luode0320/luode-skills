@@ -162,6 +162,7 @@ def collect_gates(context: GateContext) -> list[dict]:
             "strict",
             "--project-kind",
             shape["project_kind"],
+            "--diff-only",
         ] + (["--language", shape["language"]] if shape.get("language") else [])
     gates.append(placement_gate)
     # 5. 字典产物校验只在规则资产仓库自身适用，其余场合由子门禁定义给出 SKIP 原因。
