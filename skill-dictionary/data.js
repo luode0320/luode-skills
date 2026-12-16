@@ -1,5 +1,5 @@
 window.SKILL_DICTIONARY = {
-  "generated_at": "2026-12-16 12:35:58",
+  "generated_at": "2026-12-16 18:49:44",
   "repo_root": "G:\\home\\luode\\luode-skills",
   "plan_doc": "编码skill.md",
   "plan_doc_name": "编码skill.md",
@@ -2336,7 +2336,7 @@ window.SKILL_DICTIONARY = {
           "domain_description": "已入库但未并入主规划的参考 skill",
           "domain_order": 10,
           "item_order": 4,
-          "auto_trigger": "【适用】编码约定与代码卫生的唯一规则入口：中文注释、跟随同目录已有写法、先搜再封装、最小改动与反打补丁。【边界】只负责写码时看得见的约定：注释语言与格式、复用既有实现、常量抽取、结构化解析、片段定位与风格归属优先级；配套脚本在本 skill 的 scripts/ 下。【不负责】不负责业务正确性、目录归位（归 package-structure-rules）、测试污染判定与 6-review 收口（归各自 owner）。【触发】新增或修改业务代码、脚本、测试支撑代码或配置型代码，需要跑 check_function_header.py / check_hardcode_constants.py，或用户提到修改代码片段、补充注释时使用。",
+          "auto_trigger": "【适用】编码约定与代码卫生的唯一规则入口：中文注释、跟随同目录已有写法、先搜再封装、最小改动与反打补丁、未提交改动内的废弃资产清理。【边界】只负责写码时看得见的约定：注释语言与格式、复用既有实现、常量抽取、结构化解析、片段定位与风格归属优先级；配套脚本在本 skill 的 scripts/ 下。【不负责】不负责业务正确性、目录归位（归 package-structure-rules）、测试污染判定与 6-review 收口（归各自 owner）。【触发】新增或修改业务代码、脚本、测试支撑代码或配置型代码，需要跑 check_function_header.py / check_hardcode_constants.py，或用户提到修改代码片段、补充注释时使用。",
           "core_responsibility": "当前已在仓库中，但尚未并入主规划域表。",
           "skill_path": "code-conventions-rules/SKILL.md",
           "directory_path": "code-conventions-rules",
@@ -2344,6 +2344,7 @@ window.SKILL_DICTIONARY = {
           "sections": [
             "注释",
             "复用与封装",
+            "未提交改动内的废弃资产清理",
             "最小改动与反打补丁",
             "常量与结构化解析",
             "代码片段定位"
@@ -5513,7 +5514,7 @@ window.SKILL_DICTIONARY = {
       "domain_description": "已入库但未并入主规划的参考 skill",
       "domain_order": 10,
       "item_order": 4,
-      "auto_trigger": "【适用】编码约定与代码卫生的唯一规则入口：中文注释、跟随同目录已有写法、先搜再封装、最小改动与反打补丁。【边界】只负责写码时看得见的约定：注释语言与格式、复用既有实现、常量抽取、结构化解析、片段定位与风格归属优先级；配套脚本在本 skill 的 scripts/ 下。【不负责】不负责业务正确性、目录归位（归 package-structure-rules）、测试污染判定与 6-review 收口（归各自 owner）。【触发】新增或修改业务代码、脚本、测试支撑代码或配置型代码，需要跑 check_function_header.py / check_hardcode_constants.py，或用户提到修改代码片段、补充注释时使用。",
+      "auto_trigger": "【适用】编码约定与代码卫生的唯一规则入口：中文注释、跟随同目录已有写法、先搜再封装、最小改动与反打补丁、未提交改动内的废弃资产清理。【边界】只负责写码时看得见的约定：注释语言与格式、复用既有实现、常量抽取、结构化解析、片段定位与风格归属优先级；配套脚本在本 skill 的 scripts/ 下。【不负责】不负责业务正确性、目录归位（归 package-structure-rules）、测试污染判定与 6-review 收口（归各自 owner）。【触发】新增或修改业务代码、脚本、测试支撑代码或配置型代码，需要跑 check_function_header.py / check_hardcode_constants.py，或用户提到修改代码片段、补充注释时使用。",
       "core_responsibility": "当前已在仓库中，但尚未并入主规划域表。",
       "skill_path": "code-conventions-rules/SKILL.md",
       "directory_path": "code-conventions-rules",
@@ -5521,6 +5522,7 @@ window.SKILL_DICTIONARY = {
       "sections": [
         "注释",
         "复用与封装",
+        "未提交改动内的废弃资产清理",
         "最小改动与反打补丁",
         "常量与结构化解析",
         "代码片段定位"
