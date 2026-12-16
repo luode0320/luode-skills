@@ -59,8 +59,8 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
    - 执行捕获、检索、沉淀流程时读 [capture-retrieve-distill.md](references/capture-retrieve-distill.md)。
    - 处理执行失败正反例、去重、状态事件和自动学习时读 [execution-case-notes.md](references/execution-case-notes.md)。
    - 处理冲突、过期笔记或敏感信息时读 [conflict-staleness.md](references/conflict-staleness.md)。
-   - 需要连接数据库 / 中间件 / 服务器或调用带 token 的 API 时，按「凭据读取与写入路由」节处理，先查 `60-Secrets/_SECRETS_INDEX.md`。
-   - 用户要求保存凭据、或已登记凭据需要更新时，按 [capture-retrieve-distill.md](references/capture-retrieve-distill.md) 的「凭据捕获路由」节判定是否可执行。
+   - 需要连接数据库 / 中间件 / 服务器或调用带 token 的 API 时，按「凭据读取与写入路由」节处理：优先使用项目自身配置，需要知识库备份时先查 `60-Secrets/_SECRETS_INDEX.md`。
+   - 需要把凭据备份到知识库或已登记备份需要更新时，按 [capture-retrieve-distill.md](references/capture-retrieve-distill.md) 的「凭据捕获路由」节判定是否可执行（没有就备份、有变化就更新）。
    - 做行为验证时读 [validation-checklist.md](references/validation-checklist.md)。
    - 处理 project-memory-rules / project-style-rules 跨项目候选沉淀时读 [project-memory-sync.md](references/project-memory-sync.md)。
    - 需要项目身份与跨宿主路径别名口径时读 [project-memory-layout.md](references/project-memory-layout.md)。
@@ -80,16 +80,17 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
 
 ## 凭据读取与写入路由
 
-任务需要连接数据库、中间件、服务器，或调用带 token 的外部 API 时，按以下顺序取用凭据：
+项目代码、配置或环境变量中的凭据由项目自行控制；知识库 `60-Secrets/` 只作集中备份，备份口径是「没有就备份、有变化就更新」（值没有变化时不重复写）。任务需要连接数据库、中间件、服务器，或调用带 token 的外部 API 时，按以下顺序取用凭据：
 
-1. **先查索引表**：读 `60-Secrets/_SECRETS_INDEX.md`，按「类型 / 服务 / 环境 / 使用项目」定位凭据文件名。不得先在全库 `rg` 搜密码。
-2. **再读凭据文件**：按索引给出的文件名读取 `60-Secrets/<文件名>`（`.yaml` 或 `.env`）。
-3. **禁止回显**：读取后，任何回复、笔记、日志、提交信息中都不得出现凭据值；需要指代时一律写 `<见 60-Secrets/<文件名>>`。
-4. **不二次落地**：不得把 `60-Secrets/` 的值复制进项目 `.env`、脚本、config 或活动区笔记，一律用路径引用。
-5. **首次新增默认自动执行**：密钥、密码、token、私钥、连接串与服务器连接信息（主机、端口、账号、跳板机、面板地址）一旦在本轮出现且来源可靠（用户当轮给出，或从真源读到），即默认落库，不需要用户逐次点名。新增走模板：复制 `_TEMPLATE.yaml` → 按命名规范改名 → 只留对应类型那段 → 填值 → 索引表登记 → 跑校验。只有服务名无法判定时才问一个问题；不得凭猜测填值，不得把模糊转述当凭据。
-6. **已登记凭据的更新可自动执行**：前提是该凭据已在索引表登记、新值来源可靠（用户本轮明确给出或从真源读到），且更新后同步 `updated` 字段、索引表「最近更新」列并跑校验至 PASS。报告只写「已更新 `<文件名>` 的 `<字段名>`」，不回显值。不得凭猜测填值，不得在用户未要求时新建凭据文件。
+1. **优先项目自身配置**：优先使用项目代码、配置或环境变量中已有的凭据；项目需要的凭据由项目自行维护。
+2. **知识库备份先查索引表**：需要从知识库取备份或核对备份时，读 `60-Secrets/_SECRETS_INDEX.md`，按「类型 / 服务 / 环境 / 使用项目」定位凭据文件名。不得先在全库 `rg` 搜密码。
+3. **再读凭据文件**：按索引给出的文件名读取 `60-Secrets/<文件名>`（`.yaml` 或 `.env`）。
+4. **禁止回显**：读取后，任何回复、笔记、日志、提交信息中都不得出现凭据值；需要指代时一律写 `<见 60-Secrets/<文件名>>`。
+5. **备份不改变项目控制权**：项目 `.env`、脚本、config 与普通维护文档可以持有真实凭据并随项目 Git 提交；不要求删除或移走项目自身凭据，也不因项目已有配置而禁止同步备份。
+6. **没有就备份**：密钥、密码、token、私钥、连接串与服务器连接信息（主机、端口、账号、跳板机、面板地址）在本轮出现且来源可靠（用户当轮给出，或从真源读到），而知识库 `60-Secrets/` 尚无该凭据备份时，默认备份一份，不需要用户逐次点名。新增走模板：复制 `_TEMPLATE.yaml` → 按命名规范改名 → 只留对应类型那段 → 填值 → 索引表登记 → 跑校验。只有服务名无法判定时才问一个问题；不得凭猜测填值，不得把模糊转述当凭据。
+7. **有变化就更新**：已登记备份的值在本轮发生变化，且新值来源可靠（用户本轮明确给出或从真源读到）时，自动更新该备份，并同步 `updated` 字段、索引表「最近更新」列后跑校验至 PASS；值没有变化时不重复写。报告只写「已更新 `<文件名>` 的 `<字段名>`」，不回显值。不得凭猜测填值，不得在更新已有备份时顺便新建其他凭据文件。
 
-凭据**永不进入**活动区沉淀通道：即使命中「必须沉淀」硬信号，凭据本体也只落 `60-Secrets/`；经验本身若无凭据值且有复用价值，另写脱敏笔记并用 `<见 60-Secrets/<文件名>>` 指代。完整触发判定见 [capture-retrieve-distill.md](references/capture-retrieve-distill.md) 的「凭据捕获路由」节。
+凭据本体**永不进入**活动区沉淀通道：即使命中「必须沉淀」硬信号，凭据也只能备份到 `60-Secrets/`；经验本身若无凭据值且有复用价值，另写脱敏笔记并用 `<见 60-Secrets/<文件名>>` 指代。完整触发判定见 [capture-retrieve-distill.md](references/capture-retrieve-distill.md) 的「凭据捕获路由」节。
 
 目录纪律、命名规范与禁令清单见知识库 `60-Secrets/_README.md`；索引表与模板在同目录。凭据写入的边界与活动区禁令见 [conflict-staleness.md](references/conflict-staleness.md) 的「敏感信息」节。
 

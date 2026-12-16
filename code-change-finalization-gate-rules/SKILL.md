@@ -22,11 +22,12 @@ description: '用户要求审核某个提交、审核当前改动的代码、代
 5. **真实运行验证**：核心接口、页面、导出、查询、提交或任务入口是否真实跑过。只有静态证据时必须显式降级为「仅静态验证」并给出人工验证交接，不得宣称功能可用。改动触达接口可见行为时，按 `test-strategy-rules` 的接口证据要求核验，本地脚本结果不能顶替。移动 App 改动必须核对 [模拟器验收](../functional-validation-rules/SKILL.md#移动-app-模拟器验收必做) 的运行证据。
 6. **6-review 风格回归**：真实测试完成后执行 `code-style-consistency-rules` 的 `6-review`，消费 `STYLE` 结论；不执行或结果为需要修复即阻断。
 7. **测试资产清理**：本轮产生临时测试数据时按 test-asset-lifecycle 清理，`__pycache__` 一并清理；未产生则写 `N/A + 无临时数据产生`。
+
+7.1 **未提交改动内的废弃资产清理**：以当前工作树方案为准，核对本次未提交改动中因方案调整而废弃的代码、测试、文档、注释是否已清理——不再使用的旧实现、旧入口、旧配置键、只覆盖废弃行为的旧测试、过时注释与文档段落、死链接均须删除；仍承载历史证据的权威文档不改写事实，只在活动文档标「已废弃」并指向替代物。无关的历史存量死代码不在此列。未清理按阻断处理，全部无残留写 `CLEANUP: N/A + 无废弃资产`。判据归 `code-conventions-rules`，本项只核验。
 8. **`internal/router` 风格**：改动包含 `internal/router` 时检查——无 `.GET(`/`.PUT(`/`.PATCH(`/`.DELETE(`、无 `:id` / `{id}` 路径参数、无 `registerPostRoutes` 或 route 列表驱动注册、路由 path 未经本地常量引用（允许全局根前缀常量）。任一不满足先回改。
 9. **用户手改保护**：与旧上下文冲突时先重读当前文件再改，确认最终 diff 未回退用户内容。
 10. **硬编码与常量复用**：`python common-util-rules/scripts/check_hardcode_constants.py --root . --diff-only`。重复业务字面量或 map 硬编码解析为违规；脚本只判定含中文的业务字面量，纯英文业务枚举需人工复核后补记证据。
-11. **凭据落点**：`python knowledge-flow/scripts/check_credential_placement.py --root . --diff-only`。判据源为 `AGENTS.md` 受管章节「凭据与服务器信息默认存知识库」——原值写入代码 / 配置本身允许，本项检查的是「未走知识库且未登记回退理由」；输出永不含凭据原值，核查结论不得回显原值。
-12. **微函数结构**：改动包含业务函数时执行 `python micro-function-rules/scripts/micro_function.py check --root . --base HEAD`；脚本只覆盖 Go，其他语言按同一形态约定人工核验并写明依据，不得据「脚本没报错」推断合规。三项的聚合入口是 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only`，任一子门禁违规即阻断。
+11. **微函数结构**：改动包含业务函数时执行 `python micro-function-rules/scripts/micro_function.py check --root . --base HEAD`；脚本只覆盖 Go，其他语言按同一形态约定人工核验并写明依据，不得据「脚本没报错」推断合规。代码规则的聚合入口是 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only`，任一子门禁违规即阻断。
 
 本轮无代码改动、但命中多个 skill 时：
 
@@ -37,7 +38,7 @@ description: '用户要求审核某个提交、审核当前改动的代码、代
 
 ## 阻断判定
 
-阻断级：OCR 逐文件证据未通过校验或 Critical 未修复；移动 App 缺少本轮构建的模拟器通过证据；测试资产适用但专职 Owner 未执行或缺证据；污染扫描未跑、FAIL 未豁免或豁免理由不成立；测试文件未按镜像与命名规则落位；`comment-rules` 缺结论或结果需修复；未跑 `6-review` 或结果需修复；核心运行路径无真实验证且未降级交接；只有 build / lint / 静态搜索却宣称功能可用；用户手改被回退；临时数据未清理。
+阻断级：OCR 逐文件证据未通过校验或 Critical 未修复；移动 App 缺少本轮构建的模拟器通过证据；测试资产适用但专职 Owner 未执行或缺证据；污染扫描未跑、FAIL 未豁免或豁免理由不成立；测试文件未按镜像与命名规则落位；`comment-rules` 缺结论或结果需修复；未跑 `6-review` 或结果需修复；核心运行路径无真实验证且未降级交接；只有 build / lint / 静态搜索却宣称功能可用；用户手改被回退；临时数据未清理；本次未提交改动内因方案调整而废弃的代码、测试、文档、注释仍残留。
 
 非阻断级：缺口不影响当前结论正确性，且不属于当前阶段必需项。作为事实交给最终总结 owner 决定是否展示。
 

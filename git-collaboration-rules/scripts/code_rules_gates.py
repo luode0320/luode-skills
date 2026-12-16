@@ -76,20 +76,15 @@ def _base_gates() -> list[dict]:
     """返回恒定参与的基础子门禁定义。
 
     [参数] 无。
-    [返回] list[dict]: 注释头与凭据落点两项子门禁定义。
+    [返回] list[dict]: 注释头一项基础子门禁定义。
     最近修改时间：2026-12-13 22:00:00；由 code_rules_gates 拆出为独立定义函数。
     """
 
-    # 1. 注释头门禁覆盖全部改动文件；凭据落点属红线口径，同样恒定参与。
+    # 1. 注释头门禁覆盖全部改动文件，恒定参与。
     return [
         {
             "label": "HEADER",
             "script": "code-conventions-rules/scripts/check_function_header.py",
-            "args": ["--diff-only"],
-        },
-        {
-            "label": "CREDENTIAL",
-            "script": "knowledge-flow/scripts/check_credential_placement.py",
             "args": ["--diff-only"],
         },
     ]

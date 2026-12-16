@@ -63,10 +63,10 @@ def _selftest(context: GateContext) -> int:
     最近修改时间：2026-12-13 18:30:00；由 code_rules_gate 拆出为独立自检函数。
     """
 
-    # 1. 子门禁定义必须覆盖注释、硬编码与凭据三项基础检查。
+    # 1. 子门禁定义必须覆盖注释与硬编码两项基础检查。
     gates = collect_gates(context)
     labels = {gate["label"] for gate in gates}
-    for required in ("HEADER", "HARDCODE", "CREDENTIAL"):
+    for required in ("HEADER", "HARDCODE"):
         if required not in labels:
             print(f"[FAIL] 缺少子门禁：{required}")
             return 1

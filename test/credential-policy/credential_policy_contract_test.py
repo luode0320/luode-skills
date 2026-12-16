@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """凭据政策契约测试。
 
-验证八个 Skill 的 SKILL.md 中凭据口径已统一为：
-- 默认真源是知识库 `60-Secrets/`（写入与读取都走知识库）
-- 项目代码/配置与环境变量仅作运行时覆盖与回退
-- 禁止在过程性输出中回显
+验证相关 Skill 的 SKILL.md 中凭据口径已统一为：
+- 凭据由项目代码 / 配置 / 环境变量自行控制
+- 知识库 `60-Secrets/` 只作集中备份，可靠来源出现的新凭据或更新同步备份一份
+- 禁止在过程性输出中回显凭据原值
 
 不读取真实密钥，不连接外部服务。
 """
@@ -43,7 +43,7 @@ def _read_skill(name: str) -> str:
 class CredentialPolicyContractTest(unittest.TestCase):
     """凭据政策契约测试：验证九个 Skill 口径统一。"""
 
-    # 瘦身后保留凭据落点与禁回显口径的活跃 skill：知识库默认落点 + 过程性输出禁回显。
+    # 瘦身后保留凭据自行控制、知识库备份与禁回显口径的活跃 skill。
     SKILLS = [
         "context-recovery-rules",
         "imagegen",
@@ -63,8 +63,8 @@ class CredentialPolicyContractTest(unittest.TestCase):
     NEW_PATTERNS = [
         "60-Secrets",
         "知识库",
-        "默认来源",
-        "默认凭据",
+        "备份",
+        "自行控制",
         "允许写入",
         "允许明文",
     ]
@@ -125,13 +125,14 @@ class CredentialPolicyContractTest(unittest.TestCase):
                 failures.append(f"{skill}: 缺少禁止过程性输出回显")
         self.assertEqual([], failures, "缺少禁止回显:\n" + "\n".join(failures))
 
-    def test_04_agents_md_declares_vault_as_default_credential_store(self):
-        """验证受管规则文件声明知识库 60-Secrets 为凭据与服务器信息的默认落点与读取来源。
+    def test_04_agents_md_declares_project_control_and_vault_backup(self):
+        """验证受管规则文件声明凭据由项目自行控制并备份一份到知识库 60-Secrets。
 
-        判据：AGENTS.md 必须存在「凭据与服务器信息默认存知识库」受管章节，
-        且同时包含默认真源表述与「项目代码 / 配置只作回退」的层级口径。
+        判据：AGENTS.md 必须存在「凭据与服务器信息由项目自行控制并备份知识库」受管章节，
+        且同时包含项目自行控制、知识库备份口径（没有就备份、有变化就更新）、真实凭据有意持久化与过程性输出禁回显口径，
+        不得残留旧的「默认落点」「只作回退」表述。
 
-        最近修改时间：2026-12-12 20:30:00；新增受管章节凭据落点契约用例。
+        最近修改时间：2026-12-16；随凭据口径改为项目自行控制 + 知识库备份同步契约。
         """
         agents_path = os.path.join(SKILLS_DIR, "AGENTS.md")
         if not os.path.isfile(agents_path):
@@ -140,10 +141,18 @@ class CredentialPolicyContractTest(unittest.TestCase):
             self.skipTest("AGENTS.md 不可读取")
         with open(agents_path, "r", encoding="utf-8") as f:
             content = f.read()
-        self.assertIn("## 凭据与服务器信息默认存知识库（最高优先级，强制）", content)
+        self.assertIn("## 凭据与服务器信息由项目自行控制并备份知识库（最高优先级，强制）", content)
+        self.assertIn("自行控制", content)
         self.assertIn("60-Secrets", content)
-        self.assertIn("默认落点", content)
-        self.assertIn("只作回退", content)
+        self.assertIn("备份", content)
+        self.assertIn("有意持久化", content)
+        self.assertIn("过程性输出中回显凭据原值", content)
+        self.assertIn("没有就备份", content)
+        self.assertIn("有变化就更新", content)
+        self.assertIn("值没有变化时不重复写", content)
+        self.assertNotIn("凭据与服务器信息默认存知识库", content)
+        self.assertNotIn("默认落点", content)
+        self.assertNotIn("只作回退", content)
 
     def test_05_reading_skill_hit_check(self):
         """验证 skill-hit-check-rules 的凭据持久化规则已更新。

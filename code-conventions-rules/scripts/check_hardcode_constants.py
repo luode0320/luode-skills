@@ -32,7 +32,7 @@ from hardcode_findings import check_files  # noqa: E402
 from scan_scope import changed_files, is_test_asset, should_skip  # noqa: E402
 
 # 门禁脚本自身：其内部的中文字面量是违例类别名与断言样本，不是被检业务枚举。
-SELF_SCRIPT_MARKERS = ("check_hardcode_constants.py", "check_credential_placement.py", "hardcode_literals.py")
+SELF_SCRIPT_MARKERS = ("check_hardcode_constants.py", "hardcode_literals.py")
 
 
 def _is_test_asset(relative: str) -> bool:

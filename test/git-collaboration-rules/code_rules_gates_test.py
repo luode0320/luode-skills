@@ -3,7 +3,7 @@
 覆盖 `code_rules_gates.collect_gates` 的子门禁编排语义：
 - 落点门禁在非代码项目仓库也必须显式出现在集合中，并带 SKIP 原因，
   不得因「不是代码项目」而从报告里消失（静默放行）。
-- 基础子门禁（注释头、凭据落点）恒定参与。
+- 基础子门禁（注释头）恒定参与，凭据落点门禁已随旧口径退役。
 - 瘦身已删除微函数门禁与 micro-function-rules 脚本，对应旧用例同步移除。
 """
 
@@ -71,7 +71,7 @@ class CollectGatesTests(unittest.TestCase):
             self.assertEqual("backend", placement[0]["args"][project_kind_index + 1])
 
     def test_base_gates_always_included(self) -> None:
-        """验证注释头与凭据落点两项基础子门禁恒定参与。
+        """验证注释头基础子门禁恒定参与，凭据落点门禁已退役。
 
         [参数] 无。
         [返回] 无；断言失败时由 unittest 抛出异常。
@@ -81,7 +81,7 @@ class CollectGatesTests(unittest.TestCase):
         # 1. 基础子门禁必须在任何仓库形态下都参与。
         labels = {item["label"] for item in collect_gates(GATE_CONTEXT)}
         self.assertIn("HEADER", labels)
-        self.assertIn("CREDENTIAL", labels)
+        self.assertNotIn("CREDENTIAL", labels)
 
 
 if __name__ == "__main__":

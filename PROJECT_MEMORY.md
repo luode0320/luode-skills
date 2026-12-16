@@ -30,19 +30,19 @@
 ## 代码实现规则机器门禁与拆分门槛（2026-12-14 固化）
 
 - 稳定决策：代码实现类规则的首要修复手段是「把软约束转成机器强制点」，而不是拆分 Skill。2026-12-13 实测「大 Skill 混合导致命中降低」的假设不成立（description 稀释与混合假设经实测均被否证），因此确立「先补门禁、再选择性拆分」的顺序。
-- 稳定决策：七类代码实现规则的机器强制点已固定——注释规则 `comment-rules/scripts/check_function_header.py`、静态属性硬编码与公共工具复用 `common-util-rules/scripts/check_hardcode_constants.py`、代码目录落点 `package-structure-rules/scripts/placement_catalog.py`、凭据落点 `knowledge-flow/scripts/check_credential_placement.py`、微函数形态 `micro-function-rules/scripts/micro_function.py`。
+- 稳定决策：代码实现规则的主要机器强制点已固定——注释规则 `comment-rules/scripts/check_function_header.py`、静态属性硬编码与公共工具复用 `common-util-rules/scripts/check_hardcode_constants.py`、代码目录落点 `package-structure-rules/scripts/placement_catalog.py`、微函数形态 `micro-function-rules/scripts/micro_function.py`；凭据由项目自行控制并备份知识库 `60-Secrets/`，不设提交阻断门禁。
 - 稳定决策：唯一聚合入口是 `git-collaboration-rules/scripts/code_rules_gate.py`，它是 `pre_commit_gate.sh` 第 9 步的内部实现，不作为第二个顶层门禁编排器暴露；提交前失败退出码 20，聚合器脚本缺失同样按 20 阻断。
 - 稳定决策：Git hook 强制点按 git 语义拆成两个：`pre-commit` 跑代码规则子门禁（git 不传参），`commit-msg` 校验标题格式与 README 改动日志一致性（git 传信息文件路径）。单 hook 方案取不到提交标题，会拦死所有提交。
 - 稳定决策：Skill 拆分必须同时满足三条门槛（实测过载 + 触发词互斥 + 独立门禁或唯一判据源），缺一不拆；已按此评估 `code-quality-rules`、`comment-rules`、`package-structure-rules`、`micro-function-rules` 均不满足，均不拆。
-- 稳定决策：不新建「硬编码 Skill」「凭据 Skill」——硬编码收归既有 `common-util-rules` / `code-quality-rules`，凭据判据源保留在 `AGENTS.md` 受管章节「凭据与服务器信息默认存知识库」。
+- 稳定决策：不新建「硬编码 Skill」「凭据 Skill」——硬编码收归既有 `common-util-rules` / `code-quality-rules`，凭据判据源保留在 `AGENTS.md` 受管章节「凭据与服务器信息由项目自行控制并备份知识库」。
 - 稳定决策：门禁异常原则上失败关闭；不适用场景必须显式输出 SKIP 原因，不得把「无扫描范围」当成通过。
-- 稳定决策：凭据落点门禁判定「是否该走知识库却没走且无回退留痕」，不把「把真实凭据写进代码」本身判为违规（与 `AGENTS.md` 允许口径一致）；回退留痕按凭据逐条匹配，一条留痕只豁免它提到的那个凭据；留痕匹配线索只用赋值键名与知识库文件名，不用凭据原值。
-- 稳定决策：凭据形态分级——高熵混合串才判疑似真实凭据；测试哨兵、占位符、低熵业务值放行；私钥本体无条件判为落点问题。门禁输出永不回显凭据原值。
-- 稳定决策：测试资产判定口径统一上提到共享模块 `git-collaboration-rules/scripts/scan_scope.py` 的 `is_test_asset()`，硬编码门禁与凭据落点门禁共用同一判定，避免两个门禁对同一目录给出不一致结论；该排除带来的漏检风险（测试目录里若真出现凭据原值不会被拦下）必须写进受管章节的「已知限制」。
+- 稳定决策：凭据由项目代码、配置、环境变量或普通维护文档自行控制，可有意持久化真实凭据并随项目 Git 提交；知识库 `60-Secrets/` 只作集中备份，不再作为默认落点或唯一真源；备份口径为「没有就备份、有变化就更新」（值没有变化时不重复写），项目自身使用不依赖知识库可读。
+- 稳定决策：原有的 `CREDENTIAL` 凭据落点提交阻断门禁（`check_credential_placement.py` / `credential_findings.py` / `credential_patterns.py` 与 `PROJECT_CURRENT.md` 回退留痕豁免）随旧口径一并退役删除；过程性输出永不回显凭据原值仍是红线。
+- 稳定决策：测试资产判定口径统一在共享模块 `git-collaboration-rules/scripts/scan_scope.py` 的 `is_test_asset()`，供增量门禁共用，避免各门禁对同一目录给出不一致结论；该排除带来的漏检风险必须在对应门禁的已知限制中写明。
 - 稳定决策：子门禁不适用时必须显式出现在结论列表里并带 SKIP 原因，不得从报告里整体消失——落点门禁在非代码项目仓库也要输出 SKIP 原因，与微函数门禁口径一致。
 - 稳定决策：微函数门禁的「范围问题」与「违规」必须分开——非 Go 文件（业务目录内或目录外）不属本检查器覆盖范围，只列入「需人工核验」提示，不得按「未分类」阻断提交；只有 Go 文件未明确归类才阻断。否则任何含脚本目录的 Go 仓库都会被门禁拦死。
 - 稳定决策：机器门禁上线后必然暴露存量缺口（如函数头三要素缺失），发现即补齐——注释头门禁判 FAIL 时必须先把被拦文件修到 PASS，不能靠加豁免绕过，否则 hook 会拦死所有提交。
-- 稳定决策：门禁脚本自身必须保证「跑一次不污染工作树」——凡 import 同目录本地模块的门禁脚本，在 import 之前设置 `sys.dont_write_bytecode = True`；测试调起门禁脚本的 subprocess 一律带 `-B`。上一轮只补了三个测试文件就宣称「残留归零」属于未验证的过早结论，实测真凶是遗漏的 `test/knowledge-flow/check_credential_placement_test.py`，补齐后四个入口逐一隔离实测才真正归零。
+- 稳定决策：门禁脚本自身必须保证「跑一次不污染工作树」——凡 import 同目录本地模块的门禁脚本，在 import 之前设置 `sys.dont_write_bytecode = True`；测试调起门禁脚本的 subprocess 一律带 `-B`。上一轮只补了三个测试文件就宣称「残留归零」属于未验证的过早结论；必须覆盖全部入口逐一隔离实测才可确认归零。
 - 稳定决策：仓库的 `doc/` 目录可能被**宿主运行时**整体迁移到 gitignore 备份目录 `.legacy-primary-runtime-*-*`，表现为工作树里几百项 `D` 删除而非「被别的会话删了」。判定方法：`git status` 显示大量 `D` 且 `git check-ignore` 命中 `.legacy-primary-runtime-*/` 时即属此类，属宿主本地备份、不属仓库内容；需要产出活动文档时按 `artifact-storage-rules/references/path-map.yaml` 的落点重建目录并落盘，不得据此断定目录不可用。
 - 稳定决策：6-review 活动记录是门禁类改动的必要交付物，不可因「目录被迁移」而跳过——路径规范是 `doc/6-review/YYYY-MM-DD_HHmmss_<来源对象标识>_6-review.md`，落盘后必须跑 `validate_engineering_docs.py --profile style_regression --doc <路径>`（注意参数名是 `--doc` 不是位置参数）并确认 `style_regression.result` 为 PASS、`error_codes` 为空。
 - 来源：本轮「代码实现规则弱约束优化升级」用户批准的 C 方案（先补门禁、再选择性拆分）+ `git-collaboration-rules` + `code-style-consistency-rules` + `AGENTS.md` 受管章节「代码实现规则机器门禁」。
@@ -139,7 +139,7 @@
 
 ## 凭据持久化与输出脱敏
 
-- 稳定决策：真实凭据原值可有意持久化于代码、配置、普通维护文档和对应 Git 提交；日志、错误、测试报告与证据、终端输出、Agent 回复、会话交接和自动知识摘要不得回显原值。
+- 稳定决策：凭据由项目代码、配置、环境变量或普通维护文档自行控制，真实凭据原值可有意持久化于代码、配置、普通维护文档和对应 Git 提交；同时在知识库 `60-Secrets/` 备份一份（没有就备份、有变化就更新，值没有变化时不重复写），备份不是默认落点也不替代项目配置；日志、错误、测试报告与证据、终端输出、Agent 回复、会话交接和自动知识摘要不得回显原值。
 - 稳定决策：配置 Catalog 的 yaml 条目使用 `allow_plain_secret`（config/yaml/ 唯一配置模式）；`source_policy`、Schema、CLI 参数和返回结构不因该决策改变。
 
 ## 跨项目写入授权规则

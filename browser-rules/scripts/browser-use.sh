@@ -8,8 +8,8 @@
 #   browser-use.sh --balance                 查询余额/免费层（只读）
 #
 # 凭据:
-#   默认从知识库 60-Secrets/ 读取（见 SKILL.md「凭据来源」）
-#   ~/.browser-use/.env 与环境变量 BROWSER_USE_API_KEY 仅作运行时覆盖与适配层
+#   由 ~/.browser-use/.env 与环境变量 BROWSER_USE_API_KEY 自行控制
+#   同时备份一份到知识库 60-Secrets/（见 SKILL.md「凭据来源」）
 #   任何输出不回显 key 原值
 
 set -euo pipefail

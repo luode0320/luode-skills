@@ -29,7 +29,7 @@
 ## 职责边界
 
 - 本 skill 只负责 Goal 模式阻塞前的渠道自查、证据三态与预算、脱敏、事前授权、只读连接边界与集中交接。
-- 知识库凭据落点与检索路由归 `knowledge-flow`。
+- 凭据自行控制与知识库备份路由归 `knowledge-flow`。
 - 本地环境配置发现流程归 `test-strategy-rules` 的 `local-environment-connection`。
 - 需求与实施计划编制归 `planning-rules`。
 - 跨项目写入授权 WRT 通道与 Git 协作授权归 `git-collaboration-rules`。

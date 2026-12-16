@@ -32,7 +32,7 @@ description: '【适用】浏览器访问与自动化统一入口：任意 URL �
 ## Browser Use Cloud
 
 - 只用于云端自主长链、托管并发、地域出口、托管代理、隐身或站点允许的合规验证码；不替换其他通道，不用来绕过权限或真实浏览器连接。
-- 凭据 `BROWSER_USE_API_KEY` 默认存知识库 `60-Secrets/`，`~/.browser-use/.env` 与环境变量仅作运行时覆盖；只报告存在或缺失，不回显原值；聊天里不让用户粘贴 key。
+- 凭据 `BROWSER_USE_API_KEY` 由 `~/.browser-use/.env` 与环境变量自行控制，同时备份一份到知识库 `60-Secrets/`；只报告存在或缺失，不回显原值；聊天里不让用户粘贴 key。
 - 流程：冻结任务摘要、目标域名、读写动作与业务副作用 → 从 MCP 工具描述取真实 schema（`run_session` / `send_task`，不猜参数）→ 运行 `python browser-rules/scripts/browser_use_cloud_preflight.py --action <动作> --schema-file <schema.json>` 查 Billing，状态 `ready_for_confirmation` 才进入费用确认。
 - 收费确认：schema 有可写数值型 `maxCostUsd` 时设置用户确认的硬上限；没有硬上限默认 `blocked_hard_cap_unavailable` 并取消，除非用户当次明确接受无硬上限风险。每次 `run_session` 与每次 `send_task` 都要独立预检与确认，不复用上次硬上限、余额或授权。确认展示任务摘要、域名、副作用、模型、profile（默认不使用）、代理地域、录制（默认关闭）、`keep_alive=false`、脱敏余额与硬上限。免费额度或余额充足也不能跳过确认。
 - 不传 `profile_id`，不上传 Cookie、localStorage、密码、本地 profile 或登录状态；默认关闭录制、计划任务与无关扩展。

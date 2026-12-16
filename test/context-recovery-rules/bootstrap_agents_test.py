@@ -60,8 +60,17 @@ class BootstrapAgentsTests(unittest.TestCase):
             agents = (root / "AGENTS.md").read_text(encoding="utf-8")
             claude = (root / "CLAUDE.md").read_text(encoding="utf-8")
             self.assertEqual(agents, claude)
+            self.assertIn("自行控制", agents)
+            self.assertIn("备份", agents)
+            self.assertIn("60-Secrets", agents)
             self.assertIn("有意持久化", agents)
             self.assertIn("过程性输出中回显", agents)
+            self.assertIn("没有就备份", agents)
+            self.assertIn("有变化就更新", agents)
+            self.assertIn("值没有变化时不重复写", agents)
+            self.assertNotIn("凭据与服务器信息默认存知识库", agents)
+            self.assertNotIn("默认落点", agents)
+            self.assertNotIn("只作回退", agents)
             self.assertNotIn("禁止将真实 API key、token、密码、私钥、连接串原值或其他敏感配置写入代码、文档、日志、输出或 Git 提交", agents)
 
     def test_existing_environment_rule_is_replaced_and_remains_idempotent(self) -> None:

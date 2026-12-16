@@ -45,7 +45,6 @@ python scripts/description_audit.py --root . --json doc/5-tests/description-audi
 |---|---|---|---|
 | HEADER | `comment-rules/scripts/check_function_header.py` | 函数头 `[参数]`/`[返回]`/`最近修改时间` 三要素齐备且顺序正确 | `HEADER: FAIL` 即阻断 |
 | HARDCODE | `common-util-rules/scripts/check_hardcode_constants.py` | 重复业务字面量、map 硬编码解析 | `HARDCODE: FAIL` 即阻断；只判定含中文的业务字面量，纯英文枚举需人工复核 |
-| CREDENTIAL | `knowledge-flow/scripts/check_credential_placement.py` | 未走知识库且未登记回退理由的凭据落点 | `CREDENTIAL: FAIL` 即阻断；输出永不含凭据原值 |
 | MICRO | `micro-function-rules/scripts/micro_function.py` | 微函数单文件单元、单一调用方、版本化承接 | `MICRO: FAIL` 即阻断；只覆盖 Go，其他语言人工核验 |
 | PLACEMENT | `package-structure-rules/scripts/placement_catalog.py check` | 目录落点与依赖方向 | `PLACEMENT: FAIL` 即阻断；只在代码项目仓库运行 |
 

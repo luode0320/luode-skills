@@ -3,6 +3,7 @@
 > 本文件追加关键历史事件并只保留最近 20 条（按日期倒序、新事件置顶、追加后自动裁剪）；普通启动默认不读取，只有历史追问、当前状态不足或真实卡点时才窄检索。
 
 ## 事件
+- 2026-12-16：**凭据口径更正为项目自行控制 + 知识库备份（已实施并收口、未提交）**。用户指出「凭据默认落知识库 60-Secrets/」规则不对，真实口径是代码 / 配置自行控制凭据，知识库只备份一份且口径为「没有就备份、有变化就更新」（值没有变化时不重复写）。已同步根 AGENTS.md / CLAUDE.md、bootstrap_agents.sh 受管章节、context-recovery-rules、knowledge-flow 主规则与 references、goalplan / goalexec / imagegen / browser-rules / backend-rules / ops-rules 文案、契约与自举测试及 PROJECT_MEMORY.md；从聚合门禁移除 CREDENTIAL 子门禁并删除 check_credential_placement.py / credential_findings.py / credential_patterns.py 与对应测试；保留过程性输出禁回显与活动区凭据禁入红线。
 - 2026-12-14：**Skill 治理体系升级（G1 字典校验接入提交门禁 + G3 任务规模分级映射，已实施并收口、未提交）**。用户批准《Skill 治理体系升级 · 实施计划（v2）》并要求按其实现、运行相关测试。开工复核推翻计划旧的阶段 0 前提: `git status --porcelain` 为空、`HEAD` 为 `d7bde683`，不存在「426 项改动阻塞」；因此阶段 0 只记录基线提交号，不做清理。
 - 阶段 1 字典漂移: 开工 `--check` 为 `DRIFT`（`data.js`、`字典.md`）、退出码 1，重新生成后转 PASS、退出码 0。差异仅 2 文件 12 / 10 行，根因是 `manual-testcase-delivery-rules/references/source-notes.md` 未被纳入字典（`references_total` 1148 → 1149），不是计划推测的提交 `20ac105a` 脚本改名，无大面积重排。
 - G1 实现: `code_rules_gates.py` 新增 `DICTIONARY_SKIP_REASON` 常量与 `_dictionary_gate(context)`（19 行），`collect_gates()` 末尾追加该门禁，`__all__` 导出。关键裁决是字典门禁**不登记 Owner**，仿 `PLACEMENT` 做成非 Owner 条件子门禁——登记 Owner 会连带触发 `static-owner-source-map.json` 与 6-review 流水线的一致性断言；不适用判据为 `target_root.resolve() != rules_root.resolve()` 并给显式 `skip_reason`、`args` 置空，因为 `generate_dictionary.py` 的 `ROOT` 由脚本位置推导、无 `--root`。

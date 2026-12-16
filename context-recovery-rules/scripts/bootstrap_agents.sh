@@ -285,12 +285,12 @@ BODY_TEST_POLLUTION=$(cat <<'EOF'
 EOF
 )
 
-# 凭据与服务器信息默认存知识库 60-Secrets：默认落点与读取来源的唯一权威表述
+# 凭据与服务器信息由项目自行控制并备份知识库：项目控制与知识库备份的唯一权威表述
 BODY_SECRETS_VAULT=$(cat <<'EOF'
-- 密钥、密码、token、私钥、连接串，以及 SSH / 服务器连接信息（主机、端口、账号、跳板机、面板地址）的默认落点是知识库 `60-Secrets/`，不是项目代码、配置或本地笔记。
-- 写入、查重、索引登记与读取按 `knowledge-flow` 凭据路由执行：查 `60-Secrets/_SECRETS_INDEX.md` 定位文件后按路径取原值，禁止先在全库搜索；禁止在日志、错误、测试证据、终端输出、Agent 回复、会话交接与自动摘要等过程性输出中回显凭据原值。
-- 指代写 `<见 60-Secrets/<文件名>>`，禁止把值复制进项目 `.env`、脚本、config 或活动区笔记；允许有意持久化真实凭据，但只落在上述默认落点。
-- 项目代码 / 配置里的凭据只作回退：知识库不可读或用户当轮明确要求时才用，并把回退原因记进 `PROJECT_CURRENT.md`；知识库不可读或写入回读不一致时判阻断并报告。
+- 密钥、密码、token、私钥、连接串，以及 SSH / 服务器连接信息（主机、端口、账号、跳板机、面板地址）由项目代码、配置、环境变量或普通维护文档自行控制，允许有意持久化真实凭据并随项目 Git 提交；知识库 `60-Secrets/` 只作集中备份，不是唯一真源，也不替代项目自身的配置与读取方式。
+- 项目需要凭据时优先使用项目自身配置或环境变量；需要从知识库备份取用时，按 `knowledge-flow` 凭据路由先查 `60-Secrets/_SECRETS_INDEX.md` 定位文件，再按路径读取备份原值，禁止先在全库搜索。
+- 知识库备份口径是「没有就备份、有变化就更新」：来源可靠的新凭据在知识库 `60-Secrets/` 尚无备份时，按命名规范与模板写入真实值、登记索引并跑 `check_secrets.py` 校验；已有备份且本轮拿到的值发生变化时更新该备份，并同步 `updated` 与索引表「最近更新」后重跑校验；值没有变化时不重复写。备份文件不提交进任何 Git 仓库；知识库备份不可读或写入回读不一致时只报告备份未完成，不阻断项目继续使用自身凭据，也不要求把回退原因记进 `PROJECT_CURRENT.md`。
+- 禁止在日志、错误、测试证据、终端输出、Agent 回复、会话交接与自动摘要等过程性输出中回显凭据原值，指代写 `<见 60-Secrets/<文件名>>`；凭据本体不得进入知识库活动区笔记（`20-Knowledge/`、`30-MOCs/`、`50-Sources/`、`90-Archive/` 与索引 JSON）。
 EOF
 )
 
@@ -719,6 +719,7 @@ MANAGED_SECTION_TITLES=(
   "Goal 模式免确认推进与临时产物清理（最高优先级，强制）"
   "代码分解与目录内聚规则（强制）"
   "凭据与服务器信息默认存知识库（最高优先级，强制）"
+  "凭据与服务器信息由项目自行控制并备份知识库（最高优先级，强制）"
   "缺失 skill 从本仓库安装（强制）"
   "注意"
   "用户级 Skill 吸收同步到项目本地 skills/（强制）"
@@ -799,7 +800,7 @@ sync_agents_file() {
   sync_section "$file" "跨项目写入红线" "$BODY_NO_CROSS_PROJECT_WRITE"
   sync_section "$file" "本地连接调试测试红线（最高优先级，强制）" "$BODY_LOCAL_ONLY_CONNECTION"
   sync_section "$file" "测试不得污染生产代码红线" "$BODY_TEST_POLLUTION"
-  sync_section "$file" "凭据与服务器信息默认存知识库（最高优先级，强制）" "$BODY_SECRETS_VAULT"
+  sync_section "$file" "凭据与服务器信息由项目自行控制并备份知识库（最高优先级，强制）" "$BODY_SECRETS_VAULT"
   sync_section "$file" "文件编码与写入" "$BODY_CHINESE_ENC"
   sync_section "$file" "工程产物与收口" "$BODY_DELIVERY_OUTPUT"
 

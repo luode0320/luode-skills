@@ -124,7 +124,7 @@ description: "用于生成或编辑位图图片，例如插画、照片、纹理
 > 触发条件：换机器、干净环境首次跑 CLI fallback，或 CLI 通道报依赖缺失时，按本节逐项自检。
 
 - 运行时依赖：Python 3 + `requests`；透明底去底额外需要 Pillow。
-- API Key 默认来源为知识库 `60-Secrets/`（按 `knowledge-flow` 凭据路由经索引表取），`~/.imagegen/config.json`（权限 0600）、环境变量与 `--api-key` 仅作运行时覆盖。
+- API Key 由 `~/.imagegen/config.json`（权限 0600）、环境变量与 `--api-key` 自行控制，同时备份一份到知识库 `60-Secrets/`（按 `knowledge-flow` 凭据路由经索引表取备份）。
 - 自检三步：先 `init` 配置 Key，再跑一次带 `--no-download` 的最简 `generate` 拿到 `taskId`，最后确认去底场景 `import PIL` 可用。
 
 本节细则（依赖表全文、凭据口径、换机恢复步骤）见 references/env-selfcheck.md，按需读取。

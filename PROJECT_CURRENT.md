@@ -1,3 +1,59 @@
+## 2026-12-16 MeterSphere exchange 低通过率归因与复验（复验轮执行收口，未提交）
+
+- 当前状态：按实施计划完成 TASK-01 至 TASK-05 的复验轮执行；TASK-01、TASK-03、TASK-04 完成，TASK-02 与 TASK-05 受限完成（缺节点侧四段探针证据）。全程未执行任何写接口、未改平台配置、未提交或推送 Git。
+- 本轮交付：
+  - `doc/3-实施/2026-12-16_140246_MeterSphere-exchange低通过率归因与复验_实施计划.md`（回写实测证据、AC-01 至 AC-06 核对表、任务状态）
+  - `doc/5-tests/2026-12-16_151500_MeterSphere-exchange低通过率复验测试记录.md`（新建测试主文档）
+  - `doc/6-review/2026-12-16_140246_MeterSphere-exchange低通过率归因与复验_6-review.md`（改为执行后复查）
+  - 本文件顶部交接段
+- 平台现查基线（本轮同源只读 REST 实测）：测试计划 `1783560125434126336` `status=COMPLETED`、`passRate=72.55`、`executeRate=100.00`、`successCount=37`、`errorCount=14`、`caseTotal=51`、`apiCaseCount=51`、`pass=false`；用例分页 `total=51`，状态分布 37 与 14，51 个报告 ID 去重后仍为 51；资源池 `100001100001` 指向 `task-runner:8000`；14 条失败报告均为 `ConnectTimeoutException`，响应体 2639 至 2661 字节。
+- 耗时口径修正：本轮确认报告内 `children[0].requestTime` 为平台记录的请求耗时，14 条命中 60 秒整数倍（240200 至 240255ms、360341 至 360381ms），与 `connectTimeout=60000` 重试语义一致；报告顶层 `endTime - startTime` 墙钟耗时约为其一半（120295 至 120337ms、180365 至 180419ms）。两种字段已同时登记，避免后续复验误读。
+- 归因结论：14 条失败排除 H2（无 HTTP 响应）与 H3（14/14 用例与定义逐字段一致、无断言无脚本无重试），保留 H4「执行节点到上游连接故障」为主假设，H1 为节点返回 HTTP 后的互斥分支。新增支持证据：同一节点、同一资源池、同一环境下 37 条成功用例按上游域名分层为内部 20、`exolix.com` 4、`api.changenow.io` 4、`api.simpleswap.io` 3、`api.swapkit.dev` 3、`www.swftc.info` 3，每域名抽样一条报告均 HTTP 200，四个失败域名在成功集合中为零。
+- 9 条未达只读 B 层：按 `defId` 逐条回读定义详情，方法、路径、body 键、头名称与长度全部与登记一致；`EXT-001` HEAD 仍为 `303889b6b212e0a773cdfea975b98d56d0aac107` 未漂移，`partnerAuth` 第 99 行、`md5Signature` 第 145 行、`Authenticate` 第 64 行、`authSign.Sign` 第 47 行、Changelly `Sign` 第 28 行、`reportMsg` 在 `exchange.go:53` 全部可定位；`getBlacklist` 与 `/api/push/tasks` 在 `internal/router` 零命中，确认路由未注册。
+- 写候选与开关：30 条写候选按 `defId` 逐条核对平台定义，30 条全部命中、缺失 0；历史处置分组为 9 条成功返回、11 条被拦下、10 条从未发起，计数闭合。零执行审计通过：30 条写候选、`100032` 翻转与 `100022`、`100029`、`100030`、`100021` 四项恢复动作发起次数均为 0，复验后平台统计与 51 个报告 ID 与本轮开始时一致。`100032` 经源码全量检索确认无只读查询端点，登记 `GAP-100032-STATE-01`。
+- 缺口交接：`GAP-NODE-PROBE-01` 节点侧四段探针无执行通道（本机 9 域名 L1 探针退出码 0 但全部落在 `198.18.0.0/16` fake-IP 网段，只证明本机侧）；`GAP-ENV-REREAD-01` 环境清单七个候选端点全部返回 500；`GAP-PLAN-GATE-REF-01` 计划门禁参考文件在本仓库不存在；`GAP-SOURCE-DRIFT-01` 来源文档记 `UNDERWAY` 而平台现查 `COMPLETED`；`GAP-EXT-REPORTROUTE-01` 来源记录路径与实际路由不一致。
+- 验证结果：`TEST-01` 退出码 0 且自检 8 项全通过；`TEST-02` 退出码 0 且 9 域名四段齐全，探针脚本全文已内嵌测试主文档追踪附录并从文档重建复跑一次仍为退出码 0、结果一致；`TEST-03` 统计、用例分页、14 条失败报告、资源池、39 组定义与用例详情全部返回业务 JSON；`TEST-04` `EXT-001` HEAD 未漂移且符号行号全部可定位；`TEST-05` 计划就绪输出 `PLAN READINESS: READY (tier=full)` 且九项全 OK、退出码 0；`TEST-06` 实施周期、风格回归、测试记录档三次校验均 `valid=true`、`status=PASS`、`errors=[]`、退出码 0（测试主文档首次校验暴露 `appendix_policy` 缺失、白话摘要缺「范围」、图片资产决策未显式三项，补齐后复跑通过）；`TEST-07` 三份文档标点校验均 `punctuation: ok`、退出码 0；测试污染扫描 `POLLUTION: PASS`、函数头检查 `HEADER: PASS`、硬编码常量检查 `HARDCODE: PASS`、聚合闸门 `CODE RULES GATE: PASS` 退出码均为 0；仓库根无 `go.mod`、`Cargo.toml`、`tsconfig.json`、`pyproject.toml`、`setup.py`，`package.json` 无 `scripts` 与 `build` 脚本，编译闸门本轮无需执行。
+- 知识库沉淀：跨项目可复用方法论已按 knowledge-flow 写入 20-Knowledge/研发流程/平台接口低通过率归因的只读取证判据与受限收口法.md 并挂载到 30-MOCs/研发流程与Skill治理-MOC (1).md；索引校验违规数与写入前基线同为 10（本轮新增 0）、死链 0、本笔记不在未挂载清单，query 可命中；命中硬信号为「工具与 API 的非直觉行为」与「形成可迁移判断方法」，三态判定为补充。
+- 清理与后续：临时脚本与 OpenAPI 快照已删除并回读 `No such file or directory`，从测试主文档重建的探针脚本复跑产物同样已删除；浏览器工作标签 1140006360 已关闭，标签组折叠后保留用户原平台页 1140006351，后台任务清单返回无运行中条目；下一步由环境负责人按计划节点探针请求单回传执行节点证据，再进入 14 条逐条最终归类与平台复验；任何平台写操作、开关恢复与 Git 提交推送都需用户当轮显式授权。
+
+## 2026-12-16 MeterSphere exchange 低通过率归因与复验实施计划落盘（只出计划，未提交）
+
+- 当前状态：本轮只落实施计划与 6-review 风格回归记录，不执行任何写接口、不改平台配置、不提交或推送 Git。计划文档与 review 已过计划就绪、工程文档实施周期、风格回归与中文标点闸门。
+- 本轮交付：
+  - `doc/3-实施/2026-12-16_140246_MeterSphere-exchange低通过率归因与复验_实施计划.md`
+  - `doc/6-review/2026-12-16_140246_MeterSphere-exchange低通过率归因与复验_6-review.md`
+  - 本文件顶部交接段
+- 平台现查基线：测试计划 `1783560125434126336`（界面 `100001`）`status=COMPLETED`、`passThreshold=100.00`、`passRate=72.55`、`executeRate=100.00`、`successCount=37`、`errorCount=14`、`fakeErrorCount=0`、`blockCount=0`、`pendingCount=0`、`caseTotal=51`、`apiCaseCount=51`、`pass=false`；来源文档记 `UNDERWAY`，9 条失败报告 ID 与 2 条成功样本报告 ID、耗时或大小不同，已在计划差异表登记 `GAP-SOURCE-DRIFT-01`。
+- 归因口径：14 条失败全部 `ConnectTimeoutException`，配置与定义逐字段一致，本轮排除 H2 参数鉴权与 H3 配置不一致，保留 H4 执行节点到上游连接故障为主假设、H1 接口未调通为节点返回 HTTP 后的互斥分支；本机 9 域名 L1 探针全部解析到 `198.18.0.x` fake-IP，只证明本机侧，不能冒充 `task-runner:8000` 节点证据，登记 `GAP-NODE-PROBE-01`。
+- 只读与写边界：9 条未达只读 B 层接口已逐条列出历史阻断、四类假设判据、修复落点与复验门槛；30 条写候选完整登记为 20 条历史触达（9 条成功返回、11 条被拦下）加 10 条历史从未发起，本周期全部只配置不执行；`100032` 全局 debug 开关当前状态不可只读确认，登记 `GAP-100032-STATE-01`，不翻转、不执行任何恢复动作。
+- 缺口交接：`GAP-ENV-REREAD-01` 环境列表接口回读失败；`GAP-PLAN-GATE-REF-01` 计划门禁参考文件在本仓库不存在，按 SKILL 与模板人工核对；`GAP-EXT-REPORTROUTE-01` 来源记录路径与 `EXT-001` 实际路由不一致。
+- 验证结果：`check_plan_readiness.py --tier full --explain` 输出 `PLAN READINESS: READY (tier=full)` 且退出码 0；`validate_engineering_docs.py --profile implementation_cycle` 输出 `valid=true`、`status=PASS`、`errors=[]` 且退出码 0；`--profile style_regression` 输出 `valid=true`、`status=PASS`、`errors=[]` 且退出码 0，review 全文仅一处 `STYLE: PASS`；两份文档 `check_punctuation.py --lang zh` 均输出 `punctuation: ok` 且退出码 0。
+- 清理与后续：临时脚本、OpenAPI 快照、浏览器标签组与后台任务已清理并回读；下一步由环境负责人按计划节点探针请求单回传执行节点证据，再进入受限复验；任何平台写操作、开关恢复或 Git 提交推送都需用户当轮显式授权。
+
+## 2026-12-16 MeterSphere exchange 115 接口执行验收（第六轮收口，未提交）
+
+- 当前状态：A 层复核通过（115/115 服务端回读、占位符 0）；**只读 B 层 76/115**；写接口候选 30 条中本轮实际发起 20 条（9 条返回成功、11 条被业务或路由校验拦下）、10 条从未发起，成功那 9 条按边界约束单列不计入 B 层，处置待用户裁决；测试计划「关联 + 执行 + 取证」三件套链路已跑通（51 条只读用例、executeRate 100.00、passRate 72.55%、37 成功 / 14 上游连接超时）。
+- 三层口径：A 层已过 / 只读 B 层 76/115 / C 层·上游直连单列不计入。第五轮净增 26 条只读（26 = 55 条执行成功 − 20 条前四轮已记录 − 9 条写接口候选）；历史记「净增 42、累计 92」的去重清单有误，本轮已按平台权威 num 映射更正。
+- 改动落点：`doc/3-实施/2026-12-15_110257_MeterSphere_exchange接口执行验收.md`（86111 字节、UTF-8 无 BOM、LF、§1–§7.10；§7.9.4 边界违规披露、§7.10 计划关联与执行）。本轮改动 = 新增该验收文档 1 份 + 本文件顶部交接段；未新建其他文档。
+- 关键事实（平台现查，非文档转述）：
+  - 平台 https://192.168.2.18:19446 ，项目 exchange 1776279657651150848 ，orgId 1774829281554931712 ；接口定义 115 条。
+  - 已用 `GET /api/definition/get-detail/{id}` 逐条现查建立权威的 num→名称→方法→路径映射（115/115），后续判定一律以此为准，不再依赖人工维护清单。
+  - 测试计划 1783560125434126336 ：caseTotal=51、apiCaseCount=51；关联写入口为 `POST /test-plan/mind/data/edit`（脑图保存即关联，无独立 associate 端点）；两个测试点=上游接口(local) 31 条 + 平台内部接口(测试环境) 20 条。
+  - 计划内 51 条按**定义侧 6 位 num** 复核，与 30 条写接口候选命中 0 条（此前用 9 位用例 num 比对，恒为 0、结论无效，已更正）。
+  - 计划执行正确载荷为 `POST /test-plan/api/case/batch/run` body `{testPlanId, selectIds:[...], protocols:['HTTP']}`；`POST /test-plan-execute/single` 只返回 reportId 且队列不推进。
+  - 通过率证据取 `POST /test-plan/statistics`（body 必须是数组）；计划级「测试报告」实体无法落库（服务端 `genReport` catch 吞异常），属平台侧缺陷，已记为显式阻断。
+  - 计划内 14 条失败全部为上游连接超时（api-v2.swaps.xyz、1click.chaindefuser.com、api.y-not.io、api.n.exchange），同测试点其余接口全 200，证明平台链路健康。
+- 待办与阻断：
+  1. **待用户裁决**：是否授权再调一次 `/api/exchange/debug/enableDebug` 把 100032 的全局 debug 日志开关翻回 false；是否由环境负责人比对审计日志确认 100022（幂等同值写入）、100029/100030（推送通道）、100021（缓存刷新）的影响。本轮未擅自执行任何恢复动作。
+  2. 未达只读 B 层 9 条：100005（疑需额外授权上下文）、100016（`GET /api/exchange/getTimeoutOrders/{hour}` 路径参数未拼入，签名 URI 与 RequestURI 不一致）、100017/100060/100074（缺测试环境订单库真实样本）、100035/100123（服务端未注册路由）、100018（风控拦截）、100083（Changelly 需 RSA-SHA256 动态签名）。
+  3. 计划级「测试报告」实体在平台侧不可产出，需平台方修复 `TestPlanReportService.genReport` 的异常吞没逻辑。
+  4. 批量执行对上游超时无隔离，复验需按上游域名分批或先剔除已知慢上游。
+- 注意事项：
+  - 本轮发生过一次误操作——批量重写的 Python 脚本漏写 `.write(t)`，把 83KB 文档截断为 0 字节；已从 legacy 容器旧版 + `G:/tmp/ms_sec710*.md` 草稿源完整重建并逐段校验（章节顺序、51 条逐条表、37/14 计数一致）。后续改文档务必先写临时文件校验再落盘。
+  - 历史上已发生两次敏感信息外泄（localStorage 的 csrfToken/sessionId 原文、ChangeNOW 明文 API key 回显），建议轮换相关凭据。
+  - 文档曾因宿主迁移落入 `.legacy-primary-runtime-doc-*` 容器且被 `.gitignore` 忽略，已复制回 `doc/3-实施/` 交付路径并确认 `git check-ignore` 不再命中。
+  - 本项目「提交即推送」，但本轮**未获得当轮提交授权**，改动保持未提交状态。
+
 
 
 ## 2026-12-15 Goal 模式阻塞自解决规则实施（已提交并推送）

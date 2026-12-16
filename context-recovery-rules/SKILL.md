@@ -25,7 +25,7 @@ description: >-
 - 记忆文件只管存在性、结构与 UTF-8；容量上限、事实抽取与风格记忆内容归 `memory-rules`。
 - 必须真实执行脚本并逐文件输出新建 / 更新 / 跳过及原因；脚本失败、部分完成、覆盖非受管内容、`PROJECT_CURRENT.md` 超限均阻断。
 - Godot 项目额外核对 `Godot 项目工具配置` 与 `图像生成配置`。未装 `codegraph` 时安装并 `codegraph init`，失败回退不阻塞。
-- 凭据与服务器信息（密钥、密码、token、私钥、连接串、SSH 主机/端口/账号）的默认来源与默认落点都是知识库 `60-Secrets/`，读取也从该目录经索引表取；项目代码 / 配置只作回退，禁止在过程性输出中回显原值。受管正文由脚本 `BODY_SECRETS_VAULT` 维护。
+- 凭据与服务器信息（密钥、密码、token、私钥、连接串、SSH 主机/端口/账号）由项目代码、配置、环境变量或普通维护文档自行控制，可有意持久化真实凭据并随项目 Git 提交；知识库 `60-Secrets/` 只作集中备份，备份口径是「没有就备份、有变化就更新」（值没有变化时不重复写），读取备份按索引表定位，禁止在过程性输出中回显原值。受管正文由脚本 `BODY_SECRETS_VAULT` 维护。
 - 规则文件提到的 skill 当前确实缺失时，默认去本仓库 `https://github.com/luode0320/luode-skills` 安装，装到当前项目本地 `skills/` 目录，默认自动执行不需逐次确认；安装命令以仓库内 `.system/skill-installer/scripts/install-skill-from-github.py` 为准。受管正文由脚本 `BODY_SKILL_INSTALL_FROM_REPO` 维护。
 
 ## scripts 清单与调用契约
