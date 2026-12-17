@@ -1,3 +1,17 @@
+## 2026-12-17 github-release-rules 发布规则入库（已落盘、未提交）
+
+- 当前状态：按用户当轮授权把工作树全部改动提交 git。本轮新增 GitHub Release 技术发布全流程规则包，含 1 份 SKILL.md、5 份 references、1 个只读预检脚本、1 份 agents 配置与 1 组单测；字典重生成后收录该 skill。
+- 本轮交付：
+  - `github-release-rules/SKILL.md`：GitHub Release 发布全流程规则入口，覆盖发布路径判定（tag 触发工作流还是 gh 手工发布）、版本推进与发布提交、打 tag 与重打 tag、Release 创建与多余 draft 清理、CI 运行与 job 失败定位、更新器签名密钥（minisign）配置与签名校验、发布产物一致性与 SHA-256 回下载核对。
+  - `github-release-rules/references/`：`release-lifecycle.md`（发布生命周期）、`preflight-and-version.md`（前置检查与版本推进）、`ci-failure-triage.md`（CI 失败定位）、`artifact-verification.md`（产物一致性与哈希核对）、`updater-signing.md`（更新器签名密钥与校验）。
+  - `github-release-rules/scripts/release_preflight.py`：只读发布前置检查脚本，8 个函数全部补齐函数头元信息。
+  - `github-release-rules/agents/openai.yaml`：agent 配置。
+  - `test/github-release-rules/release_preflight_test.py`：6 例单测全部通过。
+  - `skill-dictionary/data.js` 与 `字典.md`：重生成后收录 `github-release-rules`，扩展种子数由 23 增至 25。
+- 关键决策：① 边界归口——只负责技术发布动作与证据留痕，团队上线与灰度决策归团队发布流程，提交与推送授权归 git-collaboration-rules，Actions Secret 四要素归 ops-rules，业务代码正确性归测试域；② 预检脚本只读，不含写操作，避免在发版前产生副作用；③ 随仓库 `.jsonl` 跟踪惯例，`pua` 的运行时日志不入库。
+- 验证结果：`check_function_header.py --path github-release-rules/scripts/release_preflight.py` 输出 `PASS=8 INVALID=0 MISSING=0`、`HEADER: PASS`；`test/github-release-rules/release_preflight_test.py` 输出 `Ran 6 tests` 与 `OK`；`python -m py_compile` 通过；编码核查 BOM=0、CRLF=0；`git diff --cached --check` 通过；`generate_dictionary.py --check` 输出 `{"check": "PASS"}`。
+- 待办与阻断：无阻断。真实发版动作（打 tag、创建 Release、推送）需用户当轮显式授权，本轮只做规则入库与预检脚本落地。
+
 ## 2026-12-17 实施周期 03 入口改造与 Stop 预算合并（已落盘、未提交）
 
 - 当前状态：按 SKILL-HOOK-AUDIT-003 实施周期 03，把审计轮登记的七项落地前置条件全部落实，使十个「改造后可加」技能的入口达到 Hook 可装状态。本轮未写入用户级 `C:/Users/luode/.minimax/hooks.json`，未执行 Git 写历史动作。
