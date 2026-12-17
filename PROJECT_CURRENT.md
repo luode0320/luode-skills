@@ -1,3 +1,27 @@
+## 2026-12-17 pua 技能删除与仓库规则冲突条款（已落盘、未提交）
+
+- 当前状态：按用户指令，当 pua 规则与本项目现有 skill 规则冲突时，直接删除 pua 中冲突的条款本身，不新增「宿主规则优先」之类覆盖补丁节，也不反过来修改仓库既有规则。上一轮的「宿主规则优先（不可协商）」覆盖节已撤销。pua 版本由 1.0.8 升至 1.0.9。本轮未执行任何 Git 写历史动作。
+- 本轮交付：
+  - `pua/SKILL.md`：撤销整节「宿主规则优先（不可协商）」，改为能力边界段内一句直述——本技能只做行为约束与压力调度，不新增能力、不新增授权；任务范围、写入边界、授权渠道、验收口径与停止条件一律按承载该技能的项目规则执行。description 补边界口径（只负责行为层压力调度与失败模式分析；不负责代码实现、测试执行、验收判定与发布放行；不替代既有规则与门禁；不自行扩大任务范围或写入授权），修复描述审计 `no_boundary` 阻断。
+  - `pua/references/role-rulai-pro.md`：红线三由「穷尽一切手段」改为「穷尽合法手段」（5 步是方法论清单，不是权限清单，数量不构成继续尝试的理由）；删除「旧测试会失败就更新验收方式」条款；「冰山法则」改为「同类问题排查（先说明范围与代价，由用户与项目规则决定是否纳入）」；Owner 表「不是我的范围/谁痛苦谁改变」改为「不在本次范围内/由用户与项目规则决定」；压力表删「宿主边界优先」前置块，L4「拼命模式」改为「停止当前路径，输出结构化失败报告并交接」；删除「步骤 1-4 完成前尽量不向用户提问」的提问禁令，改为「自查序列，不是提问禁令」；顶层设计思维不再自动扩范围；E102 从「补足到 ≥3 种」改为「列出真实尝试清单，数量不构成继续尝试的理由」；「不注入=管理失职」改为「不注入则子 agent 按宿主默认行为约束执行」；「不询问」澄清为仅指旁白注入方式。
+  - `pua/references/harness-governance.md`：删除「contract 创建后权限锁定，禁止删除」行；「完成 = gate 通过」改为「完成以当前项目的验收口径为准」；新增第 8 条——contract 创建位置、保留周期与删除权限按当前项目规则执行，本技能不锁定或禁止删除。
+  - `pua/references/subagent-inject.md`：红线三同步改为「穷尽合法手段」。
+  - `pua/QUICKSTART.md`：自动触发条件删「等待你指示下一步（被动模式）」，「无法解决/超出能力范围」改为「未排查就宣布无法解决」。
+  - `pua/references/display-protocol.md`：自检句删「冰山下面还有冰山」。
+  - `pua/README.md`、`pua/REFERENCE.md`：三条红线、L4 动作、抗合理化表（「先查再问」「不在本次范围内」）、通用方法论标题、Gotcha #2 同步；分别新增 1.0.9 版本历史行与版本兼容表行。
+  - `pua/references/CASE_STUDIES.md`：冰山法则改同类问题排查、「完成 = gate 通过」改项目验收口径、红线命名、L4 拼命模式、总结表全部同步。
+  - `pua/references/faq.md`、`pua/references/Emotional_Prompting.md`：三条红线命名与补救口径同步。
+  - 版本统一升至 `1.0.9`：`pua/SKILL.md` frontmatter、`pua/_meta.json`、`pua/_skillhub_meta.json`、`pua/README.md` 头部。
+  - 根 `README.md` 改动日志追加 `2026-12-17 02:03:51 refactor: [pua技能] 删除与仓库规则冲突的条款`；字典重生成后 `skill-dictionary/data.js` 与 `字典.md` 均收录 `pua`（字典.md 10.18 节，路径 `pua/SKILL.md`）。
+  - 编码归一化：pua 目录 51 个文本文件由 CRLF 转为 LF，符合仓库 `.editorconfig` 的 `end_of_line = lf`；BOM 检查为 0。
+- 关键决策：① 冲突裁决方向按用户最新裁定——不是叠加覆盖补丁节，而是直接删除或改写 pua 中冲突的条款本身，保留角色风格、压力分级、失败模式分析、Goal 阻塞触发线索等不冲突能力；② 验收与范围判定权归项目规则，pua 不再出现「完成 = gate 通过」「contract 禁止删除」「不是我的范围就该谁痛苦谁改变」；③ 红线三统一为「穷尽合法手段」；④ 不改仓库既有规则，`goal-blocker-self-resolution-rules/` 及其它 rules skill 均未修改；⑤ 共享文案走 `pua/scripts/governance_messages.py` 常量，不改门禁脚本。
+- 验证结果：`pua/scripts/validate-consistency.py` 输出 `ALL 15 CHECKS PASSED`（含 P8 loop blocks are identical）；`code_rules_gate.py --root . --diff-only` 子门禁 HEADER、HARDCODE、DICTIONARY 全 PASS、PLACEMENT SKIP，末行 `CODE RULES GATE: PASS`、退出码 0；`description_audit.py --root .` 输出 `local=37 excluded=0 average=97`、boundary `{'strong': 37, 'weak': 0, 'none': 0, 'placeholder': 0}`、各 no-* 项为 0、退出码 0（改前为 average=96、`no_boundary 1 - pua`、退出码 1）；`generate_dictionary.py --check` 输出 `{"check": "PASS"}`；`scan_skill_corpus.py` 输出 `SCAN OK skills=37 total_desc_chars=10011`；`scan_test_pollution.py --root . --diff-only` 输出 `POLLUTION: PASS`（仅提示 `validate-consistency.py` 中 `extract_code_blocks`/`extract_section` 疑似死代码，未失败）；`python -m py_compile pua/scripts/*.py` 全部通过；编码复核 BOM=0、CRLF=0；残留冲突扫描仅命中 `pua/README.md` 1.0.9 改动日志行（描述「已删除」内容，属历史记录）。
+- 待办与阻断：无阻断。本轮改动停在工作树未提交状态，提交与推送需用户当前轮显式授权（本项目默认提交即推送，提交标题须与根 README 改动日志末条一致）。工作树另有前序会话遗留的既有未提交改动，本轮未清理也未回滚。
+
+## 2026-12-17 pua 技能改名与宿主规则优先条款接入（已落盘、未提交）
+
+- 当前状态：按用户指令把 `xuanzang-skill__skillhub` 改名为 `pua`，去掉 `__skillhub` 后缀；并直接改写 pua 自身规则，使其服从宿主规则体系，不改本地既有规则去迁就新 skill。本轮未执行任何 Git 写历史动作。
+
 ## 2026-12-16 MeterSphere exchange 低通过率归因与复验（复验轮执行收口，未提交）
 
 - 当前状态：按实施计划完成 TASK-01 至 TASK-05 的复验轮执行；TASK-01、TASK-03、TASK-04 完成，TASK-02 与 TASK-05 受限完成（缺节点侧四段探针证据）。全程未执行任何写接口、未改平台配置、未提交或推送 Git。

@@ -1,0 +1,15 @@
+{
+  "slug": "pua",
+  "name": "pua",
+  "version": "1.0.9",
+  "installedAt": 1797441359987,
+  "source": "skillhub",
+  "namespace": "indiv-ebandao",
+  "canonicalName": "@indiv-ebandao/xuanzang-skill",
+  "iconSource": "https://cloudcache.tencent-cloud.com/qcloud/ui/static/other_external_resource/a4e49550-e527-4406-b761-c4f2e607b757.png",
+  "labels": {
+    "requires_api_key": "false"
+  },
+  "iconLocalPath": "C:\\Users\\luode\\.workbuddy\\skills\\pua\\_icon.png",
+  "iconDownloadedFrom": "https://cloudcache.tencent-cloud.com/qcloud/ui/static/other_external_resource/a4e49550-e527-4406-b761-c4f2e607b757.png"
+}
