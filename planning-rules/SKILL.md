@@ -24,6 +24,7 @@ description: '【适用】编码前实施计划规则入口：把已收敛的需
 6. 真实验证方式：列出真实运行命令与预期输出；`build`、`lint` 与人工阅读不算测试。
 7. 逐任务闭环：实现 → 真实测试 → `6-review`；测试与审查不通过不得进入下一任务。
 8. 落盘：计划写入 `doc/3-实施/`，命名与同文档复用由 `artifact-storage-rules` 决定。
+9. 计划文档可用 `python planning-rules/scripts/check_plan_readiness.py <计划文档> --explain` 校验；目标可自动定位：`--latest` 取 `doc/3-实施` 内最新一份计划，`--staged` 取暂存区内唯一一份，与位置参数互斥、缺省仍要求显式指定；零候选输出 `SKIP` 且退出码 0，来源非法或多候选失败关闭（退出码 2）。详见 `git-collaboration-rules/references/target-auto-location.md`。
 
 ## 执行约束
 

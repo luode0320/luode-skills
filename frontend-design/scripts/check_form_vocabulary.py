@@ -25,9 +25,15 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-STYLES = ROOT / "component-library" / "src" / "styles"
-OVERRIDES = STYLES / "overrides.css"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import component_root  # noqa: E402
+
+# 样式目录相对组件库根的落点。
+STYLES_RELATIVE = Path("src") / "styles"
+
+# 覆盖层文件名：冻结层与覆盖层同目录，靠文件名区分。
+OVERRIDES_FILENAME = "overrides.css"
 
 # 本地独占词汇：只允许出现在覆盖层
 LOCAL_VOCABULARY = ("is-unit", "shell-affix", "is-file", "danger-zone", "is-contained", "content-max")
@@ -53,7 +59,12 @@ PROP_RE = re.compile(r"(--?[a-z0-9-]+|[a-z-]+)\s*:")
 
 
 def rules_of(css: str) -> dict[str, str]:
-    """[参数] css 样式文本 [返回] 选择器 → 规则体（同选择器多次出现时后者覆盖前者）。"""
+    """解析样式文本为选择器到规则体的映射。
+
+    [参数] css: 样式文本。
+    [返回] dict[str, str]：选择器 → 规则体（同选择器多次出现时后者覆盖前者）。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     out: dict[str, str] = {}
     for m in RULE_RE.finditer(strip_comments(css)):
         selector = " ".join(m.group(1).split())
@@ -62,17 +73,32 @@ def rules_of(css: str) -> dict[str, str]:
 
 
 def props_of(body: str) -> set[str]:
-    """[参数] 规则体 [返回] 该体内出现的属性名集合（去掉前导 --）。"""
+    """提取规则体里出现的属性名。
+
+    [参数] body: 规则体文本。
+    [返回] set[str]：该体内出现的属性名集合（去掉前导 --）。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     return {name.lstrip("-") for name in PROP_RE.findall(body)}
 
 
 def strip_comments(css: str) -> str:
-    """[参数] css 样式文本 [返回] 去掉注释后的文本（注释里的花括号会打乱规则切分）。"""
+    """去掉样式注释，避免注释里的花括号打乱规则切分。
+
+    [参数] css: 样式文本。
+    [返回] str：去掉注释后的文本。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     return re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 
 
 def check_required(rules: dict[str, str]) -> list[str]:
-    """[参数] 覆盖层规则表 [返回] 缺失的规则或属性说明。"""
+    """检查必需规则与属性是否齐备。
+
+    [参数] rules: 覆盖层规则表。
+    [返回] list[str]：缺失的规则或属性说明。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     problems: list[str] = []
     for selector, wanted in REQUIRED_RULES.items():
         body = rules.get(selector)
@@ -86,11 +112,16 @@ def check_required(rules: dict[str, str]) -> list[str]:
     return problems
 
 
-def check_no_overflow() -> list[str]:
-    """[返回] 冻结样式层里出现本地独占词汇的位置。"""
+def check_no_overflow(styles: Path, overrides: Path) -> list[str]:
+    """检查本地独占词汇是否外溢到冻结样式层。
+
+    [参数] styles: 样式目录；overrides: 覆盖层文件。
+    [返回] list[str]：冻结样式层里出现本地独占词汇的位置。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     problems: list[str] = []
-    for path in sorted(STYLES.glob("*.css")):
-        if path.name == OVERRIDES.name:
+    for path in sorted(styles.glob("*.css")):
+        if path.name == overrides.name:
             continue
         text = strip_comments(path.read_text(encoding="utf-8"))
         for word in LOCAL_VOCABULARY:
@@ -101,7 +132,12 @@ def check_no_overflow() -> list[str]:
 
 
 def check_single_border(rules: dict[str, str]) -> list[str]:
-    """[参数] 覆盖层规则表 [返回] 内层控件被补上描边的规则。"""
+    """检查内层控件是否被补上第二层描边。
+
+    [参数] rules: 覆盖层规则表。
+    [返回] list[str]：内层控件被补上描边的规则。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     problems: list[str] = []
     for selector in INNER_SELECTORS:
         body = rules.get(selector)
@@ -116,7 +152,12 @@ def check_single_border(rules: dict[str, str]) -> list[str]:
 
 
 def check_baselines(rules: dict[str, str]) -> list[str]:
-    """[参数] 覆盖层规则表 [返回] 两条视觉基线被改回去的说明。"""
+    """检查两条视觉基线是否被改回旧形态。
+
+    [参数] rules: 覆盖层规则表。
+    [返回] list[str]：两条视觉基线被改回去的说明。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     problems: list[str] = []
     empty = rules.get(".empty")
     if empty is not None:
@@ -129,30 +170,35 @@ def check_baselines(rules: dict[str, str]) -> list[str]:
     return problems
 
 
-def selftest() -> int:
-    """[返回] 0 表示四组判据都能抓到对应的坏样本。"""
+def selftest(styles: Path, overrides: Path) -> int:
+    """判据自证：四组判据都能抓到对应的坏样本。
+
+    [参数] styles: 样式目录；overrides: 覆盖层文件。
+    [返回] int：0 表示四组判据全部抓到坏样本，1 表示有遗漏。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     ok = True
 
-    broken = rules_of(OVERRIDES.read_text(encoding="utf-8"))
+    broken = rules_of(overrides.read_text(encoding="utf-8"))
     broken = dict(broken)
     broken.pop(".shell-affix", None)
     if not check_required(broken):
         print("SELFTEST FAIL  删掉 .shell-affix 规则没有被抓到")
         ok = False
 
-    broken = dict(rules_of(OVERRIDES.read_text(encoding="utf-8")))
+    broken = dict(rules_of(overrides.read_text(encoding="utf-8")))
     broken[".input-shell.is-unit > input"] += " border: 1px solid red;"
     if not check_single_border(broken):
         print("SELFTEST FAIL  给内层 input 补 border 没有被抓到")
         ok = False
 
-    broken = dict(rules_of(OVERRIDES.read_text(encoding="utf-8")))
+    broken = dict(rules_of(overrides.read_text(encoding="utf-8")))
     broken[".empty"] = "border: 1px dashed rgba(0,0,0,.2);"
     if not check_baselines(broken):
         print("SELFTEST FAIL  .empty 改回虚线灰盒没有被抓到")
         ok = False
 
-    if check_no_overflow():
+    if check_no_overflow(styles, overrides):
         print("SELFTEST FAIL  当前冻结层本不该有本地词汇，却报了泄漏")
         ok = False
 
@@ -160,18 +206,31 @@ def selftest() -> int:
     return 0 if ok else 1
 
 
-def main() -> int:
-    if "--selftest" in sys.argv:
-        return selftest()
+def main(argv: list[str] | None = None) -> int:
+    """运行表单词汇守卫四组判据并输出结论。
 
-    if not OVERRIDES.exists():
-        print(f"FORM_VOCABULARY: FAIL（找不到 {OVERRIDES}）")
+    [参数] argv: 命令行参数列表，支持 --selftest 与 --component-root。
+    [返回] int：0 通过，1 存在违规，2 组件根不可用。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
+    argv = list(argv if argv is not None else sys.argv[1:])
+    library, reason, is_default_root = component_root.parse_component_root(argv)
+    if library is None:
+        print(f"FORM_VOCABULARY: FAIL（{reason}）")
+        return 2
+    styles = library / STYLES_RELATIVE
+    overrides = styles / OVERRIDES_FILENAME
+    if not overrides.exists():
+        print(f"FORM_VOCABULARY: FAIL（找不到 {overrides}）")
         return 1
 
-    rules = rules_of(OVERRIDES.read_text(encoding="utf-8"))
+    if "--selftest" in argv:
+        return selftest(styles, overrides)
+
+    rules = rules_of(overrides.read_text(encoding="utf-8"))
     problems = (
         check_required(rules)
-        + check_no_overflow()
+        + check_no_overflow(styles, overrides)
         + check_single_border(rules)
         + check_baselines(rules)
     )
@@ -190,4 +249,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

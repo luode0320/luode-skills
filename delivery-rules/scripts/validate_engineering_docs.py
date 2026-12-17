@@ -8,10 +8,39 @@ import json
 import re
 import subprocess
 from pathlib import Path
+import sys
+
+# 自动定位目标时使用的共享模块：五个共用同一套 --latest / --staged 语义，避免各入口各写一份。
+SCRIPTS_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = SCRIPTS_ROOT.parent
+sys.path.insert(0, str(REPO_ROOT / "git-collaboration-rules" / "scripts"))
+
+import target_locator  # noqa: E402
 from typing import Any, Dict, Iterable, List, Tuple
 
 import yaml
 
+
+# profile 到活动文档域的映射：自动定位时按 profile 决定去哪一类文档里找目标。
+# 落点与 artifact-storage-rules 的 path-map.yaml 一致，历史只读目录不参与定位。
+PROFILE_TARGET_DIRECTORIES = {
+    "architecture": (target_locator.ARCHITECTURE_DOCUMENT_DIRECTORY,),
+    "requirement": (target_locator.REQUIREMENT_DOCUMENT_DIRECTORY,),
+    "acceptance": (target_locator.REQUIREMENT_DOCUMENT_DIRECTORY,),
+    "implementation_overview": (target_locator.IMPLEMENTATION_DOCUMENT_DIRECTORY,),
+    "implementation_cycle": (target_locator.IMPLEMENTATION_DOCUMENT_DIRECTORY,),
+    "implementation_master": (target_locator.IMPLEMENTATION_DOCUMENT_DIRECTORY,),
+    "bug": (target_locator.BUG_DOCUMENT_DIRECTORY,),
+    "test": (target_locator.TEST_DOCUMENT_DIRECTORY,),
+    "style_regression": (target_locator.REVIEW_DOCUMENT_DIRECTORY,),
+    "review": (target_locator.REVIEW_DOCUMENT_DIRECTORY,),
+    "delivery": (target_locator.IMPLEMENTATION_DOCUMENT_DIRECTORY,),
+    "work_report": (target_locator.IMPLEMENTATION_DOCUMENT_DIRECTORY,),
+    "project_design": (target_locator.PROJECT_DOCUMENT_DIRECTORY,),
+}
+
+# 自动定位时接受的文档后缀。
+TARGET_DOCUMENT_SUFFIXES = (".md",)
 
 ID_PATTERN = re.compile(
     r"\b(?:SRC|DEC|REQ(?:-[A-Z]+)?|RULE|BOUND|GAP|SLICE|AC|CYCLE|TASK|TEST|ROLLBACK|EVIDENCE)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b"
@@ -97,6 +126,12 @@ TASK_BLOCKER_REQUIRED_FIELDS = (
 
 
 def load_profiles(path: Path) -> Dict[str, Any]:
+    """读取质量 profile 配置。
+
+    [参数] path: 质量 profile 的 YAML 文件路径。
+    [返回] dict：含 profiles 映射的完整配置；结构非法时抛出 ValueError。
+    最近修改时间：2026-07-12 03:41:44；读取质量 profile 配置。
+    """
     with path.open("r", encoding="utf-8") as file:
         payload = yaml.safe_load(file)
     if not isinstance(payload, dict) or not isinstance(payload.get("profiles"), dict):
@@ -105,6 +140,12 @@ def load_profiles(path: Path) -> Dict[str, Any]:
 
 
 def read_document(path: Path) -> Tuple[str, List[str]]:
+    """按 UTF-8 读取文档正文。
+
+    [参数] path: 待读取的 Markdown 文档路径。
+    [返回] tuple[str, list[str]]：文档正文与读取错误列表；非 UTF-8 时正文为空并带错误。
+    最近修改时间：2026-07-12 03:41:44；按 UTF-8 读取文档正文。
+    """
     errors: List[str] = []
     try:
         text = path.read_text(encoding="utf-8")
@@ -114,10 +155,12 @@ def read_document(path: Path) -> Tuple[str, List[str]]:
 
 
 def frontmatter_metadata(text: str) -> Dict[str, Any]:
-    # [参数] text: 完整 Markdown 文本。
-    # [返回] dict：可读取的 YAML 元数据；缺失或非法时返回空字典。
-    # 最近修改时间：2026-07-12 23:43:58 + 读取白话文档元数据以驱动分层校验。
-    """读取 YAML 元数据；非法或缺失的 YAML 由既有 front matter 校验报告。"""
+    """提取文档 YAML 元数据。
+
+    [参数] text: 完整 Markdown 文本。
+    [返回] dict：YAML 元数据；缺失或非法时返回空字典。
+    最近修改时间：2026-07-13 21:05:19；提取文档 YAML 元数据。
+    """
     # 1. 先定位 YAML 头，未提供时交由既有 front matter 校验处理。
     match = FRONTMATTER_PATTERN.match(text)
     if not match:
@@ -130,10 +173,12 @@ def frontmatter_metadata(text: str) -> Dict[str, Any]:
 
 
 def markdown_heading_records(text: str, normalize_numbering: bool = True) -> List[Tuple[int, str, int]]:
-    # [参数] text: 完整 Markdown 文本；normalize_numbering: 是否去掉标题编号供章节匹配。
-    # [返回] list[tuple]: 标题层级、标题文本和原始行号，已排除代码围栏。
-    # 最近修改时间：2026-07-13 14:00:00 + 让标题基线保留原始编号并排除代码围栏。
-    """返回未处于 Markdown 代码围栏内的标题记录。"""
+    """提取围栏外的标题记录。
+
+    [参数] text: 完整 Markdown 文本；normalize_numbering: 是否去掉标题编号供章节匹配。
+    [返回] list[tuple]: 标题层级、标题文本与原始行号，已排除代码围栏。
+    最近修改时间：2026-07-13 21:05:19；提取围栏外的标题记录。
+    """
     records: List[Tuple[int, str, int]] = []
     # 1. 先跳过代码围栏中的伪标题，再解析正文标题。
     inside = False
@@ -163,10 +208,22 @@ def markdown_heading_records(text: str, normalize_numbering: bool = True) -> Lis
 
 
 def headings(text: str) -> List[str]:
+    """列出文档中的全部标题文本。
+
+    [参数] text: 完整 Markdown 文本。
+    [返回] list[str]：标题文本列表，保持出现顺序。
+    最近修改时间：2026-07-13 21:05:19；列出文档中的全部标题文本。
+    """
     return [value for _, value, _ in markdown_heading_records(text)]
 
 
 def section_bodies(text: str) -> Dict[str, str]:
+    """按标题切分文档章节正文。
+
+    [参数] text: 完整 Markdown 文本。
+    [返回] dict[str, str]：标题文本到该章节正文的映射。
+    最近修改时间：2026-07-13 21:05:19；按标题切分文档章节正文。
+    """
     lines = text.splitlines()
     sections: Dict[str, List[str]] = {}
     current = ""
@@ -181,6 +238,12 @@ def section_bodies(text: str) -> Dict[str, str]:
 
 
 def mermaid_blocks(text: str) -> List[str]:
+    """提取文档中的 mermaid 图块。
+
+    [参数] text: 完整 Markdown 文本。
+    [返回] list[str]：mermaid 代码块正文列表。
+    最近修改时间：2026-07-13 21:05:19；提取文档中的 mermaid 图块。
+    """
     blocks: List[str] = []
     lines = text.splitlines()
     inside = False
@@ -205,12 +268,13 @@ def mermaid_blocks(text: str) -> List[str]:
     return blocks
 
 
-# check_frontmatter 检查文档 YAML 头和 profile 约束，阻止元数据缺失导致的不可追踪文档。
-# [参数] text: Markdown 文本；errors: 累积错误列表；profile: 当前质量 profile，可为空。
-# [返回] None：直接向 errors 写入校验结果。
-# 最近修改时间：2026-07-12 增加 profile 级必填元数据校验，保证不同文档类型的契约一致。
 def check_frontmatter(text: str, errors: List[str], profile: Dict[str, Any] | None = None) -> None:
-    """检查文档 YAML 头和 profile 约束，阻止元数据缺失导致的不可追踪文档。"""
+    """校验文档 YAML 头与 profile 约束。
+
+    [参数] text: 完整 Markdown 文本；errors: 累积错误列表；profile: 文档质量 profile。
+    [返回] None：把缺失或非法元信息写入 errors。
+    最近修改时间：2026-07-12 15:31:24；校验文档 YAML 头与 profile 约束。
+    """
     # 1. 解析 YAML 头并确认其为映射对象。
     match = FRONTMATTER_PATTERN.match(text)
     if not match:
@@ -243,6 +307,12 @@ def check_frontmatter(text: str, errors: List[str], profile: Dict[str, Any] | No
 
 
 def check_fences(text: str, errors: List[str]) -> None:
+    """校验 Markdown 代码围栏成对闭合。
+
+    [参数] text: 完整 Markdown 文本；errors: 累积错误列表。
+    [返回] None：围栏未闭合时写入 errors。
+    最近修改时间：2026-07-13 21:05:19；校验 Markdown 代码围栏成对闭合。
+    """
     fences = [line for line in text.splitlines() if FENCE_PATTERN.match(line)]
     if len(fences) % 2:
         errors.append("unclosed Markdown code fence")
@@ -251,10 +321,12 @@ def check_fences(text: str, errors: List[str]) -> None:
 def check_sections(
     text: str, profile: Dict[str, Any], errors: List[str], enforce_profile: bool = True
 ) -> None:
-    # [参数] text: Markdown 文本；profile: 文档质量 profile；errors: 错误容器；enforce_profile: 是否执行专项章节约束。
-    # [返回] None：把缺失或空章节写入 errors。
-    # 最近修改时间：2026-10-22 14:40:34 + 支持历史文档用已校验的摘要字段兼容既有标题。
-    """检查 profile 章节要求。"""
+    """校验 profile 章节要求。
+
+    [参数] text: Markdown 文本；profile: 文档质量 profile；errors: 错误容器；enforce_profile: 是否执行专项章节约束。
+    [返回] None：把缺失或空章节写入 errors。
+    最近修改时间：2026-10-22 17:00:11；校验 profile 章节要求。
+    """
     # 1. 历史文档未启用专项约束时直接保留旧行为。
     if not enforce_profile:
         return
@@ -288,6 +360,12 @@ def check_sections(
                 available_summary_fields.add(field)
 
     def section_has_content(name: str) -> bool:
+        """判定指定章节是否含实质内容。
+
+        [参数] name: 待检查的章节标题文本。
+        [返回] bool：章节存在且含非空内容时为 True。
+        最近修改时间：2026-12-17 04:30:00；判定指定章节是否含实质内容。
+        """
         for index, line in enumerate(lines):
             if index not in records:
                 continue
@@ -330,6 +408,12 @@ def check_sections(
 
 
 def check_ids(text: str, profile: Dict[str, Any], errors: List[str]) -> List[str]:
+    """提取追踪 ID 并校验 profile 前缀覆盖。
+
+    [参数] text: 完整 Markdown 文本；profile: 文档质量 profile；errors: 累积错误列表。
+    [返回] list[str]：文档中去重排序后的追踪 ID 列表。
+    最近修改时间：2026-07-12 03:49:22；提取追踪 ID 并校验 profile 前缀覆盖。
+    """
     ids = ID_PATTERN.findall(text)
     # 引用同一个 ID 是追踪矩阵的正常行为；重复定义应由文档自审和跨文档索引检查识别。
     prefixes = tuple(f"{prefix}-" for prefix in profile.get("id_prefixes", []))
@@ -339,6 +423,12 @@ def check_ids(text: str, profile: Dict[str, Any], errors: List[str]) -> List[str
 
 
 def markdown_table_count(text: str) -> int:
+    """统计 Markdown 表格数量。
+
+    [参数] text: 完整 Markdown 文本。
+    [返回] int：识别出的 Markdown 表格数量。
+    最近修改时间：2026-07-12 03:49:22；统计 Markdown 表格数量。
+    """
     lines = text.splitlines()
     return sum(1 for index, line in enumerate(lines[:-1]) if "|" in line and re.match(r"^\s*\|?\s*:?-{3,}", lines[index + 1]))
 
@@ -346,10 +436,12 @@ def markdown_table_count(text: str) -> int:
 def check_profile_content(
     text: str, profile: Dict[str, Any], errors: List[str], enforce_profile: bool = True
 ) -> None:
-    # [参数] text: Markdown 文本；profile: 文档质量 profile；errors: 错误容器；enforce_profile: 是否执行专项内容约束。
-    # [返回] None：把缺少短语或表格不足写入 errors。
-    # 最近修改时间：2026-07-13 14:00:00 + 让通用 profile 只对新建或修改文档生效。
-    """检查 profile 的短语和表格要求。"""
+    """校验 profile 的必需短语与表格下限。
+
+    [参数] text: 完整 Markdown 文本；profile: 文档质量 profile；errors: 累积错误列表；enforce_profile: 是否执行专项内容约束。
+    [返回] None：把缺失的必需短语或表格写入 errors。
+    最近修改时间：2026-07-13 21:05:19；校验 profile 的必需短语与表格下限。
+    """
     # 1. 历史文档未启用专项约束时不强制迁移旧正文。
     if not enforce_profile:
         return
@@ -395,10 +487,12 @@ def check_style_regression_result(text: str, errors: List[str]) -> Dict[str, Any
 def check_review_acceptance_gates(
     metadata: Dict[str, Any], errors: List[str], enforce: bool = False
 ) -> Dict[str, Any]:
-    # [参数] metadata: YAML front matter；errors: 累积错误列表；enforce: 是否要求新契约字段。
-    # [返回] dict：门禁项、错误码、是否阻断和正式放行状态。
-    # 最近修改时间：2026-07-13 14:00:00 + 固化不适用、受限和正式放行的三态判定。
-    """校验结构化三态门禁，并计算可继续、受限交接和正式放行状态。"""
+    """校验结构化三态门禁并计算放行状态。
+
+    [参数] metadata: 文档 YAML 元数据；errors: 累积错误列表；enforce: 是否强制执行门禁。
+    [返回] dict：结构化三态门禁的校验结果与放行状态。
+    最近修改时间：2026-07-13 21:05:19；校验结构化三态门禁并计算放行状态。
+    """
     empty_report: Dict[str, Any] = {
         "valid": True,
         "blocking": False,
@@ -519,10 +613,12 @@ def check_review_acceptance_gates(
 
 
 def validation_status(errors: List[str], gate_report: Dict[str, Any]) -> str:
-    # [参数] errors: 普通校验错误；gate_report: 三态门禁报告。
-    # [返回] str：`PASS`、`LIMITED` 或 `BLOCKED`。
-    # 最近修改时间：2026-07-13 14:00:00 + 防止受限验证被误报为正式通过。
-    """把普通校验、受限交接和正式放行状态分开输出。"""
+    """区分普通校验、受限交接与正式放行状态。
+
+    [参数] errors: 累积错误列表；gate_report: 结构化门禁报告。
+    [返回] str：普通校验、受限交接或正式放行状态文本。
+    最近修改时间：2026-07-14 02:03:01；区分普通校验、受限交接与正式放行状态。
+    """
     # 1. 先处理硬错误和正式阻断，再区分受限交接。
     if errors or gate_report.get("release_status") == "blocked":
         return "BLOCKED"
@@ -531,10 +627,6 @@ def validation_status(errors: List[str], gate_report: Dict[str, Any]) -> str:
     return "PASS"
 
 
-# check_task_blocker_closure 在真实任务阻断时强制统一 BLK-* 收口字段，避免只说明“阻断”而没有恢复计划。
-# [参数] text: 完整 Markdown 文本；metadata: YAML 元数据；profile_name: 当前质量 profile；errors: 累积错误；contract: 阻断契约配置。
-# [返回] dict：是否触发、触发原因、BLK 记录与稳定错误码。
-# 最近修改时间：2026-07-14 + 为审查、验收和状态阻断统一任务收口契约。
 def check_task_blocker_closure(
     text: str,
     metadata: Dict[str, Any],
@@ -542,7 +634,12 @@ def check_task_blocker_closure(
     errors: List[str],
     contract: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
-    """在真实阻断文档中校验任务阻断收口章节和恢复字段。"""
+    """校验任务阻断收口章节与恢复字段。
+
+    [参数] text: 完整 Markdown 文本；metadata: 文档 YAML 元数据；profile_name: profile 名称；errors: 累积错误列表；contract: 阻断收口契约配置。
+    [返回] dict：任务阻断收口的校验结果与错误代码。
+    最近修改时间：2026-08-09 23:33:37；校验任务阻断收口章节与恢复字段。
+    """
     # 1. 只识别明确的真实阻断，受限、不适用和正常通过不触发本契约。
     contract = contract or {}
     section_name = str(contract.get("section", TASK_BLOCKER_SECTION))
@@ -630,10 +727,12 @@ def check_task_blocker_closure(
 
 
 def check_appendix_policy(text: str, errors: List[str]) -> None:
-    # [参数] text: 完整 Markdown 文本；errors: 累积错误列表。
-    # [返回] None：发现重复、顺序错误、非连续或非末尾附录时写入错误。
-    # 最近修改时间：2026-07-14 00:00:00 + 显式识别带数字前缀或括号说明的命名附录。
-    """校验末尾附录组：兼容单个通用附录或连续的执行/追踪附录。"""
+    """校验末尾附录组合策略。
+
+    [参数] text: 完整 Markdown 文本；errors: 累积错误列表。
+    [返回] None：附录组合非法时写入 errors。
+    最近修改时间：2026-07-14 02:03:01；校验末尾附录组合策略。
+    """
     # 1. 保留标题编号以显式识别“5. 执行附录”；代码围栏中的示例标题仍会被排除。
     records = markdown_heading_records(text, normalize_numbering=False)
     generic_appendices = [
@@ -718,10 +817,12 @@ def check_appendix_policy(text: str, errors: List[str]) -> None:
 
 
 def h1_opening(text: str, records: List[Tuple[int, str, int]] | None = None) -> str:
-    # [参数] text: 完整 Markdown 文本；records: 已解析标题，可复用以避免重复扫描。
-    # [返回] str：H1 后、首个 H2 前的原始开场文本；找不到 H1 时返回空字符串。
-    # 最近修改时间：2026-07-14 00:00:00 + 提取固定摘要开场，供契约校验和模板覆盖测试复用。
-    """返回 H1 后唯一白话开场的文本范围。"""
+    """提取 H1 后的唯一白话开场范围。
+
+    [参数] text: 完整 Markdown 文本；records: 已提取的标题记录。
+    [返回] str：H1 之后到下一个标题之前的白话开场文本。
+    最近修改时间：2026-07-14 02:03:01；提取 H1 后的唯一白话开场范围。
+    """
     # 1. 定位第一个 H1 与其后的第一个 H2，保持现有标题层级定义。
     heading_records = records if records is not None else markdown_heading_records(text)
     h1 = next((record for record in heading_records if record[0] == 1), None)
@@ -734,10 +835,12 @@ def h1_opening(text: str, records: List[Tuple[int, str, int]] | None = None) -> 
 
 
 def check_plain_language_summary(opening: str, errors: List[str]) -> None:
-    # [参数] opening: H1 后单段白话开场；errors: 累积错误列表。
-    # [返回] None：固定摘要标签、值和术语解释不符合契约时写入错误。
-    # 最近修改时间：2026-07-14 00:00:00 + 支持中文句号分隔的八项固定摘要和无术语固定声明。
-    """校验固定摘要标签完整性和术语说明的可读解释格式。"""
+    """校验固定摘要标签与术语说明格式。
+
+    [参数] opening: 白话开场文本；errors: 累积错误列表。
+    [返回] None：摘要标签缺失或术语说明不合规时写入 errors。
+    最近修改时间：2026-07-14 02:03:01；校验固定摘要标签与术语说明格式。
+    """
     # 1. 每个字段必须恰好一次并使用中英文冒号分隔，避免仅凭自然语言猜测内容是否齐全。
     values: Dict[str, str] = {}
     for label in PLAIN_LANGUAGE_SUMMARY_LABELS:
@@ -765,10 +868,12 @@ def check_plain_language_summary(opening: str, errors: List[str]) -> None:
 
 
 def check_heading_baseline(path: Path, text: str, root: Path, errors: List[str], warnings: List[str]) -> None:
-    # [参数] path: 当前文档；text: 当前内容；root: 校验根目录；errors/warnings: 结果容器。
-    # [返回] None：标题结构变化写入 errors，无法找到 HEAD 基线写入 warnings。
-    # 最近修改时间：2026-07-13 14:00:00 + 比较 HEAD 原始标题文本、层级和顺序。
-    """已跟踪文档与 HEAD 的标题文本、层级和顺序必须一致。"""
+    """校验已跟踪文档的标题基线一致性。
+
+    [参数] path: 文档路径；text: 完整 Markdown 文本；root: 仓库根目录；errors: 累积错误列表；warnings: 累积警告列表。
+    [返回] None：标题与 HEAD 基线不一致时写入 errors 或 warnings。
+    最近修改时间：2026-07-13 21:05:19；校验已跟踪文档的标题基线一致性。
+    """
     try:
         relative = path.resolve().relative_to(root.resolve()).as_posix()
     except ValueError:
@@ -809,10 +914,12 @@ def check_heading_baseline(path: Path, text: str, root: Path, errors: List[str],
 
 
 def document_is_new_or_modified(path: Path, root: Path) -> bool:
-    # [参数] path: 当前文档路径；root: Git 和校验根目录。
-    # [返回] bool：文档是新建或相对 HEAD 已修改时返回 True。
-    # 最近修改时间：2026-07-13 14:00:00 + 只对新建或修改文档启用白话契约。
-    """新建或已修改的文档必须进入白话契约校验。"""
+    """判定文档是否属于新建或已修改。
+
+    [参数] path: 文档路径；root: 仓库根目录。
+    [返回] bool：文档为新建或已修改时为 True。
+    最近修改时间：2026-07-13 21:05:19；判定文档是否属于新建或已修改。
+    """
     # 1. 先把文档转换为仓库相对路径，仓库外文件按新文档处理。
     try:
         relative = path.resolve().relative_to(root.resolve()).as_posix()
@@ -896,12 +1003,13 @@ def check_plain_language_contract(
     )
 
 
-# check_diagram_annotations 检查 Mermaid 图块非空且通过轻量语法前置校验。
-# [参数] text: Markdown 文本；errors: 累积错误列表。
-# [返回] None：直接向 errors 写入图块错误。
-# 最近修改时间：2026-07-12 增加 Mermaid 语法前置调用，尽早拦截损坏图块。
 def check_diagram_annotations(text: str, errors: List[str], require_context: bool = False) -> None:
-    """检查 Mermaid 图块非空、图前说明和轻量语法。"""
+    """校验 Mermaid 图块说明与轻量语法。
+
+    [参数] text: 完整 Markdown 文本；errors: 累积错误列表；require_context: 是否要求图前说明。
+    [返回] None：图块为空、缺说明或语法异常时写入 errors。
+    最近修改时间：2026-08-07 16:30:21；校验 Mermaid 图块说明与轻量语法。
+    """
     # 1. 逐行定位 Mermaid 起始位置，确保图前说明紧邻源码块。
     lines = text.splitlines()
     blocks = mermaid_blocks(text)
@@ -924,12 +1032,13 @@ def check_diagram_annotations(text: str, errors: List[str], require_context: boo
         errors.extend(check_mermaid_syntax(block, index))
 
 
-# check_mermaid_syntax 对 Mermaid 做无需浏览器的语法前置检查，尽早拒绝明显损坏的图块。
-# [参数] block: 单个 Mermaid 图块；index: 图块序号。
-# [返回] list[str]：图块语法错误列表。
-# 最近修改时间：2026-08-07 新增标签内裸露比较运算符检测，避免生成后无法渲染的图块。
 def check_mermaid_syntax(block: str, index: int) -> List[str]:
-    """对 Mermaid 做无需浏览器的语法前置检查，尽早拒绝明显损坏的图块。"""
+    """对 Mermaid 图块做无需浏览器的语法前置检查。
+
+    [参数] block: mermaid 图块正文；index: 图块序号。
+    [返回] list[str]：语法问题说明列表；无问题时为空列表。
+    最近修改时间：2026-08-07 16:30:21；对 Mermaid 图块做无需浏览器的语法前置检查。
+    """
     # 1. 清理空行并识别图类型。
     errors: List[str] = []
     lines = [line.strip() for line in block.splitlines() if line.strip()]
@@ -960,6 +1069,12 @@ def check_mermaid_syntax(block: str, index: int) -> List[str]:
 
 
 def check_placeholders(text: str, payload: Dict[str, Any], errors: List[str]) -> None:
+    """校验文档中的占位符与空话词。
+
+    [参数] text: 完整 Markdown 文本；payload: 完整 profile 配置；errors: 累积错误列表。
+    [返回] None：命中占位或空话词时写入 errors。
+    最近修改时间：2026-07-14 02:03:01；校验文档中的占位符与空话词。
+    """
     terms = [str(term) for term in payload.get("placeholder_terms", [])]
     hits: List[str] = []
     in_code = False
@@ -978,12 +1093,14 @@ def check_placeholders(text: str, payload: Dict[str, Any], errors: List[str]) ->
         errors.append(f"placeholder or vague terms found: {sorted(set(hits))}")
 
 
-# [参数] text: 待校验的 Markdown 正文；errors: 追加校验错误的结果容器。
-# [返回] None：正文 N/A 或不适用声明缺少原因、理由、证据或依据时写入错误。
-# 最近修改时间：2026-07-14。
-# 改动原因：Mermaid 围栏内的分支说明不是正文声明，必须跳过以避免误报。
 def check_na_reasons(text: str, errors: List[str]) -> None:
     # 围栏内容可能是 Mermaid 分支或规则示例，不应被当作正文 N/A 声明校验。
+    """校验 N/A 声明必须给出原因或证据。
+
+    [参数] text: 完整 Markdown 文本；errors: 累积错误列表。
+    [返回] None：N/A 声明缺原因或证据时写入 errors。
+    最近修改时间：2026-07-14 02:03:01；校验 N/A 声明必须给出原因或证据。
+    """
     frontmatter = FRONTMATTER_PATTERN.match(text)
     frontmatter_end = frontmatter.end() if frontmatter else 0
     line_start = 0
@@ -1009,6 +1126,12 @@ def check_na_reasons(text: str, errors: List[str]) -> None:
 
 
 def check_links(text: str, root: Path, document: Path, errors: List[str]) -> None:
+    """校验文档内本地链接的可达性与越界。
+
+    [参数] text: 完整 Markdown 文本；root: 校验根目录；document: 当前文档路径；errors: 累积错误列表。
+    [返回] None：链接越界或失效时写入 errors。
+    最近修改时间：2026-07-12 03:41:44；校验文档内本地链接的可达性与越界。
+    """
     for target in LINK_PATTERN.findall(text):
         clean = target.split("#", 1)[0].strip().strip("<>")
         if not clean or re.match(r"^(?:https?|mailto):", clean):
@@ -1024,13 +1147,24 @@ def check_links(text: str, root: Path, document: Path, errors: List[str]) -> Non
 
 
 def _image_policy_root(root: Path, profile_payload: Dict[str, Any] | None = None) -> Path:
+    """解析图片资产策略指定的资产根目录。
+
+    [参数] root: 仓库根目录；profile_payload: 完整 profile 配置。
+    [返回] Path：图片资产根目录的绝对路径。
+    最近修改时间：2026-07-12 15:31:24；解析图片资产策略指定的资产根目录。
+    """
     policy = (profile_payload or {}).get("image_policy", {})
     asset_root = str(policy.get("asset_root", "doc/data/images"))
     return (root / asset_root).resolve()
 
 
 def _iter_markdown_images(text: str) -> Iterable[Tuple[str, str]]:
-    """提取图片 alt 与目标路径，并忽略围栏代码示例。"""
+    """提取 Markdown 图片引用并忽略围栏示例。
+
+    [参数] text: 完整 Markdown 文本。
+    [返回] iterable[tuple[str, str]]：图片 alt 文本与目标路径的二元组序列。
+    最近修改时间：2026-07-12 15:31:24；提取 Markdown 图片引用并忽略围栏示例。
+    """
     in_fence = False
     for line in text.splitlines():
         if line.strip().startswith("```"):
@@ -1045,6 +1179,12 @@ def _iter_markdown_images(text: str) -> Iterable[Tuple[str, str]]:
 
 
 def _has_non_fenced_empty_image(text: str) -> bool:
+    """判定正文是否存在空图片引用。
+
+    [参数] text: 完整 Markdown 文本。
+    [返回] bool：围栏外存在空图片引用时为 True。
+    最近修改时间：2026-07-12 15:31:24；判定正文是否存在空图片引用。
+    """
     in_fence = False
     for line in text.splitlines():
         if line.strip().startswith("```"):
@@ -1057,7 +1197,12 @@ def _has_non_fenced_empty_image(text: str) -> bool:
 
 
 def _rendered_markdown_text(text: str) -> str:
-    """移除围栏和行内代码，保留会实际渲染的 Markdown 文本。"""
+    """提取实际会渲染的 Markdown 文本。
+
+    [参数] text: 完整 Markdown 文本。
+    [返回] str：移除围栏与行内代码后的可渲染文本。
+    最近修改时间：2026-07-12 15:31:24；提取实际会渲染的 Markdown 文本。
+    """
     in_fence = False
     rendered: List[str] = []
     for line in text.splitlines():
@@ -1071,6 +1216,12 @@ def _rendered_markdown_text(text: str) -> str:
 
 
 def _image_target_path(raw_target: str) -> str:
+    """规整图片引用中的目标路径。
+
+    [参数] raw_target: 图片引用中的原始目标串。
+    [返回] str：去掉尖括号或标题后的图片目标路径。
+    最近修改时间：2026-07-12 15:31:24；规整图片引用中的目标路径。
+    """
     target = raw_target.strip()
     if target.startswith("<") and ">" in target:
         return target[1:target.index(">")]
@@ -1079,6 +1230,12 @@ def _image_target_path(raw_target: str) -> str:
 
 
 def _has_image_signature(path: Path, extension: str) -> bool:
+    """校验图片文件头签名与扩展名一致。
+
+    [参数] path: 图片文件路径；extension: 文件扩展名。
+    [返回] bool：文件头与扩展名一致时为 True。
+    最近修改时间：2026-07-12 15:31:24；校验图片文件头签名与扩展名一致。
+    """
     try:
         data = path.read_bytes()
     except OSError:
@@ -1096,6 +1253,12 @@ def _has_image_signature(path: Path, extension: str) -> bool:
 
 
 def _image_decision(text: str) -> str | None:
+    """提取图片资产决策的唯一结论。
+
+    [参数] text: 完整 Markdown 文本。
+    [返回] str|None：图片资产决策结论；未声明时返回 None。
+    最近修改时间：2026-07-12 15:31:24；提取图片资产决策的唯一结论。
+    """
     rendered_text = _rendered_markdown_text(text)
     matches = re.findall(r"图片资产决策\s*[:：]\s*([^\n|]+)", rendered_text, re.IGNORECASE)
     if not matches:
@@ -1116,6 +1279,12 @@ def _image_decision(text: str) -> str | None:
 
 
 def _image_decision_has_evidence(text: str) -> bool:
+    """判定图片资产决策是否附有依据。
+
+    [参数] text: 完整 Markdown 文本。
+    [返回] bool：决策声明附有原因或证据时为 True。
+    最近修改时间：2026-07-12 15:31:24；判定图片资产决策是否附有依据。
+    """
     rendered_text = _rendered_markdown_text(text)
     matches = re.findall(r"图片资产决策\s*[:：]\s*([^\n|]+)", rendered_text, re.IGNORECASE)
     if not matches:
@@ -1123,12 +1292,13 @@ def _image_decision_has_evidence(text: str) -> bool:
     return bool(re.search(r"原因|理由|证据|依据|不涉及|本节", matches[-1]))
 
 
-# _split_markdown_table_row 解析非代码围栏中的 Markdown 表格行，供图片资产清单校验复用。
-# [参数] line: 单行 Markdown 文本。
-# [返回] list[str]：去除首尾分隔符后的单元格文本；非表格行返回空列表。
-# 最近修改时间：2026-07-12 增加图片资产清单字段解析，确保清单能与正文引用逐项对照。
 def _split_markdown_table_row(line: str) -> List[str]:
-    """解析 Markdown 表格行并返回单元格。"""
+    """拆分 Markdown 表格行为单元格。
+
+    [参数] line: Markdown 表格行文本。
+    [返回] list[str]：拆分后的单元格文本列表。
+    最近修改时间：2026-07-12 15:31:24；拆分 Markdown 表格行为单元格。
+    """
     stripped = line.strip()
     if "|" not in stripped:
         return []
@@ -1139,22 +1309,24 @@ def _split_markdown_table_row(line: str) -> List[str]:
     return [cell.strip() for cell in stripped.split("|")]
 
 
-# _normalize_table_header 把表头归一化，允许模板使用空格、反引号或中英文斜杠的等价写法。
-# [参数] value: 表头单元格文本。
-# [返回] str：用于字段匹配的归一化表头。
-# 最近修改时间：2026-07-12 增加图片资产清单字段的兼容表头匹配。
 def _normalize_table_header(value: str) -> str:
-    """归一化 Markdown 表头文本。"""
+    """归一化 Markdown 表头文本。
+
+    [参数] value: 表头单元格文本。
+    [返回] str：去除标记与空白后的归一化表头文本。
+    最近修改时间：2026-07-12 15:31:24；归一化 Markdown 表头文本。
+    """
     value = re.sub(r"`([^`]*)`", r"\1", value)
     return re.sub(r"[\s*_]", "", value).lower()
 
 
-# _find_asset_manifest 查找图片资产清单表并返回字段索引及数据行。
-# [参数] text: 当前 Markdown 文本。
-# [返回] tuple[dict[str, int], list[list[str]]] | None：字段索引、数据行或未找到。
-# 最近修改时间：2026-07-12 增加清单表识别，避免仅凭正文 alt 放行未登记图片。
 def _find_asset_manifest(text: str) -> Tuple[Dict[str, int], List[List[str]]] | None:
-    """查找包含九个必需字段的图片资产清单表。"""
+    """查找图片资产清单表。
+
+    [参数] text: 完整 Markdown 文本。
+    [返回] tuple[dict[str, int], list[list[str]]]|None：字段行号映射与表格行；未找到时返回 None。
+    最近修改时间：2026-07-12 15:31:24；查找图片资产清单表。
+    """
     field_matchers = {
         "id": lambda value: "图片id" in value or "imageid" in value or "assetid" in value,
         "purpose": lambda value: "用途" in value or "生成输入" in value,
@@ -1202,32 +1374,29 @@ def _find_asset_manifest(text: str) -> Tuple[Dict[str, int], List[List[str]]] | 
     return None
 
 
-# _manifest_value 清理图片资产清单单元格中的 Markdown 内联标记。
-# [参数] value: 清单单元格文本。
-# [返回] str：用于一致性比较的文本。
-# 最近修改时间：2026-07-12 增加清单路径和版本比较的统一清洗。
 def _manifest_value(value: str) -> str:
-    """清理清单单元格中的内联代码标记。"""
+    """清理清单单元格中的行内代码标记。
+
+    [参数] value: 清单单元格文本。
+    [返回] str：去掉行内代码标记后的单元格文本。
+    最近修改时间：2026-07-12 15:31:24；清理清单单元格中的行内代码标记。
+    """
     return re.sub(r"`([^`]*)`", r"\1", value).strip()
 
 
-# _manifest_value_missing 判断清单字段是否仍为模板占位或空值。
-# [参数] value: 清单单元格文本。
-# [返回] bool：是否缺失或仍为模板占位。
-# 最近修改时间：2026-07-12 增加资产清单占位字段阻断，防止模板行被当作真实登记。
 def _manifest_value_missing(value: str) -> bool:
-    """判断清单字段是否为空或保留模板占位符。"""
+    """判定清单字段是否缺失。
+
+    [参数] value: 清单单元格文本。
+    [返回] bool：字段为空或仍是模板占位时为 True。
+    最近修改时间：2026-07-12 15:31:24；判定清单字段是否缺失。
+    """
     value = _manifest_value(value)
     return not value or value in {"-", "IMG-*", "<file>", "<document-stem>", "N/A"} or bool(
         re.fullmatch(r"<[^>]+>", value)
     )
 
 
-# _check_asset_manifest 校验正文图片、IMG-* 与九列资产清单的一致性。
-# [参数] text: 当前 Markdown 文本；images: 正文图片引用；image_targets_by_id: IMG 到路径的映射；
-#       filename_versions: 路径到文件名版本的映射；errors: 错误累积列表；policy: 图片策略。
-# [返回] dict：清单是否满足要求及登记 ID 摘要。
-# 最近修改时间：2026-07-12 增加用途、来源、路径、版本、关联、章节、敏感和版权字段门禁。
 def _check_asset_manifest(
     text: str,
     images: List[Tuple[str, str]],
@@ -1236,7 +1405,12 @@ def _check_asset_manifest(
     errors: List[str],
     policy: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """校验图片资产清单与正文引用是否逐项一致。"""
+    """校验图片资产清单与正文引用逐项一致。
+
+    [参数] text: 完整 Markdown 文本；images: 图片引用列表；image_targets_by_id: 资产 ID 到目标路径的映射；filename_versions: 文件名版本映射；errors: 累积错误列表；policy: 图片策略配置。
+    [返回] dict：清单与正文引用的一致性校验结果。
+    最近修改时间：2026-07-12 15:31:24；校验图片资产清单与正文引用逐项一致。
+    """
     if not images or not bool(policy.get("require_asset_manifest", True)):
         return {"required": bool(images), "rows": 0, "ids": [], "valid": True}
     manifest = _find_asset_manifest(text)
@@ -1283,16 +1457,17 @@ def _check_asset_manifest(
     }
 
 
-# _check_direct_data_images 拒绝直接写入 doc/data 或其它非 images 子目录的位图。
-# [参数] root: 仓库根目录；errors: 错误累积列表；profile_payload: 完整质量策略。
-# [返回] dict：发现的错误图片相对路径摘要。
-# 最近修改时间：2026-07-12 增加旧图片根目录扫描，防止未被 Markdown 引用的错位资产漏检。
 def _check_direct_data_images(
     root: Path,
     errors: List[str],
     profile_payload: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
-    """扫描 doc/data 下的位图并拒绝 images 子目录之外的落点。"""
+    """拒绝 images 子目录之外的位图落点。
+
+    [参数] root: 仓库根目录；errors: 累积错误列表；profile_payload: 完整 profile 配置。
+    [返回] dict：直接落在 doc/data 下的位图检查结果。
+    最近修改时间：2026-07-12 15:31:24；拒绝 images 子目录之外的位图落点。
+    """
     policy = (profile_payload or {}).get("image_policy", {})
     if not isinstance(policy, dict) or not bool(policy.get("forbid_direct_data_images", True)):
         return {"misplaced": [], "valid": True}
@@ -1322,7 +1497,12 @@ def check_images(
     profile_payload: Dict[str, Any],
     errors: List[str],
 ) -> Dict[str, Any]:
-    """按共享文档图片策略校验 Markdown 图片引用。"""
+    """按共享图片策略校验 Markdown 图片引用。
+
+    [参数] text: 完整 Markdown 文本；root: 仓库根目录；document: 当前文档路径；profile_payload: 完整 profile 配置；errors: 累积错误列表。
+    [返回] dict：图片引用校验结果与计数。
+    最近修改时间：2026-07-12 15:31:24；按共享图片策略校验 Markdown 图片引用。
+    """
     initial_error_count = len(errors)
     policy = profile_payload.get("image_policy", {})
     if not isinstance(policy, dict):
@@ -1443,7 +1623,12 @@ def check_orphan_images(
     errors: List[str],
     profile_payload: Dict[str, Any] | None = None,
 ) -> Dict[str, Any]:
-    """扫描 doc/data/images，并拒绝没有 Markdown 引用的资产。"""
+    """拒绝没有任何 Markdown 引用的图片资产。
+
+    [参数] root: 仓库根目录；errors: 累积错误列表；profile_payload: 完整 profile 配置。
+    [返回] dict：孤儿图片资产检查结果与计数。
+    最近修改时间：2026-07-12 15:31:24；拒绝没有任何 Markdown 引用的图片资产。
+    """
     initial_error_count = len(errors)
     root = root.resolve()
     asset_root = _image_policy_root(root, profile_payload)
@@ -1503,6 +1688,12 @@ def check_orphan_images(
 
 
 def check_diagrams(text: str, profile: Dict[str, Any], errors: List[str]) -> Dict[str, int]:
+    """统计并校验 Mermaid 图块类型与数量下限。
+
+    [参数] text: 完整 Markdown 文本；profile: 文档质量 profile；errors: 累积错误列表。
+    [返回] dict[str, int]：各类型 Mermaid 图块数量。
+    最近修改时间：2026-07-24 17:23:58；统计并校验 Mermaid 图块类型与数量下限。
+    """
     blocks = mermaid_blocks(text)
     counts = {"flowchart": 0, "sequenceDiagram": 0, "stateDiagram-v2": 0, "erDiagram": 0}
     for block in blocks:
@@ -1755,22 +1946,65 @@ def validate_document(path: Path, profile_name: str, profile: Dict[str, Any], pr
 # [参数] 无显式参数：从命令行读取 profile、文档、根目录和严格模式选项。
 # [返回] None：打印 JSON；校验失败时以退出码 1 结束进程。
 # 最近修改时间：2026-07-13 14:00:00 + 让 CLI 输出与三态正式放行状态保持一致。
+def resolve_document_argument(args: argparse.Namespace, root: Path) -> tuple[Path | None, str]:
+    """按命令行来源解析唯一目标文档路径。
+
+    [参数] args: 已解析的命令行参数；root: 仓库根目录。
+    [返回] tuple[Path|None, str]：唯一目标路径与空说明；来源非法时返回 None 与原因。
+    最近修改时间：2026-12-17 04:30:00；新增 --latest 与 --staged 文档来源自动定位。
+    """
+    # 1. 三个来源互斥：显式 --doc、--latest、--staged 只能选一种。
+    sources = [bool(args.doc), bool(args.latest), bool(args.staged)]
+    if sum(sources) > 1:
+        return None, "只能指定一种文档来源：--doc、--latest 或 --staged"
+    # 2. 缺省仍要求显式目标，不做隐式推断。
+    if not any(sources):
+        return None, "必须指定文档来源：--doc <路径>、--latest 或 --staged"
+    if args.doc:
+        return args.doc.resolve(), ""
+    # 3. 自动定位按 profile 决定文档域；未知 profile 不猜，直接报错。
+    directories = PROFILE_TARGET_DIRECTORIES.get(args.profile)
+    if not directories:
+        return None, f"profile 不支持自动定位: {args.profile}"
+    if args.latest:
+        document, reason = target_locator.resolve_latest(root, directories, TARGET_DOCUMENT_SUFFIXES)
+    else:
+        document, reason = target_locator.resolve_staged(root, TARGET_DOCUMENT_SUFFIXES, directories)
+    if document is None:
+        return None, reason
+    return document, ""
+
+
 def main() -> None:
-    """解析命令行参数并输出单文档或严格追踪模式的 JSON 结果。"""
+    """解析命令行参数并输出单文档或严格追踪模式的 JSON 结果。
+
+    [参数] 无：从命令行读取 profile、文档来源、根目录与严格模式选项。
+    [返回] None：打印 JSON 结果；校验失败时以退出码 1 结束进程。
+    最近修改时间：2026-12-17 04:30:00；解析命令行参数并输出单文档或严格追踪模式的 JSON 结果。
+    """
     # 1. 解析命令行参数并加载 profile。
     parser = argparse.ArgumentParser(description="Validate engineering Markdown document completeness")
     parser.add_argument("--profile", required=True, help="Quality profile name")
-    parser.add_argument("--doc", required=True, type=Path, help="Markdown document to validate")
+    parser.add_argument("--doc", type=Path, default=None, help="Markdown document to validate")
     parser.add_argument("--root", type=Path, default=None, help="Root used for local link containment")
     parser.add_argument("--profile-file", type=Path, default=None, help="Quality profile YAML path")
     parser.add_argument("--json-out", type=Path, default=None, help="Optional JSON report path")
     parser.add_argument("--check-orphan-images", action="store_true", help="Reject unreferenced files under doc/data/images")
     # 补丁说明：新增严格开关，让调用方按需启用跨文档追踪而不改变默认单文档行为。
     parser.add_argument("--strict", action="store_true", help="Validate cross-document task/evidence traceability")
+    parser.add_argument(target_locator.LATEST_TARGET_FLAG, action="store_true", help="Auto-locate the newest document for the profile")
+    parser.add_argument(target_locator.STAGED_TARGET_FLAG, action="store_true", help="Auto-locate the single staged document for the profile")
     args = parser.parse_args()
 
-    document = args.doc.resolve()
-    root = (args.root or document.parent).resolve()
+    root = (args.root or REPO_ROOT).resolve()
+    document, reason = resolve_document_argument(args, root)
+    if document is None:
+        # 零候选是"本仓库暂无此类文档"，显式跳过；歧义与非法来源都失败关闭。
+        if reason == target_locator.NO_TARGET_MESSAGE:
+            print(json.dumps({"valid": True, "status": "SKIP", "reason": reason}, ensure_ascii=False, indent=2))
+            return
+        # 参数问题沿用 argparse 的退出码 2，与缺参行为保持一致。
+        parser.error(reason)
     profile_file = (args.profile_file or Path(__file__).resolve().parents[1] / "references" / "document-quality-profiles.yaml").resolve()
     payload = load_profiles(profile_file)
     profile = payload["profiles"].get(args.profile)

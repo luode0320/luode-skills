@@ -28,6 +28,26 @@ CHECK_SCRIPTS: Dict[str, Tuple[str, int, str]] = {
     ),
 }
 
+# 合并检查：同一处理器内顺序执行代码规则与测试污染两项检查，共用一次改动状态读取。
+# 每项为（检查名, 脚本相对路径, 内部超时秒数, 阻断标记）。
+CLOSEOUT_CHECKS: Tuple[Tuple[str, str, int, str], ...] = (
+    (
+        "code-rules",
+        "git-collaboration-rules/scripts/code_rules_gate.py",
+        3,
+        "[code-rules-gate] 失败子门禁：",
+    ),
+    (
+        "test-pollution",
+        "test-strategy-rules/scripts/scan_test_pollution.py",
+        4,
+        "POLLUTION: FAIL",
+    ),
+)
+
+# 合并检查名：一个处理器覆盖收口期全部只读门禁，占用一次 Stop 事件预算。
+CLOSEOUT_CHECK_NAME = "repo-closeout"
+
 GIT_STATUS_TIMEOUT_SECONDS = 3
 
 MAX_STDERR_BYTES = 1600
@@ -86,12 +106,14 @@ def parse_check(argv: List[str]) -> str:
 
     [参数] argv: 命令行参数列表，不含解释器与脚本名。
     [返回] str：合法检查名，参数不合法时返回空字符串。
-    最近修改时间：2026-12-15 23:45:00；新增检查名解析，参数只接受一种形态。
+    最近修改时间：2026-12-17 02:20:00；新增合并检查名，参数只接受一种形态。
     """
     # 1. 只接受「--check 检查名」两段形态，其余组合一律判为参数不合法。
     if len(argv) != 2 or argv[0] != CHECK_FLAG:
         return ""
     name = argv[1]
+    if name == CLOSEOUT_CHECK_NAME:
+        return CLOSEOUT_CHECK_NAME
     return name if name in CHECK_SCRIPTS else ""
 
 
@@ -171,15 +193,14 @@ def repo_has_changes() -> Optional[bool]:
     return bool(completed.stdout.strip())
 
 
-def run_gate(check: str) -> Tuple[Optional[int], str]:
-    """以只读参数运行指定检查脚本。
+def run_check_script(relative: str, internal_timeout: int) -> Tuple[Optional[int], str]:
+    """以只读参数运行单个检查脚本。
 
-    [参数] check: 已校验的检查名。
+    [参数] relative: 检查脚本相对仓库根的路径；internal_timeout: 子进程超时秒数。
     [返回] 元组：退出码在超时或启动失败时为 None，第二项为合并输出文本。
-    最近修改时间：2026-12-15 23:45:00；新增检查运行，内部超时短于声明超时。
+    最近修改时间：2026-12-17 02:20:00；抽出单检查执行，供单检查与合并检查共用。
     """
     # 1. 脚本路径与根目录都取本仓库，子进程环境固定 UTF-8 且不写字节码。
-    relative, internal_timeout, _marker = CHECK_SCRIPTS[check]
     script = REPO_ROOT / relative
     environment = os.environ.copy()
     environment[CHILD_ENV_UTF8_MODE] = CHILD_ENV_ENABLED
@@ -206,6 +227,29 @@ def run_gate(check: str) -> Tuple[Optional[int], str]:
     except OSError:
         return None, ""
     return completed.returncode, completed.stdout.decode(ENCODING_UTF8, "ignore")
+
+
+def run_gate(check: str) -> Tuple[Optional[int], str, bool]:
+    """以只读参数运行指定检查。
+
+    [参数] check: 已校验的检查名。
+    [返回] 三元组：退出码在超时或启动失败时为 None，第二项为合并输出文本，第三项为是否判定为阻断。
+    最近修改时间：2026-12-17 02:30:00；合并检查顺序执行两项子检查并返回首个阻断项。
+    """
+    # 1. 合并检查顺序跑完各项，遇到阻断项即返回，避免后续检查继续消耗预算。
+    if check == CLOSEOUT_CHECK_NAME:
+        for _name, relative, internal_timeout, marker in CLOSEOUT_CHECKS:
+            code, output_text = run_check_script(relative, internal_timeout)
+            if code is None:
+                return None, "", False
+            if code == EXIT_ALLOW:
+                continue
+            return code, output_text, code == EXIT_WARN and marker in output_text
+        return EXIT_ALLOW, "", False
+    relative, internal_timeout, marker = CHECK_SCRIPTS[check]
+    code, output_text = run_check_script(relative, internal_timeout)
+    blocked = code == EXIT_WARN and marker in output_text
+    return code, output_text, blocked
 
 
 def build_excerpt(output_text: str) -> Tuple[str, bool]:
@@ -288,11 +332,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not changes:
         return EXIT_ALLOW
     # 6. 运行检查脚本，只有退出码 1 且含阻断标记才判阻断。
-    code, output_text = run_gate(check)
+    code, output_text, blocked = run_gate(check)
     if code == EXIT_ALLOW:
         return EXIT_ALLOW
-    marker = CHECK_SCRIPTS[check][2]
-    if code == EXIT_WARN and marker in output_text:
+    if blocked:
         return emit_block(check, output_text)
     # 7. 其余情形一律告警，交给人工复核。
     return emit_warning(MSG_WARN.format(check=check))

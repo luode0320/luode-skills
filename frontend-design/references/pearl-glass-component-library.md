@@ -84,3 +84,4 @@
   - `cd component-library && npm run build` → 必须 vue-tsc 类型检查 + 构建成功
   - `cd component-library && npm run test:unit` → 上游单测必须全绿
 - 上游升级：重新冻结 commit → 运行 `python frontend-design/scripts/verify_fidelity.py --write-baseline` 刷新基线，并同步更新本文件顶部的 commit 号。
+- 校验外部组件库：十一个静态检查入口统一支持 `--component-root <路径>`，缺省仍校验自带库。参数语义、退出码、规模下限与缺文件失败语义见 `references/component-root-contract.md`。

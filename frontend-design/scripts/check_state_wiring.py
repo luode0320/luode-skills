@@ -17,9 +17,18 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "component-library" / "src" / "components"
-BASELINE = ROOT / "references" / "component-library-baseline.json"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import component_root  # noqa: E402
+
+# 组件目录相对组件库根的落点。
+COMPONENTS_RELATIVE = Path("src") / "components"
+
+# 缺省自带组件库可写层的规模基线：扫到的组件少于此值说明目录或基线读取异常。
+STATE_WIRING_MIN_COMPONENTS = 80
+
+# 冻结基线相对本 skill 根的落点：基线描述的是本 skill 的上游还原度，不随外部组件根改变。
+BASELINE_RELATIVE = Path("references") / "component-library-baseline.json"
 
 PROPS_RE = re.compile(r"defineProps<\{([\s\S]*?)\}>")
 TEMPLATE_RE = re.compile(r"<template\b([\s\S]*)</template>")
@@ -31,14 +40,14 @@ FONT_PX_RE = re.compile(r"font-size:\s*([\d.]+)px")
 SCALE_LOW, SCALE_HIGH = 10.0, 15.99
 
 
-def frozen_names() -> set[str]:
+def frozen_names(baseline: Path) -> set[str]:
     """[参数] 无 [返回] 上游逐字节冻结的组件文件名集合；基线缺失时返回空集并让守卫照常扫全量。
 
     最近修改时间: 2026-12-10 03:05:00 新增，状态可见性静态守卫
     """
-    if not BASELINE.exists():
+    if not baseline.exists():
         return set()
-    data = json.loads(BASELINE.read_text(encoding="utf-8"))
+    data = json.loads(baseline.read_text(encoding="utf-8"))
     return {p.split("/")[-1] for p in data.get("files", []) if p.endswith(".vue")}
 
 
@@ -185,15 +194,22 @@ def main(argv: list[str]) -> int:
     if "--selftest" in argv:
         return selftest()
 
-    frozen = frozen_names()
-    files = [p for p in sorted(LIB.rglob("*.vue")) if p.name not in frozen]
-    if len(files) < 80:
+    library, reason, is_default_root = component_root.parse_component_root(argv)
+    if library is None:
+        print(f"STATE_WIRING: FAIL（{reason}）")
+        return 2
+    baseline = Path(__file__).resolve().parent.parent / BASELINE_RELATIVE
+    root = library / COMPONENTS_RELATIVE
+    frozen = frozen_names(baseline)
+    files = [p for p in sorted(root.rglob("*.vue")) if p.name not in frozen]
+    minimum = component_root.minimum_component_count(is_default_root, STATE_WIRING_MIN_COMPONENTS)
+    if len(files) < minimum:
         print(f"STATE_WIRING: FAIL（可写层只扫到 {len(files)} 个组件，目录或基线读取异常）")
         return 1
 
     findings: list[str] = []
     for path in files:
-        rel = path.relative_to(LIB.parent)
+        rel = path.relative_to(root.parent)
         findings.extend(audit_source(str(rel), path.read_text(encoding="utf-8")))
 
     if findings:

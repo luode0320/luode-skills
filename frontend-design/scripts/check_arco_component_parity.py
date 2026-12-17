@@ -15,12 +15,14 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import component_root  # noqa: E402
 from component_lookup import locate
 
-ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "component-library"
-PARITY = ROOT / "references" / "arco-component-parity.json"
-COMPONENTS = ROOT / "references" / "arco-components.json"
+# 两份清单相对本 skill 根的落点：清单描述的是本 skill 的组件库现状，不随外部组件根改变。
+PARITY_RELATIVE = Path("references") / "arco-component-parity.json"
+COMPONENTS_RELATIVE = Path("references") / "arco-components.json"
 
 KIND_COVERED = "covered"
 KIND_MERGED = "merged"
@@ -45,25 +47,30 @@ def load_json(path: Path) -> dict | None:
         return None
 
 
-def find_component(name: str) -> bool:
+def find_component(name: str, lib: Path) -> bool:
     """在组件库各层检索实现文件是否存在。
 
     [参数] name: 组件名（PascalCase）或点号路径（如 composables/appearance.ts）
     [返回] 命中任意一层返回 True，否则 False
     最近修改时间：2026-12-10 14:05:00；定位口径改用共享 component_lookup，避免两处层集合分叉。
     """
-    return locate(name, LIB) is not None
+    return locate(name, lib) is not None
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """执行组件粒度对齐校验并输出结论。
 
     [参数] 无
     [返回] 退出码：0 全覆盖，1 存在缺口或登记不一致
     最近修改时间：2026-12-10 14:05:00；补齐函数头元信息，判据未改。
     """
-    manifest = load_json(PARITY)
-    reference = load_json(COMPONENTS)
+    library, reason, is_default_root = component_root.parse_component_root(list(argv or []))
+    if library is None:
+        print(f"COMPONENT_PARITY: FAIL（{reason}）")
+        return 2
+    skill_root = Path(__file__).resolve().parent.parent
+    manifest = load_json(skill_root / PARITY_RELATIVE)
+    reference = load_json(skill_root / COMPONENTS_RELATIVE)
     if manifest is None or reference is None:
         return 1
 
@@ -107,7 +114,7 @@ def main() -> int:
             invalid.append(f"{arco}（kind={kind} 但未登记候选实现）")
             continue
 
-        missing = [name for name in ours if not find_component(name)]
+        missing = [name for name in ours if not find_component(name, library)]
 
         if kind == KIND_GAP:
             # 双向漂移：标 gap 但实现已落盘，说明清单没跟上，必须回写而非静默通过
@@ -155,4 +162,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

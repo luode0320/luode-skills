@@ -49,3 +49,4 @@ description: '【适用】项目长期记忆的统一规则入口：PROJECT_CURR
 - 交接不替代原任务的执行授权：不自动归档旧会话，不自动提交、推送、切分支、重放非幂等写操作，不切到 test / staging / pre / prod 环境。
 - 项目身份必须精确匹配；匹配不唯一或无法确认时停止，不凭名字相似度猜。
 - 交接包校验失败、创建结果不明确或新任务仍在 setup 阶段时，只报告状态，不声称迁移完成。
+- 交接包校验入口为 `python memory-rules/scripts/validate_handoff_packet.py <交接包 JSON>`；目标可自动定位：`--latest` 取 `doc/3-实施` 内最新一份交接包，`--staged` 取暂存区内唯一一份，与位置参数互斥、缺省仍要求显式指定；零候选输出 `SKIP` 且退出码 0，来源非法或多候选失败关闭（退出码 2）。详见 `git-collaboration-rules/references/target-auto-location.md`。

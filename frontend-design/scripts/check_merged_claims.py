@@ -19,11 +19,13 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import component_root  # noqa: E402
 from component_lookup import locate
 
-ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "component-library"
-PARITY = ROOT / "references" / "arco-component-parity.json"
+# 断言清单相对本 skill 根的落点：清单描述的是本 skill 的组件库现状，不随外部组件根改变。
+PARITY_RELATIVE = Path("references") / "arco-component-parity.json"
 
 # 断言语法：file=实现文件存在；prop:<名>=defineProps 声明该 prop；
 # slot:<名>=模板渲染该插槽（default 指无 name 的默认插槽）；field:<标识>=源码出现该标识。
@@ -130,14 +132,20 @@ def selftest() -> int:
     return 1
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """[参数] 无 [返回] 退出码：0 全部成立，1 存在未成立或未登记声明
     最近修改时间：2026-12-10 13:40:00；新建：读清单逐条核验并与断言表双向对账。
     """
-    if "--selftest" in sys.argv:
+    argv = list(argv if argv is not None else sys.argv[1:])
+    if "--selftest" in argv:
         return selftest()
+    library, reason, is_default_root = component_root.parse_component_root(argv)
+    if library is None:
+        print(f"MERGED_CLAIMS: FAIL（{reason}）")
+        return 2
+    parity = Path(__file__).resolve().parent.parent / PARITY_RELATIVE
     try:
-        items = json.loads(PARITY.read_text(encoding="utf-8")).get("components") or []
+        items = json.loads(parity.read_text(encoding="utf-8")).get("components") or []
     except (OSError, json.JSONDecodeError) as exc:
         print(f"MERGED_CLAIMS: FAIL（清单不可读：{exc}）")
         return 1
@@ -154,7 +162,7 @@ def main() -> int:
         if name not in ours:
             failures.append(f"{arco} 断言目标 {name} 与清单 ours={ours} 不一致")
             continue
-        failures.extend(verify((name, rules), LIB))
+        failures.extend(verify((name, rules), library))
 
     for line in unregistered:
         print(f"UNREGISTERED: {line}（清单标 merged 但未登记可执行断言）")
@@ -175,4 +183,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

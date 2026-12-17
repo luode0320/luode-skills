@@ -18,6 +18,7 @@ python code-style-consistency-rules/scripts/static_owner_router.py \
 ```
 
 - `--changed` 可重复或逗号分隔；`--signal` 传上游**已确认**的语义信号；`--json` 输出结构化步骤。
+- 入口末尾固定输出扫描计数行 `STYLE: PASS（扫描 N 个文件）`，扫描数为零也输出；`--json` 模式下该计数行改写标准错误，标准输出保持纯 JSON。
 - 来源映射校验失败时退出码为 `2`，并打印具体违例项；此时不得继续 `6-review`。
 - 输出即 `6-review` 记录里"检查步骤"段落的正文，逐步检查后再逐项写证据。
 

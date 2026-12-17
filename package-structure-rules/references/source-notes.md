@@ -1,5 +1,12 @@
 # package-structure-rules 来源记录
 
+## 2026-12-17
+
+- 内部调整：`package-structure-rules`，调整诉求「新增 `--summary` 摘要输出模式，让目录落点巡检可在 Hook 预算内完成」。
+- 触发来源：用户会话——SKILL-HOOK-AUDIT-003 判定表记录 `placement_catalog.py guide` 实测输出 34505 字节，超出 Hook 处理器可接受的 stdout 体积，列为「改造后可加」的前置条件之一。
+- 落点：`scripts/placement_catalog.py`（新增 `guide --summary`，只输出单行统计）、`SKILL.md`（补 `--summary` 示例）。
+- 验证：`python -B package-structure-rules/scripts/placement_catalog.py guide --summary` 输出单行且退出码 0；既有 package-structure 测试 54 条全通过。
+
 ## 2026-09-11
 
 - 内部调整：`package-structure-rules`，调整诉求「补齐结构体『按类型与作用分层』缺口——角色谱系、各角色落点、按语言生态的差异与注释颗粒度」。

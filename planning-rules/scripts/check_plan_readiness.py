@@ -13,9 +13,19 @@ import re
 import sys
 from pathlib import Path
 
+# 自动定位目标时使用的共享模块：五个共用同一套 --latest / --staged 语义，避免各入口各写一份。
+REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT / "git-collaboration-rules" / "scripts"))
+
+import target_locator  # noqa: E402
+
 READY = 0
 NEEDS_REFINEMENT = 1
 BLOCKED = 2
+
+# 计划文档的搜索目录与允许后缀：计划文档统一落在实施活动区。
+PLAN_TARGET_DIRECTORIES = (target_locator.IMPLEMENTATION_DOCUMENT_DIRECTORY,)
+PLAN_TARGET_SUFFIXES = (".md",)
 
 # 未决标记：命中即 BLOCKED（决策未收敛，禁止开写）
 UNDECIDED = re.compile(r"WAITING_DECISION|未决|待用户选择|待确认|\bTBD\b|\bTODO\b")
@@ -99,6 +109,35 @@ def evaluate_full(text):
     return issues
 
 
+# resolve_plan_argument 解析计划文档来源并返回唯一目标路径。
+# [参数] args: 已解析的命令行参数。
+# [返回] tuple[Path|None, str]：唯一目标路径与空说明；来源非法或定位不到唯一目标时返回 None 与原因。
+# 最近修改时间：2026-12-17 03:30:00 + 零候选改为显式跳过，歧义仍失败关闭。
+def resolve_plan_argument(args):
+    """按命令行来源解析唯一计划文档路径。
+
+    [参数] args: 已解析的命令行参数。
+    [返回] tuple[Path|None, str]：唯一目标路径与空说明；来源非法或定位不到唯一目标时返回 None 与原因。
+    最近修改时间：2026-12-17 03:30:00 + 零候选改为显式跳过，歧义仍失败关闭。
+    """
+    # 1. 三个来源互斥：位置参数、--latest、--staged 只能选一种。
+    sources = [bool(args.plan), bool(args.latest), bool(args.staged)]
+    if sum(sources) > 1:
+        return None, "只能指定一种计划文档来源：位置参数、--latest 或 --staged"
+    if args.plan:
+        return args.plan, ""
+    # 2. 缺省仍要求显式目标，不做隐式推断。
+    if not any(sources):
+        return None, "必须指定计划文档来源：位置参数、--latest 或 --staged"
+    if args.latest:
+        plan, reason = target_locator.resolve_latest(REPO_ROOT, PLAN_TARGET_DIRECTORIES, PLAN_TARGET_SUFFIXES)
+    else:
+        plan, reason = target_locator.resolve_staged(REPO_ROOT, PLAN_TARGET_SUFFIXES, PLAN_TARGET_DIRECTORIES)
+    if plan is None:
+        return None, reason
+    return plan, ""
+
+
 def main():
     """解析命令行参数并输出三态校验结论。
 
@@ -107,19 +146,30 @@ def main():
     最近修改时间：2026-11-26 23:31:00；新增计划完善度闸门机器校验脚本。
     """
     parser = argparse.ArgumentParser(description="计划完善度闸门机器校验")
-    parser.add_argument("plan", type=Path, help="计划文档路径")
+    parser.add_argument("plan", type=Path, nargs="?", default=None, help="计划文档路径")
     parser.add_argument("--tier", choices=("full", "lite"), help="强制档位，缺省自动判定")
     parser.add_argument("--explain", action="store_true", help="列出每项的命中详情")
+    parser.add_argument(target_locator.LATEST_TARGET_FLAG, action="store_true", help="自动定位最新的计划文档")
+    parser.add_argument(target_locator.STAGED_TARGET_FLAG, action="store_true", help="自动定位暂存区内的计划文档")
     args = parser.parse_args()
 
-    if not args.plan.is_file():
+    plan, reason = resolve_plan_argument(args)
+    if plan is None:
+        # 零候选是"本仓库暂无计划文档"，显式跳过；歧义与非法来源都失败关闭。
+        if reason == target_locator.NO_TARGET_MESSAGE:
+            print("PLAN READINESS: SKIP (tier=N/A)")
+            print("- 未找到计划文档")
+            return READY
+        parser.error(reason)
+
+    if not plan.is_file():
         print("PLAN READINESS: BLOCKED (tier=N/A)")
-        print("- 计划文档不存在：%s" % args.plan)
+        print("- 计划文档不存在：%s" % plan)
         return BLOCKED
 
-    text = args.plan.read_text(encoding="utf-8")
+    text = plan.read_text(encoding="utf-8")
     tier = args.tier or auto_tier(text)
-    issues = evaluate(text, args.plan)
+    issues = evaluate(text, plan)
     if tier == "full":
         issues += evaluate_full(text)
 

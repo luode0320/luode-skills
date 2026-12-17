@@ -21,6 +21,16 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from echo_rules import DEFAULT_CONTRACT, CellRef, Finding, scan_cell, scan_structure  # noqa: E402
 
+# 自动定位目标时使用的共享模块：五个共用同一套 --latest / --staged 语义，避免各入口各写一份。
+REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT / "git-collaboration-rules" / "scripts"))
+
+import target_locator  # noqa: E402
+
+# 用例表的搜索目录与允许后缀：用例表是测试域产物，统一落在测试证据区。
+TESTCASE_DIRECTORIES = (target_locator.TEST_DOCUMENT_DIRECTORY,)
+TESTCASE_SUFFIXES = (".csv", ".json", ".xlsx")
+
 
 def load_rows(path: Path) -> list[list[str]]:
     """读取用例表为二维字符串数组。
@@ -69,6 +79,35 @@ def report(findings: list[Finding]) -> int:
     return 0
 
 
+# resolve_testcase_argument 解析用例表来源并返回唯一目标路径。
+# [参数] args: 已解析的命令行参数。
+# [返回] tuple[Path|None, str]：唯一目标路径与空说明；来源非法或定位失败时返回 None 与原因。
+# 最近修改时间：2026-12-17 02:55:00 + 新增 --latest 与 --staged 自动定位，缺省仍要求显式位置参数。
+def resolve_testcase_argument(args: argparse.Namespace) -> tuple[Path | None, str]:
+    """按命令行来源解析唯一用例表路径。
+
+    [参数] args: 已解析的命令行参数。
+    [返回] tuple[Path|None, str]：唯一目标路径与空说明；来源非法或定位失败时返回 None 与原因。
+    最近修改时间：2026-12-17 02:55:00 + 新增 --latest 与 --staged 自动定位，缺省仍要求显式位置参数。
+    """
+    # 1. 三个来源互斥：位置参数、--latest、--staged 只能选一种。
+    sources = [bool(args.path), bool(args.latest), bool(args.staged)]
+    if sum(sources) > 1:
+        return None, "只能指定一种用例表来源：位置参数、--latest 或 --staged"
+    if args.path:
+        return Path(args.path), ""
+    # 2. 缺省仍要求显式目标，不做隐式推断。
+    if not any(sources):
+        return None, "必须指定用例表来源：位置参数、--latest 或 --staged"
+    if args.latest:
+        target, reason = target_locator.resolve_latest(REPO_ROOT, TESTCASE_DIRECTORIES, TESTCASE_SUFFIXES)
+    else:
+        target, reason = target_locator.resolve_staged(REPO_ROOT, TESTCASE_SUFFIXES, TESTCASE_DIRECTORIES)
+    if target is None:
+        return None, reason
+    return target, ""
+
+
 def main() -> int:
     """解析参数、扫描用例表并返回退出码。
 
@@ -77,13 +116,22 @@ def main() -> int:
     最近修改时间：2026-12-14 18:10:00；契约解析内联。
     """
     parser = argparse.ArgumentParser(description="手工测试用例代码痕迹自检（只读）")
-    parser.add_argument("path", help="用例文件：.csv / .json / .xlsx")
+    parser.add_argument("path", nargs="?", default=None, help="用例文件：.csv / .json / .xlsx")
     parser.add_argument("--header", default="", help="列契约，逗号分隔，优先于 --contract")
     parser.add_argument("--contract", choices=("default", "none"), default="default",
                         help="内置列契约，默认 default（6 列）")
+    parser.add_argument(target_locator.LATEST_TARGET_FLAG, action="store_true", help="自动定位最新的用例表")
+    parser.add_argument(target_locator.STAGED_TARGET_FLAG, action="store_true", help="自动定位暂存区内的用例表")
     args = parser.parse_args()
+    target, reason = resolve_testcase_argument(args)
+    if target is None:
+        # 零候选是"本仓库暂无用例表"，显式跳过；歧义与非法来源按参数错误处理。
+        if reason == target_locator.NO_TARGET_MESSAGE:
+            print("SKIP: 未找到用例表")
+            return 0
+        parser.error(reason)
     try:
-        rows = load_rows(Path(args.path))
+        rows = load_rows(target)
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"输入不可用：{exc}")
         return 2

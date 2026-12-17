@@ -17,6 +17,8 @@ INLINE_CODE_TICK = "｀"
 # 交付契约的占位词检查不跳过内联代码，单元格命中模糊词时必须按契约遮蔽。
 PLACEHOLDER_MARK = "※"
 PROFILE_RELATIVE = Path("delivery-rules") / "references" / "document-quality-profiles.yaml"
+# 摘要模式的单行输出文案：接入 Hook 后只需扫描数量与描述总字符数。
+SUMMARY_TEMPLATE = "SCAN OK skills={count} total_desc_chars={chars}"
 PLACEHOLDER_FALLBACK = (
     "TBD", "TODO", "待补", "后续再补", "实现时再看", "相关逻辑", "适当处理",
     "待定", "后续再看", "按经验", "适当", "若干", "尽量", "合理", "正常",
@@ -24,7 +26,12 @@ PLACEHOLDER_FALLBACK = (
 
 
 def classify(directory_name: str) -> str:
-    """按目录名分类，不使用父路径判断。"""
+    """按目录名分类，不使用父路径判断。
+
+    [参数] directory_name 为 skill 目录名。
+    [返回] 按目录名返回分类标签：hub、numeric 或 local。
+    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    """
     if directory_name.endswith("__skillhub"):
         return "hub"
     if re.fullmatch(r"skill_\d+", directory_name):
@@ -33,7 +40,12 @@ def classify(directory_name: str) -> str:
 
 
 def scan(root: Path) -> list[dict[str, object]]:
-    """扫描一层 skill 目录，返回排序后的清单记录。"""
+    """扫描一层 skill 目录，返回排序后的清单记录。
+
+    [参数] root 为仓库根目录。
+    [返回] 排序后的清单记录列表，每项含目录、注册名、描述字符数、分类与首句。
+    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    """
     rows: list[dict[str, object]] = []
     for skill_file in sorted(root.glob("*/SKILL.md")):
         text = skill_file.read_text(encoding="utf-8")
@@ -58,7 +70,12 @@ def scan(root: Path) -> list[dict[str, object]]:
 
 
 def _read_placeholder_terms(path: Path) -> tuple[str, ...]:
-    """读取契约文件里的模糊词清单；不可读或结构不符时返回空元组。"""
+    """读取契约文件里的模糊词清单；不可读或结构不符时返回空元组。
+
+    [参数] path 为契约文件路径。
+    [返回] 模糊词元组；不可读或结构不符时返回空元组。
+    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    """
     try:
         import yaml
     except ImportError:
@@ -74,7 +91,12 @@ def _read_placeholder_terms(path: Path) -> tuple[str, ...]:
 
 
 def placeholder_terms(root: Path) -> tuple[str, ...]:
-    """取交付契约的模糊词清单；优先用仓库契约文件，缺失时用内置清单。"""
+    """取交付契约的模糊词清单；优先用仓库契约文件，缺失时用内置清单。
+
+    [参数] root 为仓库根目录。
+    [返回] 交付契约的模糊词元组；契约文件缺失时回落到内置清单。
+    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    """
     candidates = (root / PROFILE_RELATIVE, Path(__file__).resolve().parents[2] / PROFILE_RELATIVE)
     for candidate in candidates:
         terms = _read_placeholder_terms(candidate)
@@ -84,7 +106,12 @@ def placeholder_terms(root: Path) -> tuple[str, ...]:
 
 
 def mask_placeholders(text: str, terms: tuple[str, ...]) -> str:
-    """按交付契约遮蔽模糊词，避免产物被占位符门禁拦截。"""
+    """按交付契约遮蔽模糊词，避免产物被占位符门禁拦截。
+
+    [参数] text 为待处理文本；terms 为模糊词元组。
+    [返回] 按契约遮蔽模糊词后的文本。
+    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    """
     for term in sorted(terms, key=len, reverse=True):
         if term:
             text = text.replace(term, PLACEHOLDER_MARK)
@@ -92,19 +119,34 @@ def mask_placeholders(text: str, terms: tuple[str, ...]) -> str:
 
 
 def sanitize_preview(preview: str) -> str:
-    """把描述首句转成可放进内联代码的表格文本。"""
+    """把描述首句转成可放进内联代码的表格文本。
+
+    [参数] preview 为描述首句文本。
+    [返回] 可放进内联代码的表格文本。
+    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    """
     return preview.replace("`", INLINE_CODE_TICK)
 
 
 def build_doc_id(output: Path | None) -> str:
-    """按输出文件名生成可复用的文档标识。"""
+    """按输出文件名生成可复用的文档标识。
+
+    [参数] output 为输出文件路径，可为 None。
+    [返回] 可复用的文档标识。
+    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    """
     stem = output.stem if output is not None else "skill-corpus-scan"
     slug = re.sub(r"[^A-Za-z0-9]+", "-", stem).strip("-").lower()
     return f"doc-{slug or 'skill-corpus-scan'}"
 
 
 def build_opening(count: int) -> str:
-    """生成 H1 后的白话摘要段落，给业务读者直接读结论。"""
+    """生成 H1 后的白话摘要段落，给业务读者直接读结论。
+
+    [参数] count 为扫描到的技能总数。
+    [返回] 白话摘要段落文本。
+    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    """
     return (
         f"结论：本清单已完整列出仓库内全部 {count} 个技能的语料信息，可直接用于人工核对；"
         "影响：读者可以据此了解每个技能的注册名、描述长度与分类，不改变任何技能的实际行为；"
@@ -118,7 +160,12 @@ def build_opening(count: int) -> str:
 
 
 def build_context(root: Path, output: Path | None) -> dict[str, object]:
-    """收集文档头部与摘要所需的元数据。"""
+    """收集文档头部与摘要所需的元数据。
+
+    [参数] root 为仓库根目录；output 为输出文件路径，可为 None。
+    [返回] 文档头部与摘要所需的元数据字典。
+    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    """
     return {
         "doc_id": build_doc_id(output),
         "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -127,7 +174,12 @@ def build_context(root: Path, output: Path | None) -> dict[str, object]:
 
 
 def render(rows: list[dict[str, object]], context: dict[str, object]) -> str:
-    """把清单渲染成符合交付契约的 Markdown 文档。"""
+    """把清单渲染成符合交付契约的 Markdown 文档。
+
+    [参数] rows 为清单记录；context 为元数据字典。
+    [返回] 符合交付契约的 Markdown 文档文本。
+    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    """
     terms = context["terms"]
     lines = [
         "---",
@@ -180,10 +232,16 @@ def render(rows: list[dict[str, object]], context: dict[str, object]) -> str:
 
 
 def main() -> int:
-    """执行扫描并校验解析口径。"""
+    """执行扫描并校验解析口径；摘要模式只输出一行统计。
+
+    [参数] 无。
+    [返回] int：扫描通过返回 0，扫描结果不可信返回 1。
+    最近修改时间：2026-12-17 01:30:00；新增摘要输出模式。
+    """
     parser = argparse.ArgumentParser(description="扫描仓库内所有 SKILL.md")
     parser.add_argument("--root", type=Path, default=Path("."), help="仓库根目录")
     parser.add_argument("--output", type=Path, help="输出 Markdown 清单路径")
+    parser.add_argument("--summary", action="store_true", help="只输出一行统计，替代完整 Markdown 清单")
     args = parser.parse_args()
     rows = scan(args.root)
     # 目录总数会随 skill 下线与新增变动，硬编码绝对数量会让守卫随范围变化漂移；
@@ -211,13 +269,18 @@ def main() -> int:
         if row is None or row["block_scalar"] != expected:
             print(f"[FAIL] block scalar parsed incorrectly: {skill_file.parent.name}")
             return 1
+    total_chars = sum(int(r["description_chars"]) for r in rows)
+    # 1. 摘要模式只输出一行统计，接入 Hook 后不再打印整份 Markdown 清单。
+    if args.summary:
+        print(SUMMARY_TEMPLATE.format(count=len(rows), chars=total_chars))
+        return 0
     rendered = render(rows, build_context(args.root, args.output))
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(rendered, encoding="utf-8", newline="\n")
     else:
         print(rendered, end="")
-    print(f"SCAN OK skills={len(rows)} total_desc_chars={sum(int(r['description_chars']) for r in rows)}")
+    print(f"SCAN OK skills={len(rows)} total_desc_chars={total_chars}")
     return 0
 
 

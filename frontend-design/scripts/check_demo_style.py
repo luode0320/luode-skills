@@ -17,8 +17,12 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DEMO = ROOT / "component-library" / "src" / "views" / "gallery"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import component_root  # noqa: E402
+
+# 示例目录相对组件库根的落点。
+DEMO_RELATIVE = Path("src") / "views" / "gallery"
 
 # 内联 style 字符串字面量（单引号或反引号，允许内部有转义）
 STYLE_LITERAL = re.compile(r"style\s*:\s*(['\"`])((?:\\.|(?!\1).)*)\1", re.S)
@@ -27,7 +31,12 @@ HAS_SHAPE = re.compile(r"border-radius\s*:|border\s*:|class\s*:", re.I)
 
 
 def scan(path: Path) -> list[tuple[int, str]]:
-    """[参数] 文件路径 [返回] [(行号, 摘录)]：只刷背景没有形状的内联样式。"""
+    """扫描示例文本里的裸色块内联样式。
+
+    [参数] path: 待扫描的文件路径。
+    [返回] list[tuple[int, str]]：[(行号, 摘录)]，只刷背景没有形状的内联样式。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     text = path.read_text(encoding="utf-8")
     bad: list[tuple[int, str]] = []
     for m in STYLE_LITERAL.finditer(text):
@@ -41,13 +50,24 @@ def scan(path: Path) -> list[tuple[int, str]]:
     return bad
 
 
-def main() -> int:
-    if not DEMO.exists():
-        print(f"DEMO_STYLE: SKIP（示例目录不存在 {DEMO}）")
+def main(argv: list[str] | None = None) -> int:
+    """扫描示例层并输出视觉一致性判定。
+
+    [参数] argv: 命令行参数列表，支持 --component-root。
+    [返回] int：0 通过，1 存在裸色块，2 组件根不可用。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
+    library, reason, is_default_root = component_root.parse_component_root(list(argv or []))
+    if library is None:
+        print(f"DEMO_STYLE: FAIL（{reason}）")
+        return 2
+    demo = library / DEMO_RELATIVE
+    if not demo.exists():
+        print(f"DEMO_STYLE: SKIP（示例目录不存在 {demo}）")
         return 0
 
     problems: list[tuple[str, int, str]] = []
-    for path in sorted(DEMO.glob("*.ts")):
+    for path in sorted(demo.glob("*.ts")):
         for line, body in scan(path):
             problems.append((path.name, line, body))
 
@@ -63,4 +83,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

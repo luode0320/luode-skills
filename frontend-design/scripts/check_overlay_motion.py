@@ -24,32 +24,46 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "component-library" / "src"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import component_root  # noqa: E402
+
+# 组件库 src 目录相对组件库根的落点。
+SRC_RELATIVE = Path("src")
 
 # 直写入场形态的调用（任意 kind）
 RAW_KIND = re.compile(r"overlay(?:Enter|Leave)\s*\([^)]*'(?:pop|modal|drawer)'")
 
-ALLOW = {
-    LIB / "composables" / "morph.ts",
-    # 抽屉用 'drawer' 分支的共享元素 ghost（从被点的行长成抽屉），是它专属的形变
-    LIB / "components" / "ui" / "Drawer.vue",
-}
 
+def main(argv: list[str] | None = None) -> int:
+    """CLI 入口：检查组件是否绕过统一浮层入场入口。
 
-def main() -> int:
-    comps = LIB / "components"
+    [参数] argv：命令行参数列表，缺省取 sys.argv；首项为组件库根路径。
+    [返回] int：0 全部走统一入口，1 存在绕过调用，2 组件库根解析失败。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
+    library, reason, is_default_root = component_root.parse_component_root(list(argv or []))
+    if library is None:
+        print(f"OVERLAY_MOTION: FAIL（{reason}）")
+        return 2
+    lib = library / SRC_RELATIVE
+    allow = {
+        lib / "composables" / "morph.ts",
+        # 抽屉用 'drawer' 分支的共享元素 ghost（从被点的行长成抽屉），是它专属的形变
+        lib / "components" / "ui" / "Drawer.vue",
+    }
+    comps = lib / "components"
     if not comps.exists():
         print(f"OVERLAY_MOTION: SKIP（组件目录不存在 {comps}）")
         return 0
 
     bad: list[tuple[str, int]] = []
     for path in sorted(comps.rglob("*.vue")):
-        if path in ALLOW:
+        if path in allow:
             continue
         text = path.read_text(encoding="utf-8")
         for m in RAW_KIND.finditer(text):
-            bad.append((str(path.relative_to(ROOT)), text[: m.start()].count("\n") + 1))
+            bad.append((str(path.relative_to(lib)), text[: m.start()].count("\n") + 1))
 
     if bad:
         print(f"OVERLAY_MOTION: FAIL（{len(bad)} 处绕过统一入口，浮层形态会与设计不符）")
@@ -65,4 +79,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

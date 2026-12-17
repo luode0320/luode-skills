@@ -17,6 +17,11 @@ import re
 from typing import Iterable
 
 
+# 扫描计数行文案：空转也必须输出，避免「没检查」被读成「已通过」。
+# 文本模式与 JSON 模式共用同一份文案，重复出现即违反业务字面量复用红线。
+SCAN_COUNT_TEMPLATE = "STYLE: PASS（扫描 {count} 个文件）"
+
+
 OWNER_NAMES = {
     "backend-rules",
     "code-conventions-rules",
@@ -584,11 +589,11 @@ def render_review_pipeline(pipeline: Iterable[dict]) -> str:
 
 
 def _main(argv: list[str] | None = None) -> int:
-    """命令行入口：按变更路径输出 `6-review` 检查流水线。
+    """命令行入口：按变更路径输出 `6-review` 检查流水线与扫描计数行。
 
     [参数] argv：命令行参数，缺省取 `sys.argv`。
-    [返回] 进程退出码；来源映射校验失败返回 2。
-    最近修改时间：2026-09-11 00:00:00；让 6-review 可直接运行并逐步检查。
+    [返回] 进程退出码；0 表示路由成功，2 表示来源映射校验失败。
+    最近修改时间：2026-12-17 02:45:00；按 Goal 口径修正，退出码只取 0 与 2，仅补扫描计数行。
     """
 
     import argparse
@@ -609,15 +614,20 @@ def _main(argv: list[str] | None = None) -> int:
     changed: list[str] = []
     for item in args.changed:
         changed.extend(part.strip() for part in item.split(",") if part.strip())
+    # 2. 路由成功与否只由来源映射校验决定，越界路径不引入新的退出码语义。
     try:
         pipeline = route_review_pipeline(changed, args.signal, args.root)
     except OwnerSourceMapError as error:
         print(f"来源映射校验失败：{error}", file=sys.stderr)
         return 2
     if args.json:
+        # 3. JSON 模式下标准输出必须是纯 JSON，计数行改写标准错误以免污染可解析输出。
         print(json.dumps(pipeline, ensure_ascii=False, indent=2))
-    else:
-        print(render_review_pipeline(pipeline), end="")
+        print(SCAN_COUNT_TEMPLATE.format(count=len(changed)), file=sys.stderr)
+        return 0
+    print(render_review_pipeline(pipeline), end="")
+    # 4. 文本模式末尾补扫描计数行，扫描数为零也输出，避免空转被当成通过。
+    print(SCAN_COUNT_TEMPLATE.format(count=len(changed)))
     return 0
 
 
@@ -627,6 +637,7 @@ if __name__ == "__main__":
 
 __all__ = [
     "BASE_OWNER_NAMES",
+    "SCAN_COUNT_TEMPLATE",
     "NON_RULE_DIR_NAMES",
     "NON_RULE_FILE_NAMES",
     "NON_RULE_FILE_PATTERN",

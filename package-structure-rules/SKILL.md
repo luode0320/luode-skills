@@ -55,6 +55,7 @@ python package-structure-rules/scripts/placement_catalog.py check --root <旧项
 
 ```bash
 python package-structure-rules/scripts/placement_catalog.py guide --category time --language go
+python package-structure-rules/scripts/placement_catalog.py guide --summary
 python package-structure-rules/scripts/placement_catalog.py guide --category conversion --language go
 python package-structure-rules/scripts/placement_catalog.py guide --category cache --technology redis --language go
 python package-structure-rules/scripts/placement_catalog.py guide --category json --language go

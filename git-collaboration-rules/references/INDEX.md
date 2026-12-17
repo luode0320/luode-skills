@@ -1,6 +1,6 @@
 # git-collaboration-rules References 索引
 
-本文件是 git-collaboration-rules 全部 13 个 references 的可导航索引。SKILL.md 的主流程是路由入口，本表补充到每个 reference 的定位方式。
+本文件是 git-collaboration-rules 全部 14 个 references 的可导航索引。SKILL.md 的主流程是路由入口，本表补充到每个 reference 的定位方式。
 
 > 使用原则：先按 SKILL.md 确定阶段与职责边界，再在本表定位具体 reference；严禁凭本表描述或记忆拼参数，必须进入对应 reference 读取完整规范。
 
@@ -41,3 +41,4 @@
 | [collaboration-examples.md](collaboration-examples.md) | 协作样例 |
 | [current-turn-authorization.md](current-turn-authorization.md) | 当前轮授权契约 |
 | [pre-post-gates.md](pre-post-gates.md) | Pre/Post Gate 与回退 |
+| [target-auto-location.md](target-auto-location.md) | 自动定位目标契约（--latest / --staged） |

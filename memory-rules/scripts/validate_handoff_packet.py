@@ -11,6 +11,15 @@ import re
 import sys
 from typing import Any
 
+# 自动定位目标时使用的共享模块：五个共用同一套 --latest / --staged 语义，避免各入口各写一份。
+REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT / "git-collaboration-rules" / "scripts"))
+
+import target_locator  # noqa: E402
+
+# 交接包的搜索目录与允许后缀：交接包是交接包文档，不是仓库任何活动区的 Markdown。
+HANDOFF_PACKET_DIRECTORIES = (target_locator.IMPLEMENTATION_DOCUMENT_DIRECTORY,)
+HANDOFF_PACKET_SUFFIXES = (".json",)
 
 MAX_PACKET_BYTES = 24_576
 MAX_LIST_ITEMS = 40
@@ -253,6 +262,35 @@ def validate_file(path: Path, *, max_bytes: int = MAX_PACKET_BYTES) -> list[str]
     return validate_packet(packet, encoded_size=len(raw), max_bytes=max_bytes)
 
 
+# resolve_packet_argument 解析交接包来源并返回唯一目标路径。
+# [参数] args: 已解析的命令行参数。
+# [返回] tuple[Path|None, str]：唯一目标路径与空说明；来源非法或定位失败时返回 None 与原因。
+# 最近修改时间：2026-12-17 02:45:00 + 新增 --latest 与 --staged 自动定位，缺省仍要求显式位置参数。
+def resolve_packet_argument(args: argparse.Namespace) -> tuple[Path | None, str]:
+    """按命令行来源解析唯一交接包路径。
+
+    [参数] args: 已解析的命令行参数。
+    [返回] tuple[Path|None, str]：唯一目标路径与空说明；来源非法或定位失败时返回 None 与原因。
+    最近修改时间：2026-12-17 02:45:00 + 新增 --latest 与 --staged 自动定位，缺省仍要求显式位置参数。
+    """
+    # 1. 三个来源互斥：位置参数、--latest、--staged 只能选一种。
+    sources = [bool(args.packet), bool(args.latest), bool(args.staged)]
+    if sum(sources) > 1:
+        return None, "只能指定一种交接包来源：位置参数、--latest 或 --staged"
+    if args.packet:
+        return args.packet, ""
+    # 2. 缺省仍要求显式目标，不做隐式推断。
+    if not any(sources):
+        return None, "必须指定交接包来源：位置参数、--latest 或 --staged"
+    if args.latest:
+        packet, reason = target_locator.resolve_latest(REPO_ROOT, HANDOFF_PACKET_DIRECTORIES, HANDOFF_PACKET_SUFFIXES)
+    else:
+        packet, reason = target_locator.resolve_staged(REPO_ROOT, HANDOFF_PACKET_SUFFIXES, HANDOFF_PACKET_DIRECTORIES)
+    if packet is None:
+        return None, reason
+    return packet, ""
+
+
 def main(argv: list[str] | None = None) -> int:
     """执行命令行校验并返回进程退出码。
 
@@ -263,11 +301,20 @@ def main(argv: list[str] | None = None) -> int:
 
     # 1. 解析输入路径和可选大小上限。
     parser = argparse.ArgumentParser(description="校验脱敏会话交接包")
-    parser.add_argument("packet", type=Path, help="交接包 JSON 文件")
+    parser.add_argument("packet", type=Path, nargs="?", default=None, help="交接包 JSON 文件")
     parser.add_argument("--max-bytes", type=int, default=MAX_PACKET_BYTES)
+    parser.add_argument(target_locator.LATEST_TARGET_FLAG, action="store_true", help="自动定位最新的交接包")
+    parser.add_argument(target_locator.STAGED_TARGET_FLAG, action="store_true", help="自动定位暂存区内的交接包")
     args = parser.parse_args(argv)
-    # 2. 执行只读校验并输出机器可读的结论前缀。
-    errors = validate_file(args.packet, max_bytes=args.max_bytes)
+    # 2. 解析交接包来源，零候选显式跳过，歧义与非法来源按参数错误处理。
+    packet, reason = resolve_packet_argument(args)
+    if packet is None:
+        if reason == target_locator.NO_TARGET_MESSAGE:
+            print("SKIP: 未找到交接包")
+            return 0
+        parser.error(reason)
+    # 3. 执行只读校验并输出机器可读的结论前缀。
+    errors = validate_file(packet, max_bytes=args.max_bytes)
     if errors:
         for error in errors:
             print(f"INVALID: {error}")

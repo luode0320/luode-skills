@@ -1,3 +1,17 @@
+## 2026-12-17 实施周期 03 入口改造与 Stop 预算合并（已落盘、未提交）
+
+- 当前状态：按 SKILL-HOOK-AUDIT-003 实施周期 03，把审计轮登记的七项落地前置条件全部落实，使十个「改造后可加」技能的入口达到 Hook 可装状态。本轮未写入用户级 `C:/Users/luode/.minimax/hooks.json`，未执行 Git 写历史动作。
+- 本轮交付：
+  - 落盘文档：`doc/3-实施/2026-12-17_021532_SKILL-HOOK-AUDIT-003_实施周期03_入口改造与Stop预算合并.md`、`doc/6-review/2026-12-17_021532_SKILL-HOOK-AUDIT-003_实施周期03_入口改造与Stop预算合并_6-review.md`、`doc/5-tests/2026-12-17_021532_TEST-SKILL-HOOK-AUDIT-003_实施周期03_入口改造与Stop预算合并测试记录.md`；审计轮三份文档同批落盘。
+  - 退出码语义：`code-change-finalization-gate-rules/scripts/description_audit.py` 新增 `BLOCKING_CANDIDATE_KEYS`（`missing_description`、`no_trigger`、`no_boundary`、`placeholder` 四项，边界弱档 `weak` 不阻断）与 `collect_blocking_gaps()`，缺口存在时返回 1；`code-style-consistency-rules/scripts/static_owner_router.py` 新增 `SCAN_COUNT_TEMPLATE`，空变更集也输出计数行、JSON 模式把计数行改写标准错误，退出码只取 0 与 2。
+  - 摘要输出：`package-structure-rules/scripts/placement_catalog.py guide --summary` 实测 52 字节单行、`skill-governance-rules/scripts/scan_skill_corpus.py --summary` 实测 42 字节单行，分别对比全量输出的 34505 与 11452 字节。
+  - 参数自治与外部组件根：新增共享模块 `git-collaboration-rules/scripts/target_locator.py` 与 `frontend-design/scripts/component_root.py`；五个文档类入口接入 `--latest` 与 `--staged`（零候选输出 `SKIP`、退出码 0、歧义与非法来源退出码 2），十一个前端静态入口接入 `--component-root`。
+  - Stop 预算合并：`hook-framework-rules/scripts/hooks/repo_stop_gate.py` 新增 `CLOSEOUT_CHECKS` 与 `run_check_script()`，声明重命名为 `repo-closeout.hook.json`（超时 10），删除 `repo-diff-gate.hook.json` 与 `repo-test-pollution-gate.hook.json`。
+  - 提示词与规则口径：`goalexec/SKILL.md`、`goalplan/SKILL.md` 与根 `提示词-执行.md`、`提示词-计划.md` 把 S8 改为「改动最小化、严禁发散、遗留项集中交接」三要素，并在 G9 约束红线与 G12 交付物中同步要求。
+- 关键决策：① 落点按「共享模块收敛、入口只做接线」分配；② Stop 合并为单一处理器，声明超时 10 秒留 3 秒余量，内部子检查 3 秒加 4 秒合计 7 秒；③ 合并检查的阻断标记逐项匹配，不固定取首项；④ 路由器按 Goal 口径只补计数行不新增退出码语义。
+- 验证结果：四道代码门禁全 PASS（`POLLUTION: PASS`、`HEADER: PASS`、`HARDCODE: PASS`、`CODE RULES GATE: PASS`）；字典重生成后 `--check` 无 DRIFT；三份文档分别过 `implementation_cycle`、`style_regression`、`test` 三道闸门且标点校验全 `punctuation: ok`；计划就绪度 `PLAN READINESS: READY (tier=full)` 九项全 `[OK]`；全量回归 `Ran 568 tests in 189.594s / OK (skipped=6)`、退出码 0。
+- 待办与阻断：用户级配置写入与孤儿条目清理需用户当轮显式授权；Git 提交与推送需用户当轮显式授权。公共工具索引登记因 `doc/1-架构/3-模块职责.md` 在库内不可达而记为断链例外。
+
 ## 2026-12-17 pua 技能删除与仓库规则冲突条款（已落盘、未提交）
 
 - 当前状态：按用户指令，当 pua 规则与本项目现有 skill 规则冲突时，直接删除 pua 中冲突的条款本身，不新增「宿主规则优先」之类覆盖补丁节，也不反过来修改仓库既有规则。上一轮的「宿主规则优先（不可协商）」覆盖节已撤销。pua 版本由 1.0.8 升至 1.0.9。本轮未执行任何 Git 写历史动作。

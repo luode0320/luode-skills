@@ -17,7 +17,7 @@
 | `scripts/review_snapshot_content.py` | 快照采集内部调用 | 文件字节流 | 内容摘要、UTF-8 状态与可选首行 | 编码无法识别时按 errors=replace 处理并在证据中标注 |
 | `scripts/review_snapshot_git.py` | 快照采集内部调用 | 仓库路径与 Git 对象 | 受审版本的 Git 对象与索引记录 | 对象缺失时回退工作树读取，并说明版本差异 |
 | `scripts/review_snapshot_worktree.py` | 快照采集内部调用 | 仓库相对路径 | 类型、摘要与首行字节的十六进制表示 | 目标是仓库外链接时拒绝读取，保持只读边界 |
-| `scripts/description_audit.py` | 本轮改动涉及 skill 的 description、触发覆盖或边界覆盖时 | --root（仓库根，默认取脚本上级）、--json（JSON 报告路径）、--show-hits（逐项展开命中词）、--selftest（只跑解析自检） | 长度分档、触发与边界覆盖、三维得分摘要；--json 时落盘 JSON 报告 | 缺 description、缺触发、缺边界任一非零即需整改；解析异常先跑 --selftest 定位是解析层还是数据层 |
+| `scripts/description_audit.py` | 本轮改动涉及 skill 的 description、触发覆盖或边界覆盖时 | --root（仓库根，默认取脚本上级）、--json（JSON 报告路径）、--show-hits（逐项展开命中词）、--selftest（只跑解析自检） | 长度分档、触发与边界覆盖、三维得分摘要；--json 时落盘 JSON 报告 | 缺 description、缺触发、缺边界或占位式描述任一非空时退出码为 1；边界弱档不阻断；解析异常先跑 --selftest 定位是解析层还是数据层 |
 | `scripts/description_audit_collect.py` | 被 description_audit.py 调用 | skill 目录名 | 本地口径 skill 列表与同步件排除原因 | 排除口径按目录名判定（__skillhub 后缀或 skill_数字），不依赖路径 |
 | `scripts/description_audit_rules.py` | 被 description_audit.py 调用 | front matter 文本 | 归一化 description、长度分档、触发与边界命中词 | 解析异常先跑 python scripts/description_audit.py --selftest，失败数非 0 时先修解析层 |
 

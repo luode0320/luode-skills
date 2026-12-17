@@ -50,6 +50,14 @@ CODE_RULES_ARGS: List[str] = ["--check", "code-rules"]
 
 PUBLIC_ARGS_POLLUTION: List[str] = ["--check", "test-pollution"]
 
+CLOSEOUT_ARGS: List[str] = ["--check", "repo-closeout"]
+
+# 合并检查的两个子检查按各自脚本名独立控制行为，用于验证顺序执行与首个阻断判定。
+SUBCHECK_MODE_ENV: Dict[str, str] = {
+    "code-rules": "REPO_STOP_GATE_CODE_RULES_MODE",
+    "test-pollution": "REPO_STOP_GATE_POLLUTION_MODE",
+}
+
 FAKE_TEMPLATE = """\"\"\"行为测试使用的假检查脚本。\"\"\"
 import os
 import sys
@@ -57,6 +65,8 @@ import time
 from pathlib import Path
 
 MODE = os.environ.get("REPO_STOP_GATE_FAKE_MODE", "pass")
+# 合并检查下每个子检查读自己的专属模式变量，未设置时沿用通用模式。
+MODE = os.environ.get("{mode_env}", MODE)
 Path("called.marker").write_text(MODE, encoding="utf-8")
 if MODE == "pass":
     print("{pass_text}")
@@ -104,6 +114,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
             text = FAKE_TEMPLATE.format(
                 pass_text=GATE_PASS_TEXT[check],
                 block_marker=GATE_BLOCK_MARKER[check],
+                mode_env=SUBCHECK_MODE_ENV[check],
             )
             script_path.write_text(text, encoding="utf-8", newline="\n")
         subprocess.run(
@@ -146,18 +157,22 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         args: List[str],
         stdin_text: str,
         env_mode: Optional[str] = None,
+        subcheck_modes: Optional[Dict[str, str]] = None,
     ) -> subprocess.CompletedProcess:
         """以子进程方式运行包装脚本并返回完整结果。
 
-        [参数] repo: 临时仓库根；args: 脚本参数；stdin_text: 标准输入文本；env_mode: 假脚本模式。
+        [参数] repo: 临时仓库根；args: 脚本参数；stdin_text: 标准输入文本；env_mode: 假脚本通用模式；
+        subcheck_modes: 按检查名指定的子检查专属模式。
         [返回] subprocess.CompletedProcess：含退出码与字节形式的标准输出、标准错误。
-        最近修改时间：2026-12-15 23:45:00；新增子进程调用封装。
+        最近修改时间：2026-12-17 02:45:00；支持按子检查分别指定假脚本模式。
         """
         environment = os.environ.copy()
         if env_mode is not None:
             environment[FAKE_MODE_ENV] = env_mode
         else:
             environment.pop(FAKE_MODE_ENV, None)
+        for check, mode in (subcheck_modes or {}).items():
+            environment[SUBCHECK_MODE_ENV[check]] = mode
         return subprocess.run(
             [sys.executable, "-B", str(repo / WRAPPER_RELATIVE), *args],
             cwd=str(repo),
@@ -332,6 +347,72 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertEqual(b"", result.stdout)
         self.assertIn("检查未能完成", result.stderr.decode("utf-8"))
 
+    def test_closeout_passes_when_both_checks_pass(self) -> None:
+        """合并检查下两项子检查都通过时必须零输出放行。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-17 02:45:00；新增合并检查通过用例。
+        """
+        repo = self._make_repo()
+        (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+        stdin_text = self._payload(repo)
+        result = self._run(
+            repo,
+            CLOSEOUT_ARGS,
+            stdin_text,
+            subcheck_modes={"code-rules": "pass", "test-pollution": "pass"},
+        )
+        self.assertEqual(0, result.returncode)
+        self.assertEqual(b"", result.stdout)
+        self.assertEqual(b"", result.stderr)
+
+    def test_closeout_blocks_on_first_check(self) -> None:
+        """合并检查下首个子检查阻断时必须阻断并给出对应标记。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-17 02:45:00；新增合并检查首项阻断用例。
+        """
+        repo = self._make_repo()
+        (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+        stdin_text = self._payload(repo)
+        result = self._run(
+            repo,
+            CLOSEOUT_ARGS,
+            stdin_text,
+            subcheck_modes={"code-rules": "block", "test-pollution": "pass"},
+        )
+        text = result.stderr.decode("utf-8")
+        self.assertEqual(2, result.returncode)
+        self.assertEqual(b"", result.stdout)
+        self.assertLessEqual(len(result.stderr), STDERR_LIMIT)
+        self.assertIn(GATE_BLOCK_MARKER["code-rules"], text)
+        self.assertIn("[repo-stop-gate] repo-closeout 检查发现阻断项", text)
+
+    def test_closeout_blocks_on_second_check(self) -> None:
+        """合并检查下第二个子检查阻断时必须阻断并给出对应标记。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-17 02:45:00；新增合并检查次项阻断用例，覆盖逐项标记判定。
+        """
+        repo = self._make_repo()
+        (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+        stdin_text = self._payload(repo)
+        result = self._run(
+            repo,
+            CLOSEOUT_ARGS,
+            stdin_text,
+            subcheck_modes={"code-rules": "pass", "test-pollution": "block"},
+        )
+        text = result.stderr.decode("utf-8")
+        self.assertEqual(2, result.returncode)
+        self.assertEqual(b"", result.stdout)
+        self.assertLessEqual(len(result.stderr), STDERR_LIMIT)
+        self.assertIn(GATE_BLOCK_MARKER["test-pollution"], text)
+        self.assertIn("[repo-stop-gate] repo-closeout 检查发现阻断项", text)
+
     def test_invalid_check_argument_warns(self) -> None:
         """命令行参数不合法时必须按告警返回。
 
@@ -360,16 +441,15 @@ class RepoStopGateDeclarationTest(unittest.TestCase):
     """
 
     def _declaration_paths(self) -> Dict[str, Path]:
-        """给出两份新声明与既有自举声明的路径。
+        """给出合并收口声明与既有自举声明的路径。
 
         [参数] 无。
         [返回] Dict[str, Path]：声明标识到文件路径的映射。
-        最近修改时间：2026-12-15 23:55:00；新增声明路径集合。
+        最近修改时间：2026-12-17 02:35:00；合并两个 Stop 声明为单一收口声明。
         """
         base = ROOT / "hook-framework-rules" / "references" / "hooks"
         return {
-            "repo-diff-gate": base / "repo-diff-gate.hook.json",
-            "repo-test-pollution-gate": base / "repo-test-pollution-gate.hook.json",
+            "repo-closeout": base / "repo-closeout.hook.json",
             "bootstrap-sync": base / "bootstrap-sync.hook.json",
         }
 
@@ -433,16 +513,15 @@ class RepoStopGateDeclarationTest(unittest.TestCase):
         return handlers
 
     def test_declaration_fields_match_contract(self) -> None:
-        """两份声明的字段闭集、事件别名与超时必须符合声明契约。
+        """合并收口声明的字段闭集、事件别名与超时必须符合声明契约。
 
         [参数] 无。
         [返回] None。
-        最近修改时间：2026-12-15 23:55:00；新增声明字段用例。
+        最近修改时间：2026-12-17 02:35:00；声明合并为单一收口处理器，超时改为 10 秒。
         """
         paths = self._declaration_paths()
         expected = {
-            "repo-diff-gate": ("hook-framework:repo-diff-gate", 6, "code-rules"),
-            "repo-test-pollution-gate": ("hook-framework:repo-test-pollution-gate", 8, "test-pollution"),
+            "repo-closeout": ("hook-framework:repo-closeout", 10, "repo-closeout"),
         }
         for identifier, (name, timeout, flag_value) in expected.items():
             with self.subTest(identifier=identifier):
@@ -474,18 +553,18 @@ class RepoStopGateDeclarationTest(unittest.TestCase):
                     self.assertFalse(any("\u4e00" <= ch <= "\u9fff" for ch in text))
 
     def test_stop_timeouts_fit_shared_budget(self) -> None:
-        """两条 Stop 超时合计必须不超过同事件共享预算。
+        """Stop 超时合计必须不超过同事件共享预算。
 
         [参数] 无。
         [返回] None。
-        最近修改时间：2026-12-15 23:55:00；新增共享预算用例。
+        最近修改时间：2026-12-17 02:35:00；合并后 Stop 只剩一个处理器，合计 10 秒。
         """
         paths = self._declaration_paths()
         stop_total = 0
-        for identifier in ("repo-diff-gate", "repo-test-pollution-gate"):
+        for identifier in ("repo-closeout",):
             handler = self._load_declaration(paths[identifier])["hooks"][0]["handler"]
             stop_total += int(handler["timeout_seconds"])
-        self.assertEqual(14, stop_total)
+        self.assertEqual(10, stop_total)
         self.assertLessEqual(stop_total, 15)
         bootstrap = self._load_declaration(paths["bootstrap-sync"])["hooks"][0]
         self.assertEqual("session_start", bootstrap["event"])
@@ -512,12 +591,12 @@ class RepoStopGateDeclarationTest(unittest.TestCase):
             for index, term in enumerate(terms, start=1):
                 self.assertNotIn(term, content, f"{target.name} 命中禁止词表第 {index} 项")
 
-    def test_loader_readonly_sees_three_handlers(self) -> None:
-        """临时工作区的只读装载必须看到三个处理器且不生成文件。
+    def test_loader_readonly_sees_two_handlers(self) -> None:
+        """临时工作区的只读装载必须看到两个处理器且不生成文件。
 
         [参数] 无。
         [返回] None。
-        最近修改时间：2026-12-15 23:55:00；新增只读装载用例。
+        最近修改时间：2026-12-17 02:35:00；两个 Stop 声明合并为一个处理器。
         """
         holder = tempfile.TemporaryDirectory(prefix="repo_stop_gate_decl_")
         self.addCleanup(holder.cleanup)
@@ -532,16 +611,16 @@ class RepoStopGateDeclarationTest(unittest.TestCase):
         )
         text = result.stdout.decode("utf-8", "ignore")
         self.assertEqual(0, result.returncode, result.stderr.decode("utf-8", "ignore"))
-        self.assertIn("处理器数量：0 -> 3", text)
+        self.assertIn("处理器数量：0 -> 2", text)
         self.assertIn("结果：校验模式，未写入", text)
         self.assertEqual([], list(workspace.rglob("*.json")))
 
     def test_loader_project_scope_write_drill(self) -> None:
-        """项目级临时写入演练必须生成三个处理器且保留原处理器。
+        """项目级临时写入演练必须生成两个处理器且保留原处理器。
 
         [参数] 无。
         [返回] None。
-        最近修改时间：2026-12-15 23:55:00；新增项目级写入演练用例。
+        最近修改时间：2026-12-17 02:35:00；写入演练改为两个处理器，超时合计 15 秒。
         """
         holder = tempfile.TemporaryDirectory(prefix="repo_stop_gate_drill_")
         self.addCleanup(holder.cleanup)
@@ -564,12 +643,10 @@ class RepoStopGateDeclarationTest(unittest.TestCase):
         handlers = self._collect_handlers(document)
         names = [item.get("name") for item in handlers]
         self.assertIn("hook-framework:bootstrap-sync", names)
-        self.assertIn("hook-framework:repo-diff-gate", names)
-        self.assertIn("hook-framework:repo-test-pollution-gate", names)
-        self.assertEqual([5, 6, 8], sorted(int(item.get("timeout")) for item in handlers))
+        self.assertIn("hook-framework:repo-closeout", names)
+        self.assertEqual([5, 10], sorted(int(item.get("timeout")) for item in handlers))
         commands = {item.get("name"): item.get("command", "") for item in handlers}
-        self.assertIn("--check code-rules", commands["hook-framework:repo-diff-gate"])
-        self.assertIn("--check test-pollution", commands["hook-framework:repo-test-pollution-gate"])
+        self.assertIn("--check repo-closeout", commands["hook-framework:repo-closeout"])
         for command_text in commands.values():
             self.assertNotIn("{repo_root}", command_text)
 

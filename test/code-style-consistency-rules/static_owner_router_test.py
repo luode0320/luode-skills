@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import io
 import json
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 import sys
 import tempfile
@@ -18,6 +20,7 @@ from static_owner_router import (  # noqa: E402
     BASE_OWNER_NAMES,
     NON_RULE_FILE_NAMES,
     OWNER_NAMES,
+    _main,
     REVIEW_STEPS,
     OwnerSourceMapError,
     iter_rule_reference_files,
@@ -480,6 +483,84 @@ class StaticOwnerRouterTests(unittest.TestCase):
         self.addCleanup(holder.cleanup)
         mapping = load_owner_source_map(holder.name)
         self.assertEqual(set(mapping), set(OWNER_NAMES))
+
+
+
+class StaticOwnerRouterExitCodeTests(unittest.TestCase):
+    """验证路由入口的扫描计数行与真实退出码。"""
+
+    def test_empty_change_still_prints_scan_count(self) -> None:
+        """验证无变更集时仍输出扫描计数行。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-17 01:00:00；覆盖空转假绿灯的阻断路径。
+        """
+
+        # 1. 无变更集时必须输出一行计数，退出码为 0。
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = _main(["--root", str(REPO_ROOT)])
+        output = buffer.getvalue()
+
+        # 2. 计数行存在且扫描数为零，退出码为 0。
+        self.assertEqual(code, 0)
+        self.assertIn("STYLE: PASS（扫描 0 个文件）", output)
+
+    def test_scan_count_reflects_changed_files(self) -> None:
+        """验证计数行反映实际扫描的变更路径数。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-17 01:00:00；覆盖计数行不得与实际扫描量脱节。
+        """
+
+        # 1. 传入两条变更路径，计数行必须写 2。
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = _main(["--root", str(REPO_ROOT), "--changed", "src/service/user.py,src/api/user_controller.py"])
+        output = buffer.getvalue()
+
+        # 2. 计数与退出码同时成立。
+        self.assertEqual(code, 0)
+        self.assertIn("STYLE: PASS（扫描 2 个文件）", output)
+
+    def test_escaping_path_keeps_router_exit_codes(self) -> None:
+        """验证越界变更路径不改变路由器的退出码语义。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-17 02:47:00；按 Goal 口径修正，路由器退出码只取 0 与 2。
+        """
+
+        # 1. 路径穿越没有路由判据，但路由器不因此新增退出码语义。
+        buffer = io.StringIO()
+        with redirect_stdout(buffer), redirect_stderr(buffer):
+            code = _main(["--root", str(REPO_ROOT), "--changed", "../escape.py"])
+        output = buffer.getvalue()
+
+        # 2. 退出码仍为 0，计数行照常输出。
+        self.assertEqual(code, 0)
+        self.assertIn("STYLE: PASS（扫描 1 个文件）", output)
+
+    def test_json_mode_keeps_stdout_parseable(self) -> None:
+        """验证 JSON 模式下标准输出保持可解析。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-17 01:00:00；覆盖计数行不得污染 JSON 标准输出。
+        """
+
+        # 1. 计数行改写标准错误，标准输出必须仍是纯 JSON。
+        out_buffer = io.StringIO()
+        err_buffer = io.StringIO()
+        with redirect_stdout(out_buffer), redirect_stderr(err_buffer):
+            code = _main(["--root", str(REPO_ROOT), "--changed", "src/service/user.py", "--json"])
+
+        # 2. 标准输出可被解析，计数行落在标准错误，退出码为 0。
+        self.assertEqual(code, 0)
+        self.assertIsInstance(json.loads(out_buffer.getvalue()), list)
+        self.assertIn("STYLE: PASS（扫描 1 个文件）", err_buffer.getvalue())
 
 
 if __name__ == "__main__":

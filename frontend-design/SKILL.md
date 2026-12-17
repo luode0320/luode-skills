@@ -20,6 +20,8 @@ metadata:
 
 细则（目录索引、七层样式纪律、守卫清单）见 references/pearl-glass-component-library.md，按需读取。
 
+十一个静态检查入口统一支持 `--component-root <路径>` 指向外部组件库，缺省仍校验自带库；参数语义、退出码与规模下限见 references/component-root-contract.md。
+
 ## 工作流（5 步，每步带检查点）
 > 触发条件：开始设计或改版界面，按标准步骤推进时读这一节。
 - 5 步顺序固定：理解需求、定审美方向、实现可运行代码、自查打磨、交付验收，不得跳步。

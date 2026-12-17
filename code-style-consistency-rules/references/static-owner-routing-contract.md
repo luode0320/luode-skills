@@ -16,6 +16,7 @@
 - `render_review_pipeline(pipeline)`：把步骤渲染为可粘贴进 `6-review` 记录的 Markdown 清单。
 - `REVIEW_STEPS`、`SOURCE_MAP_VERSION`、`OwnerSourceMapError`：流水线六步表、映射版本与加载异常。
 - `iter_rule_reference_files(repository_root, owner)`：按统一口径枚举某 Owner 目录下应当登记的规则 Markdown 文件。
+- `SCAN_COUNT_TEMPLATE`：命令行入口的扫描计数行文案，供入口与测试复用同一份字面量。
 - `RULE_REFERENCE_SUFFIX`、`NON_RULE_FILE_NAMES`、`NON_RULE_FILE_PATTERN`、`NON_RULE_DIR_NAMES`：覆盖率断言的枚举口径与豁免名单。
 
 ## 路由边界

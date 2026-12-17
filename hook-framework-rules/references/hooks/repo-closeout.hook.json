@@ -1,0 +1,15 @@
+{
+  "spec_version": "1.0",
+  "hooks": [
+    {
+      "id": "repo-closeout",
+      "event": "stop",
+      "handler": {
+        "name": "hook-framework:repo-closeout",
+        "command": "python3 -B \"{repo_root}/hook-framework-rules/scripts/hooks/repo_stop_gate.py\" --check repo-closeout",
+        "command_windows": "python -B \"{repo_root}\\hook-framework-rules\\scripts\\hooks\\repo_stop_gate.py\" --check repo-closeout",
+        "timeout_seconds": 10
+      }
+    }
+  ]
+}

@@ -58,4 +58,5 @@ description: '【适用】测试程序编写、功能验证、回归验证、接
 - 默认 6 列固定顺序：`用例标题`（`模块-场景`）、`等级`（P0/P1/P2）、`前置条件`、`步骤描述类型`（固定 `步骤`）、`步骤描述`、`预期结果`；编号用 `1、`，多行同格真实换行。
 - 能跑 Python 时输出 `.xlsx`（表头加粗、冻结首行、三列自动换行、`测试用例` + `统计` 两表），否则降级 UTF-8 CSV 并说明。
 - 交付前自检 `python testing-rules/scripts/check_testcase_echo.py <文件> --contract default`；ERROR 必须改写，WARN 逐条说明。
+- 用例表目标可自动定位：`--latest` 取 `doc/5-tests` 内最新一份用例表，`--staged` 取暂存区内唯一一份，与位置参数互斥、缺省仍要求显式指定；零候选输出 `SKIP` 且退出码 0，来源非法或多候选失败关闭（退出码 2）。详见 `git-collaboration-rules/references/target-auto-location.md`。
 - 只能改代码或数据库才能触发的分支不入表，单列「建议单测覆盖」清单；用例表交付不等于已验证通过。

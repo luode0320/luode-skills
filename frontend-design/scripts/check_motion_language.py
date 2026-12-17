@@ -19,10 +19,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import motion_language as ml  # noqa: E402
 import build_motion_overrides as bmo  # noqa: E402
+import component_root  # noqa: E402
 
-SKILL = Path(__file__).resolve().parent.parent
-LIB = SKILL / "component-library"
-SRC = LIB / "src"
+# 组件库 src 目录相对组件库根的落点。
+SRC_RELATIVE = Path("src")
+
+# 可写层相对组件库根的落点：只这两层允许改写。
 WRITABLE = ("src/components/extend", "src/components/workspace")
 
 ANIMATION_RE = re.compile(r"(animation\s*:\s*)([^;}]+)(;?)")
@@ -30,7 +32,11 @@ NONE_VALUE = re.compile(r"^\s*none\s*$", re.I)
 
 
 def style_blocks(path: Path) -> list[str]:
-    """[返回] .vue 的 <style> 内容；.css 返回全文。"""
+    """[参数] path：待读取的 .vue 或 .css 文件路径。
+
+    [返回] list[str]：.vue 的 <style> 内容；.css 返回全文。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     text = path.read_text(encoding="utf-8")
     if path.suffix == ".css":
         return [text]
@@ -38,7 +44,11 @@ def style_blocks(path: Path) -> list[str]:
 
 
 def audit_transitions(label: str, css: str) -> list[str]:
-    """[参数] 来源标签与样式文本 [返回] 仍是默认 ease 的段。"""
+    """[参数] label：来源标签；css：待审样式文本。
+
+    [返回] list[str]：仍是默认 ease 的过渡段清单。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     out: list[str] = []
     for m in ml.TRANSITION_RE.finditer(css):
         for part in ml.split_parts(m.group(2)):
@@ -48,14 +58,41 @@ def audit_transitions(label: str, css: str) -> list[str]:
     return out
 
 
-def covered_selectors() -> set[str]:
-    """[返回] 动效覆盖块已接住的 (context, selector) 里的选择器集合。"""
-    return {sel.strip() for _ctx, sel, _values in bmo.collect()}
+def covered_selectors(src: Path) -> set[str]:
+    """收集动效覆盖块已接住的选择器集合。
+
+    [参数] src：组件库 src 目录路径（样式层位于其 styles 子目录）。
+    [返回] set[str]：覆盖层中已用具名缓动接住的选择器集合。
+    最近修改时间：2026-12-17 07:55:00；改按目标组件根的覆盖层实际内容取集合，并修正目录层级。
+    """
+    overrides = src / "styles" / "overrides.css"
+    # 1. 覆盖层缺失时没有可豁免的选择器，按空集合继续判。
+    if not overrides.exists():
+        return set()
+    text = ml.strip_comments(overrides.read_text(encoding="utf-8"))
+    covered: set[str] = set()
+    for _ctx, selector, body in bmo.parse_rules(text):
+        # 2. 覆盖块接住缓动有两种合法写法：整条 transition 带上具名缓动，
+        #    或单列 transition-timing-function 覆盖既有 transition 的缓动实参；
+        #    只要声明体里带具名缓动且提到 transition 就算接住。
+        if "var(--ease-" not in body or "transition" not in body:
+            continue
+        covered.update(s.strip() for s in selector.split(","))
+    return covered
 
 
-def animated_overrides() -> set[str]:
-    """[返回] overrides.css 里已经手写 animation-timing-function 的选择器集合。"""
-    text = ml.strip_comments((LIB / "src" / "styles" / "overrides.css").read_text(encoding="utf-8"))
+def animated_overrides(src: Path) -> set[str]:
+    """收集 overrides.css 里已经手写 animation-timing-function 的选择器集合。
+
+    [参数] src：组件库根目录路径。
+    [返回] set[str]：已经手写 animation-timing-function 的选择器集合；覆盖层缺失时返回空集合。
+    最近修改时间：2026-12-17 07:10:00；覆盖层文件缺失时不再抛未捕获异常，改为返回空集合。
+    """
+    overrides = src / "styles" / "overrides.css"
+    # 1. 外部组件根可能没有覆盖层文件；此时没有可豁免的选择器，按空集合继续判。
+    if not overrides.exists():
+        return set()
+    text = ml.strip_comments(overrides.read_text(encoding="utf-8"))
     found: set[str] = set()
     for ctx, selector, body in bmo.parse_rules(text):
         if "animation-timing-function" in body:
@@ -64,7 +101,11 @@ def animated_overrides() -> set[str]:
 
 
 def audit_animations(label: str, css: str, whitelisted: set[str]) -> list[str]:
-    """[参数] 来源、样式文本、已有覆盖的选择器 [返回] 缺缓动的动画。"""
+    """[参数] label：来源标签；css：待审样式文本；whitelisted：已有覆盖的选择器集合。
+
+    [返回] list[str]：缺缓动的动画清单。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     out: list[str] = []
     for m in ANIMATION_RE.finditer(css):
         value = m.group(2).strip()
@@ -88,6 +129,12 @@ def audit_animations(label: str, css: str, whitelisted: set[str]) -> list[str]:
 
 
 def selftest() -> int:
+    """判据自证：阳性与阴性对照必须命中预期。
+
+    [参数] 无。
+    [返回] int：0 表示判据自证通过，1 表示阳性或阴性对照不符。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     fails: list[str] = []
     bad_t = ".a { transition: color .2s ease; }\n.b { transition: opacity .2s; }"
     got = audit_transitions("t.css", ml.strip_comments(bad_t))
@@ -117,44 +164,59 @@ def selftest() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """CLI 入口：按三条判据检查动效语言是否合规。
+
+    [参数] argv：命令行参数列表；含 --selftest 时只跑自证。
+    [返回] int：0 全部合规，1 存在违规，2 组件库根解析失败。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     if "--selftest" in argv:
         return selftest()
+
+    library, reason, is_default_root = component_root.parse_component_root(argv)
+    if library is None:
+        print(f"MOTION_LANGUAGE: FAIL（{reason}）")
+        return 2
+    lib = library
+    src = lib / SRC_RELATIVE
 
     findings: list[str] = []
 
     # ① 可写层：不允许默认 ease
     for rel in WRITABLE:
-        for path in sorted((LIB / rel).glob("*.vue")):
+        for path in sorted((lib / rel).glob("*.vue")):
             for css in style_blocks(path):
                 findings.extend(audit_transitions(f"{rel}/{path.name}", ml.strip_comments(css)))
 
     # ② 冻结层：默认 ease 必须被派生块接住
-    covered = covered_selectors()
+    covered = covered_selectors(src)
+    frozen_default_ease = 0
     for name in bmo.SOURCE_FILES:
-        path = SRC / "styles" / name
+        path = src / "styles" / name
         if not path.exists():
             continue
         css = ml.strip_comments(path.read_text(encoding="utf-8"))
         for ctx, selector, body in bmo.parse_rules(css):
             if not bmo.timings_for(selector, body):
                 continue
+            frozen_default_ease += 1
             if selector.strip() not in covered:
                 findings.append(f"UNCOVERED        src/styles/{name} :: {selector[:48]} 未被覆盖块接住")
         _ = ctx
 
     # ③ 动画：默认 ease 必须有覆盖
-    whitelisted = animated_overrides()
-    for path in sorted(SRC.rglob("*")):
+    whitelisted = animated_overrides(src)
+    for path in sorted(src.rglob("*")):
         if path.suffix not in (".vue", ".css") or path.name == "overrides.css":
             continue
-        label = str(path.relative_to(LIB)).replace("\\", "/")
+        label = str(path.relative_to(lib)).replace("\\", "/")
         for css in style_blocks(path):
             findings.extend(audit_animations(label, ml.strip_comments(css), whitelisted))
 
     if not findings:
         print(
             f"MOTION_LANGUAGE: PASS（可写层 {len(WRITABLE)} 个目录零默认 ease；"
-            f"冻结层 {len(covered)} 条规则全部被覆盖块接住；动画均有具名曲线或覆盖）"
+            f"冻结层 {frozen_default_ease} 条默认缓动规则全部被覆盖块接住；动画均有具名曲线或覆盖）"
         )
         return 0
 

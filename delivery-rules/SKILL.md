@@ -25,6 +25,7 @@ description: '【适用】研发文档落点与命名、架构专题与项目设
 
 - 结论必须真实写进磁盘文件，最终回复不能替代落盘。缺主文档、写错根目录、误建子目录或错误复用历史文档时阻断收口，并回流对应主域。
 - 本轮产生或修改需求、实施或 6-review Markdown 时运行：`python delivery-rules/scripts/validate_engineering_docs.py --profile <requirement|implementation_overview|implementation_cycle|style_regression> --doc <路径> --root <仓库根>`。校验失败即驳回，不得口头声明已检查。
+- 校验目标可自动定位：`--doc` 改为可选，改用 `--latest`（按 profile 取该文档域最新一份）或 `--staged`（取暂存区内唯一一份），三者互斥且缺省仍要求显式指定；零候选输出 `SKIP` 且退出码 0，来源非法或多候选失败关闭（退出码 2）。搜索目录映射与失败语义见 `git-collaboration-rules/references/target-auto-location.md`。
 - 校验项：UTF-8、YAML front matter、稳定 ID、必填章节、空章节、占位与模糊词、N/A 理由、内部链接、Mermaid 代码块、追踪矩阵入口。静态检查不能宣称 Mermaid 语法已解析。
 - 任务规模分级 S0~S3 只决定本轮最小文档集合（S0 无强制文档 / S1 落交付 / S2 落实施周期 / S3 加工真实测试），不减免 Git 授权、跨项目、测试污染、凭据脱敏与 local 连接红线。
 - 文档 `status: blocked` 时正文必须有「任务阻断收口」、唯一 `BLK-*` 与可验证解决计划（阻断阶段、依据、已尝试动作、影响、解决计划、重入点）；`STYLE: FIX_REQUIRED` 只需修复后再回归，不触发该章节。

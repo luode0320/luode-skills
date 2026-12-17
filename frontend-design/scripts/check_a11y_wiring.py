@@ -14,7 +14,15 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent / "component-library" / "src" / "components"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import component_root  # noqa: E402
+
+# 组件目录相对组件库根的落点。
+COMPONENTS_RELATIVE = Path("src") / "components"
+
+# 缺省自带组件库的规模基线：扫到的组件少于此值说明目录或发现逻辑异常。
+A11Y_MIN_COMPONENTS = 100
 
 EMITS_TYPE_RE = re.compile(r"const\s+(\w+)\s*=\s*defineEmits<\{(.*?)\}>\(\)", re.S)
 EMITS_ARR_RE = re.compile(r"const\s+(\w+)\s*=\s*defineEmits\(\[(.*?)\]\)", re.S)
@@ -34,13 +42,24 @@ MICRO_ACTION = {"input-clear", "x-tag-x", "x-tabs-close", "x-tree-arrow"}
 
 
 def strip_comments(text: str) -> str:
+    """去掉块注释与整行行注释，避免注释里的伪事件干扰判据。
+
+    [参数] text: 待清理的脚本区文本。
+    [返回] str: 移除注释后的文本。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
     return text
 
 
 def split_template(src: str) -> tuple[str, str]:
-    """返回 (脚本区, 模板区)；样式区丢弃。"""
+    """返回 (脚本区, 模板区)；样式区丢弃。
+
+    [参数] src: 整个 SFC 文本。
+    [返回] tuple[str, str]：脚本区与模板区文本，缺失时为空串。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     script = ""
     template = ""
     m = re.search(r"(<script\b.*?</script>)", src, re.S)
@@ -53,13 +72,19 @@ def split_template(src: str) -> tuple[str, str]:
 
 
 def class_tokens(classes: str) -> set[str]:
-    """[参数] class 属性原值（可能含 ``:class="[...]"``）[返回] 归一后的类名集合。"""
+    """[参数] classes: class 属性原值（可能含 `:class="[...]"`）；[返回] 归一后的类名集合。
+
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     cleaned = re.sub(r"[\['\]\(\)\{\},]", " ", classes).replace('"', " ").replace("'", " ")
     return {t for t in cleaned.split() if t and not t.startswith("`")}
 
 
 def exempt_reason(tag: str, attrs: str, classes: str) -> str | None:
-    """[参数] tag 标签名, attrs 全部属性, classes class 串 [返回] 豁免理由，不豁免返回 None。"""
+    """[参数] tag: 标签名；attrs: 全部属性；classes: class 串；[返回] 豁免理由，不豁免返回 None。
+
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     tokens = class_tokens(classes)
     if tokens & MICRO_ACTION:
         return "微型动作不占 Tab 位"
@@ -77,7 +102,10 @@ def exempt_reason(tag: str, attrs: str, classes: str) -> str | None:
 
 
 def audit_source(label: str, raw: str) -> list[str]:
-    """[参数] label 报告用的文件名, raw 整个 SFC 文本 [返回] 接线缺陷清单。"""
+    """[参数] label: 报告用的文件名；raw: 整个 SFC 文本；[返回] 接线缺陷清单。
+
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     script_raw, template = split_template(raw)
     script = strip_comments(script_raw)
     findings: list[str] = []
@@ -151,7 +179,12 @@ emit('change', 1)
 
 
 def selftest() -> int:
-    """[返回] 0 表示判据自证通过。"""
+    """判据自证：阳性与阴性对照必须命中预期。
+
+    [参数] 无。
+    [返回] int：0 表示判据自证通过，1 表示阳性或阴性对照不符。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     bad = audit_source("bad.vue", SELFTEST_BAD)
     good = audit_source("good.vue", SELFTEST_GOOD)
     fails: list[str] = []
@@ -180,18 +213,30 @@ def selftest() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """扫描组件库模板并输出无障碍接线判定。
+
+    [参数] argv: 命令行参数列表，支持 --selftest 与 --component-root。
+    [返回] int：0 通过，1 存在缺陷，2 组件根不可用。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
+    """
     if "--selftest" in argv:
         return selftest()
 
-    files = sorted(ROOT.rglob("*.vue"))
-    if len(files) < 100:
+    library, reason, is_default_root = component_root.parse_component_root(argv)
+    if library is None:
+        print(f"A11Y_WIRING: FAIL（{reason}）")
+        return 2
+    root = library / COMPONENTS_RELATIVE
+    files = sorted(root.rglob("*.vue"))
+    minimum = component_root.minimum_component_count(is_default_root, A11Y_MIN_COMPONENTS)
+    if len(files) < minimum:
         print(f"A11Y_WIRING: FAIL（只扫到 {len(files)} 个组件，目录或发现逻辑异常）")
         return 1
 
     findings: list[str] = []
     for path in files:
         try:
-            rel = path.relative_to(ROOT.parent)
+            rel = path.relative_to(root.parent)
         except ValueError:
             rel = path
         findings.extend(audit_source(str(rel), path.read_text(encoding="utf-8")))

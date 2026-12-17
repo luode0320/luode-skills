@@ -1,5 +1,13 @@
 # code-style-consistency-rules 来源记录
 
+## 2026-12-17
+
+- 内部调整：`code-style-consistency-rules`，调整诉求「空变更集不再假绿灯：无变更时也输出扫描计数行」。
+- 触发来源：用户会话——SKILL-HOOK-AUDIT-003 判定表记录 `static_owner_router.py` 实测 0 字节输出、退出码 0，Hook 处理器无法据此判定风格是否通过，列为「改造后可加」的前置条件之一。
+- 落点：`scripts/static_owner_router.py`（新增 `SCAN_COUNT_TEMPLATE`，空变更集也输出计数行，JSON 模式把计数行改写标准错误）、`references/static-owner-routing-contract.md`、`references/style-review-pipeline.md`、`test/code-style-consistency-rules/static_owner_router_test.py`（扩到 24 例）。
+- 口径修正：本轮 Goal 原文登记「`static_owner_router.py` 是 6-review 步骤路由器，不是违例判定器，退出码只取 0 与 2，不得新增『违例返回 1』语义」，据此放弃越界路径返回 1 的设计，只保留计数行。
+- 验证：`python -B code-style-consistency-rules/scripts/static_owner_router.py --changed` 在空变更集下输出计数行且退出码 0；测试 24 条全通过。
+
 ## 2026-09-11
 
 - 内部调整：`code-style-consistency-rules`，调整诉求「把来源映射（owners）的加载真正纳入 `6-review` 流水线，并让规则文件的登记完整性在加载期自证」。

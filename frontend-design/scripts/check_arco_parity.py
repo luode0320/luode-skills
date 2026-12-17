@@ -15,69 +15,84 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-LIB = ROOT / "component-library"
-PARITY = ROOT / "references" / "arco-parity.json"
-CATEGORIES = ROOT / "references" / "arco-categories.json"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import component_root  # noqa: E402
+
+# 两份清单相对本 skill 根的落点：清单描述的是本 skill 的组件库现状，不随外部组件根改变。
+PARITY_RELATIVE = Path("references") / "arco-parity.json"
+CATEGORIES_RELATIVE = Path("references") / "arco-categories.json"
 
 STATUS_COVERED = "covered"
 STATUS_GAP = "gap"
 VALID_STATUS = {STATUS_COVERED, STATUS_GAP}
 
 
-def load_manifest() -> dict:
+def load_manifest(parity: Path) -> dict:
     """读取对齐清单。
 
-    [参数] 无
-    [返回] dict 清单对象；文件缺失或 JSON 非法时返回 None
+    [参数] parity：对齐清单文件路径。
+    [返回] dict：清单对象；文件缺失或 JSON 非法时返回 None。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
     """
-    if not PARITY.exists():
-        print(f"PARITY_MANIFEST_MISSING: {PARITY}")
+    if not parity.exists():
+        print(f"PARITY_MANIFEST_MISSING: {parity}")
         return None
     try:
-        return json.loads(PARITY.read_text(encoding="utf-8"))
+        return json.loads(parity.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         print(f"PARITY_MANIFEST_INVALID: JSON 解析失败 {exc}")
         return None
 
 
-def load_categories() -> set[str] | None:
+def load_categories(categories: Path) -> set[str] | None:
     """读取真实 Arco 包品类参照清单，用于抓出虚构条目与漏登品类。
 
-    [参数] 无
-    [返回] 品类名集合；参照文件缺失或非法时返回 None（此时跳过对账而非误判）
+    [参数] categories：品类参照清单文件路径。
+    [返回] set[str] | None：品类名集合；参照文件缺失或非法时返回 None（此时跳过对账而非误判）。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
     """
-    if not CATEGORIES.exists():
+    if not categories.exists():
         return None
     try:
-        data = json.loads(CATEGORIES.read_text(encoding="utf-8"))
+        data = json.loads(categories.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return None
     return set(data.get("categories") or [])
 
 
-def find_component_files(name: str) -> list[Path]:
+def find_component_files(name: str, lib: Path) -> list[Path]:
     """按组件名在组件库 src/components 下检索实现文件。
 
-    [参数] name: 组件名（PascalCase）或点号路径（如 composables/appearance.ts）
-    [返回] 命中的文件列表，未命中返回空列表
+    [参数] name：组件名（PascalCase）或点号路径（如 composables/appearance.ts）。
+    [参数] lib：组件库根目录路径。
+    [返回] list[Path]：命中的文件列表，未命中返回空列表。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
     """
     if "." in name:
-        target = LIB / "src" / name
+        target = lib / "src" / name
         return [target] if target.exists() else []
     hits: list[Path] = []
-    for path in (LIB / "src" / "components").rglob(f"{name}.vue"):
+    for path in (lib / "src" / "components").rglob(f"{name}.vue"):
         hits.append(path)
     return hits
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """执行对齐校验并输出结论。
 
-    [参数] 无
-    [返回] 退出码：0 全部覆盖，1 存在缺口或清单非法
+    [参数] argv：命令行参数列表，缺省取 sys.argv；首项为组件库根路径。
+    [返回] int：0 全部覆盖，1 存在缺口或清单非法，2 组件库根解析失败。
+    最近修改时间：2026-12-17 01:30:00；补齐函数头元信息。
     """
-    manifest = load_manifest()
+    library, reason, is_default_root = component_root.parse_component_root(list(argv or []))
+    if library is None:
+        print(f"PARITY: FAIL（{reason}）")
+        return 2
+    skill_root = Path(__file__).resolve().parent.parent
+    parity = skill_root / PARITY_RELATIVE
+    categories_ref = skill_root / CATEGORIES_RELATIVE
+    manifest = load_manifest(parity)
     if manifest is None:
         return 1
 
@@ -111,7 +126,7 @@ def main() -> int:
             dangling.append(f"{arco}（未登记任何候选实现）")
             continue
 
-        hits = {name: find_component_files(name) for name in ours}
+        hits = {name: find_component_files(name, library) for name in ours}
         missing = [name for name, found in hits.items() if not found]
 
         if status == STATUS_GAP:
@@ -134,7 +149,7 @@ def main() -> int:
         print(f"COVERAGE_GAP: {line}")
 
     # 与真实 Arco 包品类对账：抓出虚构条目（写了 Arco 没有的）与漏登品类（Arco 有但没写）
-    real = load_categories()
+    real = load_categories(categories_ref)
     phantom: list[str] = []
     missing_category: list[str] = []
     if real is None:
@@ -165,4 +180,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

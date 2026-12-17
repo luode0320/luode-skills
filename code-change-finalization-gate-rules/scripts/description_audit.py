@@ -96,6 +96,33 @@ def build_report(root: Path) -> dict:
     }
 
 
+# 阻断类缺口键：任一项非空即判定审计不通过，退出码非零。
+# 边界弱档 `weak` 不属于阻断键，只计入边界分档分布。
+BLOCKING_CANDIDATE_KEYS = (
+    "missing_description",
+    "no_trigger",
+    "no_boundary",
+    "placeholder",
+)
+
+
+def collect_blocking_gaps(report: dict) -> dict[str, list[str]]:
+    """汇总阻断类缺口，只保留真正非空的类别。
+
+    [参数] report 为审计报告。
+    [返回] dict：阻断类缺口键到命中 skill 名列表的映射，无缺口时为空字典。
+    最近修改时间：2026-12-17 00:25:00；新增阻断缺口汇总，供退出码判定使用。
+    """
+    # 1. 逐个阻断键取候选清单，空列表表示该类缺口不存在。
+    candidates = report["candidates"]
+    gaps: dict[str, list[str]] = {}
+    for key in BLOCKING_CANDIDATE_KEYS:
+        names = candidates.get(key) or []
+        if names:
+            gaps[key] = list(names)
+    return gaps
+
+
 def print_summary(report: dict, show_hits: bool) -> None:
     """打印人类可读的审计摘要。
 
@@ -125,8 +152,8 @@ def main(argv: list[str] | None = None) -> int:
     """执行审计并输出摘要与可选 JSON。
 
     [参数] argv 为命令行参数，缺省时取 sys.argv。
-    [返回] 进程退出码，0 表示审计完成。
-    最近修改时间：2026-12-10 17:30:00，新增命令行入口。
+    [返回] 进程退出码，0 表示无缺口，1 表示存在阻断类缺口。
+    最近修改时间：2026-12-17 00:25:00；缺口项改为返回非零退出码，不再恒返回 0。
     """
     # 1. 解析参数并确认根目录含 skill。
     parser = argparse.ArgumentParser(description="审计本地 skill 的 description 质量")
@@ -154,6 +181,12 @@ def main(argv: list[str] | None = None) -> int:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"[json] {args.json}")
+    # 4. 存在阻断类缺口时返回非零退出码，让缺口可以被机器阻断而不只落在摘要里。
+    gaps = collect_blocking_gaps(report)
+    if gaps:
+        total = sum(len(names) for names in gaps.values())
+        print(f"[audit] gaps={total} -> {','.join(sorted(gaps))}")
+        return 1
     return 0
 
 

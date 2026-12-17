@@ -47,6 +47,8 @@ SOURCE_ROOTS = {
     "python": "src/<package>",
 }
 ADOPTION_MANIFEST_PATH = "doc/1-架构/3-目录规则收敛清单.yaml"
+# 摘要模式的单行输出文案：接入 Hook 后只需知道命中数量，不需要完整 JSON 明细。
+SUMMARY_TEMPLATE = "PLACEMENT_GUIDE: OK（命中 {count} 条目录用法）"
 ADOPTION_V2_SOURCE_ROOTS = {
     "backend": {"cmd", "config", "data", "database", "swag", "resources", "utils", "common", "global", "crontask", "cachetask", "async", "middleware", "internal", "src", "scripts", "tools", "deploy", "doc"},
     "frontend": {"config", "public", "src", "mocks", "scripts", "tools", "deploy", "doc", ".storybook"},
@@ -218,7 +220,7 @@ def command_guide(catalog: dict[str, Any], args: argparse.Namespace) -> int:
 
     [参数] catalog 为位置 Catalog，args 为解析后的查询参数。
     [返回] 成功返回 0，无匹配返回 2。
-    最近修改时间: 2026-12-16 12:00:00 补齐函数头缺失的最近修改时间元信息。
+    最近修改时间: 2026-12-17 01:20:00 支持摘要模式，只输出一行统计。
     """
     category_aliases = {
         "time": "time",
@@ -281,6 +283,10 @@ def command_guide(catalog: dict[str, Any], args: argparse.Namespace) -> int:
         print(json.dumps({"ok": False, "usage": [], "message": "未找到匹配的目录用法"}, ensure_ascii=False))
         return 2
     result.sort(key=lambda x: x["canonical_path"])
+    # 1. 摘要模式只输出一行统计，接入 Hook 后输出体积可控；明细仍需去掉该参数。
+    if getattr(args, "summary", False):
+        print(SUMMARY_TEMPLATE.format(count=len(result)))
+        return 0
     print(json.dumps({"ok": True, "usage": result}, ensure_ascii=False, indent=2))
     return 0
 
@@ -1178,6 +1184,7 @@ def build_parser() -> argparse.ArgumentParser:
     guide.add_argument("--category", default="all")
     guide.add_argument("--technology")
     guide.add_argument("--language", choices=["go", "java", "node", "python"])
+    guide.add_argument("--summary", action="store_true", help="只输出一行统计，替代完整 JSON 明细")
     digest = subparsers.add_parser("hash")
     digest.add_argument("--root", required=True)
     return parser
