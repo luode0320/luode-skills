@@ -11,14 +11,14 @@
    - 不落在 `forbidden_paths`（根 `data/`、`schema/`、`protocol/`、源码根 `util/`、`infrastructure/` 等）；
    - 不位于 `allowed_children` 已声明父目录下（`config/`、`database/model/`、`database/scripts/`、`common/`、`scripts/`、`deploy/`、`integration/`、`utils/discovery/` 的子目录集合仍封闭）；
    - 不与任何规范目录职责重复，也不是规范目录的同义别名；
-   - 创建后按 `architecture-doc-rules` 更新 `doc/1-架构/2-目录树.md`。
+   - 创建后更新根目录 `项目设计.md` 的目录树（历史项目兼容读取 `doc/1-架构/2-目录树.md`）。
 5. **扩展目录不获得引用特权**：业务域之间禁止直接导入对方任何目录（无 `rpc/` 例外）；跨域共享结构仅走根 `common/`（request/response/constant/error/validation）与 `global/` 非业务运行引用。
 6. **Catalog 边界**：`placement_catalog.py query` 只对规范目录返回唯一位置；扩展目录不进入 Catalog、不由 `init` 创建、`check` 也不为其背书。
-7. **代码分解与目录内聚**：阈值与合法例外见 `AGENTS.md` 的「代码分解与目录内聚规则（强制）」，本节不重复数字；本文件只规定拆完之后的落点——同级 diamond 文件留在原业务目录，跨业务则新建独立规范目录。
+7. **代码分解与目录内聚**：阈值与合法例外见 `structure-general.md` 的「代码分解与目录内聚规则（强制）」，本节不重复数字；本文件只规定拆完之后的落点——同级 diamond 文件留在原业务目录，跨业务则新建独立规范目录。
 
 ## 旧项目渐进采纳
 
-本目录树是新项目和新独立逻辑的 V2 目标结构；旧项目通过 `doc/1-架构/3-目录规则收敛清单.yaml` 逐步采纳，不自动迁移用户目录或文件。
+本目录树是新项目和新独立逻辑的 V2 目标结构；旧项目通过项目根 `目录规则收敛清单.yaml`（历史项目兼容 `doc/1-架构/3-目录规则收敛清单.yaml`）逐步采纳，不自动迁移用户目录或文件。
 
 - `adopted_paths` 只登记可由 V2 Catalog 唯一匹配的相对路径。登记后可按该 Catalog 路径的允许子目录和内容类型扩展，不得以名称相似为由扩展到其他位置。
 - `legacy_source_roots` 记录采纳时已存在的遗留源码根、目录和文件快照。此类目录只允许维护现有源码，禁止新增源码文件、源码目录或独立模块。
@@ -60,15 +60,7 @@
 │   │   ├── event/                         # [条件·提交] 事件契约
 │   │   └── rpc/                           # [条件·提交] RPC 契约
 │   └── compose/                           # [条件·提交] 联调 Compose
-├── doc/                                   # [必需·提交] 工作区研发产物根
-│   ├── 1-架构/                            # [必需·提交] 架构与目录树
-│   ├── 2-需求/                            # [必需·提交] 需求产物
-│   ├── 3-实施/                            # [必需·提交] 实施产物
-│   ├── 4-bugs/                            # [必需·提交] Bug 产物
-│   ├── 5-tests/                           # [必需·提交] 测试研发产物入口
-│   ├── 6-review/                          # [必需·提交] 测试后的风格回归记录
-│   └── data/                              # [条件·提交] Markdown 数据资产
-│       └── images/                        # [条件·提交] 文档图片与截图
+├── 项目设计.md                            # [必需·提交] 唯一总架构与目录树文档
 ├── build.sh                               # [必需·提交] 聚合打包入口
 ├── docker-build.sh                        # [必需·提交] 聚合镜像构建入口
 ├── go.work                                # [条件·提交] Go 工作区成员声明
@@ -82,14 +74,12 @@
 ├── Dockerfile                              # [必需·提交] 工作区统一镜像定义
 ├── AGENTS.md                              # [必需·提交] 工作区协作规则
 ├── CLAUDE.md                              # [必需·提交] Claude Code 工作区协作规则；正文与 AGENTS.md 一致
-├── PROJECT_CURRENT.md                     # [必需·提交] 当前状态
 ├── PROJECT_MEMORY.md                      # [必需·提交] 稳定决策
-├── PROJECT_HISTORY.md                     # [必需·提交] 重要历史
 ├── PROJECT_STYLE.md                       # [条件·提交] 长期风格
 └── README.md                              # [必需·提交] 工作区入口
 ```
 
-工作区根 `test/` 是唯一活动测试代码目录，按被测源码目录镜像；`doc/5-tests/` 仅保存说明与证据，历史可执行资产只读保留。
+工作区根 `test/` 是唯一活动测试代码目录，按被测源码目录镜像；历史 `doc/` 只读保留，不再新建。
 
 同仓后端的二进制入口只放在 `backend/`：默认入口为 `backend/main.<ext>`，额外入口为 `backend/cmd/<binary>/main.<ext>`；工作区根不放 `main.<ext>`，也不建立根 `cmd/` 作为后端入口。
 
@@ -270,15 +260,7 @@
 │   ├── compose/                             # [条件·提交] Compose 资产
 │   ├── kubernetes/                          # [条件·提交] Kubernetes Manifest
 │   └── proxy/                               # [条件·提交] 代理配置
-├── doc/                                     # [必需·提交] 研发产物根
-│   ├── 1-架构/                              # [必需·提交] 后端架构、边界与真实目录树
-│   ├── 2-需求/                              # [必需·提交] 后端需求产物
-│   ├── 3-实施/                              # [必需·提交] 后端实施总览、周期与最小任务
-│   ├── 4-bugs/                              # [必需·提交] 后端 Bug 与诊断产物
-│   ├── 5-tests/                             # [必需·提交] 测试规则与研发产物入口
-│   ├── 6-review/                            # [必需·提交] 测试后的风格回归记录
-│   └── data/                                # [条件·提交] Markdown 引用的数据资产
-│       └── images/                          # [条件·提交] 文档图片与截图
+├── 项目设计.md                              # [必需·提交] 唯一总架构与目录树文档
 ├── var/                                     # [运行·忽略] 运行期可变数据
 │   ├── tmp/                                 # [运行·忽略] 临时文件
 │   ├── cache/                               # [运行·忽略] 本地缓存
@@ -294,23 +276,21 @@
 ├── Dockerfile                                # [必需·提交] 后端镜像定义
 ├── AGENTS.md                                # [必需·提交] 后端项目协作规则
 ├── CLAUDE.md                                # [必需·提交] Claude Code 后端项目协作规则；正文与 AGENTS.md 一致
-├── PROJECT_CURRENT.md                       # [必需·提交] 当前任务、范围、状态与交接
 ├── PROJECT_MEMORY.md                        # [必需·提交] 稳定决策与长期事实
-├── PROJECT_HISTORY.md                       # [必需·提交] 重要历史事件
 ├── PROJECT_STYLE.md                         # [条件·提交] 后端长期代码风格
 └── README.md                                # [必需·提交] 项目入口
 ```
 
 源码根只选择一个：Go 为 `internal/`；Java 为 `src/main/java/<base-package>/`；Node.js 为 `src/`；Python 为 `src/<package>/`。业务域直连源码根，业务相关逻辑在各版本目录 `<v?>` 隔离；域级入口为单文件 `init.<ext>`（`<ext>` 为当前语言扩展名，如 Go 的 `init.go`），全量注册本域各版本路由，`/v1`、`/v2` 前缀区分，多版本并存对外。版本目录挂在 `router/`、`controller/`、`entity/`、`service/` 各自之下（`router/<v?>/`、`controller/<v?>/`、`entity/<v?>/`、`service/<v?>/`），包名用 `v?router`、`v?controller`、`v?entity`、`v?service` 别名引用区分版本。
 `crontask/`、`cachetask/`、`async/` 是三类并行的根级任务入口，按触发机制区分：`crontask/` 承载时间驱动（cron 表达式/固定间隔）的周期任务；`cachetask/` 承载缓存过期驱动的异步重建任务（Stale-While-Revalidate 模式：缓存 TTL 到期后先返回旧数据，再异步重建新缓存，典型如 60s 级短 TTL 内存缓存）；`async/` 承载消息/队列驱动的 Worker 与消费者。缓存读写技术适配归 `utils/cache/`（Redis/Mongo 客户端封装），`cachetask/` 只承载缓存过期后的业务重建逻辑入口，不重复实现缓存读写。
-后端根治理文件必须直接位于项目根，不得放入 `<source-root>/`、`doc/` 或业务域；`AGENTS.md` 与 `CLAUDE.md` 同时存在并保持完全相同正文，目录规则只初始化文件位置，正文分别由 `context-recovery-rules`、`project-memory-rules` 和 `project-style-rules` 维护。
+后端根治理文件必须直接位于项目根，不得放入 `<source-root>/`、历史 `doc/` 或业务域；`AGENTS.md` 与 `CLAUDE.md` 同时存在并保持完全相同正文，目录规则只初始化文件位置，正文分别由 `context-recovery-rules`、`project-memory-rules` 和 `project-style-rules` 维护。
 `main.<ext>` 和 `cmd/<binary>/main.<ext>` 是人工创建的入口 pattern，不由 `init` 创建；`cmd/main.<ext>` 不满足 `<binary>` 目录层级。
 
 独立后端配置统一使用 `config/yaml/`（唯一配置模式；`config/embedded/` 已废弃，strict 下存在即报错，旧项目遗留须经收敛清单登记 `legacy_source_roots` 后继续维护，新配置一律进 `config/yaml/`），按 `config.<env>` 点中缀拆分环境（Go 生态主流，如 `config.local.yaml`）。外部 YAML 使用 `config.prod.yaml`、`config.test.yaml`、`config.local.yaml`（兼容 `.yml`），保持外部配置文件形态、不加 `_yaml` 后缀。Go 项目由 `config/load.go` 通过 `//go:embed yaml/config.*.yaml` 编译期嵌入并读取；非 Go 语言（Java/Node/Python）的 `load.<ext>` 从文件系统读取 `yaml/config.<env>.yaml`。`local`、`test`、`prod` 是标准环境名，环境名可按 `[a-z][a-z0-9_]*` 扩展；只检查已有文件，不要求三种环境齐全。外部 YAML 允许有意持久化 API key、密钥、密码等私密信息，默认不依赖环境变量，但不得向 Agent 输出、日志、README、错误或测试报告泄露，详细安全边界和合法/非法示例见 `configuration-layout.md`。`config/yaml/` 只存放配置数据；`test/` 目录不承载配置数据源，测试所需的运行时配置数据统一使用 `config/` 下的 `test` 环境。`test/config/` 允许作为测试配置加载/解析逻辑的目录，这不属于配置数据源，而是测试代码的一部分。配置加载与结构定义由 `config/` 根下的 `load.<ext>`（配置加载与解析入口）与 `model.<ext>`（配置结构定义）两个源码文件承担；`load.<ext>` 环境识别支持 `-env`、`APP_ENV`、`ENV`，优先级 `-env > APP_ENV > ENV > local`。
 
 前后端同仓时，以上配置目录整体下移到 `backend/config/`，工作区根不建立后端 `config/`；后端主入口为 `backend/main.<ext>`，额外入口为 `backend/cmd/<binary>/main.<ext>`。独立后端主入口为根 `main.<ext>`，`cmd/` 只允许出现 `cmd/<binary>/main.<ext>`；`cmd/main.<ext>`、同仓工作区根 `main.<ext>` 和工作区根 `cmd/` 均非法。
 
-三类项目的活动测试程序、fixture、helper 和测试启动脚本统一放在项目根 `test/`，按被测源码目录镜像；`doc/5-tests/` 只保存说明与证据。前后端同仓不建立 `backend/test/` 或 `frontend/test/`，独立后端也不建立 `backend/test/`。
+三类项目的活动测试程序、fixture、helper 和测试启动脚本统一放在项目根 `test/`，按被测源码目录镜像；历史 `doc/` 只读保留，不再新增测试说明与证据。前后端同仓不建立 `backend/test/` 或 `frontend/test/`，独立后端也不建立 `backend/test/`。
 
 `<source-root>/`、`<domain>/`、`<v?>/` 和后端项目根未在目录树中列出的其他目录按「统一规范目录与扩展目录」规则处理（见上节）。
 
@@ -405,15 +385,7 @@
 │   ├── kubernetes/                           # [条件·提交] Kubernetes
 │   └── proxy/                                # [条件·提交] 代理配置
 ├── .storybook/                               # [条件·提交] Storybook
-├── doc/                                      # [必需·提交] 研发产物根
-│   ├── 1-架构/                               # [必需·提交] 前端架构、边界与真实目录树
-│   ├── 2-需求/                               # [必需·提交] 前端需求产物
-│   ├── 3-实施/                               # [必需·提交] 前端实施总览、周期与最小任务
-│   ├── 4-bugs/                               # [必需·提交] 前端 Bug 与诊断产物
-│   ├── 5-tests/                              # [必需·提交] 测试规则与研发产物入口
-│   ├── 6-review/                             # [必需·提交] 测试后的风格回归记录
-│   └── data/                                 # [条件·提交] Markdown 引用的数据资产
-│       └── images/                           # [条件·提交] 文档图片与截图
+├── 项目设计.md                               # [必需·提交] 唯一总架构与目录树文档
 ├── dist/                                     # [生成·忽略] 生产构建输出
 ├── build/                                    # [生成·忽略] 构建输出
 ├── out/                                      # [生成·忽略] 静态导出
@@ -429,9 +401,7 @@
 ├── .dockerignore                             # [条件·提交] 镜像构建排除规则
 ├── AGENTS.md                                 # [必需·提交] 前端项目规则
 ├── CLAUDE.md                                 # [必需·提交] Claude Code 前端项目协作规则；正文与 AGENTS.md 一致
-├── PROJECT_CURRENT.md                        # [必需·提交] 当前任务与交接状态
 ├── PROJECT_MEMORY.md                         # [必需·提交] 稳定决策与长期事实
-├── PROJECT_HISTORY.md                        # [必需·提交] 重要历史事件
 ├── PROJECT_STYLE.md                          # [条件·提交] 前端长期风格
 └── README.md                                 # [必需·提交] 前端启动、构建与部署入口
 ```

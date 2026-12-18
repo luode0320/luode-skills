@@ -1,13 +1,13 @@
 ---
 name: knowledge-flow
-description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录的跨项目知识库，按 retrieve、capture、distill、iterate 循环检索与沉淀，并管好凭据读写路由与项目本地四件套边界。触发于回答依赖历史决策与长期偏好、本轮形成可复用事实决策流程或调试经验、需要取用 60-Secrets 凭据，或用户说「apikey: <值>」「apikey <服务> <值>」「存一下这个 key/token/密钥」「apikey 查 <服务>」「<服务> 的 key 在哪」时。只负责知识库笔记与凭据存取，不负责项目根四件套内容维护（project-memory-rules）、项目私有 skill 沉淀（project-local-skills-rules）与非凭据类配置项管理。'
+description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录的跨项目知识库，按 retrieve、capture、distill、iterate 循环检索与沉淀，并管好凭据读写路由与项目本地记忆边界。触发于回答依赖历史决策与长期偏好、本轮形成可复用事实决策流程或调试经验、需要取用 60-Secrets 凭据，或用户说「apikey: <值>」「apikey <服务> <值>」「存一下这个 key/token/密钥」「apikey 查 <服务>」「<服务> 的 key 在哪」时。只负责知识库笔记与凭据存取，不负责项目本地记忆维护（memory-rules）、项目私有 skill 沉淀（project-local-skills-rules）与非凭据类配置项管理。'
 ---
 
 # 知识库知识流
 
 ## 目标
 
-用本 skill 把一个 Google Drive 同步的普通 Markdown 文件夹变成固定根目录、文件系统驱动、本地优先、可自生长的跨项目知识库，同时明确项目本地四件套与知识库不混用。它围绕五条循环工作：
+用本 skill 把一个 Google Drive 同步的普通 Markdown 文件夹变成固定根目录、文件系统驱动、本地优先、可自生长的跨项目知识库，同时明确项目本地记忆与知识库不混用。它围绕五条循环工作：
 
 - retrieve: 在会话开始、上下文恢复或回答依赖历史知识的问题前，先从知识库检索相关笔记。
 - capture: 在会话总结或阶段收口时，把有复用价值的会话信息保存为 Markdown 笔记。
@@ -17,15 +17,11 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
 
 所有笔记读写使用当前宿主的标准文件工具，不再依赖任何 CLI 桥接层：Windows 宿主用 Get-Content、Set-Content、Add-Content、Move-Item、Remove-Item、Select-String、rg；agent 运行在 WSL 内时用 cat、heredoc 重定向、mv、rm、find、rg。
 
-## 项目本地四件套边界
+## 项目本地记忆边界
 
 项目启动上下文由项目目录父目录的当前平台规则文件，以及项目根目录下的三个文件组成：
 
-1. PROJECT_CURRENT.md：当前目标、范围、状态、待办、阻断、验证和交接点，覆盖式维护（字节上限见 `project-memory-rules`）。
-2. PROJECT_MEMORY.md：稳定项目规则、关键决策和少量长期事实；不承载当前状态或历史流水。
-3. PROJECT_HISTORY.md：关键历史事件，只追加；普通启动不读，只有历史追问、当前状态不足或真实卡点时窄读。
-
-固定读取顺序是"父目录规则 -> PROJECT_CURRENT.md -> PROJECT_MEMORY.md"，缺失的项目文件先创建最小 UTF-8 模板。
+项目本地长期事实与风格由 `memory-rules` 管理；需要初始化 `PROJECT_MEMORY.md` 时由 `context-recovery-rules` 自举。
 
 ## 选择性默认判定
 
@@ -49,7 +45,7 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
 
 ## 工作流程
 
-1. 先读取项目本地四件套
+1. 需要项目背景时，按需读取项目本地记忆
 2. 再判断当前阶段和知识库状态
 3. 直接使用固定映射，并按场景读取参考文件：
    - 决定目录落点时读 [knowledge-layout.md](references/knowledge-layout.md)。

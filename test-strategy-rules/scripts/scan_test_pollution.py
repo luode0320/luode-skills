@@ -423,7 +423,7 @@ def scan(root: Path, diff_only: bool = False) -> ScanResult:
             reason = "命名嫌疑：生产目录出现测试语义命名，且无生产调用方"
         else:
             verdict = VERDICT_ORPHAN
-            reason = "疑似死代码：全仓无引用，转 6-review 判断是否删除"
+            reason = "疑似死代码：全仓无引用，转风格回归判断是否删除"
 
         if key in allowlist:
             verdict = VERDICT_EXEMPTED

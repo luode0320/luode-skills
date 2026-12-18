@@ -41,7 +41,7 @@
 7. test-case run <caseId> --project <projectId> --environment <environmentId>
 8. 按 test-data-and-judgement.md 判定 PASS/EXPECTED_FAIL/UNEXPECTED_FAIL/PENDING
 9. 用例保留在 apifox（通过即落地），必要时并入 test-suite 回归
-10. 结论写回 doc/5-tests/ 测试主文档（内联 caseId/报告链接），必要时回写接口基线
+10. 结论留在会话回复或用户指定落点（内联 caseId/报告链接），必要时回写接口基线
 ```
 
 ### 收口硬闸：接口改动轮必须给出 apifox 证据（强制）
@@ -59,7 +59,7 @@
 
 ### 结论留痕
 
-- 接口验证结论写回 `doc/5-tests/` 测试主文档；用例保存证据（caseId / suiteId / 报告链接）内联进证据小节，不得只写「已测试」无凭据。
+- 接口验证结论默认留在会话回复中；用户当轮明确要求落盘时写入指定路径。用例保存证据（caseId / suiteId / 报告链接）内联进结论小节，不得只写「已测试」无凭据。
 - 项目已有 `PROJECT_TEST.md`（测试域 SSOT）时，apifox 侧的接口 id / 用例 id / 场景 id、踩到的用例构造坑与覆盖缺口一并追加到其变更记录，供后续同类模块直接复用。
 
 ### 专项方法论按需加载

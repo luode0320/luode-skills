@@ -11,7 +11,6 @@
 最近修改时间：2026-12-12 19:52:00；改动原因：字号 +1px 后补纵向裁切判据与字号档位扫描，
   并支持系统浏览器 channel；横向判据阈值与 MIN_CELLS 下限均未改动。
 [返回] 退出码 0=全部通过；1=存在命中、扫描根不全或阳性对照失效。输出 DEMO_HEALTH: PASS/FAIL。
-最近修改时间：2026-10-18 19:32:00；改动原因：6-review 发现 check_demo_health.py 379 行超 200 行基准，按 diamond 拆分，判据字节未改写。
 """
 import argparse
 import json

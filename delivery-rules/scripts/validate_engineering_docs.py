@@ -455,7 +455,7 @@ def check_profile_content(
 
 
 def check_style_regression_result(text: str, errors: List[str]) -> Dict[str, Any]:
-    """校验 6-review 文档是否给出唯一的 STYLE 风格回归结论。
+    """校验风格回归文档是否给出唯一的 STYLE 风格回归结论。
 
     [参数] text: 待校验 Markdown 正文；errors: 累积校验错误列表。
     [返回] dict：STYLE 结果、有效性和错误代码。
@@ -1740,9 +1740,10 @@ def check_strict_trace(
     documents = []
     for path in all_documents:
         normalized_path = "/" + path.as_posix().replace("\\", "/") + "/"
-        # 新流程的 TEST/STYLE 证据可分别落在 doc/5-tests 与 doc/6-review；旧审查目录仅只读归档。
-        # doc/7-验收 保留在扫描范围内，以便历史 REVIEW/ACCEPT 证据继续可读。
-        if "/doc/6-审查/" in normalized_path:
+        # 新流程的 TEST/STYLE 证据可分别落在测试证据目录与风格回归目录；旧审查目录仅只读归档。
+        # 历史验收目录保留在扫描范围内，以便历史 REVIEW/ACCEPT 证据继续可读。
+        # 旧审查目录按 doc/ 下「序号-中文阶段名」命名约定识别，只排除中文命名的旧审查归档。
+        if re.search(r"/doc/\d+-审查/", normalized_path):
             continue
         content = path.read_text(encoding="utf-8")
         if source_anchors:

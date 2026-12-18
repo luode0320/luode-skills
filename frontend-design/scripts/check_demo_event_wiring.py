@@ -8,7 +8,7 @@
 [用法] python -X utf8 -B frontend-design/scripts/check_demo_event_wiring.py --base http://localhost:5173
        加 --selftest 只跑判据阳性对照，不扫全量。
 [返回] 退出码 0=通过；1=存在缺口、扫描根不全或阳性对照失效。输出 EVENT_WIRING: PASS/FAIL。
-最近修改时间：2026-10-18 19:36:00；改动原因：6-review 发现 check_demo_event_wiring.py 251 行超 200 行基准，按 diamond 拆分，判据字节未改写。
+最近修改时间：2026-10-18 19:36:00；改动原因：风格回归发现 check_demo_event_wiring.py 251 行超 200 行基准，按 diamond 拆分，判据字节未改写。
 """
 import argparse
 import re

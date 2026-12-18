@@ -12,7 +12,7 @@
 
 先判断本次代码是维护已存在的遗留源码，还是新增业务、模块或独立逻辑：
 
-1. 遗留代码仅在 `doc/1-架构/3-目录规则收敛清单.yaml` 的 `legacy_source_roots` 已登记根内维护；不得新增源码文件、目录或独立逻辑。
+1. 遗留代码仅在项目根 `目录规则收敛清单.yaml`（历史项目兼容 `doc/1-架构/3-目录规则收敛清单.yaml`）的 `legacy_source_roots` 已登记根内维护；不得新增源码文件、目录或独立逻辑。
 2. `adopted_paths` 只接受能由 V2 Catalog 返回唯一位置的路径；该路径的后续新增必须按 Catalog 的允许子目录、内容类型和扩展名规则执行。
 3. 目录名称或职责相似不构成沿用依据。无法唯一匹配的既有遗留目录必须先人工登记为 `legacy_source_roots`，再进行维护。
 4. 新业务、新模块和可独立演进的新逻辑始终通过 Catalog 查询 V2 唯一位置；不得以维护遗留目录为由回退到 `legacy_source_roots`。
@@ -32,7 +32,7 @@
 - `database/`、根 `utils/`、根 `common/`、根 `global/`、根 `middleware/` 禁止反向依赖具体业务域。
 - `database/connection/` 只提供数据存储连接与客户端初始化，`database/model/{db,redis,mongo}/` 只承载相应存储模型；二者不得承载业务流程。独立字段 SQL 只能使用 `database/scripts/sql/field/{create,update,delete}/` 的直接 `.sql` 文件，Mongo shell 脚本进入 `database/scripts/js/`，Redis 执行脚本进入 `database/scripts/lua/`，自动迁移源码仍只在 `database/migration/`。
 - `database/repository/` 不得调用迁移程序；自动迁移只允许启动装配、迁移命令和数据库初始化链路调用。
-- 新增目录、删除目录或职责迁移后，更新 `doc/1-架构/2-目录树.md`。
+- 新增目录、删除目录或职责迁移后，更新根目录 `项目设计.md`（历史项目兼容读取 `doc/1-架构/2-目录树.md`）。
 
 ## 版本化目录导入别名对齐（强制）
 

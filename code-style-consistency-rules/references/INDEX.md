@@ -28,5 +28,5 @@
 | [style-baseline.md](style-baseline.md) | 风格一致性总则 |
 | [style-case-template.md](style-case-template.md) | 用户风格反例条目模板 |
 | [style-feedback-workflow.md](style-feedback-workflow.md) | 用户风格反馈捕获与学习流程 |
-| [style-regression-contract.md](style-regression-contract.md) | `6-review` 风格回归契约 |
-| [style-review-pipeline.md](style-review-pipeline.md) | `6-review` 检查流水线 |
+| [style-regression-contract.md](style-regression-contract.md) | 风格回归契约 |
+| [style-review-pipeline.md](style-review-pipeline.md) | 风格回归检查流水线 |

@@ -1,8 +1,8 @@
-# `6-review` 检查流水线
+# 风格回归检查流水线
 
 ## 目的
 
-本文件是 `6-review` 的**步骤口径**：每一步查什么、判什么、留下什么证据。步骤本身不手写，由 `scripts/static_owner_router.py` 的 `route_review_pipeline()` 从**已加载的来源映射**推导，因此"检查哪些 Owner"永远与 `references/static-owner-source-map.json` 保持一致，不需要人工同步。
+本文件是风格回归的**步骤口径**：每一步查什么、判什么、留下什么证据。步骤本身不手写，由 `scripts/static_owner_router.py` 的 `route_review_pipeline()` 从**已加载的来源映射**推导，因此"检查哪些 Owner"永远与 `references/static-owner-source-map.json` 保持一致，不需要人工同步。
 
 - 步骤来源（数据）：`references/static-owner-source-map.json`（Owner → 规则来源文件）。
 - 步骤顺序（方法）：`scripts/static_owner_router.py` 的 `REVIEW_STEPS` 六步表。
@@ -19,8 +19,8 @@ python code-style-consistency-rules/scripts/static_owner_router.py \
 
 - `--changed` 可重复或逗号分隔；`--signal` 传上游**已确认**的语义信号；`--json` 输出结构化步骤。
 - 入口末尾固定输出扫描计数行 `STYLE: PASS（扫描 N 个文件）`，扫描数为零也输出；`--json` 模式下该计数行改写标准错误，标准输出保持纯 JSON。
-- 来源映射校验失败时退出码为 `2`，并打印具体违例项；此时不得继续 `6-review`。
-- 输出即 `6-review` 记录里"检查步骤"段落的正文，逐步检查后再逐项写证据。
+- 来源映射校验失败时退出码为 `2`，并打印具体违例项；此时不得继续风格回归。
+- 输出即风格回归记录里"检查步骤"段落的正文，逐步检查后再逐项写证据。
 
 ## 六步口径
 
@@ -75,8 +75,8 @@ python code-style-consistency-rules/scripts/static_owner_router.py \
 **测试资产与测试写法**（覆盖维度5）
 
 - 规则 Owner：`testing-rules`
-- 检查项：测试程序、fixture 与启动脚本是否落在项目根 `test/` 并按被测源码目录镜像（`doc/5-tests/` 只保存说明与证据）；测试程序职责划分、夹具与守卫是否只依赖当场推导的事实。
-- 判定：测试资产落在 `doc/`、夹具依赖会漂移的快照、测试污染生产代码 → `FIX_REQUIRED`。
+- 检查项：测试程序、fixture 与启动脚本是否落在项目根 `test/` 并按被测源码目录镜像（历史 `doc/5-tests/` 只读保留，不再新增）；测试程序职责划分、夹具与守卫是否只依赖当场推导的事实。
+- 判定：测试资产落在根 `test/` 之外（含历史 `doc/`）、夹具依赖会漂移的快照、测试污染生产代码 → `FIX_REQUIRED`。
 - 证据：`STYLE-06：<路径> → <结论>`
 
 ## 加载契约（强制）
@@ -93,7 +93,7 @@ python code-style-consistency-rules/scripts/static_owner_router.py \
 
 ## 与相邻规则的边界
 
-- `6-review` 的入口、结果取值、记录模板与负向边界：`references/style-regression-contract.md`。
+- 风格回归的入口、结果取值、记录模板与负向边界：`references/style-regression-contract.md`。
 - 共享路由的导出接口与变更约束：`references/static-owner-routing-contract.md`。
 - 各步检查项的规则正文：以该步「规则 Owner」对应 skill 为准，本文件只做步骤编排与判定口径，不复制规则内容。
 
@@ -101,4 +101,4 @@ python code-style-consistency-rules/scripts/static_owner_router.py \
 
 - 本流水线只判断写法、位置、格式与既有习惯；不判断业务正确性、不重新验需求覆盖、不替代真实功能测试、不作发布放行或最终验收结论。
 - 步骤为空（无变更）时不得伪造步骤或证据。
-- 缺真实测试证据时，`6-review` 记录为 `FIX_REQUIRED`，不得用流水线输出冒充测试通过。
+- 缺真实测试证据时，风格回归记录为 `FIX_REQUIRED`，不得用流水线输出冒充测试通过。

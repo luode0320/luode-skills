@@ -13,30 +13,30 @@
 
 | 目录 | 关联 skill | recipe 索引 |
 | --- | --- | --- |
-| `utils/time/` | `time-util-rules`、`common-util-rules` | `usage-recipes-go.md#time` |
-| `utils/convert/` | `common-util-rules` | `usage-recipes-go.md#convert` |
+| `utils/time/` | `time-util-rules`、`code-conventions-rules` | `usage-recipes-go.md#time` |
+| `utils/convert/` | `code-conventions-rules` | `usage-recipes-go.md#convert` |
 
-| `utils/decimal/` | `common-util-rules`、`database-query-rules`、`database-schema-rules` | `usage-recipes-go.md#decimal` |
-| `utils/cache/redis/` | `common-util-rules` | `usage-recipes-go.md#cache-redis` |
-| `utils/cache/mongo/` | `common-util-rules` | 暂无 |
-| `utils/http/` | `common-util-rules` | `usage-recipes-go.md#http` |
-| `utils/async/` | `common-util-rules` | 暂无 |
-| `utils/json/` | `common-util-rules` | `usage-recipes-go.md#json` |
-| `utils/log/` | `common-util-rules` | `usage-recipes-go.md#log` |
-| `utils/ip/` | `common-util-rules` | 暂无 |
-| `utils/cron/` | `common-util-rules` | 暂无 |
-| `utils/discovery/polaris/` | `common-util-rules` | 暂无 |
-| `utils/discovery/nacos/` | `common-util-rules` | 暂无 |
-| `utils/mq/*/` | `common-util-rules` | 暂无 |
-| `utils/search/*/` | `common-util-rules` | 暂无 |
-| `utils/storage/*/` | `common-util-rules` | 暂无 |
-| `utils/rpc/*/` | `common-util-rules` | 暂无 |
-| `utils/api/*/` | `common-util-rules` | 暂无 |
-| `utils/auth/*/` | `common-util-rules` | 暂无 |
-| `utils/secret/*/` | `common-util-rules` | 暂无 |
-| `utils/notification/*/` | `common-util-rules` | 暂无 |
-| `utils/payment/*/` | `common-util-rules` | 暂无 |
-| `utils/protobuf/` | `common-util-rules` | 暂无 |
+| `utils/decimal/` | `code-conventions-rules`、`database-query-rules`、`database-schema-rules` | `usage-recipes-go.md#decimal` |
+| `utils/cache/redis/` | `code-conventions-rules` | `usage-recipes-go.md#cache-redis` |
+| `utils/cache/mongo/` | `code-conventions-rules` | 暂无 |
+| `utils/http/` | `code-conventions-rules` | `usage-recipes-go.md#http` |
+| `utils/async/` | `code-conventions-rules` | 暂无 |
+| `utils/json/` | `code-conventions-rules` | `usage-recipes-go.md#json` |
+| `utils/log/` | `code-conventions-rules` | `usage-recipes-go.md#log` |
+| `utils/ip/` | `code-conventions-rules` | 暂无 |
+| `utils/cron/` | `code-conventions-rules` | 暂无 |
+| `utils/discovery/polaris/` | `code-conventions-rules` | 暂无 |
+| `utils/discovery/nacos/` | `code-conventions-rules` | 暂无 |
+| `utils/mq/*/` | `code-conventions-rules` | 暂无 |
+| `utils/search/*/` | `code-conventions-rules` | 暂无 |
+| `utils/storage/*/` | `code-conventions-rules` | 暂无 |
+| `utils/rpc/*/` | `code-conventions-rules` | 暂无 |
+| `utils/api/*/` | `code-conventions-rules` | 暂无 |
+| `utils/auth/*/` | `code-conventions-rules` | 暂无 |
+| `utils/secret/*/` | `code-conventions-rules` | 暂无 |
+| `utils/notification/*/` | `code-conventions-rules` | 暂无 |
+| `utils/payment/*/` | `code-conventions-rules` | 暂无 |
+| `utils/protobuf/` | `code-conventions-rules` | 暂无 |
 
 ### `common/` 公共结构
 
@@ -44,13 +44,13 @@
 | --- | --- | --- |
 | `common/request/` | `package-structure-rules` | 暂无 |
 | `common/response/` | `package-structure-rules` | 暂无 |
-| `common/constant/` | `common-util-rules` | 暂无 |
+| `common/constant/` | `code-conventions-rules` | 暂无 |
 | `common/error/` | `error-handling-rules` | 暂无 |
 | `common/validation/` | `package-structure-rules` | 暂无 |
 | `common/dto/` | `package-structure-rules` | 暂无 |
 | `common/page/` | `package-structure-rules` | 暂无 |
 | `common/msg/` | `package-structure-rules`、`error-handling-rules` | 暂无 |
-| `common/util/` | `common-util-rules`、`package-structure-rules` | 暂无 |
+| `common/util/` | `code-conventions-rules`、`package-structure-rules` | 暂无 |
 
 ### `database/` 数据存储
 

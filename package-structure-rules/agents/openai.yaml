@@ -8,4 +8,4 @@ commands:
   query: python package-structure-rules/scripts/placement_catalog.py query
   render: python package-structure-rules/scripts/placement_catalog.py render --all
   check: python package-structure-rules/scripts/placement_catalog.py check --policy strict
-  adoption: python package-structure-rules/scripts/placement_catalog.py check --policy adoption --adoption-manifest doc/1-架构/3-目录规则收敛清单.yaml
+  adoption: python package-structure-rules/scripts/placement_catalog.py check --policy adoption --adoption-manifest 目录规则收敛清单.yaml

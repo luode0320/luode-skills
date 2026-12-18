@@ -8,7 +8,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| [doc-stage-test-requirement.md](doc-stage-test-requirement.md) | 文档阶段测试要求预埋（强制） |
+| [doc-stage-test-requirement.md](doc-stage-test-requirement.md) | 测试要求预埋（会话内计划与文档） |
 
 ## risk-based 组（1）
 

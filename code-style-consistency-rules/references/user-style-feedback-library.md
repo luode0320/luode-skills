@@ -9,7 +9,7 @@
 - 写入前必须经用户确认（candidate→active），写入流程见 `style-feedback-workflow.md`。
 - 命中同一去重键的重复反馈只更新出现次数与确认时间，不新增条目。
 - 本库承载“用户跨项目通用风格偏好”；某个项目专属的一次性风格约定仍写入该项目根目录 `PROJECT_STYLE.md`，由 `project-style-rules` 维护。
-- `code-generation-style-rules` 在写码前把本库 `active` 条目并入本轮风格契约的“禁用写法”。
+- `code-conventions-rules` 在写码前的风格契约环节把本库 `active` 条目并入本轮契约的“禁用写法”。
 
 ## 反例条目
 
@@ -249,7 +249,7 @@
       moonpay.New().Start(true)  // 创建并注册交易所moonpay
   }
   ```
-- 规则一句话: 注册列表、初始化列表、路由表、枚举常量等逐行平行的同构语句组，一旦已形成统一的行尾短注释风格，就必须整组保持同一形态并按列对齐，禁止在其中某一行上方插入多行块注释。背景、上线顺序、耦合约束和风险权衡写进 `doc/` 或提交说明，**代码里一行都不留**——耦合约束直接删除，不做"压成一行 + 文档锚点"的折中。代码注释只写**目的**（`// 创建并注册交易所moonpay`，这段代码做什么），不写**过程**（为什么这样做、不这样做会怎样）。
+- 规则一句话: 注册列表、初始化列表、路由表、枚举常量等逐行平行的同构语句组，一旦已形成统一的行尾短注释风格，就必须整组保持同一形态并按列对齐，禁止在其中某一行上方插入多行块注释。背景、上线顺序、耦合约束和风险权衡写进会话回复或提交说明，**代码里一行都不留**——耦合约束直接删除，不做"压成一行 + 文档锚点"的折中。代码注释只写**目的**（`// 创建并注册交易所moonpay`，这段代码做什么），不写**过程**（为什么这样做、不这样做会怎样）。
 - 首次记录: 2026-09-08
 - 确认时间: 2026-09-10
 - 出现次数: 2
@@ -302,8 +302,8 @@
   tempDelistConfig:
     enabled: true
   ```
-- 规则一句话: 配置文件（YAML/TOML/JSON 等）中的配置项上方禁止堆砌多行过程注释；注释只写目的（单行说明该配置项的作用或控制边界），严禁写入运行时机制细节、推演逻辑、事故历史（如“某日事故修复要件”）以及与旧行为/停用状态的比对过程。如果有复杂的业务逻辑、状态机流转或多任务防护机制，必须在 `doc/` 下建立功能专门的文档（如业务链路文档）详细记录，配置文件里一行不留。
-- 规则权威: `comment-rules` 统一硬约束（配置文件同等严格，只写目的不写过程，复杂逻辑归位专门功能文档）+ `comment-placement.md` 第 11 条 + `comment-granularity.md` + `architecture-doc-rules`。
+- 规则一句话: 配置文件（YAML/TOML/JSON 等）中的配置项上方禁止堆砌多行过程注释；注释只写目的（单行说明该配置项的作用或控制边界），严禁写入运行时机制细节、推演逻辑、事故历史（如“某日事故修复要件”）以及与旧行为/停用状态的比对过程。如果有复杂的业务逻辑、状态机流转或多任务防护机制，默认在会话回复中说明设计全景、状态时序与边界；确需长期沉淀时写入根 `项目设计.md` 的业务链路章节或用户指定落点，配置文件里一行不留。
+- 规则权威: `code-conventions-rules` 统一硬约束（配置文件同等严格，只写目的不写过程，复杂逻辑归位根 `项目设计.md` 或会话说明）。
 - 首次记录: 2026-09-18
 - 确认时间: 2026-09-18
 - 出现次数: 1
@@ -336,9 +336,109 @@
   }
   ```
 - 规则一句话: 改动、改 Bug、改需求严禁用打补丁的方式实现；明显的为了不改动太多而选择打补丁（如堆 flag 特判、搞新旧双轨分流、套壳胶水绕道、下游吞异常兜底）是绝对不可取的，会严重破坏代码可读性与系统架构；正常的流程遗漏（如缺失的状态转移、未处理的边界返回值、缺少必要前置校验）必须直接在原主流程中补齐，保持主干自洽。
-- 规则权威: `code-quality-rules` 统一硬约束 + `no-patchwork-architecture-discipline.md` + `code-generation-style-rules` + `bug-fix-proposal-rules` + `implementation-planning-rules`。
+- 规则权威: `code-conventions-rules` 统一硬约束（反打补丁与架构优先）+ `bug-rules` + `planning-rules`。
 - 首次记录: 2026-10-05
 - 确认时间: 2026-10-05
+- 出现次数: 1
+
+### STYLE-CASE-ALL-005：过度设计——重复计算、浅封装与过度命名常量
+- id: STYLE-CASE-ALL-005
+- status: active
+- 语言/技术栈: 通用（Go / JS-TS / Python 等）
+- 适用范围: 过度设计 / 重复计算与浅封装
+- 去重键: 通用|过度设计|重复计算浅封装过度命名常量
+- 来源: 用户文字反馈（2026-12-17，EllipalFinance-go 预创建去重 CHG-004 至 CHG-006 的整理诉求）
+- 反例（禁止这样写，节选：省略与主题无关的十进制校验与旧单清理分支）:
+  ```go
+  // 仅做转发的浅封装，且查旧单前就先生成新订单号
+  func NormalizePreCreateAmount(amount string) (string, bool) {
+      return coins.NormalizePreCreateAmount(amount)
+  }
+
+  func PrepareQuotePreOrder(req entity.ReqCreateTransaction, rawAmount string) string {
+      newOrderID := "ewtn" + strings.ReplaceAll(uuid.NewString(), "-", "")
+      if req.FromAddress == "" || req.ToAddress == "" || !IsPreCreateAmountEligible(rawAmount, req.FromAmount) {
+          return ""
+      }
+      mongoResp := GetPreOrder(req)
+      if mongoResp != nil && mongoResp.OrderId != "" && mongoResp.Status != constant.PreCreateOrderStatusTwo {
+          return mongoResp.OrderId // 复用了旧单，新单号白生成
+      }
+      return newOrderID
+  }
+  ```
+- 正例（应该这样写，节选：完整实现与清理分支以项目源码为准）:
+  ```go
+  func IsPreCreateAmountEligible(rawAmount, finalAmount string) bool {
+      // ... 十进制比较后直接复用已有函数，不再多包一层
+      _, ok := coins.NormalizePreCreateAmount(finalAmount)
+      return ok
+  }
+
+  func PrepareQuotePreOrder(req entity.ReqCreateTransaction, rawAmount string) string {
+      if req.FromAddress == "" || req.ToAddress == "" || !IsPreCreateAmountEligible(rawAmount, req.FromAmount) {
+          return ""
+      }
+      mongoResp := GetPreOrder(req)
+      if mongoResp != nil && mongoResp.OrderId != "" && mongoResp.Status != constant.PreCreateOrderStatusTwo {
+          return mongoResp.OrderId // 命中旧单直接返回
+      }
+      preOrderId := commonUtil.NewOrderID() // 未命中时才生成
+      return preOrderId
+  }
+  ```
+- 规则一句话: 动手前先问这层转发、这次提前计算、这个常量名有没有独立价值；没有独立语义、可读性或边界价值的转发/改名浅封装与单调用 helper，应复用已有函数、后移到真正需要的位置或内联，不为不用的分支构造数据，不把单次使用的字面量全提成包级常量；隐藏真实复杂度或稳定边界的 helper 不在此列；简化不得砍掉输入校验、错误处理、安全边界、超时、锁与既有键格式，必须用原有测试与构建证明契约未变。
+- 首次记录: 2026-12-17
+- 确认时间: 2026-12-17
+- 出现次数: 1
+
+### STYLE-CASE-ALL-006：过度使用中间件——单进程短时限频上 Redis
+
+- id: STYLE-CASE-ALL-006
+- status: active
+- 语言/技术栈: 通用（Go / JS-TS / Python 等；示例为 Go）
+- 适用范围: 过度设计 / 中间件选型 / 进程内短时限频
+- 去重键: 通用|过度设计|单进程短时限频上共享中间件
+- 来源: 用户文字反馈（2026-12-17，EllipalFinance-go 预创建去重 CHG-007）
+- 反例（禁止这样写，伪代码；原实现以 Redis `SET NX PX 5000` 做跨实例占位）:
+  ```go
+  // 5 秒预创建闸门只有单进程限频需求，却依赖 Redis 做跨实例占位
+  ok := redisGate.SetNX(ctx, gateKey, "1", 5*time.Second) // 伪代码，示意引入共享中间件
+  if err != nil || !ok {
+      return nil, nil // 超时或 Redis 异常分支也要处理
+  }
+  // ...
+  ```
+- 正例（应该这样写，省略与主题无关的字段；按实际实现保留请求驱动清理）:
+  ```go
+  var preCreateGate = struct {
+      sync.Mutex
+      expires   map[string]time.Time
+      nextSweep time.Time
+  }{expires: make(map[string]time.Time)}
+
+  func tryAcquirePreCreateGate(key string) bool {
+      preCreateGate.Lock()
+      defer preCreateGate.Unlock()
+      now := time.Now()
+      if !now.Before(preCreateGate.nextSweep) {
+          for k, expiresAt := range preCreateGate.expires {
+              if !now.Before(expiresAt) {
+                  delete(preCreateGate.expires, k)
+              }
+          }
+          preCreateGate.nextSweep = now.Add(5 * time.Second)
+      }
+      if now.Before(preCreateGate.expires[key]) {
+          return false
+      }
+      preCreateGate.expires[key] = now.Add(5 * time.Second)
+      return true
+  }
+  ```
+- 规则一句话: 选中间件前先问状态是否真的需要跨进程或跨实例共享或持久化；需求只在单进程内的短时限频，优先标准库互斥锁与内存到期表（请求驱动清理过期项），不引入 Redis、客户端依赖、超时分支或后台清理任务；需要跨实例协调或重启后保留状态时仍应使用共享存储；本地化必须保留同进程原子性、窗口、命中不续期和失败占窗，并明确接受各实例独立计时、重启清空这一边界变化。
+- 首次记录: 2026-12-17
+- 确认时间: 2026-12-17
 - 出现次数: 1
 
 ## 变更记录
@@ -357,3 +457,5 @@
 - 2026-09-12：经用户确认新增 active 条目 STYLE-CASE-GO-006（模型字段上方禁止多行机制/决策块注释；字段语义进 `comment:` tag，运行机制、来源区分决策、未来计划等过程信息一律删除，写进模块文档或提交说明）。去重判定为新增而非复发：GO-005 管"行尾重抄 tag"、ALL-003 前提是"组内已形成行尾短注释风格"，均不覆盖"裸行组上方挂块注释"形态。规则权威在 `comment-rules` 硬约束与 `comment-placement.md` 第 5/8/10 条（同日第 10 条同步微调），本库只承载正反例。
 - 2026-09-18：经用户文字反馈确认新增 active 条目 STYLE-CASE-CFG-001（配置文件项上方禁止多行过程机制与事故历史注释；只保留单行目的与控制边界说明，运行机制细节、事故由来、状态机推演与关停行为对比等过程信息一律删除，写进 `doc/` 或提交说明）。规则权威在 `comment-rules` 统一硬约束（配置文件同等严格，只写目的不写过程）+ `comment-placement.md` 第 11 条 + `comment-granularity.md`。
 - 2026-10-05：经用户文字反馈确认新增 active 条目 STYLE-CASE-ALL-004（严禁为少改代码而打补丁破坏架构；禁止外围堆 flag 特判、新老双轨分流、套壳胶水绕道、下游吞异常兜底；正向流程遗漏在原主流程直接补齐，主干业务保持统一模型与高可读性）。
+- 2026-12-17：经用户文字反馈确认新增 active 条目 STYLE-CASE-ALL-005（过度设计——重复计算、浅封装与过度命名常量；实例来自 EllipalFinance-go 预创建去重 CHG-004 至 CHG-006，简化后保留输入校验、安全边界、超时、锁与既有键格式，并以原有测试与构建验证）。
+- 2026-12-17：经用户文字反馈确认新增 active 条目 STYLE-CASE-ALL-006（过度使用中间件——单进程短时限频上 Redis；实例来自 EllipalFinance-go 预创建去重 CHG-007，改为进程内互斥锁与到期表，保留原子性、5 秒窗口、命中不续期和失败占窗）。

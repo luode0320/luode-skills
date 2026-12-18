@@ -21,7 +21,7 @@ description: '【适用】后端接口契约、数据库访问与结构迁移、
 - 上游出站接口：每个服务独立 `swag/<vendor-slug>/`（自带 openapi、manifest、单接口文件），manifest 标 `source_type: upstream`、`coverage: partial`，只覆盖实际调用子集；根总 YAML 不聚合上游，清理不跨目录。
 - `.swag-manifest.yaml` 记录路由到文件的映射、来源、summary/summary_source、更新时间与生成标记；只清理自己生成的旧文件。
 - `securitySchemes` 按鉴权中间件真实校验方式生成（自定义签名头走 `apiKey` + 真实头名，description 写清算法、参与字段与密钥来源，不写密钥值）；口径变更属全量重生成范围。
-- 校验：`python backend-rules/scripts/validate_openapi_yaml.py --swag-dir swag` + `git diff --check`；存在 `doc/5-tests/基线/` 时同步提示 `interface-inventory.yaml`。
+- 校验：`python backend-rules/scripts/validate_openapi_yaml.py --swag-dir swag` + `git diff --check`；存在历史 `doc/5-tests/基线/` 时只读提示 `interface-inventory.yaml`，不再要求新增。
 
 ## 数据库
 
@@ -37,6 +37,7 @@ description: '【适用】后端接口契约、数据库访问与结构迁移、
 
 - 写侧：一律用项目日志框架（Go 统一 `utils/log/`），不调用 `fmt.Println`、`println`、`console.log` 等控制台打印；级别、路径、轮转、输出目标来自配置文件；初始化顺序 `LoadConfig` → `InitLogger`，仅初始化一次，不写 `Init(config.LogConfig{})` 这类空配置预初始化。
 - 业务日志默认中文，仅协议字段、固定 key、第三方原文可保留原文；开头用 `[业务简要说明]` 前缀（如 `[失败回调]`）；每条含可反查稳定标识（request-id / trace-id / 订单号），纯本地任务用业务键。
+- 错误文案使用英文：包括 `errors.New`、`fmt.Errorf` 自写的错误消息，以及直接对外返回的错误文案。业务日志正文使用中文；日志附带错误时，用中文描述业务上下文，保留必要的错误原文。
 - 排版：`Infof/Errorf/Warnf` 能一行则一行；需要换行时模板独占首行、参数从下一行起连续排列，不交错拆分。
 - 用户要求补日志时，只收敛当前未提交的改动文件；改动文件内与改动上下文相关的既有日志须一并复核。
 - 读侧（取证）：先按约定定位日志文件与当日文件，不凭记忆猜路径；按 request-id/trace-id 反查一次请求全链路；时间窗 + 关键词过滤取证；DEBUG 级别切换与调试窗口记录并回收恢复；取证片段带时间戳、文件路径与行号；核心字段脱敏；读日志只做取证，根因裁决归 `bug-rules`。

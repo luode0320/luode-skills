@@ -11,7 +11,7 @@ npm run test:unit
 npm run build
 ```
 
-默认地址为 `http://localhost:5173`，`/api` 代理到 `http://localhost:8080`，可通过 `VITE_API_PROXY_TARGET` 指定其他本地后端。后端与数据库准备见 [根目录 README](../README.md)。
+默认地址为 `http://localhost:5173`，`/api` 代理到 `http://localhost:8080`，可通过 `VITE_API_PROXY_TARGET` 指定其他本地后端。后端与数据库准备见 [本地开发指南](LOCAL-GUIDE.md)。
 
 种子管理员 `admin` 的开发密码为 `admin123`，验证码必须使用当前页面显示的字符。非管理员菜单来自角色授权；无菜单账号显示明确的权限分配提示。
 
@@ -36,7 +36,7 @@ npm run build
 
 退出和 401 均通过统一会话清理撤销动态路由与缓存；不得在页面直接修改认证存储或路由就绪标记。旧请求只能更新发起时仍有效的会话。
 
-主题、密度和减少动效规则见 [DESIGN.md](../DESIGN.md)，前后端链路见 [PROJECT_MAP.md](../PROJECT_MAP.md)。
+主题、密度和减少动效规则见 [DESIGN.md](DESIGN.md)，前后端链路见 [本地开发指南](LOCAL-GUIDE.md)。
 
 ## 浏览器回归
 
@@ -50,4 +50,4 @@ python3 scripts/session-regression.py
 
 历史原型和工作流页面已移除；历史改动见根目录更新日志。
 
-本项目代码采用 [MIT License](../LICENSE)；GSAP 依赖遵循其 [Standard "No Charge" License](https://gsap.com/community/standard-license/)。
+本项目代码采用 [MIT License](LICENSE)；GSAP 依赖遵循其 [Standard "No Charge" License](https://gsap.com/community/standard-license/)。

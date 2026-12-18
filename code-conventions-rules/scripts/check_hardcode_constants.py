@@ -1,6 +1,6 @@
 """校验业务字面量硬编码与重复定义。
 
-判据来源：`common-util-rules/SKILL.md` 的「复用红线（强制）」中两条——
+判据来源：`code-conventions-rules/SKILL.md` 的「复用与封装」与「常量与结构化解析」两条——
 业务枚举、分类名称、状态文案、前缀标识等稳定字面量在 2 处及以上出现时
 必须抽成共享常量；静态属性、静态常量或分类配置使用前必须先检索既有实现。
 本脚本只做机器可判定的部分，不替代人工判定的复用语义。
@@ -9,9 +9,9 @@
 `--diff-only` 只统计本轮 diff 新增/修改行，未跟踪文件按全部行计。
 
 用法：
-    python common-util-rules/scripts/check_hardcode_constants.py --root . --diff-only
-    python common-util-rules/scripts/check_hardcode_constants.py --root . --path <file>
-    python common-util-rules/scripts/check_hardcode_constants.py --selftest
+    python code-conventions-rules/scripts/check_hardcode_constants.py --root . --diff-only
+    python code-conventions-rules/scripts/check_hardcode_constants.py --root . --path <file>
+    python code-conventions-rules/scripts/check_hardcode_constants.py --selftest
 """
 from __future__ import annotations
 

@@ -20,7 +20,7 @@ python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only
 
 - `POLLUTION: PASS`（退出码 0）：放行。
 - `POLLUTION: FAIL`（退出码 1）：**阻断收口**，必须先按 `references/production-test-pollution.md` 的治理四步迁移到 `test/`，或在项目根 `.test-pollution-allowlist` 登记豁免并写明理由；不得以“下次再改”“不影响功能”跳过。
-- `SUSPECT` / `ORPHAN` 为提示级，不阻断，交 `6-review` 判断。
+- `SUSPECT` / `ORPHAN` 为提示级，不阻断，交风格回归判断。
 - 存量治理用全量扫描（去掉 `--diff-only`）；脚本只提供引用面证据，最终裁决仍由模型判断并在归属不清时向用户确认。
 - 测试、调试和联调的 MySQL 配置来源及其他服务连接规则统一遵循 `local-environment-connection.md`。
 - `test` 环境与本地测试是两个隔离概念：即使项目中存在 `config_test*` 或测试环境数据库，也不得把它当成本地自动化测试的默认连接目标。

@@ -1,8 +1,8 @@
 """校验函数头注释元信息 [参数]/[返回]/最近修改时间 是否成立。
 
 用法：
-    python comment-rules/scripts/check_function_header.py --root . --diff-only
-    python comment-rules/scripts/check_function_header.py --root . --path <file.py>
+    python code-conventions-rules/scripts/check_function_header.py --root . --diff-only
+    python code-conventions-rules/scripts/check_function_header.py --root . --path <file.py>
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ sys.dont_write_bytecode = True
 from header_metadata_judge import judge
 from header_metadata_parser import collect_headers
 
-SKIP_DIR_MARKERS = ("__skillhub", ".system", "node_modules", "skill-dictionary", "Python/pythoncore")
+SKIP_DIR_MARKERS = ("__skillhub", ".system", "node_modules", "Python/pythoncore")
 
 
 def _should_skip(path: Path, root: Path) -> bool:

@@ -1,6 +1,6 @@
 ---
 name: testing-rules
-description: '【适用】测试程序编写、功能验证、回归验证、接口事实基线与手工测试用例交付的统一规则入口：真实运行才算验证过、夹具不依赖漂移快照、测试不污染生产代码。【边界】只负责测试侧判据与落点：测试代码放根 test/ 的 ASCII 源码镜像、证据与用例表放 doc/5-tests/、长期接口基线放 doc/5-tests/基线/；测试优先级大盘与污染扫描脚本归 test-strategy-rules，真实请求执行通道归 apifox。【不负责】不负责业务实现、需求边界与上线放行结论，也不负责代跑 apifox 或 TAPD 导入。【触发】新增或修改测试程序、夹具、守卫、基线清单，需要验证功能或回归，或在无 C 工具链环境下验证 cgo 插件、交付手工测试用例表时使用。'
+description: '【适用】测试程序编写、功能验证、回归验证、接口事实基线与手工测试用例交付的统一规则入口：真实运行才算验证过、夹具不依赖漂移快照、测试不污染生产代码。【边界】只负责测试侧判据与落点：测试代码与模拟程序放根 test/ 的 ASCII 源码镜像，历史 doc/5-tests/ 只读保留，手工测试用例表写入用户指定路径（默认不落 doc/）；测试优先级大盘与污染扫描脚本归 test-strategy-rules，真实请求执行通道归 apifox。【不负责】不负责业务实现、需求边界与上线放行结论，也不负责代跑 apifox 或 TAPD 导入。【触发】新增或修改测试程序、夹具、守卫、基线清单，需要验证功能或回归，或在无 C 工具链环境下验证 cgo 插件，或用户要求生成、导出、更新测试用例表（Excel/CSV）、把测试点梳理成用例表、补充或修订已有测试用例表时使用。'
 ---
 
 # 测试规则（验证 / 回归 / 基线 / 用例交付）
@@ -16,7 +16,7 @@ description: '【适用】测试程序编写、功能验证、回归验证、接
 ## 测试资产落点
 
 - 测试代码、mock、stub、fake、fixture、helper 一律放根 `test/` 的 ASCII 源码镜像目录（源文件 `internal/service/x.go` → `test/internal/service/`）；跨源码复用的模拟能力放 `test/shared/`。
-- `doc/5-tests/` 只放中文测试主文档与不可执行的证据（截图、日志、报告、脱敏样例），不得承载任何可执行测试或模拟程序。
+- 测试结论与证据默认留在会话回复中；用户当轮明确要求落盘时才写入指定路径。历史 `doc/5-tests/` 只读保留，不再新建测试主文档或证据目录，也不得承载任何可执行测试或模拟程序。
 - Go 源码目录不允许出现 `*_test.go`；进入 `go test ./...` 或 import path 的路径必须 ASCII；临时数据放 `test/<skill>/temp/`，收口时清理并回读确认。
 - 白盒同包诉求不得靠改生产代码换可测性，按「黑盒验证 → local 真实端到端 → 记待补测风险」三级降级。
 
@@ -35,7 +35,7 @@ description: '【适用】测试程序编写、功能验证、回归验证、接
 
 - 回归只回答「这次改动有没有把旧能力带坏」，当前需求本身是否做对归功能验证；修复型回归先写修复前失败测试，再重跑原始场景确认通过。
 - 接口回归在 apifox 用 `test-suite` / `test-case run` 执行，用例落「AI 团队」对应项目；本地 `go test` / `pytest` 只跑代码级回归。
-- 回归范围未稳定前不宣告可交付；未覆盖项与遗留风险写进测试主文档。
+- 回归范围未稳定前不宣告可交付；未覆盖项与遗留风险写进测试结论。
 - 本次未提交改动中因方案调整被废弃的行为，其专属测试用例一并删除；仍有回归价值的断言与覆盖幸存契约的用例不得删除，也不得为让测试通过而删用例。判据归 `code-conventions-rules`。
 
 ## 写接口测试脚本日志
@@ -47,16 +47,20 @@ description: '【适用】测试程序编写、功能验证、回归验证、接
 
 - `CGO_ENABLED=0` 下 `go vet` / `go test` 报 `undefined: xxx` 或 `IgnoredGoFiles` 时，复制非 cgo 源文件到仓库内 `.test-tmp/<name>/` 隔离目录，写 `shim.go` 补最小符号后 `go test -v ./...`，用完删除（cpa-plugin 仓库有一键脚本 `scripts/cgo-shim-build.py`）；用哨兵测试（临时必失败用例）确认新测试真的进入编译集，`go test -race` 在无 C 编译器时不可用，`gofmt -e` 可做纯语法校验，真实 cgo 构建留给 CI。
 
-## 接口事实基线（doc/5-tests/基线/）
+## 接口事实基线（可选资产）
 
-- 长期资产库落 `doc/5-tests/基线/`：`interface-inventory.yaml`、`dependency-graph.yaml`、`parameter-sources.yaml`、`reusable-params.yaml`、`scenario-catalog.yaml`、`script-adapter.yaml`、`execution-history.yaml`、`README.md`；`swag/.swag-manifest.yaml` 与 `interface-inventory.yaml` 是双索引，任一缺失或接口集合不一致时先从当前代码双刷新再测，接口新增、删除、路径、方法、鉴权或结构漂移要先回写基线。
+- 接口事实基线默认不落盘；历史 `doc/5-tests/基线/` 只读保留，不再新增或强制校验。
+- 用户当轮明确要求维护接口基线时，在用户指定路径或 `test/release-artifacts/` 下存放机器可读基线数据：`interface-inventory.yaml`、`dependency-graph.yaml`、`parameter-sources.yaml`、`reusable-params.yaml`、`scenario-catalog.yaml`、`script-adapter.yaml`、`execution-history.yaml`；`swag/.swag-manifest.yaml` 与 `interface-inventory.yaml` 是双索引，任一缺失或接口集合不一致时先从当前代码双刷新再测，接口新增、删除、路径、方法、鉴权或结构漂移要先回写基线。
 - 可复用参数状态只允许 `candidate` / `reusable` / `stale` / `invalid` / `quarantined` / `retired`；接口漂移后受影响项先标 `stale`；基线资产不得保存明文 token、密码、手机号、身份证号、银行卡号、密钥或非 local 连接信息。本 skill 只维护接口事实，不负责执行测试、判定响应或放行结论。
 
 ## 手工测试用例交付
 
+- 触发口径：用户提出「生成 / 导出 / 更新 / 补充 / 修订 xx 测试用例表」「把测试点梳理成用例表」时按本节执行；只更新已有用例表同样走本节，不因是既有文件而跳过列契约与自检。
+- 落点：用例表写入用户当轮明确指定的路径；用户未指定时先问，不默认写入项目 `doc/`、仓库外、桌面或临时目录；跨项目交付时写到被测项目用户指定路径，不要写回本规则仓库。
+- 用例表与测试结论分清：测试结论默认留在会话回复；用例表是交付给手工测试人员的表格文件（`.xlsx` 或 `.csv`），两者不混放、不互相替代。
 - 读者是没看过代码的同事：写「打开哪个页面、点哪里、看到什么」，不写函数名、字段名、枚举、返回值、文件行号与实现层词汇。
 - 默认 6 列固定顺序：`用例标题`（`模块-场景`）、`等级`（P0/P1/P2）、`前置条件`、`步骤描述类型`（固定 `步骤`）、`步骤描述`、`预期结果`；编号用 `1、`，多行同格真实换行。
 - 能跑 Python 时输出 `.xlsx`（表头加粗、冻结首行、三列自动换行、`测试用例` + `统计` 两表），否则降级 UTF-8 CSV 并说明。
 - 交付前自检 `python testing-rules/scripts/check_testcase_echo.py <文件> --contract default`；ERROR 必须改写，WARN 逐条说明。
-- 用例表目标可自动定位：`--latest` 取 `doc/5-tests` 内最新一份用例表，`--staged` 取暂存区内唯一一份，与位置参数互斥、缺省仍要求显式指定；零候选输出 `SKIP` 且退出码 0，来源非法或多候选失败关闭（退出码 2）。详见 `git-collaboration-rules/references/target-auto-location.md`。
+- 用例表目标可自动定位：`--latest` 或 `--staged`，与位置参数互斥、缺省仍要求显式指定；零候选输出 `SKIP` 且退出码 0，来源非法或多候选失败关闭（退出码 2）。详见 `git-collaboration-rules/references/target-auto-location.md`。
 - 只能改代码或数据库才能触发的分支不入表，单列「建议单测覆盖」清单；用例表交付不等于已验证通过。

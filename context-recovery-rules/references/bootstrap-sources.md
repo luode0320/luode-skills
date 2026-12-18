@@ -10,11 +10,10 @@
 
 默认扫描顺序遵循 `artifact-storage-rules/references/path-map.yaml`，当前顺序为：
 
-1. `doc/2-需求/`
-2. `doc/5-tests/`
-3. `doc/4-bugs/`
-4. `doc/`
-5. 最近 3 天的 git 提交
+1. 最近 3 天的 git 提交
+2. 工作区改动与已有任务材料
+3. 当前项目根目录的 `skills/` 等项目本地 skill 目录
+4. 历史 `doc/`（只读保留，仅在需要历史事实时按需查看，不默认扫描）
 
 ## Skill 目录补充来源
 

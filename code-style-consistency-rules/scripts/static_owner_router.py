@@ -1,9 +1,9 @@
-"""共享静态 Owner 路由与 `6-review` 检查流水线。
+"""共享静态 Owner 路由与风格回归检查流水线。
 
 本模块只根据变更路径和已确认的语义信号计算规则 Owner，不执行规则内容，
-也不判断业务正确性。`6-review` 和持续代码质量监督可以复用同一份路由结果。
+也不判断业务正确性。风格回归和持续代码质量监督可以复用同一份路由结果。
 
-`6-review` 的检查步骤由 `route_review_pipeline()` 从「已加载的来源映射」推导：
+风格回归的检查步骤由 `route_review_pipeline()` 从「已加载的来源映射」推导：
 来源映射必须真实加载并通过一致性断言（禁止重复 Owner、禁止 v1 对象形态、
 Owner 集合必须与 `OWNER_NAMES` 完全一致、声明路径必须存在），
 流水线不得引用未登记的 Owner，也不得让任何已登记 Owner 失去检查落点。
@@ -109,7 +109,7 @@ def route_owners(changed_files: Iterable[str], signals: Iterable[str] = ()) -> l
 
     [参数] changed_files：本次变更的仓库相对路径；signals：已确认语义信号
     [返回] 去重后的 Owner 名称列表；空变更返回空列表
-    最近修改时间：2026-08-01 00:00:00；统一 6-review 与持续监控的静态 Owner 路由。
+    最近修改时间：2026-12-18 15:05:00；统一风格回归与持续监控的静态 Owner 路由。
     """
 
     # 1. 规范化输入并为路径、语义信号建立稳定的查找集合。
@@ -239,7 +239,7 @@ SITE_KEY_PATTERN = re.compile(r'"source_paths":\s*\[')
 RULE_REFERENCE_SUFFIX = ".md"
 
 # 非规则资产名单：溯源登记、吸收映射与仓库治理文件不承载判定口径，
-# 因此不要求登记进来源映射，也不参与 6-review 的检查来源投影。
+# 因此不要求登记进来源映射，也不参与风格回归的检查来源投影。
 NON_RULE_FILE_NAMES = frozenset(
     {
         "readme.md",
@@ -386,7 +386,7 @@ def _assert_rule_file_coverage(repository_root: Path, mapping: dict[str, dict]) 
                 unregistered.append(path)
     if unregistered:
         raise OwnerSourceMapError(
-            "以下规则文件未在来源映射登记，会导致 6-review 失去检查落点："
+            "以下规则文件未在来源映射登记，会导致风格回归失去检查落点："
             + "、".join(unregistered)
             + "；请补登记，或按 NON_RULE_FILE_NAMES / NON_RULE_DIR_NAMES 明确豁免。"
         )
@@ -449,7 +449,7 @@ def load_owner_source_map(repository_root: str | Path = ".") -> dict[str, dict]:
         extra = sorted(set(mapping) - set(OWNER_NAMES))
         raise OwnerSourceMapError(f"来源映射与 OWNER_NAMES 不一致；缺少 {missing}，多余 {extra}。")
 
-    # 5. 目录内的规则文件必须全部登记，否则 6-review 会静默漏检。
+    # 5. 目录内的规则文件必须全部登记，否则风格回归会静默漏检。
     _assert_rule_file_coverage(root, mapping)
     return mapping
 
@@ -514,11 +514,11 @@ def route_review_pipeline(
     signals: Iterable[str] = (),
     repository_root: str | Path = ".",
 ) -> list[dict]:
-    """由已加载的来源映射推导 `6-review` 的有序检查步骤。
+    """由已加载的来源映射推导风格回归的有序检查步骤。
 
     [参数] changed_files：本次变更的仓库相对路径；signals：已确认语义信号；repository_root：仓库根目录。
     [返回] 有序步骤列表，每步含 step_id / name / dimensions / owners / sources。
-    最近修改时间：2026-09-11 00:00:00；把来源映射加载纳入 6-review 流水线。
+    最近修改时间：2026-12-18 15:05:00；把来源映射加载纳入风格回归流水线。
     """
 
     # 1. 先按既有路由计算相关 Owner；无变更直接返回空步骤。
@@ -563,11 +563,11 @@ def route_review_pipeline(
 
 
 def render_review_pipeline(pipeline: Iterable[dict]) -> str:
-    """把流水线渲染成可粘贴进 `6-review` 记录的 Markdown 清单。
+    """把流水线渲染成可粘贴进风格回归记录的 Markdown 清单。
 
     [参数] pipeline：`route_review_pipeline` 的返回值。
     [返回] Markdown 文本；空流水线返回空字符串。
-    最近修改时间：2026-09-11 00:00:00；让检查步骤可直接进入 6-review 记录。
+    最近修改时间：2026-12-18 15:05:00；让检查步骤可直接进入风格回归记录。
     """
 
     # 1. 逐步输出步骤、覆盖维度、Owner 与来源，判定口径指向流水线文档。
@@ -589,7 +589,7 @@ def render_review_pipeline(pipeline: Iterable[dict]) -> str:
 
 
 def _main(argv: list[str] | None = None) -> int:
-    """命令行入口：按变更路径输出 `6-review` 检查流水线与扫描计数行。
+    """命令行入口：按变更路径输出风格回归检查流水线与扫描计数行。
 
     [参数] argv：命令行参数，缺省取 `sys.argv`。
     [返回] 进程退出码；0 表示路由成功，2 表示来源映射校验失败。
@@ -604,7 +604,7 @@ def _main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
 
-    parser = argparse.ArgumentParser(description="按变更路径输出 6-review 检查流水线")
+    parser = argparse.ArgumentParser(description="按变更路径输出风格回归检查流水线")
     parser.add_argument("--changed", action="append", default=[], help="变更文件相对路径，可重复或逗号分隔")
     parser.add_argument("--signal", action="append", default=[], help="已确认语义信号，可重复")
     parser.add_argument("--root", default=".", help="仓库根目录")

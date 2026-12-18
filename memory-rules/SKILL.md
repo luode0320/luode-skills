@@ -1,30 +1,20 @@
 ---
 name: memory-rules
-description: '【适用】项目长期记忆的统一规则入口：PROJECT_CURRENT.md、PROJECT_MEMORY.md、PROJECT_HISTORY.md 三件套维护，PROJECT_STYLE.md 风格记忆，历史回溯与会话交接包。【边界】只负责记忆与交接内容：三文件职责互斥、来源优先级、风格条目结构、交接包字段与脱敏；项目四件套骨架与 bootstrap 脚本归 context-recovery-rules，跨项目知识库归 knowledge-flow。【不负责】不负责需求分析、Bug 定位、实施计划或测试验证，也不替代当前代码与当前文档的事实。【触发】出现新事实或决策需要落盘、旧事实被修订、当前目标或交接点变化、需要回忆历史做法、维护 PROJECT_STYLE.md，或需要开新会话交接时使用。'
+description: '【适用】项目长期记忆、风格记忆、历史回溯与按需会话交接。出现可长期复用的事实或决策、旧事实被修订、需要维护 PROJECT_STYLE.md、查证历史或明确需要会话交接时使用。【边界】长期记忆正文归本 skill，骨架自举归 context-recovery-rules，跨项目知识库归 knowledge-flow；不负责当前任务进度、需求分析、Bug 定位、实施计划或测试验证。'
 ---
 
-# 记忆规则（项目四件套 / 风格记忆 / 历史回溯 / 交接）
+# 记忆规则（项目长期记忆 / 风格记忆 / 历史回溯 / 交接）
 
-## 三文件职责互斥
+## 项目长期记忆（PROJECT_MEMORY.md）
 
-| 文件 | 承载 | 更新方式 |
-| --- | --- | --- |
-| `PROJECT_CURRENT.md` | 当前目标、范围、状态、已完成、待办、阻断、验证与交接点 | 覆盖更新；UTF-8 ≤ 51,200 字节 |
-| `PROJECT_MEMORY.md` | 稳定规则、关键决策与长期事实 | 回写原条目，不新增同义冲突条目 |
-| `PROJECT_HISTORY.md` | 关键历史事件 | 只追加；日期倒序；保留最近 20 条 |
-
-- 启动只读 `PROJECT_CURRENT.md` → `PROJECT_MEMORY.md`；`PROJECT_HISTORY.md` 默认不读，只在历史追问、状态不足或真实卡点时窄读。
 - 来源优先级：当前项目代码 > 最近对话 > 已有文档 > 旧记忆 / 旧风格；冲突时以高优先级为准。
 - 骨架创建与修复归 `context-recovery-rules`；本 skill 只管内容维护。
 
 ## 何时写入
 
 - 新事实、指标、字段、术语、决策或规则 → `PROJECT_MEMORY.md`；旧事实被修订或废弃 → 原地替换为当前权威说法，必要时标废弃。
-- 目标、范围、待办、阻断、交接点变化 → 覆盖写 `PROJECT_CURRENT.md`。
-- 重要完成或阻断事件 → 追加 `PROJECT_HISTORY.md`，格式 `- YYYY-MM-DD：`。
-- 写入一律 UTF-8 并回读确认中文未乱码；不写猜测内容。`PROJECT_HISTORY.md` 超 20 条立即裁剪最旧条目，属预期维护，不必请示用户。
+- 写入一律 UTF-8 并回读确认中文未乱码；不写猜测内容。
 - 模块、代码、测试、文档或注释被删除时，记忆中对应条目直接移除或标废弃，不写「禁止使用」类警示描述。
-- `PROJECT_CURRENT.md` 接近 51,200 字节时先合并重复内容，再把已有完整证据指针的旧详情缩成日期、结论与来源；当前任务、阻断、未验证状态与授权边界不得裁剪。
 
 ## 项目风格记忆（PROJECT_STYLE.md）
 
@@ -36,7 +26,7 @@ description: '【适用】项目长期记忆的统一规则入口：PROJECT_CURR
 
 ## 历史回溯
 
-- 只回答「过去发生过什么、以前怎么决策」；先查持久记忆后端，没有真实后端时降级为本地回溯（`doc/` 正式文档 + `git log` + 根目录四件套），并明确说明是降级结果。
+- 只回答「过去发生过什么、以前怎么决策」；先查持久记忆后端，没有真实后端时降级为本地回溯（`git log` + 工作区改动 + 根目录 `项目设计.md` + `PROJECT_MEMORY.md`），并明确说明是降级结果。
 - 输出要区分「检索到的历史记录」与「据此得出的结论」；不把本地回溯伪装成跨会话记忆命中。
 - 不因「以前做过」跳过当前代码与当前需求核对；历史结论影响当前决策时回写当前主任务文档，不散落。
 - 新会话仅缺最近上下文预热归 `context-recovery-rules`，不走历史回溯。
@@ -49,4 +39,4 @@ description: '【适用】项目长期记忆的统一规则入口：PROJECT_CURR
 - 交接不替代原任务的执行授权：不自动归档旧会话，不自动提交、推送、切分支、重放非幂等写操作，不切到 test / staging / pre / prod 环境。
 - 项目身份必须精确匹配；匹配不唯一或无法确认时停止，不凭名字相似度猜。
 - 交接包校验失败、创建结果不明确或新任务仍在 setup 阶段时，只报告状态，不声称迁移完成。
-- 交接包校验入口为 `python memory-rules/scripts/validate_handoff_packet.py <交接包 JSON>`；目标可自动定位：`--latest` 取 `doc/3-实施` 内最新一份交接包，`--staged` 取暂存区内唯一一份，与位置参数互斥、缺省仍要求显式指定；零候选输出 `SKIP` 且退出码 0，来源非法或多候选失败关闭（退出码 2）。详见 `git-collaboration-rules/references/target-auto-location.md`。
+- 交接包校验入口为 `python memory-rules/scripts/validate_handoff_packet.py <交接包 JSON>`；目标可自动定位：`--latest` 取历史 `doc/3-实施` 内最新一份交接包（只兼容历史交接包，新交接默认留在会话），`--staged` 取暂存区内唯一一份，与位置参数互斥、缺省仍要求显式指定；零候选输出 `SKIP` 且退出码 0，来源非法或多候选失败关闭（退出码 2）。详见 `git-collaboration-rules/references/target-auto-location.md`。

@@ -9,7 +9,7 @@
   事件名按 Vue 的 camelize 规则归一，`row-click` 对应 `onRowClick`，直接比原文会把带横线的事件全部误报成缺口。
 [豁免] 不由一次离散手势触发的事件（逐帧 / 逐秒 / 指针移动）不要求接反馈，豁免面集中一处定义，
   且必须是派生事件表里真实存在的条目，防止豁免面腐烂。
-最近修改时间：2026-10-18 19:36:00；改动原因：6-review 发现 check_demo_event_wiring.py 251 行超 200 行基准，按 diamond 拆分，判据字节未改写。
+最近修改时间：2026-10-18 19:36:00；改动原因：风格回归发现 check_demo_event_wiring.py 251 行超 200 行基准，按 diamond 拆分，判据字节未改写。
 """
 import re
 from pathlib import Path
@@ -88,6 +88,7 @@ def norm(event: str) -> str:
 
     [参数] event 事件名，如 `row-click` [返回] 去掉分隔符并小写后的串，如 `rowclick`。
     Vue 把 emit('row-click') 映射到 onRowClick，直接比原文会全量误报。
+    最近修改时间：2026-12-18 15:35:00；补齐函数头元信息，判据逻辑未改写。
     """
     return re.sub(r"[-:]", "", event).lower()
 
@@ -97,6 +98,7 @@ def handler_keys(bound: list[str]) -> set[str]:
     """把已绑定的 `on*` prop 名归一成事件名可比形式。
 
     [参数] bound vnode 上的 on* 键列表 [返回] 归一化后的集合。
+    最近修改时间：2026-12-18 15:35:00；补齐函数头元信息，判据逻辑未改写。
     """
     return {norm(k[2:]) for k in bound if k.startswith("on")}
 
@@ -107,6 +109,7 @@ def missing_events(emits: list[str], bound: list[str]) -> list[str]:
 
     [参数] emits 组件声明的事件名、bound 该格实际绑定的 on* 键 [返回] 缺口事件名列表。
     `update:*` 由示例层的样本状态写回负责，不在本判据范围内。
+    最近修改时间：2026-12-18 15:35:00；补齐函数头元信息，判据逻辑未改写。
     """
     have = handler_keys(bound)
     return [e for e in emits if not e.startswith("update:") and norm(e) not in have]
@@ -118,6 +121,7 @@ def load_events_table() -> dict[str, list[str]]:
 
     [参数] 无 [返回] 组件名到事件名列表的映射。
     不在守卫里重新解析 .vue：解析口径必须与装配层用的是同一份，否则两侧漂移时守卫仍然绿。
+    最近修改时间：2026-12-18 15:35:00；补齐函数头元信息，判据逻辑未改写。
     """
     text = EVENTS_TABLE.read_text(encoding="utf-8")
     table: dict[str, list[str]] = {}

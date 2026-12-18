@@ -42,11 +42,10 @@ corepack pnpm release:prepare <version>      # 例：corepack pnpm release:prepa
 
 ## 4. 发布提交
 
-发布提交必须同时满足三条：
+发布提交必须同时满足两条：
 
 1. **提交标题符合仓库门禁**：格式为 `<type>: [中文简要说明] 标题说明`，方括号内必须是中文说明。纯 `chore: v0.1.61` 这类上游写法会被本仓库 pre gate 拒绝（缺少中文方括号说明）。
-2. **README 改动日志末条标题与提交标题逐字一致**，否则 pre gate 拒绝。
-3. **只纳入本次发布相关文件**：用精确路径暂存（`git add -- <path>` 或 `--pathspec-from-file`），既有脏文件保持未暂存。
+2. **只纳入本次发布相关文件**：用精确路径暂存（`git add -- <path>` 或 `--pathspec-from-file`），既有脏文件保持未暂存。
 
 门禁退出码语义：`pre gate` exit 20 表示存在既有基线失败项（不是本轮新增）时仍可提交，但必须逐条确认失败项确属既有基线并在结论里如实记录；`post gate` 期望 exit 0。
 

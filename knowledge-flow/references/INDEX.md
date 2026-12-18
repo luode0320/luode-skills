@@ -20,7 +20,7 @@
 | [file-operations.md](file-operations.md) | 知识库文件操作规则 |
 | [knowledge-layout.md](knowledge-layout.md) | 知识库布局 |
 | [note-schema.md](note-schema.md) | 笔记结构与双链约定 |
-| [project-memory-layout.md](project-memory-layout.md) | 项目四件套记忆布局 |
+| [project-memory-layout.md](project-memory-layout.md) | 项目本地记忆布局 |
 | [project-memory-sync.md](project-memory-sync.md) | 项目记忆同步 |
 | [secrets-store-and-retrieve.md](secrets-store-and-retrieve.md) | 凭据存取细则（60-Secrets） |
 | [source-notes.md](source-notes.md) | knowledge-flow 来源记录 |

@@ -1,6 +1,6 @@
 ---
 name: package-structure-rules
-description: 用于判断前后端同仓、独立后端、独立前端项目中新增或修改目录、包、模块、代码文件分解（拆分后的目录落点与同级目录内聚，行数阈值按 AGENTS.md 的代码分解与目录内聚规则）、数据库资产、静态数据、配置、公共结构、工具包、第三方 SDK、中间件、定时任务、缓存任务、异步任务与源码层的唯一位置、职责和依赖方向；目录查询、渲染、初始化和检查统一由本 Skill 的 Catalog 负责。只负责代码位置、目录落点与依赖方向的判据，不代替代码风格、命名、注释、测试策略等相邻 skill 的专项规则。
+description: 用于判断前后端同仓、独立后端、独立前端项目中新增或修改目录、包、模块、代码文件分解（拆分后的目录落点与同级目录内聚，行数阈值按 references/structure-general.md 的代码分解与目录内聚规则）、数据库资产、静态数据、配置、公共结构、工具包、第三方 SDK、中间件、定时任务、缓存任务、异步任务与源码层的唯一位置、职责和依赖方向；目录查询、渲染、初始化和检查统一由本 Skill 的 Catalog 负责。只负责代码位置、目录落点与依赖方向的判据，不代替代码风格、命名、注释、测试策略等相邻 skill 的专项规则。
 ---
 
 # 代码位置目录规则 V2
@@ -23,7 +23,7 @@ description: 用于判断前后端同仓、独立后端、独立前端项目中�
 ## 核心边界
 
 > 触发条件：判断文件与目录该落到哪里、或确认某个目录是否合规时读这一节。
-- 同仓根只放工作区资产、`integration/` 与 `doc/`，前后端业务资产留在独立项目。
+- 同仓根只放工作区资产、`integration/` 与根目录 `项目设计.md`；历史 `doc/` 只读保留，不再新建，前后端业务资产留在独立项目。
 - 后端根级仅允许 `config/`、`database/`、`utils/`、`common/`、`global/` 等规范目录，不建根 `data/`。
 - `config/yaml/` 是唯一配置模式且只存放配置数据，允许有意持久化凭据原值，默认不依赖环境变量。
 - 版本化目录 `router/`、`controller/`、`entity/`、`service/` 隔离版本，导入别名须与版本目录名对齐。
@@ -48,7 +48,7 @@ python package-structure-rules/scripts/placement_catalog.py query --project-kind
 python package-structure-rules/scripts/placement_catalog.py render --all
 python package-structure-rules/scripts/placement_catalog.py check --root <项目根目录> --project-kind backend --language go --policy strict
 python package-structure-rules/scripts/placement_catalog.py check --root <项目根目录> --project-kind backend --language go --policy strict --diff-only
-python package-structure-rules/scripts/placement_catalog.py check --root <旧项目根目录> --project-kind backend --language go --policy adoption --adoption-manifest doc/1-架构/3-目录规则收敛清单.yaml
+python package-structure-rules/scripts/placement_catalog.py check --root <旧项目根目录> --project-kind backend --language go --policy adoption --adoption-manifest 目录规则收敛清单.yaml
 ```
 
 用法查询（guide 子命令）：
@@ -76,7 +76,7 @@ guide 返回结构化 JSON，包含目录、用途、owner_skill、related_skill
 
 ## 旧项目渐进采纳
 
-旧项目不自动迁移目录。项目人工维护的收敛清单固定为 `doc/1-架构/3-目录规则收敛清单.yaml`：
+旧项目不自动迁移目录。项目人工维护的收敛清单固定为项目根 `目录规则收敛清单.yaml`（历史项目兼容读取 `doc/1-架构/3-目录规则收敛清单.yaml`）：
 
 - `adopted_paths` 仅登记可由 V2 Catalog 唯一匹配的规范路径；该路径后续扩展仍必须遵守匹配的 Catalog 目录、内容类型和子目录约束。
 - `legacy_source_roots` 登记已冻结的遗留源码根及其当时已有目录和文件；其中内容只能维护，禁止新增源码文件或源码目录。
@@ -88,15 +88,15 @@ guide 返回结构化 JSON，包含目录、用途、owner_skill、related_skill
 ## 相邻 Skill 边界
 
 - `swag-openapi-maintainer-rules`：拥有 Swag/OpenAPI 内部文件规则。
-- `architecture-doc-rules`：拥有项目真实目录树文档；目录新增、删除、迁移后必须更新 `doc/1-架构/2-目录树.md`。
+- 目录树文档：根目录 `项目设计.md` 是唯一项目级总架构与目录树组合文档（落点约定见 `artifact-storage-rules`）；目录新增、删除、迁移后更新该文档，历史项目兼容读取 `doc/1-架构/2-目录树.md`。
 - `code-snippet-location-rules`：拥有用户仅提供代码片段时的真实文件定位流程。
 - `codegraph-analysis-rules`：拥有符号、调用链与影响面分析。
-- `common-util-rules`：拥有公共复用资格；实际物理路径仍以本 Skill Catalog 为准。
+- `code-conventions-rules`：拥有公共复用资格与复用检索判据；实际物理路径仍以本 Skill Catalog 为准。
 
 ## 通过标准
 
 - 同一项目类型、代码类型、能力、技术与操作只返回一个规范位置。
 - Catalog、目录树、CLI 和测试 fixture 对相同规则给出一致结论。
 - 禁止路径、源码与 SQL 混放、非法子目录在 strict 策略下稳定失败。
-- 单文件、函数与目录内聚符合 `AGENTS.md`「代码分解与目录内聚规则（强制）」的阈值，超标处已拆分或已按该节留痕例外。
+- 单文件、函数与目录内聚符合 `references/structure-general.md`「代码分解与目录内聚规则（强制）」的阈值，超标处已拆分或已按该节留痕例外。
 - 目录规则变更后，更新真实项目目录树文档与相邻 Skill 引用，不复制竞争 Owner。

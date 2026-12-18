@@ -52,7 +52,7 @@
 | 1 | 本地脚本测试不构成 apifox 豁免 | 已有「不得只在本地 shell/curl 验证后不落地用例」，但只列了 shell/curl，本地 Python/Go 接口脚本在字面上不被覆盖，导致自我判定为「已满足接口级测试」 | 合并（扩展为形态无关表述） | `test-strategy-rules/SKILL.md` 接口级测试强制走 apifox 节 | 改写原条款而非新增并列条款，避免两处表述并存 |
 | 2 | 接口实现改动即触发（含只加字段/加排序参数） | 原触发判定只写「测试对象是 HTTP 接口」，未说明「已有接口的小改动同样触发」 | 合并 | 同上 | 与条目 1 合为同一列表相邻两条，不另起小节 |
 | 3 | 收口必须给出 apifox 证据 | 通道写了「必须走 apifox」，但收口清单无对应证据项，漏触发在收口阶段无人拦截 | 合并（新增判据小节） | `test-strategy-rules/SKILL.md` 新增「收口硬闸：接口改动轮必须给出 apifox 证据」 | 声明为判据单一权威，`code-change-finalization-gate-rules` 只加 1 行引用，不重复定义 |
-| 4 | 结果登记进 PROJECT_TEST.md | 「结论留痕」只要求写 `doc/5-tests/` | 合并 | 同节「结论留痕」追加 1 行 | 复用既有小节，不新增小节 |
+| 4 | 结果登记进 PROJECT_TEST.md | 「结论留痕」只要求写 `doc/5-tests/`（历史落点） | 合并 | 同节「结论留痕」追加 1 行 | 复用既有小节，不新增小节 |
 | 5 | 环境对齐手法（CLI 在宿主侧、服务在 WSL 时用 TCP 转发） | 无记录 | 拒绝 | — | 属一次性环境适配技巧且高度依赖具体机器拓扑，`apifox-cli__skillhub/modules/environment.md` 已有「本地服务端口探测三级链 + WSL2 跨系统访问」承载同类问题，再写一条属为吸收而吸收 |
 
 **同域冗余扫描**：范围 = `test-strategy-rules` / `test-program-rules` / `functional-validation-rules` / `test-regression-rules` / `bug-validation-rules` / `code-change-finalization-gate-rules`。发现 2 处需确认、清理 0 处需改写——① `test-program-rules:48` 已是「引用 + 边界声明」形态（明确写不重复定义接口级测试落点），与新增内容不冲突；② 收口证据判据全仓仅 `test-strategy-rules` 一处定义，gate 侧为引用形态。结论 **PASS**。

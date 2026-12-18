@@ -24,4 +24,4 @@
 
 `read/` 只读取数据库结构元数据，不是业务 Repository 查询；它只属于自动迁移生产源码，不对应独立字段 SQL。迁移错误必须返回给启动或迁移命令；不得吞错继续启动。
 
-`database/scripts/` 按执行文件类型分子目录（`sql/`、`js/`、`lua/`），与根 `scripts/database/`（已禁止）无关；后续新增脚本类型按扩展目录准入（allowed_children + entry + 文档同步）扩展。旧 `database/sql/` 已废弃，命中即禁止；存量项目在 `doc/1-架构/3-目录规则收敛清单.yaml` 中登记 `legacy_source_roots` 快照，不自动迁移。
+`database/scripts/` 按执行文件类型分子目录（`sql/`、`js/`、`lua/`），与根 `scripts/database/`（已禁止）无关；后续新增脚本类型按扩展目录准入（allowed_children + entry + 文档同步）扩展。旧 `database/sql/` 已废弃，命中即禁止；存量项目在项目根 `目录规则收敛清单.yaml`（历史项目兼容 `doc/1-架构/3-目录规则收敛清单.yaml`）中登记 `legacy_source_roots` 快照，不自动迁移。

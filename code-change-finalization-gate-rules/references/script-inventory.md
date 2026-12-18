@@ -32,21 +32,22 @@ bash scripts/review.sh verify < evidence.jsonl
 
 # description 审计：先跑解析自检，再审计全仓并落盘 JSON
 python scripts/description_audit.py --selftest
-python scripts/description_audit.py --root . --json doc/5-tests/description-audit.json
+python scripts/description_audit.py --root . --json description-audit.json
 ```
 
 ## 代码规则子门禁（跨 skill 聚合入口）
 
 代码实现基线七规则的机器强制点由 `git-collaboration-rules/scripts/code_rules_gate.py` 聚合，
-它是 `git-collaboration-rules/scripts/pre_commit_gate.sh` 第 9 步的内部实现，
+它是 `git-collaboration-rules/scripts/pre_commit_gate.sh` 第 8 步的内部实现，
 **不是**本 skill 的对外入口，收口时按下列子门禁逐项取结论：
 
 | 子门禁 | 脚本 | 判定口径 | 失败处置 |
 |---|---|---|---|
-| HEADER | `comment-rules/scripts/check_function_header.py` | 函数头 `[参数]`/`[返回]`/`最近修改时间` 三要素齐备且顺序正确 | `HEADER: FAIL` 即阻断 |
-| HARDCODE | `common-util-rules/scripts/check_hardcode_constants.py` | 重复业务字面量、map 硬编码解析 | `HARDCODE: FAIL` 即阻断；只判定含中文的业务字面量，纯英文枚举需人工复核 |
-| MICRO | `micro-function-rules/scripts/micro_function.py` | 微函数单文件单元、单一调用方、版本化承接 | `MICRO: FAIL` 即阻断；只覆盖 Go，其他语言人工核验 |
+| HEADER | `code-conventions-rules/scripts/check_function_header.py` | 函数头 `[参数]`/`[返回]`/`最近修改时间` 三要素齐备且顺序正确 | `HEADER: FAIL` 即阻断 |
+| HARDCODE | `code-conventions-rules/scripts/check_hardcode_constants.py` | 重复业务字面量、map 硬编码解析 | `HARDCODE: FAIL` 即阻断；只判定含中文的业务字面量，纯英文枚举需人工复核 |
 | PLACEMENT | `package-structure-rules/scripts/placement_catalog.py check` | 目录落点与依赖方向 | `PLACEMENT: FAIL` 即阻断；只在代码项目仓库运行 |
+
+业务函数结构（单一职责、单文件与函数行数阈值、参数与返回值数量上限、结构体收敛与浅封装拦截）当前没有独立机器门禁脚本，按 `code-conventions-rules` 的「可读性与结构清晰度」与 `package-structure-rules/references/structure-general.md` 的「代码分解与目录内聚规则（强制）」人工核验并在收口证据中写明依据；不得据聚合门禁 PASS 推断该项已通过。
 
 聚合器退出码：0 全部通过、1 存在违规子门禁。子门禁「不适用」按 `SKIP` 处理并在输出中说明原因，
 不得据此推断该项规则已通过。

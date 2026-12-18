@@ -14,7 +14,7 @@
     python -X utf8 -B frontend-design/scripts/build_font_overrides.py --check   # 只校验是否同步
 [返回] 退出码 0=同步；1=覆盖层与冻结源不一致，或媒体查询内出现标度范围内字号。
 最近修改时间：2026-10-31 21:45:00；改动原因：由「非整数字号整数化」升级为「字号标度化 + 基准 13→14」，
-  解除 REQ-FONT-CLARITY-001 的 BOUND-05（原冻结「不调整 13px 基准」），决策见 doc/2-需求/。
+  解除 REQ-FONT-CLARITY-001 的 BOUND-05（原冻结「不调整 13px 基准」），决策记录见会话或项目设计文档。
 """
 import re
 import sys

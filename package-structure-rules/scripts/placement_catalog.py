@@ -46,7 +46,9 @@ SOURCE_ROOTS = {
     "node": "src",
     "python": "src/<package>",
 }
-ADOPTION_MANIFEST_PATH = "doc/1-架构/3-目录规则收敛清单.yaml"
+ADOPTION_MANIFEST_PATH = "目录规则收敛清单.yaml"
+# 历史项目把收敛清单放在 doc/1-架构/ 下；只读兼容旧位置，新项目统一放项目根。
+ADOPTION_LEGACY_MANIFEST_PATH = "doc/1-架构/3-目录规则收敛清单.yaml"
 # 摘要模式的单行输出文案：接入 Hook 后只需知道命中数量，不需要完整 JSON 明细。
 SUMMARY_TEMPLATE = "PLACEMENT_GUIDE: OK（命中 {count} 条目录用法）"
 ADOPTION_V2_SOURCE_ROOTS = {
@@ -890,8 +892,8 @@ def load_adoption_manifest(
         manifest_relative = normalize_path(manifest_file.relative_to(root))
     except ValueError:
         return None, ["收敛清单必须位于项目根目录内"]
-    if manifest_relative != ADOPTION_MANIFEST_PATH:
-        return None, [f"收敛清单固定路径必须为: {ADOPTION_MANIFEST_PATH}"]
+    if manifest_relative not in {ADOPTION_MANIFEST_PATH, ADOPTION_LEGACY_MANIFEST_PATH}:
+        return None, [f"收敛清单固定路径必须为: {ADOPTION_MANIFEST_PATH}（历史兼容: {ADOPTION_LEGACY_MANIFEST_PATH}）"]
     if not manifest_file.is_file():
         return None, [f"收敛清单不存在: {manifest_relative}"]
 

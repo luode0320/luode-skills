@@ -13,7 +13,7 @@ writing_style: plain_chinese
 appendix_policy: preserve_existing_or_one_terminal_appendix
 ---
 
-# 6-review 风格回归：<主题>
+# 风格回归：<主题>
 
 结论：本次仅核对代码写法和归位结果；影响：不代替功能测试或发布判断；范围：本次改动涉及的代码与测试资产；非范围：业务正确性、需求覆盖和发布放行；变化：记录风格检查结论；完成标准：`STYLE` 为 `PASS` 或已按 `FIX_REQUIRED` 修复并复查；术语说明：风格回归是对代码写法和位置的检查；验证状态：真实测试证据已关联。
 
@@ -34,7 +34,7 @@ appendix_policy: preserve_existing_or_one_terminal_appendix
 
 - `TEST-<测试>`：关联实施计划中的完成条件；证据为 `EVD-<任务>-TEST-01`。
 
-## 6-review 结论
+## 风格回归结论
 
 - STYLE: PASS
 

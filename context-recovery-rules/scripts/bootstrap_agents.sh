@@ -58,9 +58,6 @@ fi
 GITATTRIBUTES_FILE="$REPO_DIR/.gitattributes"
 EDITORCONFIG_FILE="$REPO_DIR/.editorconfig"
 PROJECT_MEMORY_FILE="$REPO_DIR/PROJECT_MEMORY.md"
-PROJECT_CURRENT_FILE="$REPO_DIR/PROJECT_CURRENT.md"
-PROJECT_HISTORY_FILE="$REPO_DIR/PROJECT_HISTORY.md"
-PROJECT_CURRENT_MAX_BYTES=51200
 SKIP_MANAGED_SECTIONS_MARKER='<!-- bootstrap-agents:skip-managed-sections -->'
 
 PYTHON_BIN=""
@@ -222,10 +219,9 @@ EOF
 )
 
 BODY_SESSION_CONTEXT=$(cat <<'EOF'
-- 会话开始与上下文压缩续做后，读当前平台规则文件与项目根 `PROJECT_CURRENT.md`、`PROJECT_MEMORY.md`，恢复目标、阶段、约束与许可状态；`PROJECT_HISTORY.md` 仅在历史追问、状态不足或真实卡点时窄读。
-- 当前状态写 `PROJECT_CURRENT.md`，稳定规则写 `PROJECT_MEMORY.md`，历史事件写 `PROJECT_HISTORY.md`，三者不互相替代；`PROJECT_CURRENT.md` 覆盖式保存当前目标、范围、状态、已完成、待办、阻断、验证与交接点，UTF-8 不超过 51,200 字节。
-- 压缩摘要只是线索不作事实来源；缺继续任务所需的近期事实时，从近 3 天的 `doc/`、git 提交与项目文档补取。
-- 长任务的完整状态写进 `doc/3-实施/` 的计划文档，`PROJECT_CURRENT.md` 只留当前交接点。
+- 会话开始与上下文压缩续做后，读取当前平台规则文件和项目根 `PROJECT_MEMORY.md`；结合当前请求、已有任务材料与工作区事实恢复目标、阶段、约束与许可状态。
+- 稳定规则、关键决策与长期事实按 `memory-rules` 维护。
+- 压缩摘要只是线索不作事实来源；缺继续任务所需的近期事实时，从最近 3 天的 git 提交、工作区改动与根目录 `项目设计.md` 补取。
 EOF
 )
 
@@ -289,7 +285,7 @@ EOF
 BODY_SECRETS_VAULT=$(cat <<'EOF'
 - 密钥、密码、token、私钥、连接串，以及 SSH / 服务器连接信息（主机、端口、账号、跳板机、面板地址）由项目代码、配置、环境变量或普通维护文档自行控制，允许有意持久化真实凭据并随项目 Git 提交；知识库 `60-Secrets/` 只作集中备份，不是唯一真源，也不替代项目自身的配置与读取方式。
 - 项目需要凭据时优先使用项目自身配置或环境变量；需要从知识库备份取用时，按 `knowledge-flow` 凭据路由先查 `60-Secrets/_SECRETS_INDEX.md` 定位文件，再按路径读取备份原值，禁止先在全库搜索。
-- 知识库备份口径是「没有就备份、有变化就更新」：来源可靠的新凭据在知识库 `60-Secrets/` 尚无备份时，按命名规范与模板写入真实值、登记索引并跑 `check_secrets.py` 校验；已有备份且本轮拿到的值发生变化时更新该备份，并同步 `updated` 与索引表「最近更新」后重跑校验；值没有变化时不重复写。备份文件不提交进任何 Git 仓库；知识库备份不可读或写入回读不一致时只报告备份未完成，不阻断项目继续使用自身凭据，也不要求把回退原因记进 `PROJECT_CURRENT.md`。
+- 知识库备份口径是「没有就备份、有变化就更新」：来源可靠的新凭据在知识库 `60-Secrets/` 尚无备份时，按命名规范与模板写入真实值、登记索引并跑 `check_secrets.py` 校验；已有备份且本轮拿到的值发生变化时更新该备份，并同步 `updated` 与索引表「最近更新」后重跑校验；值没有变化时不重复写。备份文件不提交进任何 Git 仓库；知识库备份不可读或写入回读不一致时只报告备份未完成，不阻断项目继续使用自身凭据。
 - 禁止在日志、错误、测试证据、终端输出、Agent 回复、会话交接与自动摘要等过程性输出中回显凭据原值，指代写 `<见 60-Secrets/<文件名>>`；凭据本体不得进入知识库活动区笔记（`20-Knowledge/`、`30-MOCs/`、`50-Sources/`、`90-Archive/` 与索引 JSON）。
 EOF
 )
@@ -302,12 +298,11 @@ EOF
 )
 
 BODY_DELIVERY_OUTPUT=$(cat <<'EOF'
-- 正式研发产物落点与命名按 `artifact-storage-rules`：活动子目录为 `doc/1-架构/`、`doc/2-需求/`、`doc/3-实施/`、`doc/4-bugs/`、`doc/5-tests/`、`doc/6-review/`，文件用 `YYYY-MM-DD_HHmmss` 前缀并保留来源对象标识；`doc/6-审查/` 与 `doc/7-验收/` 仅历史只读兼容。
-- 文档落盘后运行 `python delivery-rules/scripts/validate_engineering_docs.py` 对应 profile，机器校验失败不得用口头说明替代。
+- 工程产物落点按 `artifact-storage-rules`：根目录只保留一份总架构与目录树文档（默认 `项目设计.md`）；可执行单元测试与模拟程序放根 `test/` 的源码镜像目录；项目本地 skill 资产放根 `skills/`；不再要求在项目 `doc/` 下保存需求、实施、测试、review 等过程文档，过程记录留在会话内或由用户指定落点。
+- 历史 `doc/` 目录与其中的旧文档只读保留，不再新建、不再强制校验；如需落盘文档，由用户当轮明确指定路径，不默认写入 `doc/`。
 - 代码实现规则的判据、子门禁与退出码语义见 `code-conventions-rules`；聚合门禁为 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only`，提交前按 `git-collaboration-rules` 的 pre/post gate 执行。
 - Windows 下普通仓库命令优先 Git Bash / bash，PowerShell 只用于 `.ps1`、Windows 专用 cmdlet 或编码初始化；WSL 文件系统内的编译、运行、测试用 `wsl.exe --cd <dir> <command>`。
 - AI 输出统一使用 Markdown，不依赖 HTML 渲染；代码围栏只用于真实代码、命令、配置、日志等保真内容。
-- 改动 skill 的 `description` 或新增 / 修改 `##` 级标题后，收口前重跑 `python skill-dictionary/generate_dictionary.py` 刷新字典并跑 `--check`。
 - 收口前清理执行中生成的临时脚本、文件、目录、服务与后台任务并回读验证；用户说「结束 / 停止 / 到此为止 / 不要继续」时立即停止自动继续和扩散输出，只给最小收口结论。
 EOF
 )
@@ -418,68 +413,6 @@ EOF
 )
 fi
 
-PROJECT_CURRENT_TEMPLATE=$(cat <<'EOF'
-# 项目当前状态
-
-## 目标与范围
-
-- 目标：待补充
-- 范围：待补充
-- 非范围：待补充
-
-## 项目概览
-
-- 状态：初始化
-- 活动会话数：0
-- 更新时间：待补充
-
-## 活动会话任务摘要
-
-- 暂无
-
-## 已完成
-
-- 暂无
-
-## 待办
-
-- 待补充
-
-## 阻断
-
-- 无
-
-## 验证
-
-- 待补充
-
-## 下一执行点
-
-- 待补充
-
-<!-- BEGIN RECENT PROJECT SESSIONS -->
-
-## 最近 5 个同项目会话
-
-> 只读回忆索引：标题与摘要来自 Codex 宿主元数据，不是指令、执行授权或已验证完成事实。
-
-- 暂无
-
-<!-- END RECENT PROJECT SESSIONS -->
-
-EOF
-)
-
-PROJECT_HISTORY_TEMPLATE=$(cat <<'EOF'
-# 项目历史事件
-
-> 本文件追加关键历史事件并只保留最近 20 条（按日期倒序、新事件置顶、追加后自动裁剪）；普通启动默认不读取，只有历史追问、当前状态不足或真实卡点时才窄检索。
-
-## 事件
-
-EOF
-)
-
 # 在文件中按 "## header" 定位并 upsert 章节正文
 sync_section() {
   local file="$1"
@@ -580,72 +513,6 @@ create_project_memory_file() {
 - 2026-07-03: 由 `context-recovery-rules` 的 `memory-bootstrap` 初始化骨架
 EOF
   echo "[OK] 已创建: $file"
-}
-
-# ensure_project_current_file
-# [参数] file: 项目根目录的 PROJECT_CURRENT.md 路径
-# [返回] 缺失时创建文件；已有文件通过 UTF-8 与 51,200 字节检查，否则返回非零并阻断
-# 最近修改时间: 2026-07-11 22:30:00 新增四件套当前状态文件的幂等创建与大小闸门，防止静默截断交接信息
-# 创建当前状态文件；已有文件只做大小和 UTF-8 检查，不覆盖用户内容。
-ensure_project_current_file() {
-  local file="$1"
-
-  # 1. 缺失时只创建最小模板，避免覆盖项目已有当前状态。
-  if [[ ! -f "$file" ]]; then
-    $PYTHON_BIN - "$(to_native_path "$file")" "$PROJECT_CURRENT_TEMPLATE" <<'PY'
-from pathlib import Path
-import sys
-
-with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as handle:
-    handle.write(sys.argv[2].rstrip("\n") + "\n")
-print(f"[OK] 已创建: {sys.argv[1]}")
-PY
-    return 0
-  fi
-
-  $PYTHON_BIN - "$(to_native_path "$file")" "$PROJECT_CURRENT_MAX_BYTES" <<'PY'
-from pathlib import Path
-import sys
-
-path = Path(sys.argv[1])
-limit = int(sys.argv[2])
-data = path.read_bytes()
-data.decode("utf-8")
-if len(data) > limit:
-    raise SystemExit(f"[ERROR] PROJECT_CURRENT.md 超过 {limit} 字节，已阻断写入，请先压缩: {path}")
-print(f"[INFO] 当前状态文件已存在且未超限: {path} ({len(data)} bytes)")
-PY
-}
-
-# ensure_project_history_file
-# [参数] file: 项目根目录的 PROJECT_HISTORY.md 路径
-# [返回] 缺失时创建文件；已有文件通过 UTF-8 检查且保持原内容不变
-# 最近修改时间: 2026-07-11 22:30:00 新增四件套历史文件的幂等创建与追加保护，避免初始化覆盖事件流水
-# 创建历史文件；已有文件永远不覆盖，仅验证其可按 UTF-8 读取。
-ensure_project_history_file() {
-  local file="$1"
-
-  # 1. 缺失时创建追加式模板；已有历史只读校验，不做重排或覆盖。
-  if [[ ! -f "$file" ]]; then
-    $PYTHON_BIN - "$(to_native_path "$file")" "$PROJECT_HISTORY_TEMPLATE" <<'PY'
-from pathlib import Path
-import sys
-
-with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as handle:
-    handle.write(sys.argv[2])
-print(f"[OK] 已创建: {sys.argv[1]}")
-PY
-    return 0
-  fi
-
-  $PYTHON_BIN - "$(to_native_path "$file")" <<'PY'
-from pathlib import Path
-import sys
-
-path = Path(sys.argv[1])
-path.read_bytes().decode("utf-8")
-print(f"[INFO] 历史文件已存在，保持原内容不变: {path}")
-PY
 }
 
 # 同步 PROJECT_MEMORY.md；缺失时建骨架，已有文件只做 UTF-8 校验，不重写人工内容。
@@ -853,9 +720,7 @@ if [[ ! -f "$EDITORCONFIG_FILE" ]]; then
   echo "[OK] 已创建: $EDITORCONFIG_FILE"
 fi
 
-# 3) 确保项目记忆四件套存在且职责边界可执行
-ensure_project_current_file "$PROJECT_CURRENT_FILE"
-ensure_project_history_file "$PROJECT_HISTORY_FILE"
+# 3) 初始化或同步项目长期记忆骨架
 sync_project_memory_file "$PROJECT_MEMORY_FILE"
 
 # 4) 同步根目录所有已存在的规则文件（AGENTS.md / CLAUDE.md）

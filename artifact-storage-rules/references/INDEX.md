@@ -17,6 +17,6 @@
 | 文件 | 说明 |
 |---|---|
 | [lifecycle-doc-contract.md](lifecycle-doc-contract.md) | 研发文档生命周期契约 |
-| [lifecycle-policy.md](lifecycle-policy.md) | 过程产物生命周期与退场策略 |
+| [lifecycle-policy.md](lifecycle-policy.md) | 历史文档处置策略 |
 | [skill-integration.md](skill-integration.md) | Skill 集成方式 |
 | [update-policy.md](update-policy.md) | 复用与更新策略 |

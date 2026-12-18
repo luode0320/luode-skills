@@ -1,58 +1,30 @@
-version: 11
+version: 12
+# 活动落点只有三类：根目录 项目设计.md、根 test/、根 skills/。
+# 历史 doc/ 只读保留，不再新建、不再强制校验；以下 historical_* 仅用于识别旧文档。
+# 历史阶段目录一律按「序号-阶段名」命名（风格回归等英文阶段名、旧审查与验收等中文阶段名），
+# 不再逐个枚举具体目录；需要具体路径时按该命名约定拼装。
 roots:
-  architecture_docs: "doc/1-架构"
-  requirement_docs: "doc/2-需求"
-  document_data: "doc/data"
-  document_image_assets: "doc/data/images"
-  implementation_docs: "doc/3-实施"
-  bug_records: "doc/4-bugs"
-  test_evidence: "doc/5-tests"
-  test_code: "test"
-  review_records: "doc/6-review"
-  historical_review_records: "doc/6-审查"
-  historical_acceptance_docs: "doc/7-验收"
-  project_docs: "doc"
-  project_local_skills: "skills"
-entry_files:
-  architecture_overview_doc: "1-总架构.md"
-  architecture_directory_tree_doc: "2-目录树.md"
-  architecture_module_responsibilities_doc: "3-模块职责.md"
-  architecture_business_flow_index_doc: "4-主要业务链路.md"
-  architecture_business_flow_doc: "{business_flow_sequence}-业务链路-{business_flow_cn_title}.md"
-  architecture_appendix_doc: "附录-{architecture_cn_title}.md"
-  architecture_core_docs_note: "doc/1-架构/ 的四个稳定中文主入口固定为 1-总架构.md、2-目录树.md、3-模块职责.md、4-主要业务链路.md"
-  architecture_business_flow_doc_note: "业务链路从序号 5 开始；同一链路持续更新原编号文档，新增独立链路使用当前最大业务链路编号加 1，并同步更新 4-主要业务链路.md 索引；历史编号不复用、不重排"
-  requirement_doc: "{datetime}_{requirement_cn_title}.md"
-  requirement_gap_doc: "{requirement_doc_stem}.gap.md"
-  requirement_doc_note: "需求文档命名必须使用 yyyy-MM-DD_HHmmss_中文简介标题.md；中文简介标题为动态主题，禁止使用固定字面量“需求中文说明”"
-  requirement_gap_doc_note: "临时缺口文档必须复用对应需求文档同前缀，并在末尾追加“.gap.md”；例如：2026-04-16_141518_多业务复用Swap适配控制需求.gap.md。该文档仅在 gap 未关闭时存在，用户确认并回填主需求文档后必须删除。"
-  source_object_id_note: "来源对象标识用于回指进入实施或 6-review 阶段的上游对象，可以来自需求文档或 Bug 主文档；该标识不重复文件名前置时间戳，优先使用来源中文主干或短 ID，必要时加“需求-”或“Bug-”类型前缀，命名中必须能看出来源是哪个需求或哪个 Bug。"
-  style_regression_doc: "{datetime}_{source_object_id}_6-review.md"
-  style_regression_doc_note: "真实测试后唯一活动风格回归记录必须使用 yyyy-MM-DD_HHmmss 时间前缀并保留来源对象标识；结果只能为 STYLE: PASS 或 STYLE: FIX_REQUIRED。"
-  historical_acceptance_criteria_doc: "{datetime}_{source_object_id}_验收标准.md"
-  historical_final_acceptance_doc: "{datetime}_{source_object_id}_最终验收.md"
-  implementation_overview_doc: "{datetime}_{source_object_id}_实施总览.md"
-  implementation_overview_doc_note: "实施总览文档必须使用 yyyy-MM-DD_HHmmss 时间前缀，并在时间后保留来源对象标识（需求或 Bug），再追加“_实施总览”；例如：2026-04-16_141518_多业务复用Swap适配控制需求_实施总览.md"
-  implementation_sequence_master_doc: "{datetime}_{project_or_source_set_id}_需求与实施计划全量顺序实施方案.md"
-  implementation_sequence_master_doc_note: "新项目、项目初期或多来源对象需要统一排序时，必须在 doc/3-实施/ 下创建或更新“需求与实施计划全量顺序实施方案”；文件名使用 yyyy-MM-DD_HHmmss 时间前缀，并在时间后保留项目或来源集合标识，例如：2026-04-16_141518_交易后台重构_需求与实施计划全量顺序实施方案.md。该文档是跨需求/跨来源对象总顺序表，不替代单来源对象实施总览。"
-  implementation_cycle_doc: "{datetime}_{source_object_id}_实施周期{cycle_no}_{cycle_cn_title}.md"
-  implementation_cycle_doc_note: "实施周期文档必须使用 yyyy-MM-DD_HHmmss 时间前缀，并在时间后保留来源对象标识（需求或 Bug），再追加“_实施周期NN_中文主题”；例如：2026-04-16_141518_多业务复用Swap适配控制需求_实施周期01_接口与配置落点.md。不得只写“时间_阶段_说明”，必须保留来源对象标识。"
-  implementation_task_plan_doc: "{datetime}_{source_object_id}_实施周期{cycle_no}_任务{task_seq:03d}_{task_cn_title}.md"
-  implementation_task_plan_doc_note: "每个实施最小任务一份独立任务计划文档，落 doc/3-实施/，服务于有损压缩前提下的状态落盘与最小偏移恢复；文件名内嵌三位零填充执行序号 task_seq，执行顺序以序号为权威（来源对象实施范围内从 001 起全局递增，跨周期不重置、不复用、不因会话或压缩重排），时间戳仅记录创建时刻不参与排序。文档最小字段集、状态机与恢复流程见 ../autonomous-execution-rules/references/state-persistence-and-task-granularity.md。"
-  bug_doc: "{datetime}_{bug_cn_title}.md"
-  bug_doc_note: "Bug 主文档是 doc/4-bugs/ 下的单个扁平 md，不建时间戳子目录，也不再使用 README.md 作为入口；例如：doc/4-bugs/2026-08-11_101500_订单退款状态错乱.md。同一 Bug 的复现、根因、诊断、修复建议和验证结论全部续写进这一份 md。"
-  test_doc: "{datetime}_{test_cn_title}.md"
-  test_doc_note: "测试主文档是 doc/5-tests/ 下的单个扁平 md，不建时间戳子目录，也不建 evidence/、artifacts/ 子目录；例如：doc/5-tests/2026-08-11_101500_订单创建回归.md。测试目的、命令、被测文件、样本、结论、日志和报告片段全部内联进这一份 md，截图按 doc/data/images/ 规则引用。测试程序及源码关联 mock/stub/fake 仍归入 test/ 的源码镜像，只有跨源码复用的 helper、fixture、模拟程序与启动脚本才统一归入 test/shared/。"
-  test_python_runner: "run_python_tests.py"
-  test_startup_backend_script: "start-backend.sh"
-  test_startup_frontend_script: "start-frontend.sh"
-  test_startup_script_note: "测试启动脚本参考项目 .vscode/launch.json（或等价启动配置）生成，落在 test/shared/scripts/，跨轮复用；后端固定 start-backend.sh，前端固定 start-frontend.sh；同端存在多服务时追加 ASCII 后缀，如 start-backend-gateway.sh。脚本须输出关键过程日志，MySQL 写操作只引用 local 配置，严禁使用非 local 配置写 MySQL；MySQL 只读查询不限环境但不得对 test / prod 高并发刷读。"
-  review_doc: "{datetime}_{source_object_id}_6-review.md"
-  review_index_readme: "README.md"
   project_design_doc: "项目设计.md"
+  test_code: "test"
+  project_local_skills: "skills"
+  historical_project_docs: "doc"
+  historical_architecture_docs: "doc/1-架构"
+  historical_requirement_docs: "doc/2-需求"
+  historical_document_data: "doc/data"
+  historical_document_image_assets: "doc/data/images"
+  historical_implementation_docs: "doc/3-实施"
+  historical_bug_records: "doc/4-bugs"
+  historical_test_evidence: "doc/5-tests"
+entry_files:
+  project_design_doc: "项目设计.md"
+  project_design_doc_note: "根目录唯一总架构与目录树组合文档；架构总览、模块职责、主要业务链路与目录树都写入这一份。"
+  bug_doc: "{datetime}_{bug_cn_title}.md"
+  bug_doc_note: "历史 doc/4-bugs/ 扁平主文档模板，只读兼容；不再要求新建 Bug 文档，过程记录默认留在会话内。"
+  test_doc: "{datetime}_{test_cn_title}.md"
+  test_doc_note: "历史 doc/5-tests/ 扁平主文档模板，只读兼容；不再要求新建测试主文档，测试结论默认留在会话回复。"
 naming:
   document_asset_image: "{document_stem}.{asset_slug}-v{version}.{ext}"
-  document_asset_image_note: "所有 Markdown 位图统一放在 doc/data/images/；文件名使用文档主干、ASCII kebab-case 素材标识和递增版本，例如 2026-05-25_103000_支付路由改造.login-state-v1.png"
+  document_asset_image_note: "历史 doc/data/images/ 图片命名模板，只读兼容；新截图或图片由用户指定落点，不默认写入 doc/。"
 root_files:
   project_design_primary: "项目设计.md"
   project_design_aliases:
@@ -64,26 +36,17 @@ directories:
   test_code_root: "test"
   test_code_root_note: "根 test/ 是唯一活动测试代码根；测试程序与 mock/stub/fake 等模拟程序按被测源码目录镜像，Python 测试使用 <名称>_test.py，模拟程序使用 <名称>_mock.py、<名称>_stub.py 或 <名称>_fake.py，Go 使用 ASCII 外部黑盒包。"
   test_shared_scripts_dir: "test/shared/scripts"
-  test_shared_scripts_dir_note: "test/shared/scripts/，存放跨轮复用的测试启动脚本（如 start-backend.sh、start-frontend.sh）；它们属于活动测试代码根，不随每轮测试主文档创建。"
+  test_shared_scripts_dir_note: "test/shared/scripts/，存放跨轮复用的测试启动脚本（如 start-backend.sh、start-frontend.sh）。"
   test_shared_code_dir: "shared"
   test_shared_code_dir_note: "test/shared/，仅存放跨源码复用的活动测试 helper、fixture、模拟程序与位置校验逻辑；源码关联 mock/stub/fake 不得绕过镜像规则放入此处。"
   test_baseline_dir: "doc/5-tests/基线"
-  test_baseline_dir_note: "doc/5-tests/ 下唯一豁免扁平化的子目录，承载 project-interface-baseline-rules 的长期机器数据资产（interface-inventory.yaml、dependency-graph.yaml、execution-history.yaml 等）；它是跨轮复用的数据资产库而非任务文档，不适用扁平 md 约定。"
+  test_baseline_dir_note: "历史只读基线目录，保留旧键位供历史文档识别；不再新增，不再强制校验。"
   release_test_artifacts_root: "test/release-artifacts"
-  release_test_artifacts_root_note: "上线接口测试引擎每轮的机器产物根，按 test/release-artifacts/{datetime}_release-interface-test/ 组织；这些 YAML/JSON/日志会被后续命令回读，无法内联进 md，因此移出 doc/ 落在活动测试根内，路径保持 ASCII。中文主报告仍是 doc/5-tests/ 下的扁平 md。"
+  release_test_artifacts_root_note: "上线接口测试引擎每轮的机器产物根，按 test/release-artifacts/{datetime}_release-interface-test/ 组织，路径保持 ASCII。"
   test_temp_assets: "test/{skill}/temp"
-  test_temp_assets_note: "临时测试数据目录（fixture、生成文件、截图等），收口时由 test-strategy-rules 的 test-asset-lifecycle 条件路由清理，不提交到 Git。"
+  test_temp_assets_note: "临时测试数据目录，收口时清理，不提交到 Git。"
 bootstrap:
   recent_context_scan_roots:
-    - "doc/1-架构"
-    - "doc/2-需求"
-    - "doc/3-实施"
-    - "doc/4-bugs"
-    - "doc/5-tests"
-    - "doc/6-review"
-    - "doc/6-审查"
-    - "doc/7-验收"
-    - "doc"
     - "skills"
   weak_reference_root_files:
     - "项目设计.md"
@@ -92,52 +55,19 @@ bootstrap:
     - "系统设计.md"
     - "项目说明.md"
 policies:
-  architecture_core_docs_use_stable_ordered_chinese_names: true
-  same_architecture_topic_updates_same_doc: true
-  same_business_flow_updates_same_doc: true
-  new_business_flow_creates_new_doc: true
-  architecture_business_flow_index_required: true
-  architecture_business_flow_sequence_starts_at_five: true
-  architecture_business_flow_sequence_is_append_only: true
-  same_requirement_updates_same_doc: true
-  requirement_gap_doc_is_temporary: true
-  same_requirement_acceptance_updates_same_doc: true
-  same_requirement_plan_updates_same_doc: true
-  implementation_sequence_master_doc_allowed: true
-  same_project_or_source_set_sequence_master_updates_same_doc: true
-  implementation_plan_separated_from_requirement_domain: true
-  implementation_cycle_docs_allowed: true
-  style_regression_requires_real_test: true
-  historical_acceptance_profiles_read_only: true
-  requirement_doc_embeds_mermaid_diagrams: true
-  markdown_images_under_document_image_assets: true
-  markdown_image_requires_relative_path: true
-  markdown_image_requires_nonempty_alt: true
-  markdown_image_requires_asset_id: true
-  markdown_image_forbids_remote_and_data_uri: true
-  markdown_image_forbids_path_traversal: true
-  document_data_keeps_images_subdirectory_only: true
-  same_bug_updates_same_doc: true
-  bug_doc_embeds_diagrams_in_markdown: true
-  same_test_round_updates_same_doc: true
-  new_independent_test_round_creates_new_doc: true
-  bug_and_test_docs_are_flat_files: true
-  historical_subdirectory_artifacts_read_only: true
-  test_baseline_dir_exempt_from_flattening: true
-  test_shared_layer_reused_across_rounds: true
   test_code_root_is_unique: true
   test_code_mirrors_source_paths: true
   test_mock_stub_fake_under_test_root: true
   test_mock_stub_fake_mirror_source_paths: true
-  doc5_tests_non_executable_only: true
   historical_doc5_executables_are_read_only: true
-  test_startup_scripts_reference_vscode_launch: true
-  test_doc_is_evidence_only: true
+  bug_and_test_docs_are_flat_files: true
+  historical_subdirectory_artifacts_read_only: true
+  test_baseline_dir_exempt_from_flattening: true
   release_test_machine_artifacts_outside_doc: true
-  test_support_scripts_under_test_root: true
-  test_temp_assets_cleaned_on_close: true
-  test_temp_assets_cleaned_on_close_note: "临时测试数据（test/{skill}/temp/）在测试收口时由 test-asset-lifecycle 条件路由清理，不长期保留在 test/ 中。"
-  style_regression_outputs_under_doc_review_root: true
+  same_bug_updates_same_doc: true
+  same_test_round_updates_same_doc: true
+  new_independent_test_round_creates_new_doc: true
   same_project_design_updates_same_doc: true
   project_design_doc_is_weak_reference: true
   missing_project_design_doc_can_be_created_after_full_analysis: true
+  process_documents_default_to_session_only: true

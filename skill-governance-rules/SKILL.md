@@ -1,6 +1,6 @@
 ---
 name: skill-governance-rules
-description: '【适用】项目本地 skill 的创建与落点、外部 skill 的吸收裁决、skill 卡片显示名与元数据维护。边界：只负责本地 skill 资产的落点、查重、分层与显示名事实。不负责知识库笔记沉淀（归 knowledge-flow）、skill 字典刷新与描述审计（归各自脚本）、业务规则正文。触发：任务收口要沉淀项目本地 skill、用户要求分析或吸收外部 skill、卡片标题显示英文名或要改显示名。'
+description: '【适用】项目本地 skill 的创建与落点、外部 skill 的吸收裁决、skill 卡片显示名与元数据维护。边界：只负责本地 skill 资产的落点、查重、分层与显示名事实。不负责知识库笔记沉淀（归 knowledge-flow）、skill 描述审计（归各自脚本）、业务规则正文。触发：任务收口要沉淀项目本地 skill、用户要求分析或吸收外部 skill、卡片标题显示英文名或要改显示名。'
 ---
 
 # Skill 治理
@@ -13,7 +13,6 @@ description: '【适用】项目本地 skill 的创建与落点、外部 skill �
 - 分层铁律：换项目就不成立的规则落项目级；通用规则落用户级且不带 `project-` 前缀，项目级只写本项目差异并引用通用层，不复制通用正文。
 - 新建用 `.system/skill-creator/scripts/init_skill.py`，完成后跑 `quick_validate.py`；description 四段式【适用】【边界】【不负责】【触发】，必含触发词与边界词。
 - 项目本地 skill 不代替 `knowledge-flow` 的知识库笔记沉淀；两者可并行，但落点不同。
-- 改动 skill 的 description 或 `##` 标题后，运行 `skill-dictionary/generate_dictionary.py` 刷新 `字典.md` 与 `data.js`。
 
 ## 外部 skill 吸收
 

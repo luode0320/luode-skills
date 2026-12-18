@@ -5,7 +5,7 @@
 - 稳定决策：**同一事件的多个处理器必须合并，且内部超时之和要留出余量**。宿主对同一事件的所有匹配处理器共享 15 秒预算，处理器数越多越早触顶；合并后内部子检查超时之和要比声明超时少 3 秒以上，用于改动状态读取与进程启动。本周期 Stop 事件由两个处理器合并为一个，声明超时 10 秒、内部 3 秒加 4 秒合计 7 秒。合并后的阻断判定必须逐项匹配各子检查的阻断标记，固定取首项会漏判第二项。
 - 稳定决策：**声明标识必须与文件名一致，且与命令语义自洽**。本周期把 `repo-diff-gate` 改名为 `repo-closeout`，因为合并后的命令已同时做差异门禁与测试污染检查，沿用旧标识会让装载后的处理器名与实际行为不符。
 - 稳定决策：**自动定位参数要区分「最新」与「暂存」两种语义，并各自失败关闭**。最新按修改时间取，一秒内同刻判歧义并失败关闭，静默挑选会让用户以为选中了目标文档；暂存只认 `git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR`，不得复用混合暂存与未暂存的扫描结果。零候选时输出 `SKIP` 且退出码为 0，不算失败。
-- 稳定决策：**路由器类入口不引入违例退出码语义**。`static_owner_router.py` 的职责是输出 6-review 的检查步骤，退出码只取 0 与 2；需要让「空变更集也输出计数行」来消除假绿灯，但不因路径越界等输入问题新增退出码 1，否则会与既有契约冲突。
+- 稳定决策：**路由器类入口不引入违例退出码语义**。`static_owner_router.py` 的职责是输出风格回归的检查步骤，退出码只取 0 与 2；需要让「空变更集也输出计数行」来消除假绿灯，但不因路径越界等输入问题新增退出码 1，否则会与既有契约冲突。
 - 稳定决策：**组件根类参数要区分缺省根与外部根的判定阈值**。外部组件根的规模由调用方决定，阈值必须放宽到 1；缺省根沿用各入口原有基线。参照清单与冻结基线仍归提供方 skill，不随外部根改变，否则判据对象会从「目标仓库」滑回「自带库」，形成假绿灯。
 - 来源：`doc/3-实施/2026-12-17_021532_SKILL-HOOK-AUDIT-003_实施周期03_入口改造与Stop预算合并.md`、`doc/5-tests/2026-12-17_021532_TEST-SKILL-HOOK-AUDIT-003_实施周期03_入口改造与Stop预算合并测试记录.md`。
 - 更新时间：2026-12-17。
@@ -27,46 +27,72 @@
 
 # 项目长期记忆
 
-## Skill 治理体系升级：字典门禁与任务规模分级（2026-12-14 固化）
+## doc/ 流程减负与根目录总架构唯一组合文档（2026-12-17 固化）
 
-- 稳定决策：**字典漂移校验接入提交门禁，但不登记 Owner**。`skill-dictionary/generate_dictionary.py --check` 已作为第 6 个条件子门禁并入 `git-collaboration-rules/scripts/code_rules_gates.py` 的 `collect_gates()`，标签 `DICTIONARY`；它模仿 `PLACEMENT` 做成非 Owner 条件子门禁，理由是登记新 Owner 会连带要求改 `static-owner-source-map.json` 与 6-review 流水线的一致性断言，属超范围且高回归风险。新增门禁的默认取向是「先看能否复用既有非 Owner 槽位，再考虑登记 Owner」。
-- 稳定决策：**条件门禁必须以 `target_root` 与 `rules_root` 是否同源作为适用判据，并给显式 skip 原因**。字典校验只对规则资产仓库自身成立，因为 `generate_dictionary.py` 的 `ROOT` 由脚本自身位置推导、没有 `--root` 参数，在业务仓库运行会静默校验错误的树。判据写作 `target_root.resolve() != context.rules_root.resolve()`，命中时给 `skip_reason` 并把 `args` 置空，与 `PLACEMENT` 的不适用处理保持一致；不适用不得静默放行，也不得从结论列表整体消失。
-- 稳定决策：**字典漂移的根因优先按产物结构字段定位，不按提交历史猜**。2026-12-14 实测 `--check` 为 `DRIFT` 时的真实根因是 `manual-testcase-delivery-rules/references/source-notes.md` 未被纳入字典（`references_total` 1148 → 1149），与计划推测的「脚本改名提交」无关。核对口径应比对 `references_total`、`sections`、`auto_trigger` 等结构字段，而非整文件哈希——字典每次重生成都会刷新 `generated_at` 时间戳。
+- 稳定决策：**取消项目 `doc/` 下保存需求、实施、测试、review 等过程文档的强制要求**。过程记录默认留在会话内，由用户当轮指定落点时才落盘；不再要求在 `doc/1-架构/`、`doc/2-需求/`、`doc/3-实施/`、`doc/4-bugs/`、`doc/5-tests/` 等历史目录新建文档。
+- 稳定决策：**只保留根 `test/` 下的单元测试规则**。根 `test/` 仍是唯一活动测试代码根，测试证据与结论默认留在会话回复。
+- 稳定决策：**根目录只保留一份总架构与目录树文档**，默认改写现有 `项目设计.md` 为唯一组合文档；本仓库 `doc/` 目录已于 2026-12-17 经用户确认物理删除（29 个文件），不再重建；其他项目的历史 `doc/` 默认只读保留、不新建、不强制校验、不自动批量迁移或删除。
+- 稳定决策：**跨项目 doc/ 已按会话级 WRT 授权物理删除（2026-12-17）**。用户当轮选择「全部删除（含未跟踪）」后，13 个项目与 3 个 worktree 的根 `doc/` 已物理删除；删除前复核过各自分支与 HEAD 无漂移，删除后逐个回读为无 `doc/` 目录；已跟踪文件在各仓库呈未暂存 `D`，未执行任何 `git commit`/`git push`。当时未删的两项（`EllipalFinance-go/test/codex_local_order_ggdahi02/doc` 与 `luode-skills/code-change-finalization-gate-rules/doc`）已于同日后续清理（见下条）。各项目 `AGENTS.md`/`CLAUDE.md` 的 doc/ 强制条款已于同日经用户确认修正（13 个项目与 3 个 worktree 共 22 个文件；EllipalNodeSync、WalletFlutter、ellipal_go_api 无此类条款未改），统一改为不强制写 `doc/` 的减负口径；指向 `doc/` 的 Markdown 断链已于同日后续处理（见下条）。
+- 稳定决策：**跨项目 Markdown 断链已清理（2026-12-17）**。对 13 个项目与 3 个 worktree 全量扫描 Markdown 指向已删 `doc/` 的断链，共 33 个文件 440 条链接：23 个文件 421 条按规则自动改写（句末引用改为「（历史记录：…）」，行内死链去链接语法保留可读名称，泛化 label 展开为文档标题；其中 `ellipal_hyperliquid/skills/project-ellipal-hyperliquid-micro-function-rules/references/source-notes.md` 含 230 条），另 1 条目标含空格的链接（同文件）由宽松复扫补获并同规则改写，10 个文件 18 条手动改写（`cpa-workbuddy-plugin/README.md` 删除 4 行死链表格行，`ellipal_stat/项目设计.md` 架构入口句与 8 个内部 README 改写为明确的「已随 `doc/` 删除」表述）；16 个文件在首个 H1 后插入一行历史说明 banner。改后以严格扫描器与宽松扫描器（覆盖引用式定义、HTML 链接、含空格/括号地址）复扫 16 个目标均为 0 断链；未改非链接的 `doc/` 历史文本提及。当时保留未动的两项（`EllipalFinance-go/test/codex_local_order_ggdahi02/doc/`、`luode-skills/code-change-finalization-gate-rules/doc/open-code-review-absorption-plan.md`）已于同日按用户指令清理（见下条）。改动未提交 Git。
+- 稳定决策：**三项残留项已清理（2026-12-17）**。按用户「需要留意的 3 个问题都清理掉」指令：
+  - ① 删除外部会话新出现在 `EllipalFinance-go/doc/` 的 4 个未跟踪文档（`3-实施/` 1 个、风格回归阶段目录 3 个，文件名前缀 `WORKTREE-CLEANUP-20261217`）及空目录；
+  - ② 删除 `EllipalFinance-go/test/codex_local_order_ggdahi02/doc/`（228 个文件，gitignored 临时副本的 doc 子树，其余副本文件未动）与 `luode-skills/code-change-finalization-gate-rules/doc/open-code-review-absorption-plan.md`（已跟踪文件，删除后呈未暂存 `D`，空 `doc/` 目录一并移除）；
+  - ③ 改写 `ellipal_stat/项目设计.md` 中残留的非链接 `doc/` 描述（frontmatter `current_slice`/`updated_at`、结论变化句、可信度说明、根目录清单、目录核对命令、文档体系说明、同步记录），保持纯 CRLF。
+  - 删除前确认无代码/测试引用，删除后复读目录不存在；未提交 Git。
+- 稳定决策：**本仓库 doc/ 物理删除与测试同步（2026-12-17）**。`doc/` 目录（`3-实施/` 11 个、`5-tests/` 9 个、风格回归阶段目录 9 个，共 29 个文件，其中 13 个 git 已跟踪）已删除；依赖真实 `doc/` 的测试改为隔离临时仓库夹具（`test/shared/target_argument_contract_test.py`、`test/delivery-rules/validate_engineering_docs_test.py`），全量测试 537 个无失败。删除与改动尚未提交，须等用户当轮 Git 授权。
+- 稳定决策：**现役审查阶段名已统一改为「风格回归」（2026-12-18）**。按用户点名 `planning-rules/SKILL.md` 第 7 条「审查阶段旧名属旧 doc/ 规则残留」的指令，全仓 45 个活跃文件 130 行把现役阶段名改为「风格回归」：`planning-rules` 全部模板与清单、`code-style-consistency-rules`（SKILL、`openai.yaml`、三个 reference、`static_owner_router.py`）、`delivery-rules`（模板、profile、契约、`validate_engineering_docs.py`）、`artifact-storage-rules`、`code-change-finalization-gate-rules`、`code-conventions-rules`、`test-strategy-rules`（含 `scan_test_pollution.py` 的 ORPHAN 文案）、`goalplan`/`goalexec`/`提示词-计划/执行.md`、`README.md` 与 `PROJECT_STYLE.md` 的活跃描述、三处测试样例与注释；`document-quality-profiles.yaml` 的 `style_regression` 章节名与 `style-regression-template.md`、`validate_engineering_docs_test.py` 夹具同步改为「风格回归结论」。保留未改：所有历史 `doc/` 阶段目录路径，`README.md` 改动日志与 `PROJECT_STYLE.md` 变更记录中的阶段旧名，`PROJECT_MEMORY.md` 旧记录，`source-notes.md`、`.legacy-*` 备份，`frontend-design/scripts` 中残留的历史阶段旧名行，以及 `static_owner_router.py`/`delivery-residue-self-check.md` 的既有「最近修改时间」历史说明行；本轮已统一清除旧阶段名。`STYLE: PASS / FIX_REQUIRED` 与阻断语义未变。顺带补齐 `test/test-strategy-rules/scan_test_pollution_test.py` 10 个测试函数的函数头元信息（改注释后被 HEADER 子门禁拦下），并把 `validate_engineering_docs.py:1743` 注释改为「历史 TEST/STYLE 证据只读保留」。改动未提交 Git。
+- 稳定决策：**减负不减红线**。真实测试、Git 当轮授权、跨项目写入授权、测试污染、凭据脱敏、MySQL local 写隔离与提交前编译闸门全部保持；`AGENTS.md`/`CLAUDE.md` 的 6 条红线锚点与 9 个 Goal 只读例外锚点不变。
+- 来源：用户指令（2026-12-17，对 `doc/` 流程整体减负）+ `AGENTS.md`/`CLAUDE.md` 受管章节「工程产物与收口」+ `artifact-storage-rules/SKILL.md`、`delivery-rules/SKILL.md`、`testing-rules/SKILL.md`、`test-strategy-rules/SKILL.md`。
+- 更新时间：2026-12-18。
+
+## README 改动日志追加规则退役（2026-12-18 固化）
+
+- 稳定决策：**取消「提交前必须在项目根目录 `README.md` 追加改动日志行」的规则**（用户当轮指令）。提交留痕的唯一来源是 git 提交消息本身；仓库根目录 `README.md` 的历史「改动日志」段落按只读历史记录保留，不再追加新行，也不再回插历史位置。
+- 稳定决策：**机械门禁同步退役该校验**。`git-collaboration-rules/scripts/pre_commit_gate.sh` 删除原第 3 步 README 校验（缺 `README.md` 退出码 13、日志末条与标题不一致退出码 14 一并退役、不复用），其余步骤重新编号（编译闸门由第 6 步变为第 5 步、代码规则子门禁由第 9 步变为第 8 步），`references/pre-post-gates.md` 的退出码索引同步删除 13 / 14。
+- 稳定决策：**hook 语义按实际执行口径描述**。`commit-msg` hook 取到标题后执行的是完整提交门禁（标题格式、空白错误、测试落点、服务层落点、编译与代码规则子门禁），不再描述为「只校验标题与 README 日志」。
+- 稳定决策：**历史 README 日志不删不改**。本仓库 `README.md` 的「改动日志」段落内容保持原样，只在该段前加一句「历史记录，不再追加」的说明，避免被误读为现行强制规则。
+- 稳定决策：**回归覆盖同步补齐**。`test/git-collaboration-rules/pre_commit_gate_fixture.py` 不再自动生成或暂存 README；`pre_commit_gate_scope_test.py` 新增三个用例：仓库无 `README.md` 放行、README 无改动日志段放行、标题格式非法仍以退出码 12 阻断。
+- 来源：用户指令（2026-12-18「README.md 中追加改动日志的规则可以去掉了，我们 skill 中的规则不再需要这个了」）+ `git-collaboration-rules` 的 `SKILL.md`、`references/`、`scripts/`、`agents/openai.yaml` + `github-release-rules/references/preflight-and-version.md` + `code-change-finalization-gate-rules/references/script-inventory.md`。
+- 更新时间：2026-12-18。
+
+## Skill 治理体系升级：任务规模分级（2026-12-14 固化）
+
+- 稳定决策：**条件门禁必须以 `target_root` 与 `rules_root` 是否同源作为适用判据，并给显式 skip 原因**。判据写作 `target_root.resolve() != context.rules_root.resolve()`，命中时给 `skip_reason` 并把 `args` 置空，与 `PLACEMENT` 的不适用处理保持一致；不适用不得静默放行，也不得从结论列表整体消失。
 - 稳定决策：**文档 profile 表新增顶层键时，必须先实跑既有校验器证伪「未破坏」**。`document-quality-profiles.yaml` 由 v4 递增到 v5 并新增 `task_grades:` 后，用同一份现存文档在新旧两版 yaml 下对照跑 `validate_engineering_docs.py`，两次报出的既有错误完全一致才算未被破坏；只靠读 `load_profiles()` 只强校验 `profiles` 为推论，不作为证据。
-- 稳定决策：**规则映射不得只落数据而无消费者**。`task_grades` 的唯一消费者是 `artifact-delivery-gate-rules/SKILL.md` 的「任务规模分级与最小文档集合」一节（判定顺序 S0 → S1 → S2 → S3、最小文档集合口径、人工回放方法、死配置警告）；在不存在能自动消费该映射的现成入口时，先落规则加人工回放，不为它新建脚本——预留脚本属于提前抽象，脚本化列入未决决策。
-- 稳定决策：**任务规模分级只减重型文档，不减红线**。S0 / S1 只减少需求、实施总览、测试记录、6-review 等重型产出，`red_lines_unchanged` 六项（Git 写历史授权、跨项目写入、测试污染、凭据脱敏、local 连接、编译闸门）在全部等级一律不减免；`downgrade_forbidden: true` 表示不得为降级而改写档位定义。
-- 稳定决策：**新增 `##` 级标题必然改变字典章节列表，因此改 Skill 正文标题后必须重生成字典**。`artifact-delivery-gate-rules/SKILL.md` 新增一节后若只跑 `--check` 会判 DRIFT；正确顺序是先重生成再 `--check`，否则新接入的字典门禁会拦下自己的提交。
+- 稳定决策：**规则映射不得只落数据而无消费者**。`task_grades` 原唯一消费者是已退役的 `artifact-delivery-gate-rules/SKILL.md` 的「任务规模分级与最小文档集合」一节（判定顺序 S0 → S1 → S2 → S3、最小文档集合口径、人工回放方法、死配置警告）；2026-12-17 doc 流程减负后过程文档默认留会话，该映射保留在 `delivery-rules/references/document-quality-profiles.yaml` 作为历史分级口径，不再作为现行强制消费入口；不为它新建脚本——预留脚本属于提前抽象，脚本化列入未决决策。
+- 稳定决策：**任务规模分级只减重型文档，不减红线**。S0 / S1 只减少需求、实施总览、测试记录、风格回归等重型产出（2026-12-17 起这些过程文档已默认留在会话，分级仅作历史参考），`red_lines_unchanged` 六项（Git 写历史授权、跨项目写入、测试污染、凭据脱敏、local 连接、编译闸门）在全部等级一律不减免；`downgrade_forbidden: true` 表示不得为降级而改写档位定义。
 - 稳定决策：**description 审计的候选口径以排除判据为准，不以 glob 计数为准**。`description_audit_collect.py` 的排除只按目录名判断（`__skillhub` 后缀 45 个加 `^skill_\d+$` 2 个合计 47），所以 `local=128` 与「130 本地 + 45 hub = 175」差 2 项属口径差异而非遗漏；两套数字并存时必须能逐项对账。
-- 来源：本轮《Skill 治理体系升级 · 实施计划（v2）》用户批准稿 + `git-collaboration-rules/scripts/code_rules_gates.py`、`gate_context.py` + `artifact-delivery-gate-rules/references/document-quality-profiles.yaml`、`SKILL.md` + `skill-dictionary/generate_dictionary.py` + `code-change-finalization-gate-rules/scripts/description_audit_collect.py`；实施记录 `doc/3-实施/2026-12-14_213415_Skill治理体系升级_G1字典门禁与G3规模分级.md`。
+- 来源：本轮《Skill 治理体系升级 · 实施计划（v2）》用户批准稿 + `git-collaboration-rules/scripts/code_rules_gates.py`、`gate_context.py` + `delivery-rules/references/document-quality-profiles.yaml`、`code-change-finalization-gate-rules/scripts/description_audit_collect.py`；实施记录 `doc/3-实施/2026-12-14_213415_Skill治理体系升级_G1字典门禁与G3规模分级.md`。
+- 变更记录（2026-12-17）：字典体系按用户决定整体下线，`编码skill.md`、`字典.md`、`skill-dictionary/` 与字典门禁槽位一并移除，本节保留与字典无关的任务规模分级决策。
 - 更新时间：2026-12-14。
 ## 代码实现规则机器门禁与拆分门槛（2026-12-14 固化）
 
 - 稳定决策：代码实现类规则的首要修复手段是「把软约束转成机器强制点」，而不是拆分 Skill。2026-12-13 实测「大 Skill 混合导致命中降低」的假设不成立（description 稀释与混合假设经实测均被否证），因此确立「先补门禁、再选择性拆分」的顺序。
-- 稳定决策：代码实现规则的主要机器强制点已固定——注释规则 `comment-rules/scripts/check_function_header.py`、静态属性硬编码与公共工具复用 `common-util-rules/scripts/check_hardcode_constants.py`、代码目录落点 `package-structure-rules/scripts/placement_catalog.py`、微函数形态 `micro-function-rules/scripts/micro_function.py`；凭据由项目自行控制并备份知识库 `60-Secrets/`，不设提交阻断门禁。
-- 稳定决策：唯一聚合入口是 `git-collaboration-rules/scripts/code_rules_gate.py`，它是 `pre_commit_gate.sh` 第 9 步的内部实现，不作为第二个顶层门禁编排器暴露；提交前失败退出码 20，聚合器脚本缺失同样按 20 阻断。
-- 稳定决策：Git hook 强制点按 git 语义拆成两个：`pre-commit` 跑代码规则子门禁（git 不传参），`commit-msg` 校验标题格式与 README 改动日志一致性（git 传信息文件路径）。单 hook 方案取不到提交标题，会拦死所有提交。
-- 稳定决策：Skill 拆分必须同时满足三条门槛（实测过载 + 触发词互斥 + 独立门禁或唯一判据源），缺一不拆；已按此评估 `code-quality-rules`、`comment-rules`、`package-structure-rules`、`micro-function-rules` 均不满足，均不拆。
-- 稳定决策：不新建「硬编码 Skill」「凭据 Skill」——硬编码收归既有 `common-util-rules` / `code-quality-rules`，凭据判据源保留在 `AGENTS.md` 受管章节「凭据与服务器信息由项目自行控制并备份知识库」。
+- 稳定决策：代码实现规则的主要机器强制点已固定——注释规则 `code-conventions-rules/scripts/check_function_header.py`、静态属性硬编码与公共工具复用 `code-conventions-rules/scripts/check_hardcode_constants.py`、代码目录落点 `package-structure-rules/scripts/placement_catalog.py`；微函数形态门禁已随 2026-12-15 瘦身退役，业务函数结构改为人工核验，判据归 `code-conventions-rules` 与 `package-structure-rules/references/structure-general.md`；凭据由项目自行控制并备份知识库 `60-Secrets/`，不设提交阻断门禁。
+- 稳定决策：唯一聚合入口是 `git-collaboration-rules/scripts/code_rules_gate.py`，它是 `pre_commit_gate.sh` 第 8 步的内部实现，不作为第二个顶层门禁编排器暴露；提交前失败退出码 20，聚合器脚本缺失同样按 20 阻断。
+- 稳定决策：Git hook 强制点按 git 语义拆成两个：`pre-commit` 跑代码规则子门禁（git 不传参），`commit-msg` 取出标题并执行完整提交门禁（git 传信息文件路径）。单 hook 方案取不到提交标题，会拦死所有提交。
+- 稳定决策：Skill 拆分必须同时满足三条门槛（实测过载 + 触发词互斥 + 独立门禁或唯一判据源），缺一不拆；已按此评估 `code-quality-rules`、`comment-rules`、`package-structure-rules`、`micro-function-rules` 均不满足，均不拆（`code-quality-rules`/`comment-rules`/`micro-function-rules` 已随 2026-12-15 瘦身并入 `code-conventions-rules` 并退役）。
+- 稳定决策：不新建「硬编码 Skill」「凭据 Skill」——硬编码收归既有 `code-conventions-rules`，凭据判据源保留在 `AGENTS.md` 受管章节「凭据与服务器信息由项目自行控制并备份知识库」。
 - 稳定决策：门禁异常原则上失败关闭；不适用场景必须显式输出 SKIP 原因，不得把「无扫描范围」当成通过。
 - 稳定决策：凭据由项目代码、配置、环境变量或普通维护文档自行控制，可有意持久化真实凭据并随项目 Git 提交；知识库 `60-Secrets/` 只作集中备份，不再作为默认落点或唯一真源；备份口径为「没有就备份、有变化就更新」（值没有变化时不重复写），项目自身使用不依赖知识库可读。
-- 稳定决策：原有的 `CREDENTIAL` 凭据落点提交阻断门禁（`check_credential_placement.py` / `credential_findings.py` / `credential_patterns.py` 与 `PROJECT_CURRENT.md` 回退留痕豁免）随旧口径一并退役删除；过程性输出永不回显凭据原值仍是红线。
+- 稳定决策：原有的 `CREDENTIAL` 凭据落点提交阻断门禁（`check_credential_placement.py` / `credential_findings.py` / `credential_patterns.py`及对应旧回退留痕豁免）随旧口径一并退役删除；过程性输出永不回显凭据原值仍是红线。
 - 稳定决策：测试资产判定口径统一在共享模块 `git-collaboration-rules/scripts/scan_scope.py` 的 `is_test_asset()`，供增量门禁共用，避免各门禁对同一目录给出不一致结论；该排除带来的漏检风险必须在对应门禁的已知限制中写明。
 - 稳定决策：子门禁不适用时必须显式出现在结论列表里并带 SKIP 原因，不得从报告里整体消失——落点门禁在非代码项目仓库也要输出 SKIP 原因，与微函数门禁口径一致。
 - 稳定决策：微函数门禁的「范围问题」与「违规」必须分开——非 Go 文件（业务目录内或目录外）不属本检查器覆盖范围，只列入「需人工核验」提示，不得按「未分类」阻断提交；只有 Go 文件未明确归类才阻断。否则任何含脚本目录的 Go 仓库都会被门禁拦死。
 - 稳定决策：机器门禁上线后必然暴露存量缺口（如函数头三要素缺失），发现即补齐——注释头门禁判 FAIL 时必须先把被拦文件修到 PASS，不能靠加豁免绕过，否则 hook 会拦死所有提交。
 - 稳定决策：门禁脚本自身必须保证「跑一次不污染工作树」——凡 import 同目录本地模块的门禁脚本，在 import 之前设置 `sys.dont_write_bytecode = True`；测试调起门禁脚本的 subprocess 一律带 `-B`。上一轮只补了三个测试文件就宣称「残留归零」属于未验证的过早结论；必须覆盖全部入口逐一隔离实测才可确认归零。
-- 稳定决策：仓库的 `doc/` 目录可能被**宿主运行时**整体迁移到 gitignore 备份目录 `.legacy-primary-runtime-*-*`，表现为工作树里几百项 `D` 删除而非「被别的会话删了」。判定方法：`git status` 显示大量 `D` 且 `git check-ignore` 命中 `.legacy-primary-runtime-*/` 时即属此类，属宿主本地备份、不属仓库内容；需要产出活动文档时按 `artifact-storage-rules/references/path-map.yaml` 的落点重建目录并落盘，不得据此断定目录不可用。
-- 稳定决策：6-review 活动记录是门禁类改动的必要交付物，不可因「目录被迁移」而跳过——路径规范是 `doc/6-review/YYYY-MM-DD_HHmmss_<来源对象标识>_6-review.md`，落盘后必须跑 `validate_engineering_docs.py --profile style_regression --doc <路径>`（注意参数名是 `--doc` 不是位置参数）并确认 `style_regression.result` 为 PASS、`error_codes` 为空。
+- 稳定决策：仓库的 `doc/` 目录可能被**宿主运行时**整体迁移到 gitignore 备份目录 `.legacy-primary-runtime-*-*`，表现为工作树里几百项 `D` 删除而非「被别的会话删了」。判定方法：`git status` 显示大量 `D` 且 `git check-ignore` 命中 `.legacy-primary-runtime-*/` 时即属此类，属宿主本地备份、不属仓库内容；历史 `doc/` 只读保留，不重建、不补建活动目录。
+- 稳定决策（2026-12-17 更新）：风格回归结论默认留在会话回复，不再要求写入历史风格回归目录；门禁类改动仍须真实执行风格回归并在会话中给出 `STYLE: PASS` 或 `STYLE: FIX_REQUIRED`。仅当用户当轮明确要求落盘时才写指定路径，并按需运行 `validate_engineering_docs.py --profile style_regression --doc <路径>`（参数名是 `--doc` 不是位置参数，可选工具）确认 `style_regression.result` 为 PASS、`error_codes` 为空。
 - 来源：本轮「代码实现规则弱约束优化升级」用户批准的 C 方案（先补门禁、再选择性拆分）+ `git-collaboration-rules` + `code-style-consistency-rules` + `AGENTS.md` 受管章节「代码实现规则机器门禁」。
 - 更新时间：2026-12-14。
 
 ## 编码后验证发散与最小改动的分工边界（2026-09-29 固化）
 
-- 稳定决策：**编码收敛、验证发散，两个阶段两种取向**——`code-quality-rules` 在编码期执行最小改动（收缩改动范围、阻断顺手重构、拒绝发散无关项）；`verify-brainstorm-rules` 在编码完成后执行发散式验证（放开联想、多维度挑刺、主动找更多问题）。二者不是矛盾，而是同一条流水线的前后两个阶段。
-- 稳定决策：**发散只发生在“发现问题”这一步（强制铁律）**——`verify-brainstorm-rules` 对代码库只读，**绝不顺手改码**（含“只改一行”的一眼可见问题）；修复动作一律回流 `code-quality-rules` 的最小改动收敛，确认为真缺陷的转 `bug-intake-rules`。
+- 稳定决策：**编码收敛、验证发散，两个阶段两种取向**——`code-conventions-rules` 在编码期执行最小改动（收缩改动范围、阻断顺手重构、拒绝发散无关项）；`verify-brainstorm-rules` 在编码完成后执行发散式验证（放开联想、多维度挑刺、主动找更多问题）。二者不是矛盾，而是同一条流水线的前后两个阶段。
+- 稳定决策：**发散只发生在“发现问题”这一步（强制铁律）**——`verify-brainstorm-rules` 对代码库只读，**绝不顺手改码**（含“只改一行”的一眼可见问题）；修复动作一律回流 `code-conventions-rules` 的最小改动收敛，确认为真缺陷的转 `bug-rules`（`verify-brainstorm-rules` 与 `bug-intake-rules` 已退役，本节机制描述保留为历史决策）。
 - 稳定决策：**裁决权始终在用户手上**——该 skill 只负责“捞问题”，不决定修哪些；报告必须把“建议优先级”与“用户裁决结论”分开呈现，不得把建议写成既定计划。
 - 稳定决策：**发散有界 + 维度穷举**——发散起点为本轮改动点，允许沿调用关系与数据流外扩一层（用户已确认口径），单轮问题上限 15 条并按严重度截断；必须逐维度走完 13 维矩阵（安全、性能、逻辑正确性、边界与空值、并发与竞态、异常与错误处理、数据精度与类型、资源与生命周期、兼容性、可观测性、配置与依赖、业务与用户视角、代码格式与风格），“无问题”也必须写出依据。
-- 稳定决策：**代码格式与风格纳入发散，但判据不搬家（2026-09-29 补）**——`verify-brainstorm-rules` 的第 13 维覆盖代码格式与风格偏离（命名、缩进、换行、导入顺序、注释颗粒度、文件落点、无关格式化混入 diff），但风格**判据权威与 `6-review` 的 `STYLE: PASS / FIX_REQUIRED` 判定仍归 `code-style-consistency-rules`**；本 skill 只做偏离发现、默认 P2（仅当直接导致构建 / CI / 工具链失败时才升 P1），不重新定义风格规则、不发起全仓统一格式化。
+- 稳定决策：**代码格式与风格纳入发散，但判据不搬家（2026-09-29 补）**——`verify-brainstorm-rules` 的第 13 维覆盖代码格式与风格偏离（命名、缩进、换行、导入顺序、注释颗粒度、文件落点、无关格式化混入 diff），但风格**判据权威与 `STYLE: PASS / FIX_REQUIRED` 判定仍归 `code-style-consistency-rules`**；本 skill 只做偏离发现、默认 P2（仅当直接导致构建 / CI / 工具链失败时才升 P1），不重新定义风格规则、不发起全仓统一格式化。
 - 稳定决策：**先收敛后发散**——顺序固定为“功能验证 / Bug 验证 / 回归验证（收敛判据）→ 验证发散（广度挖掘）”；收敛结论缺失时不得用发散结果替代或据此宣称功能可用。
 - 稳定决策：**触发口径**——用户提出“验证功能”“验证这个功能”“验证刚刚改动的代码”“验证一下”“再检查一遍”“检查一下”等表达即触发。
 - 来源：用户指令（2026-09-29）+ `verify-brainstorm-rules`（`SKILL.md` 与 4 个 references）+ `skill-absorption-rules` 的 `workbuddy-absorption-map.md`（2026-09-29 enhance-verify-mode 裁决）。
@@ -87,9 +113,9 @@
 
 - 稳定决策：**配置文件项极简目的注释（强制铁律）**——YAML、TOML、JSON 等各类配置文件是环境运行参数与控制开关的直接载体，其受众为开发、运维与交付人员，关注核心是“该配置控制什么行为、取值含义是什么”。配置项上方注释**严格默认单行就近，只写目的与控制边界说明**。
 - 稳定决策：**严禁将配置文件当做事故复盘或推演草稿纸**——绝对禁止在配置项上方堆砌内部运行机制细节、状态机分步推演（如“先写待确认、10分钟后复核再升级”）、历史事故渊源（如“某日事故的修复要件”）以及新旧行为对比/关停状态对比等多行过程注释。
-- 稳定决策：**复杂逻辑归位功能专门文档记录（强制）**——如果有复杂的业务逻辑、状态流转、多阶段异步任务、速率防护或开关联动机制，**必须在 `doc/` 下建立功能专门的文档记录**（如 `doc/1-架构/<递增序号>-业务链路-<业务名称>.md` 或 `doc/2-需求/` 规格文档），严禁试图在代码或配置文件中用长篇多行注释硬解释机制。代码与配置只留单行目的说明，复杂机制与推演过程全量归位到功能专门文档中。
-- 稳定决策：**过程信息分层归位**——事故背景、推演过程与历史版本行为差异一律写入专门功能文档、需求/Bug 文档或 Git 提交说明，配置文件内一行不留，绝不设折中形态。
-- 来源：用户指令（2026-09-18，配置文件注释与复杂逻辑专门文档记录要求）+ `comment-rules`（统一硬约束、`comment-placement.md`、`comment-granularity.md`、`comment-examples.md`）+ `architecture-doc-rules` + `code-style-consistency-rules` 反例库 `STYLE-CASE-CFG-001` + `PROJECT_STYLE.md`。
+- 稳定决策：**复杂逻辑在会话或总览文档说明（2026-12-17 更新）**——如果有复杂的业务逻辑、状态流转、多阶段异步任务、速率防护或开关联动机制，在会话回复中说明，或写入根目录 `项目设计.md` 的主要业务链路章节，或按用户当轮指定落点落盘；不再要求在 `doc/` 下新建功能专门文档。严禁试图在代码或配置文件中用长篇多行注释硬解释机制，代码与配置只留单行目的说明。
+- 稳定决策：**过程信息分层归位**——事故背景、推演过程与历史版本行为差异一律写入会话回复、根 `项目设计.md`、需求/Bug 主文档（默认会话内）或 Git 提交说明，配置文件内一行不留，绝不设折中形态。
+- 来源：用户指令（2026-09-18，配置文件注释与复杂逻辑专门文档记录要求）+ `code-conventions-rules` + `delivery-rules` + `code-style-consistency-rules` 反例库 `STYLE-CASE-CFG-001` + `PROJECT_STYLE.md`；2026-12-17 按 doc 流程减负改为会话/根 `项目设计.md` 说明。
 - 更新时间：2026-09-18。
 
 ## TAPD 全流程自动化行为与测试人员流转规则（2026-09-16 固化）
@@ -145,8 +171,8 @@
 - 稳定决策：一个目录只做一件事，若同一业务包含多个处理阶段，拆分为多个同级文件存放。
 - 稳定决策：单个代码块或函数原则上不超过 80 行，超出时拆分为多个函数；【特殊场景例外】：① 状态机流转、事件派发主干或巨型 switch 映射（分支执行体抽为子函数）；② 长业务流水线入口编排函数（具体实现细节已全部下沉到各小封装子函数，各子函数严格 ≤ 80 行，仅顶层入口函数因纯步骤编排调度自然突破 80 行，属于正当特例；混杂具体实现细节的长函数一律属于坏味道，必须先拆解下沉，严禁掩盖）。
 - 稳定决策：函数参数和返回值原则上均不得超过 2 个，否则优先改用结构体传参或返回；【特殊场景例外】：三方库固定回调契约或底层原子构造函数若封装反造无意义空壳时允许保留原生签名。
-- 稳定决策：任何特殊场景例外必须在代码位点添加简短注释留痕（如 `// exemption: [理由]`），并在 `6-review` 阶段复核其必要性与正当性。
-- 来源：用户决策（2026-09-14）+ `package-structure-rules` + `code-quality-rules` + `AGENTS.md` / `CLAUDE.md`。
+- 稳定决策：任何特殊场景例外必须在代码位点添加简短注释留痕（如 `// exemption: [理由]`），并在收口复核时复核其必要性与正当性。
+- 来源：用户决策（2026-09-14）+ `package-structure-rules` + `code-conventions-rules` + `AGENTS.md` / `CLAUDE.md`。
 - 更新时间：2026-09-14。
 
 ## 凭据持久化与输出脱敏
@@ -158,10 +184,10 @@
 
 - 稳定决策：跨项目写入从「绝对禁止、无授权例外」改为「默认只读 + 会话级写入授权」，例外通道为「会话级跨项目写入授权」契约。
 - 稳定决策：授权要素 = 目标项目绝对路径 + 授权范围（文件 / 符号 / 模块或整项目）+ 操作类型（文件写入 / 构建测试 / 依赖安装 / Git 写操作）+ 版本冻结（分支 + commit）+ 改动意图 + 验证方式 + 回滚方案；缺任一项不得授权、不得写入。
-- 稳定决策：授权记录 `WRT-*` 为会话级，本会话内对目标项目 + 授权范围 + 操作类型持续有效；授权记录留痕在 `PROJECT_CURRENT.md` 或会话内明确声明。
+- 稳定决策：授权记录 `WRT-*` 为会话级，本会话内对目标项目 + 授权范围 + 操作类型持续有效；授权以当前会话内用户明确确认为准。
 - 稳定决策：授权失效条件 = 会话结束 / 用户撤销 / 目标或范围越界 / 版本冻结漂移；失效后回到默认只读，须重新申请。
 - 稳定决策：授权不覆盖的独立红线（非本条子项，仍按各章执行）：`local` 本地连接调试测试红线、凭据不回显、个人文件安全与删除保护、当前项目自身 Git 写入的当轮意图要求。
-- 来源：用户决策（2026-09-10，AskUserQuestion 三项确认）+ `AGENTS.md` / `CLAUDE.md`「跨项目写入红线」+ `implementation-planning-rules/references/sibling-project-discovery.md`。
+- 来源：用户决策（2026-09-10，AskUserQuestion 三项确认）+ `AGENTS.md` / `CLAUDE.md`「跨项目写入红线」+ `planning-rules/references/sibling-project-discovery.md`。
 - 更新时间：2026-09-10。
 
 ## 本项目 Git 提交即推送规则（2026-10-01 固化）
@@ -227,7 +253,7 @@
 - 稳定决策：**核心红线：严禁为少改代码打补丁破坏架构**——改动、改 Bug、改需求严禁用打补丁的方式实现；明显的为了不改动太多 / 控制 diff 行数 / 避开动旧逻辑而选择打补丁（如在外围堆砌特判 flag、搞新老双轨分流兼容、套壳胶水绕道、下游 try-catch 吞异常或坏数据兜底）是绝对不可取的，会严重破坏代码可读性与既有架构设计。
 - 稳定决策：**正向准则：流程遗漏直接在主流程补齐**——排查发现是主流程确实遗漏了必要步骤（如缺少状态转移分支、缺少必要前置校验、未处理边界返回值），允许且应当直接在原主干流程中补齐，保持业务流水线单一自洽。
 - 稳定决策：**架构与可读性优先**——系统架构与代码可读性永远高于局部 diff 最小化；遇到新旧规则冲突，宁可正向演进模型统一承接，绝不搞双轨历史包袱。
-- 来源：用户指令（2026-10-05）+ `code-quality-rules/references/no-patchwork-architecture-discipline.md` 与 `SKILL.md` + `code-generation-style-rules` + `bug-fix-proposal-rules` + `implementation-planning-rules` + `code-style-consistency-rules/references/user-style-feedback-library.md`（STYLE-CASE-ALL-004）。
+- 来源：用户指令（2026-10-05）+ `code-conventions-rules/SKILL.md` + `bug-rules/SKILL.md` + `planning-rules/SKILL.md` + `code-style-consistency-rules/references/user-style-feedback-library.md`（STYLE-CASE-ALL-004）。
 - 更新时间：2026-10-05。
 
 ## 窗口与应用截图取证双轨机制（2026-10-05 固化）
@@ -261,19 +287,11 @@
 - 来源：用户指令（2026-10-19）+ `imagegen/SKILL.md`「统一配置目录」+ `imagegen/scripts/imagegen.py`。
 - 更新时间：2026-10-19。
 
-## 记忆文件超长主动整理规则
-
-- 稳定决策：`PROJECT_CURRENT.md` 的 UTF-8 字节数上限为 51,200；`PROJECT_HISTORY.md` 只保留最近 20 条事件。当任务执行中发现这两个文件超长（CURRENT 接近 51KB / HISTORY 超过 20 条），AI 应主动裁剪过期旧记录，无需等待用户指令。
-- 稳定决策：裁剪原则——CURRENT 删除最旧的任务条目（按时间戳判断，保留最近完成的条目）；HISTORY 按「日期倒序、新事件置顶、追加后自动裁剪」规则只保留最近 20 条，被裁剪事件的计数锚点随事件一起删除。裁剪后记录到当日工作日志。
-- 稳定决策：本规则是对 `project-memory-rules/SKILL.md` 写入规则中 CURRENT 51,200 字节闸门和 HISTORY 20 条上限的补充执行约定——之前一直存在"超限只提示阻断，未要求 AI 主动裁剪"的缺口，本规则要求 AI 自行判断并执行裁剪。
-- 来源：2026-09-07 用户指令吸收 + `project-memory-rules/SKILL.md` 写入规则。
-- 更新时间：2026-09-07。
-
 ## Decimal 目录规则
 
 - 稳定决策：`utils/decimal/` 是 Decimal 高精度数值类型封装唯一目录，Catalog ID `backend.utils.decimal`，Go 包别名 `decimalUtil`。
 - 稳定决策：Decimal 能力覆盖 sql.Scanner、driver.Valuer、ToFloat64、String、Add/Sub/Mul/Div、Cmp/Equals、IsZero/IsPositive/IsNegative、Abs/Round/Max/Min 与四个构造函数（NewDecimalFromFloat64、NewDecimalFromString、NewDecimalFromInt64、NewDecimalFromDecimal）。
-- 稳定决策：关联 skill 为 `common-util-rules`、`database-query-rules`、`database-schema-rules`，recipe 索引为 `usage-recipes-go.md#decimal`。
+- 稳定决策：关联 skill 为 `code-conventions-rules`、`database-query-rules`、`database-schema-rules`，recipe 索引为 `usage-recipes-go.md#decimal`。
 - 来源：`package-structure-rules/references/placement-catalog.yaml`、`package-structure-rules/references/usage-recipes-go.md`、`package-structure-rules/references/backend-util-layout.md`、`package-structure-rules/references/directory-usage-routing.md`、`package-structure-rules/references/project-layout-v2.md`。
 - 更新时间：2026-08-09。
 
@@ -305,13 +323,13 @@
 
 ## 计划输出完整性规则
 
-- 稳定决策：`implementation-planning-rules` 的正式实施计划必须零决策完整落盘；plan-structure-template.md 禁止在最终输出时压缩或省略思考阶段已形成的任何落点、文件/符号、命令、断言、回滚和完成条件。
+- 稳定决策：`planning-rules` 的正式实施计划（会话内或用户指定落盘）必须零决策完整；plan-structure-template.md 禁止在最终输出时压缩或省略思考阶段已形成的任何落点、文件/符号、命令、断言、回滚和完成条件。
 - 稳定决策：宿主外层包裹（如 `<proposed_plan>`）的简洁/3-5小节要求仅影响包裹层，不得删减计划正文中的任务字段、细节或零决策事项；仓库模板完整度优先于宿主简洁要求。
 - 稳定决策：plan-output-gate.md 硬失败结构包含内容密度 hard-fail：最小任务缺少零决策字段（文件/符号、操作、禁止触碰、精确测试命令、断言、清理、回滚、完成条件、停止条件中任一项）或出现"见上文""后续再定""若干文件""TBD""TODO""实现时再看"等占位词时直接不合格。
 - 稳定决策：正式实施计划的主章节仅包含章节标题、各任务缺少可执行具体字段内容即为无效计划；代码变更类计划必须给出代码落点目录树（text 代码块）。
 - 稳定决策：正式计划必须跨会话自包含：冻结主项目地址、仓库类型、代码基线、新会话接手第一步、当前周期/任务、local 环境入口和中断点核验顺序；计划不得依赖思考过程、悬浮窗或隐含工作目录。
 - 稳定决策：引用其他项目代码必须逐项提供 `EXT-*`、可复现地址、版本/提交、项目根相对路径、文件/符号、用途、许可证/复制边界、可达性失败停止条件和验证回指；无外部引用必须写 `N/A + 原因 + 证据`。
-- 来源：`implementation-planning-rules/references/plan-structure-template.md`、`plan-output-gate.md`、`plan-review-checklist.md`、`minimum-task-execution-contract.md`、`implementation-overview-template.md`、`implementation-cycle-template.md`、`plan-entry-checklist.md`、`cross-session-plan-execution-contract.md`、`agents/openai.yaml`、`AGENTS.md`、`CLAUDE.md`、`test/implementation-planning-rules/plan_output_contract_test.py`、`doc/3-实施/2026-08-09_190217_REQ-PLAN-DETAIL-COMPLETE-002_实施总览.md`。
+- 来源：`planning-rules/references/plan-structure-template.md`、`plan-output-gate.md`、`plan-review-checklist.md`、`minimum-task-execution-contract.md`、`implementation-overview-template.md`、`implementation-cycle-template.md`、`cross-session-plan-execution-contract.md`、`AGENTS.md`、`CLAUDE.md`、`doc/3-实施/2026-08-09_190217_REQ-PLAN-DETAIL-COMPLETE-002_实施总览.md`。
 - 更新时间：2026-08-09。
 
 
@@ -320,7 +338,7 @@
 - 稳定决策：`session-handoff-rules` 是会话迁移唯一 Owner；命中“开新会话继续”“新会话中继续”“新会话继续”“会话太长”“归档旧会话”“迁移任务”“接续任务”“提取会话压缩信息”“唤起另一个会话”等语义时，先提取当前目标、范围、已完成、进行中、下一步、阻断、验证和关键决策，再生成脱敏交接包。
 - 稳定决策：交接包使用 `codex-session-handoff` v1 JSON 契约，字段白名单、UTF-8、24,576 字节上限、`next_steps` 非空和敏感字段 / 绝对路径拒绝由 `session-handoff-rules/scripts/validate_handoff_packet.py` 校验；交接包不得保存 `session_id`、`thread_id`、prompt、完整日志或凭据。
 - 稳定决策：新任务必须先用 `codex_app__list_projects` 精确匹配当前保存项目，再用 `codex_app__create_thread` 的同项目 `environment: local` 创建；创建返回真实 `threadId` 后才可调用 `codex_app__wait_threads`，`clientThreadId` 只能报告 setup pending，不得当作真实线程 ID。
-- 稳定决策：新任务首轮必须重新命中 `skill-hit-check-rules`、读取项目四件套、按自身 `session_id` 校验或建立 projection，并核验进行中断点；交接不复制旧任务 UI 状态、执行授权或未知非幂等操作。
+- 稳定决策：新任务首轮必须由本轮命中的 skill 自持命中声明、读取项目规则与长期记忆、按自身 `session_id` 校验或建立 projection，并核验进行中断点；交接不复制旧任务 UI 状态、执行授权或未知非幂等操作。
 - 稳定决策：v1 归档策略固定为 `manual_only`。新任务 ready 后只提示用户人工归档旧任务，不自动调用 `codex_app__set_thread_archived`；创建失败、项目不确定或 setup pending 时不改变旧任务状态。
 - 来源：`session-handoff-rules/SKILL.md`、`session-handoff-rules/references/handoff-packet-contract.md`、`session-handoff-rules/references/codex-thread-routing.md`、`session-handoff-rules/scripts/validate_handoff_packet.py`、本轮用户确认的触发词。
 - 更新时间：2026-08-02。
@@ -332,25 +350,25 @@
 - 稳定决策：`answers:{}`、答案缺失、缺少预期问题 ID、`null`/空返回和宿主隐式超时的下一动作只能是立即串行重发同一未决选择框；重发保持问题 ID、选项、推荐标记和冻结文案，部分答案只保存并重发剩余问题，每次只保留一个活动选择框。
 - 稳定决策：未决循环期间禁止冻结集合 `commentary`、`limited_plan`、`pending_summary`、`proposed_plan`、`final`、`summary`、`final_answer`、`task_complete`、`result_and_conclusion` 及中文“结果与结论”输出；也不得自动采用推荐项、创建 Goal、恢复任务投影或触发自动升级；总结消费方必须拒绝任何未决 `request_user_input` / `WAITING_DECISION`。
 - 稳定决策：只有用户完成全部选择、明确授权“你来定/按推荐”、明确要求停止，或工具明确不可恢复且无法再次调用时才离开等待；工具故障仍保持未决并报告宿主阻断。上下文压缩或会话恢复必须保留问题身份、选项、已选答案和等待状态。
-- 来源：`implementation-planning-rules/SKILL.md`、`implementation-planning-rules/references/plan-question-coverage.md`、`implementation-planning-rules/references/plan-output-gate.md`、`reasoning-summary-structure-rules/SKILL.md`、`doc/4-bugs/2026-07-26_040639_PlanMode选择框永久等待/README.md`、`doc/7-验收/2026-07-26_040639_BUG-PLAN-WAIT-20260726-001_验收标准.md`、`doc/5-tests/2026-07-26_040607/plan_mode_wait_loop/test_plan_mode_wait_loop.py`。
+- 来源：`planning-rules/SKILL.md`、`planning-rules/references/plan-question-coverage.md`、`planning-rules/references/plan-output-gate.md`、`reasoning-summary-structure-rules/SKILL.md`、`doc/4-bugs/2026-07-26_040639_PlanMode选择框永久等待/README.md`、`doc/<序号>-<中文阶段名>/2026-07-26_040639_BUG-PLAN-WAIT-20260726-001_验收标准.md`、`doc/5-tests/2026-07-26_040607/plan_mode_wait_loop/test_plan_mode_wait_loop.py`。
 - 更新时间：2026-07-26。
 
 
 ## 六域 Skill 精简与自动触发保护规则
 
-- 稳定决策：需求、实施、测试、Bug 与 `6-review` 风格回归精简时，用户习惯、自动触发、授权、安全、local、输出协议、暂停与停止边界均为保护语义；可以迁移位置，不得删除或弱化。独立业务审查与后置验收不再是活动域。
+- 稳定决策：需求、实施、测试、Bug 与风格回归精简时，用户习惯、自动触发、授权、安全、local、输出协议、暂停与停止边界均为保护语义；可以迁移位置，不得删除或弱化。独立业务审查与后置验收不再是活动域。
 - 稳定决策：同生命周期收敛为单主入口加条件路由；主 Skill 保留触发摘要和职责边界，重复细则下沉 references。
 - 稳定决策：退役旧 Skill 前必须具备 source-target mapping、trigger contract、protected semantic IDs、active consumers、physical asset owner、baseline hashes、rollback locator 与正负 post-delete 证据；缺任一项保持 `hold`。
-- 稳定决策：`implementation-planning-rules` 保持 Plan Mode 唯一入口，只做正文去重和 references 化，不拆为竞争入口。
+- 稳定决策：`planning-rules` 保持 Plan Mode 唯一入口，只做正文去重和 references 化，不拆为竞争入口。
 - 稳定决策：历史归档不批量回写旧名称；活跃资产必须完成引用切换。
-- 来源：`doc/2-需求/2026-07-21_221037_六域Skill结构精简与自动触发保持.md`、`doc/7-验收/2026-07-21_221037_六域Skill结构精简与自动触发保持_验收标准.md`。
+- 来源：`doc/2-需求/2026-07-21_221037_六域Skill结构精简与自动触发保持.md`、`doc/<序号>-<中文阶段名>/2026-07-21_221037_六域Skill结构精简与自动触发保持_验收标准.md`。
 - 更新时间：2026-07-21。
 
 
 ## 白话文档与附录分层规则
 
-- 需求、实施、Bug、测试、`6-review`、架构、交付和工作报告采用同一信息分层：H1 后单段正文固定说明结论、影响、范围、非范围、变化、完成标准、术语说明和验证状态；文件、命令、稳定 ID、追踪矩阵和证据分别进入执行附录或追踪附录。
-- 新活动文档不再使用 `review_acceptance_gates`；完成条件写入实施计划，真实测试产生 `TEST` 证据，`6-review` 只产生 `STYLE: PASS/FIX_REQUIRED`。历史审查和验收文件保留该字段时只读兼容。
+- 需求、实施、Bug、测试、风格回归、架构、交付和工作报告采用同一信息分层：H1 后单段正文固定说明结论、影响、范围、非范围、变化、完成标准、术语说明和验证状态；文件、命令、稳定 ID、追踪矩阵和证据分别进入执行附录或追踪附录。
+- 新活动文档不再使用 `review_acceptance_gates`；完成条件写入实施计划，真实测试产生 `TEST` 证据，风格回归只产生 `STYLE: PASS/FIX_REQUIRED`。历史审查和验收文件保留该字段时只读兼容。
 - 新文档以 `reader_level: business_general`、`writing_style: plain_chinese`、`appendix_policy: preserve_existing_or_one_terminal_appendix` 启用机器门禁；受管模板由 `plain-language-template-registry.yaml` 统一登记并逐项测试；未修改历史文档不批量迁移。
 - 功能验证、浏览器联调和第三方验证按各自测试规则处理；后置审查和最终验收不再构成活动放行分支。
 
@@ -360,14 +378,14 @@
 - 稳定决策：`config/yaml/` 是唯一配置模式，只存放配置数据，允许有意持久化真实密钥、密码、token、私钥原值、默认不依赖环境变量，但 Agent 输出、日志、README、错误和测试报告不得泄露原值。`config/embedded/` 已废弃：strict 下存在即报错，adoption 下须登记 `legacy_source_roots` 才能继续维护。环境配置文件统一使用点中缀命名 `config.<env>.yaml`（Go 生态主流，如 `config.local.yaml`，兼容 `.yml`）。Go 项目由 `config/load.go` 通过 `//go:embed yaml/config.*.yaml` 编译期嵌入并按环境读取；非 Go 语言从文件系统读取 `yaml/config.<env>.yaml`。YAML 条目标记 `yaml_mutually_exclusive` 字段保留（元数据，脚本不消费）。该模型取代旧的“embedded/YAML 二选一互斥、推荐 embedded”口径。
 - 来源：`package-structure-rules/references/configuration-layout.md`、`package-structure-rules` Catalog/Schema 改动和配置契约测试。
 - 更新时间：2026-08-13。
-- 来源：`artifact-delivery-gate-rules/references/plain-language-document-contract.md`、`artifact-delivery-gate-rules/references/review-acceptance-gate-contract.md`、`artifact-delivery-gate-rules/scripts/validate_engineering_docs.py`。
+- 来源：`delivery-rules/references/plain-language-document-contract.md`、`delivery-rules/references/review-acceptance-gate-contract.md`、`delivery-rules/scripts/validate_engineering_docs.py`（历史记录）。
 - 更新时间：2026-07-14。
 
 ## WorkBuddy 官方市场规则吸收整理补充
 
 - 稳定决策：吸收官方市场同类 skill 时以「整理补充」为原则，不是无限制累加，也不是整套复制。本地规则已经更完整的方向只做归纳；官方真正更优的少量动作才吸收进既有 skill 的 `references/`；不新建同类 skill，不复制官方工作流、问答链或目录结构。
-- 稳定决策：需求域吸收官方 100 分质量门，落为 `requirement-intake-rules/references/workbuddy-quality-gate.md`；实施域吸收「编码前先探索代码库」，落为 `implementation-planning-rules/references/pre-implementation-code-exploration.md`；Bug 域吸收「修复前先分级风险并确认」，落为 `bug-fix-proposal-rules/references/fix-risk-grading-and-confirmation.md`；测试域吸收「风险分层后给出明确测试结论」，落为 `test-strategy-rules/references/risk-based-test-conclusion.md`。
-- 来源：`implementation-planning-rules/references/workbuddy-absorption-map.md`、四个 skill 的 references、`doc/2-需求/2026-08-13_110000_WorkBuddy官方市场规则吸收整理补充.md`。
+- 稳定决策（历史记录）：需求域吸收官方 100 分质量门、实施域吸收「编码前先探索代码库」、Bug 域吸收「修复前先分级风险并确认」、测试域吸收「风险分层后给出明确测试结论」；对应旧 skill 已随瘦身并入 `requirement-rules`、`planning-rules`、`bug-rules`、`test-strategy-rules`，测试域结论判据仍见 `test-strategy-rules/references/risk-based-test-conclusion.md`。
+- 来源：WorkBuddy 官方市场规则吸收历史记录（对应文件多数已随瘦身并入现行 skill）、`doc/2-需求/2026-08-13_110000_WorkBuddy官方市场规则吸收整理补充.md`。
 - 更新时间：2026-08-13。
 
 ## 项目级 Skill 自动沉淀落点规则
@@ -388,13 +406,13 @@
 
 ## 任务阻断收口与恢复规则
 
-- 真实阻断唯一使用 `artifact-delivery-gate-rules/references/task-blocker-closure-contract.md` 的 `BLK-*` 记录，至少包含任务状态、阻断阶段、依据与证据、已尝试动作与停止边界、影响、至多三步解决计划、恢复后重入点、去重键和必填字段“用户授权操作”。
+- 真实阻断唯一使用 `delivery-rules/references/task-blocker-closure-contract.md` 的 `BLK-*` 记录，至少包含任务状态、阻断阶段、依据与证据、已尝试动作与停止边界、影响、至多三步解决计划、恢复后重入点、去重键和必填字段“用户授权操作”。
 - 稳定决策：真实阻断收口必须展示“用户授权操作”，用户只需回复“同意授权”即可授权执行最近一条、唯一有效、仍未解除的 `BLK-*` 记录列明的恢复动作，回复“暂不授权”保持阻断；授权后必须执行原恢复步骤并通过原验证入口，验证失败保持阻断；授权不构成跨任务、跨会话或未来任意写入的通用许可。
 - 审查、验收、功能验证、Bug 验证、执行失败和运行时恢复只生产或校验阻断事实；`reasoning-summary-structure-rules` 是唯一面向用户渲染“任务阻断收口”的 owner，避免多处输出冲突计划。
 - 仅 `blocked` 与 `manual_handoff` 触发任务阻断收口。`limited`、`not_applicable`、P2/P3、用户取消和预期负向测试不得生成 `BLK-*` 或写成任务已阻断。
 - 阻断计划最多三步；每步必须包含责任方、前置条件、动作、完成判据和验证入口。恢复后从原测试、复审、重验或健康检查的重入点继续。
 - 文档校验的正文 `N/A` 规则忽略 fenced code、示例与 Mermaid 内容，避免图中“不适用”分支被误判；正文声明仍必须给出原因或证据。
-- 来源：`artifact-delivery-gate-rules/references/task-blocker-closure-contract.md`、`reasoning-summary-structure-rules/SKILL.md`、`artifact-delivery-gate-rules/scripts/validate_engineering_docs.py`、`doc/2-需求/2026-08-09_214745_REQ-BLK-AUTH-001_任务阻断授权操作提示.md`、`test/artifact-delivery-gate-rules/blocker_authorization_contract_test.py`。
+- 来源：`delivery-rules/references/task-blocker-closure-contract.md`、`delivery-rules/scripts/validate_engineering_docs.py`、`doc/2-需求/2026-08-09_214745_REQ-BLK-AUTH-001_任务阻断授权操作提示.md`、`test/delivery-rules/blocker_authorization_contract_test.py`。
 - 更新时间：2026-08-09。
 
 ## Windows PowerShell 环境可靠性规则
@@ -409,7 +427,7 @@
 
 ## 统一智能体运行期自恢复规则
 
-- 稳定决策：`agent-runtime-recovery-rules` 是厂商无关的运行期恢复唯一 owner，覆盖 MCP、插件、浏览器会话、工具 transport 和智能体宿主；安装/注册仍由安装类 skill 负责，失败分类与案例生命周期仍由 `execution-failure-learning-rules` 负责。
+- 稳定决策：`agent-runtime-recovery-rules` 是厂商无关的运行期恢复唯一 owner，覆盖 MCP、插件、浏览器会话、工具 transport 和智能体宿主；安装/注册仍由安装类 skill 负责，失败分类与案例生命周期由 `knowledge-flow` 的执行失败案例笔记承接。
 - 稳定决策：恢复动作必须通过真实 adapter capability 准入，能力等级为 L0 观测、L1 探针、L2 重连、L3 重载、L4 受控重启、L5 检查点恢复与任务续接；无 L5 lifecycle API 时不得宣称任务自动续接。
 - 稳定决策：运行期恢复固定使用单飞锁、一次不变复验、每层最多一次动作、默认 600 秒冷却、幂等性分类和脱敏 checkpoint；非幂等或幂等性未知的写操作只允许查询状态并转人工交接。
 - 稳定决策：当前仓库只提供标准库状态原语 `agent-runtime-recovery-rules/scripts/recovery_state.py` 与 local 契约测试；真实平台插件重载、宿主重启和 L5 resume 由外部 adapter 提供，不能由规则猜测或伪造。
@@ -423,7 +441,7 @@
 - 稳定决策：上线接口测试统一走 apifox：范围选择 `test-selection-policy.md`（P0/P1/P2）、用例生成 `test-case-generation.md`、数据构造与响应判定 `test-data-and-judgement.md`、陷阱规避 `testing-pitfalls.md`；`apifox test-case run` / `test-suite run` 为执行入口。
 - 稳定决策：所有运行连接只来自 `local` 配置；普通业务写接口允许执行，DROP/TRUNCATE/破坏性 ALTER、源码/基础设施删除等极端操作由安全 denylist 阻断。
 - 稳定决策：接口级结果固定为 `PASS`、`EXPECTED_FAIL`、`UNEXPECTED_FAIL`、`PENDING`；P0 入口任意非 `PASS` 阻断项目放行，项目门禁输出 `PASS`/`FAIL`/`PARTIAL`。
-- 稳定决策：项目接口事实基线仍由 `project-interface-baseline-rules` 沉淀在 `doc/5-tests/基线/`；apifox 执行前确认基线最新，执行后回写新发现接口与参数来源。
+- 稳定决策（2026-12-17 更新）：项目接口事实基线默认登记在项目根 `PROJECT_TEST.md` 或会话内；历史 `doc/5-tests/基线/` 只读保留，不再新建。apifox 执行前确认基线最新，执行后回写新发现接口与参数来源。
 - 稳定决策：报告明细的 request/response 固定为脱敏 JSON 字符串，`responses.json` 保留脱敏对象；基线以 append-only 事件和 v2 原子投影为事实源。
 - 稳定决策（2026-08-19 扩展）：接口级测试执行通道从「上线门禁专用」扩展到「所有接口级测试」——接口功能验证、回归、Bug 接口验证、上线门禁的接口部分统一走 apifox 真实测试并落地用例到 apifox「AI 团队」对应项目（`apifox test-case run` / `test-suite run`），环境只允许指向 local（localhost）；单元测试/代码级测试保留本地 go test/pytest。权威节为 `test-strategy-rules` 的《接口测试执行通道（强制）》；apifox skill 新增 `modules/ai-team-project.md`（AI 团队项目 projectId 解析与登记）与 `modules/api-sync-to-apifox.md`（接口新增/更新同步 apifox 强制流程，swag 生成仍归 swag-openapi-maintainer-rules）。
 - 稳定决策（2026-08-20）：测试域单一事实源为项目根 `PROJECT_TEST.md`（Apifox 项目绑定 + 覆盖度铁律，团队/projectId/默认分支只登记一次）；任何 apifox 操作前先读该文件，未登记则阻断并要求用户指明。`AGENTS.md`/`CLAUDE.md` 仅保留指向 `PROJECT_TEST.md` 的一行指针，不重复写 projectId（避免多工具口径漂移）。
@@ -436,32 +454,33 @@
 ## 核心记忆
 
 ### 仓库定位
-- skill 仓库（团队研发协作规则仓库）：沉淀面向团队研发协作的 Skill、references、脚本与入口文档，让 AI 在需求、Bug、编码、实施计划、真实测试、`6-review`、交付流程中按任务自动命中规则。权威见 `README.md`、`项目设计.md`；已同步平台记忆。
+- skill 仓库（团队研发协作规则仓库）：沉淀面向团队研发协作的 Skill、references、脚本与入口文档，让 AI 在需求、Bug、编码、实施计划、真实测试、风格回归、交付流程中按任务自动命中规则。权威见 `README.md`、`项目设计.md`；已同步平台记忆。
 
 ### 根目录主入口
-- 根目录长期主入口文档：`README.md`、`编码skill.md`、`字典.md`、`项目设计.md`、`PROJECT_MEMORY.md`、`PROJECT_STYLE.md`（以根目录真实文件结构为准；已同步平台记忆）。
+- 根目录长期主入口文档：`README.md`、`项目设计.md`、`PROJECT_MEMORY.md`、`PROJECT_STYLE.md`（以根目录真实文件结构为准；已同步平台记忆）。
 
 ### 研发产物目录正式口径
-- 正式产物统一收口 `doc/`；活动子目录按流程编号 `1-架构`、`2-需求`、`3-实施`、`4-bugs`、`5-tests`、`6-review`，`6-审查`/`7-验收` 仅历史只读归档。权威细则 `artifact-storage-rules/references/path-map.yaml`；已同步平台记忆。
+- 根目录 `项目设计.md` 是唯一的项目级总架构与目录树组合文档；根 `test/` 是唯一活动单元测试代码根；过程记录（需求、实施、测试证据、风格回归结论）默认留在会话内，或由用户当轮指定落点。历史 `doc/` 只读保留，不再新建、不再强制校验、不批量迁移或删除。权威细则 `artifact-storage-rules/SKILL.md`、`references/path-map.yaml`；已同步平台记忆。
 
 ### 过程产物退场规则
 - 别名: doc 文档生命周期, 长期文档清理, 过程产物退场, 半个月阈值
 - 类型: 目录规则
-- 定义: `doc/3-实施/`、`doc/4-bugs/`（限已闭环）、`doc/5-tests/`（不含 `基线/`）、`doc/6-review/` 是过程产物，最后修改超过 15 天（半个月）仅构成退场候选，不构成退场理由。必须同时满足四道前置守卫：沉淀守卫（可复用结论已真实进入知识库笔记且可检索，判定由 `knowledge-flow` 负责）、引用守卫（全仓库引用数为 0）、闭环守卫（来源对象已闭环且无未决 P0/P1、无未关闭 gap、无进行中实施周期）、可恢复守卫（已被 Git 跟踪且历史提交存在）。四道守卫全满足并经用户明确确认后，以 `git rm` 删除，不保留并行归档副本、不新建归档目录，单批次不超过 10 个文件。`doc/1-架构/`、`doc/2-需求/`、`doc/5-tests/基线/`、`doc/6-审查/`、`doc/7-验收/` 与根目录 `项目设计.md` 属长期资产，不适用时间退场。
+- 定义: 历史 `doc/3-实施/`、`doc/4-bugs/`、`doc/5-tests/` 与风格回归阶段目录只读保留，2026-12-17 doc 流程减负后不再新建、不强制校验、不补建。历史文件确需清理时仍须同时满足四道前置守卫（沉淀守卫、引用守卫、闭环守卫、可恢复守卫）并经用户明确确认后以 `git rm` 删除，不保留并行归档副本、不新建归档目录，单批次不超过 10 个文件；根目录 `项目设计.md` 属长期资产。
 - 来源: `artifact-storage-rules/SKILL.md`、`artifact-storage-rules/references/lifecycle-policy.md`、`artifact-storage-rules/references/path-map.yaml`
 - 适用范围: doc 产物归档治理、长期过程文档清理与退场判定
 - 更新时间: 2026-09-10
 - 状态: 启用
 
 ### 活动文档命名前缀
-- 需求/实施/Bug/测试/6-review 产物统一 `YYYY-MM-DD_HHmmss` 前缀且保留来源对象标识（需求或 Bug）；禁止 `时间_阶段_说明.md`、`YYYY-MM-DD_主题.md` 等缺来源标识写法，历史审查/验收只读保留。权威 `artifact-storage-rules/references/path-map.yaml`、`naming-templates.md`；已同步平台记忆。
+- 历史 `doc/` 下的需求/实施/Bug/测试/风格回归产物沿用 `YYYY-MM-DD_HHmmss` 前缀并保留来源对象标识，只读保留。新文档默认不落盘；用户当轮明确要求落盘时按 `YYYY-MM-DD_HHmmss_<中文主题>.md` 命名并写入用户指定路径。权威 `artifact-storage-rules/references/naming-templates.md`；已同步平台记忆。
 
 ### Skill 体积治理统计基线
 - 别名: Skill 体积预算, 规则文档体积基线, 默认文本包
 - 类型: 统计口径
 - 定义: 截至 2026-07-17，正式字典主规划包含 84 个 skill；仓库根目录实际存在 111 个带 `SKILL.md` 的目录，其中 27 个属于扩展种子，不纳入主规划拆分基线。默认文本包定义为单个 skill 的 `SKILL.md` 加 `references/` 下全部文本资源的原始字节数。预算等级固定为 `normal`、`review`、`split_candidate`、`hard_warning`：`normal` 不超过 `SKILL.md` 16,000 B、单 reference 最大 12,000 B、默认文本包 48,000 B；超过建议值进入 `review`，超过 SKILL.md 20,000 B、单 reference 16,000 B 或默认文本包 64,000 B 进入 `split_candidate`，SKILL.md 超过 24,000 B 进入 `hard_warning`。
-- 来源: `doc/5-tests/2026-07-17_155229/skill-split-validation/skill-size-report.py`、`doc/5-tests/2026-07-17_155229/skill-split-validation/skill-size-report.json`、`字典.md`、`doc/2-需求/2026-07-16_114619_Skill体积治理与拆分.md`
+- 来源: `doc/5-tests/2026-07-17_155229/skill-split-validation/skill-size-report.py`、`doc/5-tests/2026-07-17_155229/skill-split-validation/skill-size-report.json`、`doc/2-需求/2026-07-16_114619_Skill体积治理与拆分.md`
 - 适用范围: Skill 体积盘点、候选冻结和后续职责拆分复评
+- 变更记录（2026-12-17）：本条「正式字典主规划 84 个 skill」计数的来源字典规划表已随字典体系整体下线，本条计数保留为历史快照不再作为现行基线；默认文本包定义与四档预算等级不依赖字典，继续有效。
 - 更新时间: 2026-07-17
 - 状态: 启用
 
@@ -469,7 +488,7 @@
 - 别名: Skill 拆分候选矩阵, 候选顺序, 正式/扩展种子双层追踪
 - 类型: 拆分决策
 - 定义: `TASK-SPLIT-01-02` 将正式 84 个 skill 与扩展种子 27 个分层记录在 `candidate-matrix.yaml`；正式进入拆分的 4 项为 `project-agents-bootstrap`、`skill-compliance-gate-rules`、`project-release-test-rules`、`agent-browser`，每项均有两个独立职责组；`2d-asset-design` 作为 P1 扩展种子例外进入 CYCLE-SPLIT-06；MCP 进入 P2 候选设计，implementation-planning 进入条件复评，其余保持暂缓或不候选。
-- 来源: `doc/5-tests/2026-07-17_155229/skill-split-validation/mapping/candidate-matrix.yaml`、`doc/3-实施/2026-07-16_114619_Skill体积治理与拆分_实施周期01_预算与候选冻结.md`、`doc/7-验收/2026-07-16_114619_Skill体积治理与拆分_验收标准.md`
+- 来源: `doc/5-tests/2026-07-17_155229/skill-split-validation/mapping/candidate-matrix.yaml`、`doc/3-实施/2026-07-16_114619_Skill体积治理与拆分_实施周期01_预算与候选冻结.md`、`doc/<序号>-<中文阶段名>/2026-07-16_114619_Skill体积治理与拆分_验收标准.md`
 - 适用范围: 后续 CYCLE-SPLIT-02 至 CYCLE-SPLIT-08 的候选进入、职责映射和测试入口选择
 - 更新时间: 2026-07-17
 - 状态: 启用
@@ -484,19 +503,19 @@
 - 状态: 启用
 
 ### 架构专题文档规则
-- 别名: architecture-doc-rules, 架构文档目录
+- 别名: 根 项目设计.md, 总架构与目录树组合文档
 - 类型: 文档规则
-- 定义: `architecture-doc-rules` 专门负责 `doc/1-架构/` 下的长期架构专题文档。四个有序中文主入口固定为 `1-总架构.md`、`2-目录树.md`、`3-模块职责.md`、`4-主要业务链路.md`；业务链路从序号 `5` 开始，同一链路保留原编号更新，新增独立链路取当前最大业务链路编号加一并回写索引，历史编号不复用、不重排。其他长期专题使用 `附录-<架构中文主题>.md`，不占用业务链路编号。根目录 `项目设计.md` 继续保持项目级总览入口。
-- 来源: `architecture-doc-rules/SKILL.md`、`artifact-storage-rules/references/path-map.yaml`
+- 定义: 根目录 `项目设计.md` 是唯一的项目级总架构与目录树组合文档：架构总览、模块职责、主要业务链路、目录树与目录职责都写在这一份里；不再拆 `doc/1-架构/` 多个主入口，历史 `doc/1-架构/` 只读保留。
+- 来源: `delivery-rules/SKILL.md`、`delivery-rules/references/architecture-doc-template.md`、`artifact-storage-rules/references/path-map.yaml`
 - 适用范围: 架构域、项目设计域
-- 更新时间: 2026-06-28
+- 更新时间: 2026-12-17
 - 状态: 启用
 
 ### 需求主动侦察链路
 - 别名: 老板式 idea 转需求, idea 侦察, 需求 discovery
 - 类型: 流程规则
-- 定义: 当用户只提出一句话 idea、粗略想法或老板式方向时，优先由 `requirement-intake-rules` 的 `initial-discovery` 路由主动侦察当前项目代码、文档、数据库线索、上下游服务、第三方调用、关联项目、GitHub、相关网站、官方 API 文档和用户补充路径或 URL，形成有证据来源的需求设计；外部资料默认遵循“官方文档/官网/自有仓库与站点优先，公共 GitHub 与社区资料只作补充”的优先级。已验证可复用的资料位置、数据库、URL、项目路径和侦察经验必须继续通过 `project-memory-rules` 回写长期记忆。
-- 来源: 对话确认、`requirement-intake-rules/references/initial-discovery-route.md`
+- 定义: 当用户只提出一句话 idea、粗略想法或老板式方向时，优先由 `requirement-rules` 的主动侦察路由主动侦察当前项目代码、文档、数据库线索、上下游服务、第三方调用、关联项目、GitHub、相关网站、官方 API 文档和用户补充路径或 URL，形成有证据来源的需求设计；外部资料默认遵循“官方文档/官网/自有仓库与站点优先，公共 GitHub 与社区资料只作补充”的优先级。已验证可复用的资料位置、数据库、URL、项目路径和侦察经验必须继续通过 `memory-rules` 回写长期记忆。
+- 来源: 对话确认、`requirement-rules/SKILL.md`
 - 适用范围: 需求域
 - 更新时间: 2026-06-28
 - 状态: 启用
@@ -504,8 +523,8 @@
 ### 需求域第一入口
 - 别名: 需求 skill 顺序, 需求前置入口
 - 类型: 流程规则
-- 定义: 当前对外统一流程为 `Idea/Discovery -> Intake -> 条件闸门 -> 实施计划（含 AC 完成条件） -> 实现 -> 真实测试 -> 6-review -> 交付总结`。其中需求域主流程仍收口到 `Idea/Discovery -> Intake`，条件步骤为 `Gap / Boundary / Splitting / Change`；`implementation-planning-rules` 负责把完成条件、异常边界、停止条件和测试映射冻结在实施计划中。内部统一由 `requirement-intake-rules` 作为第一入口；粗略 idea 进入 `initial-discovery` 路由，主入口负责立即创建需求主文档，`requirement-intake-rules` 的 `gap-routing` 只处理主动侦察后仍无法补齐的关键缺口。需求阶段只允许读仓库、读资料、整理文档；不允许把 agent 猜测写成需求答案，也不允许“先做了再补需求”。需求主文档未真实落盘前，禁止进入实施规划与正式编码。实施计划完成后仍不得自动开工，必须等用户明确“开始实施/开始执行”后才能进入正式编码。
-- 来源: `requirement-intake-rules/references/requirement-domain-shared-contract.md`、`编码skill.md`
+- 定义: 当前对外统一流程为 `Idea/Discovery -> Intake -> 条件闸门 -> 实施计划（含 AC 完成条件） -> 实现 -> 真实测试 -> 风格回归 -> 交付总结`。其中需求域主流程收口到 `Idea/Discovery -> Intake`，条件步骤为 `Gap / Boundary / Splitting / Change`；`planning-rules` 负责把完成条件、异常边界、停止条件和测试映射冻结在实施计划中。内部统一由 `requirement-rules` 作为第一入口；粗略 idea 进入主动侦察路由，同一需求只维护一份主文档（默认会话内，用户指定时才落盘），缺口只处理主动侦察后仍无法补齐的关键项。需求阶段只允许读仓库、读资料、整理结论；不允许把 agent 猜测写成需求答案，也不允许“先做了再补需求”。边界稳定前不进入实施规划与正式编码；实施计划完成后仍不得自动开工，必须等用户明确“开始实施/开始执行”后才能进入正式编码。
+- 来源: `requirement-rules/SKILL.md`
 - 适用范围: 需求域
 - 更新时间: 2026-07-22
 - 状态: 启用
@@ -513,31 +532,31 @@
 ### 需求临时缺口文档规则
 - 别名: gap 临时文档, 缺口阻断文档
 - 类型: 流程规则
-- 定义: `requirement-intake-rules` 的 `gap-routing` 只处理 discovery 之后仍无法补齐的关键缺口；gap 阶段允许在 `doc/2-需求/` 下创建一份临时缺口文档，记录已侦察证据、待确认问题和阻断结论。用户确认并补齐后，必须先把稳定结论回填主需求文档，再删除临时缺口文档；未确认前不得删除，也不得继续进入实施计划。
+- 定义: `requirement-rules` 的缺口处理只针对主动侦察后仍无法补齐的关键缺口；缺口记录默认留在会话或同一份需求主文档内，不要求在 `doc/2-需求/` 新建临时文档（历史文档只读保留）。用户确认并补齐后，把稳定结论回写同一份需求主文档；未确认前不得进入实施计划。
 
 ### 实施计划完成条件规则
 - 别名: AC 完成条件, 计划内验收口径, 真实测试映射
 - 类型: 流程规则
 - 定义: 完成标准不再单独生成验收 Skill 或验收文档；`AC-*` 继续写入实施总览、实施周期或任务卡，冻结成功条件、异常边界、范围外、停止条件、真实测试入口和证据映射。真实测试逐条引用 AC 并产生 `TEST` 证据，测试完成后由 `code-style-consistency-rules` 记录一次 `STYLE: PASS` 或 `STYLE: FIX_REQUIRED`。
-- 来源: `implementation-planning-rules`、`artifact-delivery-gate-rules`、`code-style-consistency-rules`
-- 适用范围: 实施域、测试域、6-review 风格回归
+- 来源: `planning-rules`、`delivery-rules`、`code-style-consistency-rules`
+- 适用范围: 实施域、测试域、风格回归
 - 更新时间: 2026-08-01
 - 状态: 启用
 
 ### 根测试代码与测试证据双根规则
-- 别名: 根 test 目录, 测试资产镜像, doc/5-tests 证据根
+- 别名: 根 test 目录, 测试资产镜像
 - 类型: 测试资产目录规则
-- 定义: 根 `test/` 是唯一活动测试代码根，测试程序、mock、stub、fake、fixture、helper 与启动脚本按被测源码或 Skill 目录镜像存放；源码关联模拟程序必须与对应测试使用同一源码相对路径，只有跨源码复用的模拟能力才进入 `test/shared/`；Python 统一使用 `*_test.py`，模拟程序使用 `_mock`、`_stub` 或 `_fake` 后缀。`doc/5-tests/` 每轮只保存一份扁平测试主文档 `YYYY-MM-DD_HHmmss_<测试任务中文主题>.md`，日志、报告、截图与非可执行产物内联在正文；`doc/5-tests/基线/` 是唯一豁免子目录，上线接口测试机器产物落在 `test/release-artifacts/`。历史 `doc/5-tests/` 子目录及其中的可执行资产由指纹清单只读保护，首次修改、改名或新增时才迁至根 `test/`；Go 测试仅在根 `test/` 的 ASCII 外部黑盒包中运行，源码目录禁止 `*_test.go`。
-- 来源: `artifact-storage-rules/references/path-map.yaml`、`test/shared/layout_policy.py`、`doc/3-实施/2026-08-01_191658_根test目录统一_实施总览.md`
-- 适用范围: 新增测试、测试资产迁移、测试策略、测试程序、真实测试归档和 6-review 目录归位
-- 更新时间: 2026-08-01
+- 定义: 根 `test/` 是唯一活动测试代码根，测试程序、mock、stub、fake、fixture、helper 与启动脚本按被测源码或 Skill 目录镜像存放；源码关联模拟程序必须与对应测试使用同一源码相对路径，只有跨源码复用的模拟能力才进入 `test/shared/`；Python 统一使用 `*_test.py`，模拟程序使用 `_mock`、`_stub` 或 `_fake` 后缀。上线接口测试机器产物落在 `test/release-artifacts/`。测试证据与结论默认留在会话回复，不再要求写入 `doc/5-tests/`；历史 `doc/5-tests/` 只读保留，其中可执行资产首次修改、改名或新增时才迁至根 `test/`。Go 测试仅在根 `test/` 的 ASCII 外部黑盒包中运行，源码目录禁止 `*_test.go`。
+- 来源: `artifact-storage-rules/SKILL.md`、`artifact-storage-rules/references/path-map.yaml`、`test/shared/layout_policy.py`、`doc/3-实施/2026-08-01_191658_根test目录统一_实施总览.md`
+- 适用范围: 新增测试、测试资产迁移、测试策略、测试程序与真实测试执行
+- 更新时间: 2026-12-17
 - 状态: 启用
 
 
 ## 术语表
 
-### doc 顶层混合命名
-- `doc/` 根保留英文，子目录“编号顺序 + 中文语义优先 + 工程通用域保留英文”：`1-架构`、`2-需求`、`3-实施`、`4-bugs`、`5-tests`、`6-审查`、`7-验收`。权威 `artifact-storage-rules`；已同步平台记忆。
+### doc 历史只读目录口径
+- 历史 `doc/` 保留 `1-架构`、`2-需求`、`3-实施`、`4-bugs`、`5-tests` 及风格回归、审查、验收等既有子目录只读兼容，不再新建；活动产物只有根 `项目设计.md`（总架构与目录树）、根 `test/`（单元测试）与用户当轮指定落点。权威 `artifact-storage-rules`；已同步平台记忆。
 
 ## 业务约束
 
@@ -546,27 +565,28 @@
 
 ## 变更记录
 
-- 规则变更的完整历史以 git 提交历史为准；关键事件追加到 `PROJECT_HISTORY.md`（保留最近 20 条）；当前生效口径以对应 skill 的 `SKILL.md` 与 `AGENTS.md` 为事实源。
+- 规则变更的完整历史以 git 提交历史为准；当前生效口径以对应 skill 的 `SKILL.md` 与 `AGENTS.md` 为事实源。
 - 本小节只保留最近 10 条尚未沉降到上述三处的过渡性记录，超出即删除，不做无限堆积。历史上本节曾堆积 75 条日期流水共 19KB，违反本文件「只保存稳定规则、关键决策和少量长期事实」的职责定义，且因缺少上限而持续增长；2026-08-12 已清空，逐条核对其当前口径均已被 skill 文件或 `AGENTS.md` 承接。
 - 2026-08-12：变更记录清空并加保留上限；跨项目通用判据迁往知识库，本文件只留本仓库落地口径与指针。
 
 
 ## Skill 体积治理与职责拆分
 
-- 稳定统计口径：正式字典主规划有 84 个 skill，磁盘有 111 个带 `SKILL.md` 的目录，其中 27 个属于扩展种子，不纳入正式预算基线；默认文本包按 `SKILL.md` 与直接 references 文本字节数统计。
+- 稳定统计口径：磁盘有 111 个带 `SKILL.md` 的目录，其中 27 个属于扩展种子，不纳入正式预算基线；默认文本包按 `SKILL.md` 与直接 references 文本字节数统计。
 - 稳定测试契约：通用入口覆盖 `size`、`mapping`、`trigger`、`pre-delete`、`post-delete` 五类模式；报告和矩阵路径不得越出仓库根目录，fixture 根不得越出当天测试时间戳目录；越界必须非零失败且不得删除真实 skill。
-- 当前状态：2026-07-17 已完成周期 01 的三个最小任务；2026-08-01 起闭环口径统一为“实施计划完成条件 -> 实现 -> 真实测试 -> 6-review”。周期 01 已收口，周期 02 尚未进入，真实 skill、字典和 Git 历史保持未修改。
+- 当前状态：2026-07-17 已完成周期 01 的三个最小任务；2026-08-01 起闭环口径统一为“实施计划完成条件 -> 实现 -> 真实测试 -> 风格回归”。周期 01 已收口，周期 02 尚未进入，真实 skill 与 Git 历史保持未修改。
+- 变更记录（2026-12-17）：字典规划表随字典体系整体下线，本节统计口径不再引用该表。
 - 证据来源：需求、验收、实施总览、实施周期 01、测试 README、当前改动审查报告和 `validate_skill_split.py` 的本地验证结果。
 - 知识库沉淀：`20-Knowledge/codex-skills/skill-体积治理与职责拆分计划.md`，并已更新 `INDEX.md` 导航入口。
 - 更新时间：2026-07-17。
 
-## 需求与实施文档极致完备化规则
+## 需求与实施文档极致完备化规则（历史口径，2026-12-17 后过程文档默认留会话）
 
 - 需求、验收、实施总览、实施周期和最小任务卡均采用 Markdown + YAML front matter；复杂度为 L2 及以上时，按语义提供 Mermaid 流程图和时序图，L3/L4 追加状态、数据、依赖或故障图。
 - 高推理模型冻结业务、技术、测试、回滚、停止和异常决策；普通模型只能按 `REQ -> AC -> PLAN -> CYCLE -> TASK -> TEST -> EVIDENCE` 追踪链执行，不得补默认值或猜测未决决策。
-- 每个最小任务必须唯一归属一个实施周期，并完成“实施计划完成条件 -> 实现/落盘 -> 真实测试或有证据的免测 -> 6-review”闭环；缺少任一证据时不得把状态写为已完成。
-- `artifact-delivery-gate-rules` 是文档质量唯一机器门禁；profile、严格追踪、N/A 理由、失效链接、Mermaid 语法和 UTF-8 检查失败时必须回开上游文档。
-- 实施规划使用单来源实施总览和项目级全量顺序实施方案两层入口；周期状态、任务状态、项目当前状态、真实测试和 6-review 状态必须同步，不能保留已被后续事实超越的旧入口状态。
+- 每个最小任务必须唯一归属一个实施周期，并完成“实施计划完成条件 -> 实现/落盘 -> 真实测试或有证据的免测 -> 风格回归”闭环；缺少任一证据时不得把状态写为已完成。
+- 文档质量机器校验已降为可选工具（`delivery-rules/scripts/validate_engineering_docs.py`）；2026-12-17 doc 流程减负后过程文档默认留会话，仅用户当轮明确要求落盘并按模板校验时运行。
+- 实施规划使用单来源实施总览和项目级全量顺序实施方案两层入口；周期状态、任务状态、真实测试和风格回归状态必须同步，不能保留已被后续事实超越的旧入口状态。
 
 ## 日志使用链路规则
 
@@ -584,13 +604,13 @@
 - 失败摘要写入用户级 `failure-cases.json`，必须 UTF-8、原子替换、去重、限长、脱敏；PowerShell Windows owner 与 WSL 原生 shell/`127` owner 分离。
 - 当前 runtime 不提供任意 agent shell 调用的全局失败拦截；自动恢复范围仅限显式 wrapper 或未来接入 runtime hook 的路径。
 
-- 2026-07-21：六域 Skill 精简采用“单主入口 + 条件路由”；需求 discovery 已迁移到 `requirement-intake-rules` 的 `initial-discovery`，自动触发、local 安全、证据、记忆回写、输出和停止边界保持不变。
+- 2026-07-21：六域 Skill 精简采用“单主入口 + 条件路由”；需求 discovery 已迁移到 `requirement-rules` 的主动侦察路由，自动触发、local 安全、证据、记忆回写、输出和停止边界保持不变。
 
 ## 总控层单向路由与合并规则
 
-- 稳定决策：`skill-hit-check-rules` 是每轮唯一首入口；它只确认联动，不复制 Git、失败恢复、并行或 Skill 资产 Owner 的执行细则。
+- 稳定决策：命中结论声明由各 skill 自持，是每轮唯一首入口；它只确认联动，不复制 Git、失败恢复、并行或 Skill 资产 Owner 的执行细则。
 - 稳定决策：`parallel-task-dispatch-rules` 是并行分类与子代理生命周期的唯一 Owner，一次状态机完成串行/条件并行/可并行判定、上下文成本、互斥写集、系统能力与授权、真实启动、主路径继续、结果回收、关闭和回退；计划、启动、完成、关闭数量必须可核对。
-- 稳定决策：`context-recovery-rules` 是项目自举唯一 Owner，内部保留 `rule-bootstrap` 与 `memory-bootstrap` 两个自举路由；规则文件非受管内容、UTF-8、`PROJECT_CURRENT.md` 51,200 字节、机器索引和 `PROJECT_HISTORY.md` 追加后只保留最近 20 条（自动裁剪）均为保护语义。
+- 稳定决策：`context-recovery-rules` 是项目自举唯一 Owner，内部保留 `rule-bootstrap` 与 `memory-bootstrap` 两个自举路由；规则文件非受管内容、UTF-8与长期记忆既有内容均为保护语义。
 - 稳定决策：压缩恢复先执行共享 `context-recovery-contract`；只有 `recent_context_state=missing` 才条件进入 `warmup` 路由，新会话预热、压缩恢复和明确历史回忆三个入口保持独立。
 - 稳定决策：注释细则由注释 Owner 定义，上层审查和收口只消费 PASS/FAIL、缺口与证据；执行合规和代码收口只产生状态，不重复定义最终 Markdown；`reasoning-summary-structure-rules` 唯一渲染阻断、合法后续和无下一步收口。
 - 稳定决策：退役总控 Skill 前必须有 protected semantic mapping、trigger fixtures、active consumer 清零、physical asset owner、baseline tree、rollback locator、生命周期证据和 post-delete PASS；失败候选保持 HOLD，不为目标数量强删。
@@ -601,13 +621,13 @@
 
 - 稳定决策：`package-structure-rules` 是三类项目的代码位置、查找与引用唯一 Owner；人工目录树、JSON 兼容 YAML Catalog、CLI 和相邻 Skill 必须保持一致。
 - 稳定决策：后端项目无关、可独立复制的技术工具、SDK 和服务注册发现统一位于项目根 `utils/<package>/`；`utils/` 仅允许工具包子目录且不得直接存放文件，服务发现只允许 `utils/discovery/polaris/`、`utils/discovery/nacos/`，不得使用 `infrastructure/`、根 `util/`、`utils/graphql/`、`utils/asyncapi/`、`utils/avro/` 或 `utils/api/http/`。需要引用项目其他包但不承载业务流程的高关联工具统一位于独立后端 `common/util/`，直接存放当前语言文件且禁止子目录；源码根 `util/` 为废弃位置。
-- 稳定决策：前后端同仓、独立后端和独立前端项目根都直接保存 `AGENTS.md`、`CLAUDE.md`、`PROJECT_CURRENT.md`、`PROJECT_MEMORY.md`、`PROJECT_HISTORY.md`；`PROJECT_STYLE.md` 是条件文件。`AGENTS.md` 与 `CLAUDE.md` 正文必须一致，分别供 Codex 与 Claude Code 读取。Catalog 将六项建模为 `.md` 文件节点，`init` 只创建五个必需文件位置，且仅在显式启用时创建 `PROJECT_STYLE.md`，不负责或覆盖各 Owner 的文件正文；strict 仅只读拒绝双文件正文漂移。
+- 稳定决策：前后端同仓、独立后端和独立前端项目根都直接保存 `AGENTS.md`、`CLAUDE.md`、`PROJECT_MEMORY.md`；`PROJECT_STYLE.md` 是条件文件。`AGENTS.md` 与 `CLAUDE.md` 正文必须一致，分别供 Codex 与 Claude Code 读取。Catalog 将四项建模为 `.md` 文件节点，`init` 只创建三个必需文件位置，且仅在显式启用时创建 `PROJECT_STYLE.md`，不负责或覆盖各 Owner 的文件正文；strict 仅只读拒绝双文件正文漂移。
 - 稳定决策：`database/connection/` 是关系型数据库、Redis、Mongo 等数据存储服务的连接、连接池与客户端初始化入口；`database/model/` 只允许 `db/`、`redis/`、`mongo/` 子目录。`database/migration/` 是自动迁移生产源码，字段和索引均按 CRUD 分类；手工执行脚本统一进入 `database/scripts/`，按执行文件类型分子目录（独立 SQL 仅在 `database/scripts/sql/ddl/`、`database/scripts/sql/index/` 与 `database/scripts/sql/field/{create,update,delete}/`，Mongo shell 脚本在 `database/scripts/js/`，Redis 执行脚本在 `database/scripts/lua/`），每个脚本叶子目录只直接保存声明扩展名文件，且与迁移源码严格隔离；旧 `database/sql/` 已废弃，命中即禁止。
-- 稳定决策：后端项目根不建立 `data/`、`data/business/`、`data/project/` 或 `data/seed/`；Catalog 将根 `data` 作为禁止路径，query、init 与 strict 必须失败关闭。该限制不影响前端 `src/data/`、业务域数据或 `doc/data/`。
-- 稳定决策：旧项目不自动迁移。每个独立项目以 `doc/1-架构/3-目录规则收敛清单.yaml` 人工登记 `adopted_paths` 与 `legacy_source_roots`；已采纳 V2 目录可按 Catalog 扩展，遗留快照只允许维护已登记的源码文件和目录。新业务、新模块与可独立演进逻辑必须使用 V2 唯一位置，`check --policy adoption` 全程只读且不得成为绕过禁止路径的通道。
+- 稳定决策：后端项目根不建立 `data/`、`data/business/`、`data/project/` 或 `data/seed/`；Catalog 将根 `data` 作为禁止路径，query、init 与 strict 必须失败关闭。该限制不影响前端 `src/data/`、业务域数据或历史 `doc/data/`。
+- 稳定决策：旧项目不自动迁移。每个独立项目以项目根 `目录规则收敛清单.yaml`（历史项目兼容 `doc/1-架构/3-目录规则收敛清单.yaml`）人工登记 `adopted_paths` 与 `legacy_source_roots`；已采纳 V2 目录可按 Catalog 扩展，遗留快照只允许维护已登记的源码文件和目录。新业务、新模块与可独立演进逻辑必须使用 V2 唯一位置，`check --policy adoption` 全程只读且不得成为绕过禁止路径的通道。
 - 稳定决策：独立后端的默认二进制入口固定为根 `main.<ext>`，仅当存在额外 binary 时使用 `cmd/<binary>/main.<ext>`；前后端同仓的后端对应固定为 `backend/main.<ext>` 与 `backend/cmd/<binary>/main.<ext>`。根 `cmd/main.<ext>`、同仓根 `main.<ext>`、同仓根 `cmd/` 和 `backend/cmd/main.<ext>` 都是非法入口；Catalog 以动态 pattern 建模，`init` 显式启用时必须失败关闭且不得创建占位路径。
 - 稳定决策：独立后端配置唯一根为 `config/`，前后端同仓的后端配置唯一根为 `backend/config/`；`config/yaml/` 是唯一配置模式（`config/embedded/` 已废弃，strict 下存在即报错，adoption 下登记 `legacy_source_roots` 后才可继续维护）。常见多环境 YAML 使用点中缀命名 `yaml/config.local.yaml`、`yaml/config.test.yaml`、`yaml/config.prod.yaml`（Go 生态主流，兼容 `.yml`），保持外部配置文件形态、不加 `_yaml` 后缀；环境集合可扩展，不要求所有环境齐全。Go 项目由 `config/load.go` 通过 `//go:embed yaml/config.*.yaml` 编译期嵌入并按环境读取（无 build tag）；非 Go 语言（Java/Node/Python）的 `load.<ext>` 从文件系统读取 `yaml/config.<env>.yaml`。`check` 只读，`init` 不生成动态环境配置文件。YAML 允许有意持久化真实密钥、密码、token、私钥原值、默认不依赖环境变量，但 Agent 输出、日志、README、错误和测试报告不得泄露原值。config/ 根允许直接存放 `load.<ext>`（配置加载与解析入口）与 `model.<ext>`（配置结构定义）两个源码文件，条件提交且 `init` 不创建；`config/yaml/` 只存放配置数据。
-- 稳定决策：fullstack、backend、frontend 三类项目统一使用项目根 `test/` 作为活动测试代码唯一入口；独立后端使用根 `test/`，不建立 `backend/test/`；前后端同仓也不建立 `backend/test/` 或 `frontend/test/`。Catalog 的测试目录 Owner 为 `test-strategy-rules`，`doc/5-tests/` 只保存测试说明和非可执行证据，不能替代根 `test/`。
+- 稳定决策：fullstack、backend、frontend 三类项目统一使用项目根 `test/` 作为活动测试代码唯一入口；独立后端使用根 `test/`，不建立 `backend/test/`；前后端同仓也不建立 `backend/test/` 或 `frontend/test/`。Catalog 的测试目录 Owner 为 `test-strategy-rules`，测试结论默认留在会话，历史 `doc/5-tests/` 只读保留，不能替代根 `test/`。
 - 稳定决策：前后端同仓、独立后端、独立前端三类项目根都必须直接保存并提交 `Dockerfile`。Catalog 以 `project-governance/dockerfile` 的必需文件条目建模，`init` 自动创建空文件位置；`strict` 只读拒绝缺失或被目录占用，`adoption` 保持旧项目渐进采纳，不强制补迁移文件。
 - 稳定决策：业务域直连源码根 `<source-root>/<domain>/`，去掉 `business/` 中间层；业务相关逻辑完全通过版本目录 `<v?>`（`v1` 起，命名 `v[0-9]+`）隔离，`router/`、`controller/`、`entity/`、`service/` 下沉到版本目录内（`service/` 必建），`api/`、`base/`、`constant/`、`util/`、`crontask/` 为跨版本通用业务逻辑。域级初始化入口为单文件 `init.<ext>`（`<ext>` 为语言扩展名），全量注册本域所有版本路由并以 `/v1`、`/v2` 前缀区分、多版本并存对外，旧版本不因新版本诞生而下线、也不冻结。目录树用 `<source-root>` 占位符多语言统一（Go=`internal/`、Java=`src/main/java/<包>`、Node=`src/`、Python=`src/<包>`），不单为 Go 定 `internal/` 树。
 - 稳定决策：完全移除 `rpc/` 跨业务公开入口；业务域之间禁止直接 import 对方任何目录（无 rpc 例外），跨域共享结构仅走根 `common/` 与 `global/` 非业务运行引用。机器事实源 `placement-catalog.yaml` 的 `router`/`controller` 已改版本级条目（含 `<source-root>`/`<domain>`/`<v?>` 占位符与 `requires_domain`）、`business-rpc` 条目已删除；`micro_business.py` 提供 `scaffold <域>`（建版本骨架 + 单文件 `init.go`）、`check`（校验域间禁止直连）、`check --detect-new`（候选新项目三态判定）。**2026-12-08 更新：`micro-business-architecture-rules` 已删除（仓库与用户级技能目录同步移除），上述 `micro_business.py` 的 scaffold / check / detect-new 能力随之移除；业务域版本化目录体系已废除，目录与依赖方向约束统一由 `package-structure-rules` 承担。**
@@ -618,20 +638,18 @@
 ## 非 Plan Mode 最小计划分级规则
 
 - 稳定决策：计划任何时候都需要，只是确认方式不同——Plan Mode 下先出计划、等用户明确确认后再执行；非 Plan Mode 下先出最小计划、默认直接执行，不必逐条等待确认。
-- 稳定决策：`implementation-planning-rules` 新增 `minimum-plan-grading` 条件路由，按改动量把非 Plan Mode 任务分三级：微小（预计 1 个文件、数行以内、无分支）沿用 Karpathy 硬闸门隐性收敛，不强制可见计划；中等（预计 2-5 个文件，或存在分支/方案选择、影响面不完全确定）编码前必须先输出一段对话内可见的最小计划（改动目标、方案、影响范围、验证方式），输出后默认直接执行；重量级（命中原有多文件/多模块/多接口触发条件，或 Plan Mode）沿用完整实施总览/实施周期/Plan Mode 流程。
-- 稳定决策：Bug 域的同等分级义务固定交给 `bug-fix-proposal-rules` 及其 `references/confirm-before-coding.md`，`minimum-plan-grading` 不重复接管，避免同一次修复被两套分级规则同时套用。
-- 稳定决策：中等分级的最小计划默认不必写入 `artifact-storage-rules` 的正式实施文档；若执行中发现改动量超出预期（触达文件明显超过 5 个或触及公共模块），必须停下重新评估分级并按需升级为重量级。
-- 来源：对话确认、`implementation-planning-rules/SKILL.md`、`implementation-planning-rules/references/minimum-plan-grading.md`、`bug-fix-proposal-rules/references/confirm-before-coding.md`。
+- 稳定决策：`planning-rules` 按改动量把非 Plan Mode 任务分三级：微小（预计 1 个文件、数行以内、无分支）沿用 Karpathy 硬闸门隐性收敛，不强制可见计划；中等（预计 2-5 个文件，或存在分支/方案选择、影响面不完全确定）编码前必须先输出一段对话内可见的最小计划（改动目标、方案、影响范围、验证方式），输出后默认直接执行；重量级（命中原有多文件/多模块/多接口触发条件，或 Plan Mode）沿用完整实施总览/实施周期/Plan Mode 流程。
+- 稳定决策：Bug 域的同等分级义务固定交给 `bug-rules`，规划分级不重复接管，避免同一次修复被两套分级规则同时套用。
+- 稳定决策：中等分级的最小计划默认留在会话，不写入 `doc/`；若执行中发现改动量超出预期（触达文件明显超过 5 个或触及公共模块），必须停下重新评估分级并按需升级为重量级。
+- 来源：对话确认、`planning-rules/SKILL.md`、`bug-rules/SKILL.md`。
 - 更新时间：2026-07-29。
 
-## 三类项目 doc 目录收敛规则
+## 三类项目 doc 目录历史口径（2026-12-17 减负后历史只读）
 
-- 稳定决策：fullstack、backend、frontend 的活动研发目录统一为 `doc/1-架构/`、`doc/2-需求/`、`doc/3-实施/`、`doc/4-bugs/`、`doc/5-tests/`、`doc/6-review/`；条件图片与截图统一放 `doc/data/images/`。
-- 稳定决策：`doc/6-审查/`、`doc/7-验收/` 只作为历史只读归档，不再进入人工活动骨架、Catalog skeleton 或新初始化结果。
-- 稳定决策：独立前端不建立根 `data/business/<domain>/`、`data/project/` 原始静态数据树；源码域 `src/modules/<domain>/data/` 和 `doc/data/images/` 不受影响。
-- 稳定决策：后端独立项目的 `doc/` 必须展开完整活动子树，注释使用“后端”；同仓目录使用工作区语义；`6-review` 说明为“测试后的风格回归记录”。
-- 来源：`package-structure-rules/references/project-layout-v2.md`、`package-structure-rules/references/placement-catalog.yaml`、`doc/2-需求/2026-07-28_014412_代码位置目录规则V2.md`、`doc/3-实施/2026-08-02_192314_REQ-PSR-DOC-LAYOUT-001_实施周期16_三类项目doc目录收敛.md`。
-- 更新时间：2026-08-02。
+- 稳定决策：fullstack、backend、frontend 的历史 `doc/` 目录（`1-架构/`、`2-需求/`、`3-实施/`、`4-bugs/`、`5-tests/`、风格回归与审查、验收阶段目录、`data/images/`）只读保留，不再新建、不再强制校验、不批量迁移或删除。
+- 稳定决策：独立前端不建立根 `data/business/<domain>/`、`data/project/` 原始静态数据树；源码域 `src/modules/<domain>/data/` 不受影响。
+- 来源：`package-structure-rules/references/project-layout-v2.md`、`package-structure-rules/references/placement-catalog.yaml`、`artifact-storage-rules/SKILL.md`。
+- 更新时间：2026-12-17。
 
 ## 总结知识引用清单规则
 
@@ -670,10 +688,10 @@
 ## PROJECT_MEMORY / PROJECT_STYLE 到知识库的选择性沉淀规则
 
 - 稳定决策：`PROJECT_MEMORY.md`/`PROJECT_STYLE.md` 与知识库的"本地上下文 vs 跨项目知识库"边界不变；新增的是一条"单条可复用事实"选择性通道，不是整份文件同步或镜像备份，核心标准定义在 `knowledge-flow/references/project-memory-sync.md`。
-- 稳定决策：判断是否跨项目可复用采用两层分工——初判层由 `project-memory-rules`/`project-style-rules` 在写入条目的同一步骤完成，标准是"通用性删除测试"（去掉项目名、具体表名/字段名、具体服务名等专属信息后条目是否仍然成立）叠加类型白名单、适用范围显式标注为通用、状态为启用四条，全部满足才追加可选字段 `bridge_candidate: true` / `跨项目候选: 是`；这一步不写入知识库，不产生知识库副作用。
-- 稳定决策：复核与落地层由 `knowledge-flow` 在既有"总结阶段捕获流程"（会话总结、阶段收口或最终回复前）完成，把候选条目作为新增信息来源纳入既有扫描，套用既有排除规则二次核验后，选择性沉淀到 `20-Knowledge/project-rules/`（来自 project-memory-rules）或 `20-Knowledge/code-style/`（来自 project-style-rules）；不新增知识库四态之外的第五种状态，只是"沉淀"分支下的新增信息来源。
-- 稳定决策：去重固定为"先检索、命中则追加、未命中才新建"，知识库侧笔记只保留脱敏后的通用表述与 `source_refs` 来源引用，不摘录项目原文；`skill-hit-check-rules` 的命中清单同步补充识别信号，避免候选标记被漏判为"不适用"。
-- 来源：`knowledge-flow/references/project-memory-sync.md`、`knowledge-flow/SKILL.md`、`knowledge-flow/references/capture-retrieve-distill.md`、`knowledge-flow/references/knowledge-layout.md`、`project-memory-rules/SKILL.md`、`project-memory-rules/references/project-knowledge-source-contract.md`、`project-style-rules/SKILL.md`、`skill-hit-check-rules/references/hit-checklist.md`、用户在 Plan Mode 确认的方案（`C:\Users\luode\.claude\plans\project-memory-md-project-style-md-obsi-fancy-wand.md`）。
+- 稳定决策：判断是否跨项目可复用采用两层分工——初判层由 `memory-rules` 在写入条目的同一步骤完成，标准是"通用性删除测试"（去掉项目名、具体表名/字段名、具体服务名等专属信息后条目是否仍然成立）叠加类型白名单、适用范围显式标注为通用、状态为启用四条，全部满足才追加可选字段 `bridge_candidate: true` / `跨项目候选: 是`；这一步不写入知识库，不产生知识库副作用。
+- 稳定决策：复核与落地层由 `knowledge-flow` 在既有"总结阶段捕获流程"（会话总结、阶段收口或最终回复前）完成，把候选条目作为新增信息来源纳入既有扫描，套用既有排除规则二次核验后，选择性沉淀到 `20-Knowledge/project-rules/`（来自 PROJECT_MEMORY.md）或 `20-Knowledge/code-style/`（来自 PROJECT_STYLE.md）；不新增知识库四态之外的第五种状态，只是"沉淀"分支下的新增信息来源。
+- 稳定决策：去重固定为"先检索、命中则追加、未命中才新建"，知识库侧笔记只保留脱敏后的通用表述与 `source_refs` 来源引用，不摘录项目原文；命中声明同步补充识别信号，避免候选标记被漏判为"不适用"。
+- 来源：`knowledge-flow/references/project-memory-sync.md`、`knowledge-flow/SKILL.md`、`knowledge-flow/references/capture-retrieve-distill.md`、`knowledge-flow/references/knowledge-layout.md`、`memory-rules/SKILL.md`、用户在 Plan Mode 确认的方案（`C:\Users\luode\.claude\plans\project-memory-md-project-style-md-obsi-fancy-wand.md`）。
 - 更新时间：2026-08-05。
 
 ## 知识库承载体迁移与路径前缀规则
@@ -708,24 +726,23 @@
 
 - 跨项目判据见知识库笔记 `规则与共用定义的落点决定其有效性`（规则要落在动作前会被读取的入口才生效，四层落点效力分层）。
 - 本仓库落地：写码前强制加载入口是 `code-style-consistency-rules/references/user-style-feedback-library.md` 的 active 条目；Go 改动默认补读 `references/go-coding-rules.md`。只写 `SKILL.md` 正文或 `consistency-examples.md` 等于放在事后复盘层，拦不住生成。
-- 本仓库分流：跨项目通用偏好走 `style-feedback-workflow.md` 的 candidate→用户确认→active 流程写入全局反例库；项目专属一次性约定才走 `PROJECT_STYLE.md`（边界依据 `project-style-rules/SKILL.md:51`）。
+- 本仓库分流：跨项目通用偏好走 `style-feedback-workflow.md` 的 candidate→用户确认→active 流程写入全局反例库；项目专属一次性约定才走 `PROJECT_STYLE.md`（边界依据 `memory-rules/SKILL.md` 的「项目风格记忆」节）。
 - 更新时间：2026-08-12（判据已迁知识库，此处只留本仓库落地口径）。
 
 
 ## 代码质量九维治理规则（吸收优先）
 
-- 稳定口径：AI 辅助开发的代码质量治理按九维落点分流（架构与模块划分 / 编写习惯与风格 / 注释与定义位置与命名 / 引用方式与包别名 / 静态风格命名与位置 / 函数签名 / 结构体按作用分层 / 纯转换工具函数落点 / 工具函数索引文档规范）；发现内容缺口时**吸收优先**——补 reference，不新建 skill（依 `编码skill.md` 第十八条）；节奏为「先补规则内容，后处理 6-review 编排时机」。
-- 本仓库落地：函数签名 `code-quality-rules/references/function-signature-rules.md`（参数顺序 ctx → 必填 → 可选；数量语义优先，同源 ≥3 建议收、含可选/扩展字段必收；命名 `XxxParams` / `XxxOptions`）；定义位置 `code-quality-rules/references/definition-placement-rules.md`（局部变量函数开头集中、包级变量与常量顶部集中、函数追加末尾，与 `code-style-consistency-rules` 的「声明形式」约定配套）；结构体角色分层 `package-structure-rules/references/struct-role-layering.md`（角色谱系与落点表 + 引用面从小到大判定 + 按语言生态 Go/Java/TS/Python 差异）。
-- 本仓库落地：**公共工具索引唯一合法落点 = `doc/1-架构/3-模块职责.md` 的「公共工具索引」小节**（契约 `common-util-rules/references/util-index-doc-contract.md`）。`utils/<pkg>/README.md` 不可用（Catalog `allowed_extensions` 只含源码扩展名）；`doc/` 新建子目录不可用（doc 子目录与 `doc/1-架构/` 序号由 Catalog 与 `artifact-storage-rules` 固定）。纯转换函数（确定性 / 无副作用 / 无 IO / 无项目依赖）必进根 `utils/<pkg>/`，一旦需项目依赖降级 `common/util/<函数>.<ext>`。
+- 稳定口径：AI 辅助开发的代码质量治理按九维落点分流（架构与模块划分 / 编写习惯与风格 / 注释与定义位置与命名 / 引用方式与包别名 / 静态风格命名与位置 / 函数签名 / 结构体按作用分层 / 纯转换工具函数落点 / 工具函数索引文档规范）；发现内容缺口时**吸收优先**——补 reference，不新建 skill（依 `skill-governance-rules` 的落点与裁决口径）；节奏为「先补规则内容，后处理风格回归编排时机」。
+- 本仓库落地：函数签名与定义位置已随 2026-12-15 瘦身并入 `code-conventions-rules` 的「可读性与结构清晰度」（参数顺序 ctx → 必填 → 可选；数量语义优先，同源 ≥3 建议收、含可选/扩展字段必收；命名 `XxxParams` / `XxxOptions`；局部变量函数开头集中、包级变量与常量顶部集中、函数追加末尾，与 `code-style-consistency-rules` 的「声明形式」约定配套），行数与参数数量阈值唯一见 `package-structure-rules/references/structure-general.md`；结构体角色分层 `package-structure-rules/references/struct-role-layering.md`（角色谱系与落点表 + 引用面从小到大判定 + 按语言生态 Go/Java/TS/Python 差异）。
+- 本仓库落地：**公共工具索引唯一合法落点 = 根 `项目设计.md` 的 `## 公共工具索引` 小节**（契约归 `code-conventions-rules` 的「复用与封装」条款）。`utils/<pkg>/README.md` 不可用（Catalog `allowed_extensions` 只含源码扩展名）；历史 `doc/1-架构/3-模块职责.md` 只读保留。纯转换函数（确定性 / 无副作用 / 无 IO / 无项目依赖）必进根 `utils/<pkg>/`，一旦需项目依赖降级 `common/util/<函数>.<ext>`。
 - 更新时间：2026-09-11。
 ## 工作区全量提交与拆分口径规则（2026-12-13 固化）
 
-- 提交拆分口径: 「所有文件提交 git」等于把所有合法、应纳入版本管理的现有改动全部提交，但必须按业务目标拆成可审查的提交。互不相关的业务目标拆多笔；同一业务目标的实现、测试、`doc/` 流程文档与项目状态同步文件（`PROJECT_CURRENT.md`、`PROJECT_MEMORY.md`、`PROJECT_HISTORY.md`、`字典.md`、`skill-dictionary/data.js`、`README.md`）合为一笔，不额外拆 `chore`。宿主演示备份、临时脚本、缓存与 `.tmp*` 不属于合法提交内容。
+- 提交拆分口径: 「所有文件提交 git」等于把所有合法、应纳入版本管理的现有改动全部提交，但必须按业务目标拆成可审查的提交。互不相关的业务目标拆多笔；同一业务目标的实现、测试与项目记忆/根 `项目设计.md`/`README.md` 同步文件合为一笔，不额外拆 `chore`。宿主演示备份、临时脚本、缓存与 `.tmp*` 不属于合法提交内容。
 - 共享脚本按业务拆 hunk 的反例: 多个业务共用一个权威源文件时（如 `context-recovery-rules/scripts/bootstrap_agents.sh` 同时注入三个规则章节），按 hunk 拆成多笔会产生不自洽的中间态——注入章节必须与规则文件里的章节一一对应，中间态会丢失对应关系。此类共享文件必须与全部相关业务合并为一笔提交。
 - 本仓库落地: 编译标记实际在 `frontend-design/component-library/package.json`（根 `package.json` 无 `build` 脚本），`pre_commit_gate.sh` 会在根目录报「N/A: 未检测到代码项目标记」，需另跑子目录 `npm run build` 补真实退出码证据，不能把 N/A 当作编译通过。
 - 本仓库落地: 全仓扫描守卫（`test/shared/layout_policy.py` 的 `SCAN_IGNORED_DIRECTORIES`、`test/shared/asset_eol_health_test.py` 的 `EXCLUDED_DIRS`）必须排除项目根 `worktree/`；新建任何规定 worktree 落在项目根的 skill 时，同步在这两处补排除项，否则资产治理守卫会误报本地 worktree 实体目录。
-- 本仓库落地: `archive_project_current.py` 切档案区时按 `### ` 切块，非条目标题行（一级或二级 `#`）不得并入上一条目正文，否则归档区会残留层级错乱的标题；清理时用「过滤掉整行等于 `# 项目当前状态`」这种精确匹配，不做模糊标题删除。
-- 记忆文件恢复口径: 对记忆文件执行 `git checkout --` 会连带覆盖其他会话遗留的未提交内容。恢复时优先用会话快照里的完整 diff（`git apply`）并用 `git hash-object` 与快照记录的 blob 哈希对账；diff 被截断时改用「HEAD 版 PROJECT_CURRENT 的日期小节原文按归档口径逐字迁入」重建，不凭记忆手写。
+- 记忆文件恢复口径: 对记忆文件执行 `git checkout --` 会连带覆盖其他会话遗留的未提交内容。恢复时优先用会话快照里的完整 diff（`git apply`）并用 `git hash-object` 与快照记录的 blob 哈希对账；diff 被截断时先核验其他可信来源，不凭记忆手写。
 - 本仓库落地: 归档触发条件是「与」关系——日期小节超过 3 个**且**字节超过 40,000 才强制归档，只满足其一时不强制。`AGENTS.md`、`CLAUDE.md` 与 `bootstrap_agents.sh` 三处必须同步维护同一句口径，否则 bootstrap 重新注入会把规则文件覆盖回旧文案；改完跑一次 `bootstrap_agents.sh --repo <绝对路径> --target both` 验证幂等（两个规则文件应无差异）。
-- 本仓库落地: `skill-dictionary/generate_dictionary.py` 的 `collect_project_docs()` 扫描仓库根所有 `.md`，已排除隐藏文件（`.` 前缀，含 `.tmp*` 临时产物），否则 `字典.md` 会收录未跟踪的临时文件链接，克隆后直接断链。根目录扫描类脚本一律要排除隐藏文件与临时产物前缀。
+- 通用口径: 根目录扫描类脚本一律要排除隐藏文件（`.` 前缀，含 `.tmp*` 临时产物），否则产物会收录未跟踪的临时文件链接，克隆后直接断链。
 - 更新时间：2026-12-13。

@@ -177,9 +177,10 @@ profiles:
   style_regression:
     plain_language_contract: required
     required_frontmatter: [template_version]
-    required_sections: [文档信息, 检查范围, 真实测试前置证据, 6-review 结论, 检查清单, 问题与修复]
+    required_sections: [文档信息, 检查范围, 真实测试前置证据, 检查清单, 问题与修复]
+    # 结论标题强制存在；历史旧写法不再作为兼容项，只读校验一律要求现行标题。
     required_any_sections:
-      - [完成标准, 6-review 结论]
+      - [风格回归结论]
       - [范围外说明, 检查范围]
     id_prefixes: [TASK, TEST, EVIDENCE]
     diagrams: {}
@@ -234,7 +235,7 @@ profiles:
     min_tables: 0
     required_phrases: [N/A]
 
-# 任务规模分级：只决定「本轮最小应产出文档集合」，不取代需求、Bug、测试、6-review 各域自身的文档义务。
+# 任务规模分级：只决定「本轮最小应产出文档集合」，不取代需求、Bug、测试、风格回归各域自身的文档义务。
 # 判定顺序自上而下取第一个命中的等级，再按 upgrade_when 单向升级；命中多个等级时取最高等级。
 # red_lines_unchanged 列出的红线不随等级降低而减免，分级不得作为跳过授权、测试或门禁的依据。
 task_grades:
@@ -286,7 +287,7 @@ task_grades:
       signals:
         - AGENTS.md 或 CLAUDE.md 受管章节变更
         - Skill description、触发规则或职责边界变更
-        - 需求、Bug、测试、6-review 流程契约或文档质量 profile 变更
+        - 需求、Bug、测试、风格回归流程契约或文档质量 profile 变更
         - 规则门禁、红线判定口径或项目记忆文件内容变更
       required_profiles: [implementation_cycle, test]
       optional_profiles: [requirement, implementation_overview, style_regression, architecture]

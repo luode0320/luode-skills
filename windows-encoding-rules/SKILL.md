@@ -56,7 +56,7 @@ description: '保证 Windows 下中文文本与文件、终端 I/O 的编码稳�
 
 追加单行（中文）：
 ```powershell
-Add-Content -Encoding UTF8 -Path README.md -Value "2026-05-11 12:00:00 docs: [示例] 补充说明"
+Add-Content -Encoding UTF8 -Path notes.md -Value "补充说明"
 ```
 
 多行写入（中文）：
@@ -64,13 +64,13 @@ Add-Content -Encoding UTF8 -Path README.md -Value "2026-05-11 12:00:00 docs: [�
 @"
 第一行中文
 第二行中文
-"@ | Out-File -Encoding utf8 -Append README.md
+"@ | Out-File -Encoding utf8 -Append notes.md
 ```
 
 验证：
 ```powershell
-Get-Content -Encoding UTF8 README.md -Tail 5
-git diff -- README.md
+Get-Content -Encoding UTF8 notes.md -Tail 5
+git diff -- notes.md
 ```
 
 ## 调用 PowerShell 命令时的标准化前缀

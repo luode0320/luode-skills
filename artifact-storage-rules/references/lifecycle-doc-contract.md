@@ -1,14 +1,14 @@
 # 研发文档生命周期契约
 
-本文件是「一个研发任务从产生文档到收口」这条生命周期链上的唯一契约载体，由 `artifact-storage-rules` 拥有。
+本文件是“一个研发任务从产生文档到收口”这条生命周期链上的唯一契约载体，由 `artifact-storage-rules` 拥有。
 它只规定**跨阶段共用的三件事**：正文与附录的分工、审查与验收门禁的接入条件、Markdown 排版规则的归属。
-**不放**各阶段自己的语义（写什么现象、怎么收敛根因、怎么比较方案）、目录与命名（`path-map.yaml`）、同一任务复用还是新建（`update-policy.md`）、文档何时退场（`lifecycle-policy.md`）。
+**不放**各阶段自己的语义（写什么现象、怎么收敛根因、怎么比较方案）、目录与命名（`path-map.yaml`）、同一任务复用还是新建（`update-policy.md`）、历史文档如何处置（`lifecycle-policy.md`）。
 
-下游 skill 一律引用本文件，不复制条款。引用写法见文末「引用方式」。
+下游 skill 一律引用本文件，不复制条款。
 
 ## 一、正文与附录的分工（白话文档契约）
 
-任何研发文档都按同一套分工组织，避免业务读者在读正文时被命令、堆栈、追踪矩阵淹没：
+用户明确要求落盘文档时，正文与附录按同一套分工组织，避免业务读者在读正文时被命令、堆栈、追踪矩阵淹没：
 
 | 位置 | 写什么 | 不写什么 |
 |---|---|---|
@@ -19,8 +19,8 @@
 
 - 正文必须能被不了解技术细节的业务读者独立读懂；读正文不需要跳转附录。
 - 技术执行细节一律下沉附录，不在正文里穿插。
-- 自然行文与去 AI 味标准：不写段末重述、不写升华、不用对比框架套路、不用翻译腔与专家腔，细节见 `plain-language-document-contract.md` 与 `natural-writing-ai-taste-removal.md`。
-- 标点按中文口径：全角与半角区分正确、中西文之间按项目口径加空格、不用破折号充当连接。逐字符检查运行 `python artifact-delivery-gate-rules/scripts/check_punctuation.py --lang zh <文件>`。
+- 自然行文与去 AI 味标准：不写段末重述、不写升华、不用对比框架套路、不用翻译腔与专家腔，细节见 `../delivery-rules/references/plain-language-document-contract.md`。
+- 标点按中文口径：全角与半角区分正确、中西文之间按项目口径加空格、不用破折号充当连接。逐字符检查运行 `python delivery-rules/scripts/check_punctuation.py --lang zh <文件>`。
 
 ## 二、审查与验收门禁的接入条件
 
@@ -28,13 +28,13 @@
 
 | 本轮资料包含 | 查阅文件 | 记录什么 |
 |---|---|---|
-| 历史审查、历史验收、功能验证、浏览器联调、第三方接口验证 | `review-acceptance-gate-contract.md` | 既有 `review_acceptance_gates` 的适用性、替代验证与受限交接 |
-| 真实任务阻断（不可继续且无替代路径） | `task-blocker-closure-contract.md` | `BLK-*` 阻断收口字段 |
-| 需要文档质量机器校验 | `document-handoff-contract.md` + `document-quality-profiles.yaml` | 运行 `scripts/validate_engineering_docs.py` |
+| 历史审查、历史验收、功能验证、浏览器联调、第三方接口验证 | `../delivery-rules/references/review-acceptance-gate-contract.md` | 既有 `review_acceptance_gates` 的适用性、替代验证与受限交接 |
+| 真实任务阻断（不可继续且无替代路径） | `../delivery-rules/references/task-blocker-closure-contract.md` | `BLK-*` 阻断收口字段 |
+| 用户要求按文档质量机器校验 | `../delivery-rules/references/document-handoff-contract.md` + `document-quality-profiles.yaml` | 运行 `python delivery-rules/scripts/validate_engineering_docs.py`（可选工具） |
 
 边界：
 
-- 新产生的 `6-review` 文档**不**读取 `review_acceptance_gates` 字段，该字段只用于历史资料兼容。
+- 新产生的风格回归结论默认留在会话内，不读取 `review_acceptance_gates` 字段；该字段只用于历史资料兼容。
 - `limited`、`not_applicable`、普通待补测与 P2/P3 风险**不得**创建 `BLK-*`。
 - 文档门禁只判断“该写的写了没有、写在不在对的位置”，不判断业务正确性，不构成发布放行。
 
@@ -50,11 +50,11 @@ Markdown 的标题层级、列表、表格、代码围栏、加粗与链接写�
 
 `bug-*` 五个阶段与文档域 skill 的归档动作收敛为同一形状，避免每个阶段各写一套：
 
-1. **落到同一份主文档**：一个来源对象（一个 Bug、一个需求、一个交付轮次）只有一份主文档，后续阶段追加，不新建平行文档。
-2. **追加而不重写**：在末尾追加本阶段小节（如 `## 复现`、`## 根因定位`、`## 修复建议`、`## 修复验证`），不改写前序阶段的 H1 开场段与既有附录。
-3. **只写本阶段新增内容**：前序阶段结论以引用方式指向，不复制正文。
-4. **落盘才算完成**：本阶段结论必须真实写入磁盘主文档；只在最终回复里说结论不算完成。
-5. **收口前联动 `artifact-delivery-gate-rules`**：核对本阶段内容是否已落盘，未落盘不得判定本阶段完成。
+1. **默认留会话**：需求、Bug、实施、测试与风格回归的结论默认在会话回复中给出，不要求写入项目 `doc/`。
+2. **用户指定落点时用同一份主文档**：用户当轮明确要求落盘时，一个来源对象只有一份主文档，后续阶段追加，不新建平行文档。
+3. **追加而不重写**：在末尾追加本阶段小节（如 `## 复现`、`## 根因定位`、`## 修复建议`、`## 修复验证`），不改写前序阶段的 H1 开场段与既有附录。
+4. **只写本阶段新增内容**：前序阶段结论以引用方式指向，不复制正文。
+5. **真实落盘才算完成落盘**：要求落盘时结论必须真实写入磁盘主文档；只在最终回复里说结论不算落盘完成。
 
 各阶段**写什么字段**（现象、影响范围、复现步骤、证据链、风险等级、验证路径等）仍归各自 skill 拥有，本契约不接管。
 
@@ -67,12 +67,12 @@ Markdown 的标题层级、列表、表格、代码围栏、加粗与链接写�
 > `../artifact-storage-rules/references/lifecycle-doc-contract.md`；本 skill 只负责本阶段语义与字段。
 ```
 
-`bug-*` 与文档域 skill 的「执行结果归档要求」保留本阶段字段，归档形状改为引用本文件第四节。
+`bug-*` 与文档域 skill 的“执行结果归档要求”保留本阶段字段，归档形状改为引用本文件第四节。
 
 ## 六、边界
 
 - **`path-map.yaml`**：管根目录与命名模板。本契约不涉及。
 - **`update-policy.md`**：管同一任务复用还是新建。本契约只规定“阶段追加到同一份主文档”，不判断该不该复用。
-- **`lifecycle-policy.md`**：管文档何时退场。与本契约的“如何归档”是两个维度，互不替代。
-- **`artifact-delivery-gate-rules`**：是门禁执行方；本契约只规定接入条件与被读文件的路径，不复制门禁判定逻辑。
+- **`lifecycle-policy.md`**：管历史文档如何处置。与本契约的“如何归档”是两个维度，互不替代。
+- **`delivery-rules`**：负责文档质量机器校验与交付总结口径；本契约只规定接入条件与被读文件的路径。
 - **`markdown-document-authoring-rules`**：排版唯一 owner，本契约只声明归属关系。
