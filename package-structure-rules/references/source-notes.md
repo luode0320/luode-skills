@@ -1,5 +1,7 @@
 # package-structure-rules 来源记录
 
+> 历史记录：本文件登记当时的吸收裁决与来源，文中旧 skill 名称为当时事实。相关 skill 已随 2026-12-15 Skill 体系瘦身并入或退役，现役口径以对应 skill 的 SKILL.md 为准。
+
 ## 2026-12-17
 
 - 内部调整：`package-structure-rules`，调整诉求「新增 `--summary` 摘要输出模式，让目录落点巡检可在 Hook 预算内完成」。

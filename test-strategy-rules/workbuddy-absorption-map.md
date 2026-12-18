@@ -1,5 +1,7 @@
 # 吸收裁决表 — test-strategy-rules
 
+> 历史记录：本文件登记当时的吸收裁决与来源，文中旧 skill 名称为当时事实。相关 skill 已随 2026-12-15 Skill 体系瘦身并入或退役，现役口径以对应 skill 的 SKILL.md 为准。
+
 ## 2026-08-30 吸收 `comprehensive-test-case-writer`（全面测试用例编写器）
 
 - **来源**：skillhub 安装源，用户级 `C:\Users\luode\.workbuddy\skills\functional-use-cases__skillhub\`（SKILL.md 8,501 字节 + evals/evals.json；无 references），工作区同名副本 `D:\谷歌云盘\luode-skills\functional-use-cases__skillhub\`。

@@ -2,6 +2,8 @@
 
 > 归属 owner：`skill-absorption-rules`。每行必须可回指来源与落点，含「整理去重」列。
 
+> 历史记录：本文件登记当时的吸收裁决与来源，文中旧 skill 名称为当时事实。相关 skill 已随 2026-12-15 Skill 体系瘦身并入或退役，现役口径以对应 skill 的 SKILL.md 为准。
+
 ## 2026-08-26 内部更新：版本化目录导入别名对齐（v1/v2 语义别名反例）
 
 来源：ellipal_finance 代码实测（用户报告）。`service/v1/list` 被以 `swapList` 语义别名导入，v2 用 `v2list`，不对称导致缓存清理只调 v1、v2 停留在旧过滤结果直到 600 秒 TTL 兜底且不报错。
@@ -42,6 +44,6 @@
 | 用户需求 | 按角色的注释颗粒度（持久化模型不重抄 DB `COMMENT`、内部临时结构字段通常不注释、公共结构必须全字段注释） | `comment-rules` 管注释语言与分层写法，但不按"结构体角色"区分颗粒度 | 合并 | 并入 `struct-role-layering.md` 第三节；注释写法仍以 `comment-rules` 为 Owner | 只做"角色→颗粒度"映射，注释形式与格式不复制 `comment-rules` |
 
 **净增/净减**：`struct-role-layering.md` +1 新文件（4652 字节）；`SKILL.md` 唯一事实源 +1 行；无删除。
-**同域冗余扫描**：范围 {package-structure-rules, entity-file-naming, code-style-consistency-rules, naming-rules, comment-rules, code-quality-rules}；发现 0 处逐字重复（角色分层是新增维度，`entity-file-naming.md` 管文件切分、`comment-rules` 管注释写法、`code-quality-rules/function-signature-rules.md` 管函数参数结构，均无覆盖）；清理 0 处；PASS。
+**同域冗余扫描**：范围 {package-structure-rules, entity-file-naming, code-style-consistency-rules, naming-rules, comment-rules, code-quality-rules}；发现 0 处逐字重复（角色分层是新增维度，`entity-file-naming.md` 管文件切分、`comment-rules` 管注释写法、`code-quality-rules/references/function-signature-rules.md` 管函数参数结构，均无覆盖）；清理 0 处；PASS。
 **棘轮评分**：内部更新通道按最小回补执行（非外部吸收，不适用 8 维评分基线对比；改动为规则补齐，覆盖一个原 0 分维度"结构体角色分层"，无回退）。
 **源删除**：无（内部更新通道）。

@@ -2,6 +2,8 @@
 
 > 本文件记录 ssh-server-ops-rules 的外部吸收裁决与整理去重动作，保证可追溯。
 
+> 历史记录：本文件登记当时的吸收裁决与来源，文中旧 skill 名称为当时事实。相关 skill 已随 2026-12-15 Skill 体系瘦身并入或退役，现役口径以对应 skill 的 SKILL.md 为准。
+
 ## 2026-08-22 吸收：ssh-remote-skill v1.0.0（外部吸收通道）
 
 - **来源**：`ssh-remote-skill`（skillhub 本地安装，用户级 + 工作区各一份，MIT）

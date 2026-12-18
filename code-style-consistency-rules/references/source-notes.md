@@ -1,5 +1,7 @@
 # code-style-consistency-rules 来源记录
 
+> 历史记录：本文件登记当时的吸收裁决与来源，文中旧 skill 名称为当时事实。相关 skill 已随 2026-12-15 Skill 体系瘦身并入或退役，现役口径以对应 skill 的 SKILL.md 为准。
+
 ## 2026-12-17
 
 - 内部调整：`code-style-consistency-rules`，新增 active 条目 STYLE-CASE-ALL-005（过度设计——重复计算、浅封装与过度命名常量）；来源为用户文字反馈，实例取自 EllipalFinance-go 预创建去重 CHG-004 至 CHG-006；同步在 `code-conventions-rules` 的极简解法阶梯补充 6 条实际简化示例。
