@@ -63,8 +63,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: project-interface-release-execution-rules\references\report-format.md:53; project-interface-release-execution-rules\references\report-format.md:77;
-    project-interface-release-execution-rules\references\report-format.md:157; git-collaboration-rules\references\branch-and-commit.md:99
+  发现证据: （历史扫描证据，来源 skill 已于 2026-08-18 退役并入 apifox 测试链路，原文件不可达）; git-collaboration-rules\references\branch-and-commit.md:99
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -103,7 +102,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: project-interface-release-execution-rules\references\report-format.md:54; project-interface-release-execution-rules\references\report-format.md:92
+  发现证据: （历史扫描证据，来源 skill 已于 2026-08-18 退役并入 apifox 测试链路，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -142,7 +141,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\request-examples.md:70
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -181,7 +180,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\endpoint-examples.md:58; api-contract-rules\references\path-and-method-semantics.md:49
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -220,9 +219,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\endpoint-examples.md:9; api-contract-rules\references\endpoint-examples.md:40;
-    api-contract-rules\references\endpoint-examples.md:84; api-contract-rules\references\path-and-method-semantics.md:29;
-    api-contract-rules\references\path-and-method-semantics.md:49
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -261,7 +258,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\path-and-method-semantics.md:44
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -300,7 +297,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\path-and-method-semantics.md:30
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -339,8 +336,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\endpoint-examples.md:11; api-contract-rules\references\path-and-method-semantics.md:33;
-    api-contract-rules\references\path-and-method-semantics.md:52
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -379,7 +375,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\path-and-method-semantics.md:34
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -418,7 +414,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\path-and-method-semantics.md:38
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -457,7 +453,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\path-and-method-semantics.md:41
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -496,10 +492,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\request-examples.md:8; api-contract-rules\references\request-examples.md:65;
-    api-contract-rules\references\endpoint-examples.md:7; api-contract-rules\references\endpoint-examples.md:42;
-    api-contract-rules\references\endpoint-examples.md:86; api-contract-rules\references\path-and-method-semantics.md:24;
-    api-contract-rules\references\path-and-method-semantics.md:48
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -538,7 +531,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\path-and-method-semantics.md:42
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -577,8 +570,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\request-examples.md:46; api-contract-rules\references\request-examples.md:73;
-    api-contract-rules\references\endpoint-examples.md:8; api-contract-rules\references\path-and-method-semantics.md:25
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -617,7 +609,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\path-and-method-semantics.md:26
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -656,7 +648,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\path-and-method-semantics.md:43
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -695,8 +687,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\endpoint-examples.md:10; api-contract-rules\references\path-and-method-semantics.md:37;
-    api-contract-rules\references\path-and-method-semantics.md:50; api-contract-rules\references\path-and-method-semantics.md:51
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -735,7 +726,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\endpoint-examples.md:53; api-contract-rules\references\path-and-method-semantics.md:52
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -774,8 +765,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\request-examples.md:62; api-contract-rules\references\endpoint-examples.md:50;
-    api-contract-rules\references\path-and-method-semantics.md:48
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -814,7 +804,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\endpoint-examples.md:52; api-contract-rules\references\path-and-method-semantics.md:51
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -853,7 +843,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\endpoint-examples.md:51; api-contract-rules\references\path-and-method-semantics.md:50
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -892,7 +882,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route
-  发现证据: api-contract-rules\SKILL.md:26; code-style-consistency-rules\SKILL.md:22
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）; code-style-consistency-rules\SKILL.md:22
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -931,7 +921,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: project-interface-release-execution-rules\references\report-format.md:55; project-interface-release-execution-rules\references\report-format.md:158
+  发现证据: （历史扫描证据，来源 skill 已于 2026-08-18 退役并入 apifox 测试链路，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -970,8 +960,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route
-  发现证据: vercel-react-best-practices\AGENTS.md:1864; vercel-react-best-practices\AGENTS.md:1880;
-    vercel-react-best-practices\rules\rerender-move-effect-to-event.md:21; vercel-react-best-practices\rules\rerender-move-effect-to-event.md:37
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身下线，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -1010,7 +999,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: swag-openapi-maintainer-rules\references\naming-rules.md:130
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -1049,7 +1038,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: spreadsheet\references\examples\openpyxl\create_spreadsheet_with_styling.py:4
+  发现证据: （历史扫描证据，来源 skill 已于 2026-12-12 下线，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -1088,7 +1077,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: spreadsheet\references\examples\openpyxl\create_basic_spreadsheet.py:4
+  发现证据: （历史扫描证据，来源 skill 已于 2026-12-12 下线，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -1127,7 +1116,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: spreadsheet\references\examples\openpyxl\styling_spreadsheet.py:4
+  发现证据: （历史扫描证据，来源 skill 已于 2026-12-12 下线，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -1166,7 +1155,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: api-contract-rules\references\endpoint-examples.md:59
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -1205,7 +1194,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: swag-openapi-maintainer-rules\references\naming-rules.md:36
+  发现证据: （历史扫描证据，来源 skill 已随 2026-12-15 瘦身并入 backend-rules，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -1244,7 +1233,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: imagegen\references\image-api.md:46
+  发现证据: （历史扫描证据，来源细则已于 2026-09-13 随 imagegen 改版删除，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
@@ -1283,7 +1272,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: imagegen\references\image-api.md:45
+  发现证据: （历史扫描证据，来源细则已于 2026-09-13 随 imagegen 改版删除，原文件不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
