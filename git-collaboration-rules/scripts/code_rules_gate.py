@@ -1,7 +1,7 @@
 """代码规则子门禁聚合器。
 
 本脚本只编排既有门禁脚本并汇总判定，不复制任何 Owner 的判据。
-它是 `git-collaboration-rules/scripts/pre_commit_gate.sh` 第 9 步的内部实现，
+它是 `git-collaboration-rules/scripts/pre_commit_gate.sh` 第 8 步的内部实现，
 不对外作为顶层门禁入口暴露，避免与 `code-change-finalization-gate-rules/scripts/review.sh`
 形成两个平行的门禁编排器。
 

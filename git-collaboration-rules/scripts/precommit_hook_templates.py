@@ -7,7 +7,7 @@ Git 的 hook 职责分工：
 - `pre-commit`：提交对象写入前触发，git **不传任何参数**，因此只跑不需要标题的检查
   （代码规则子门禁）。
 - `commit-msg`：提交信息文件写好后触发，git 传入信息文件路径，因此在这里取标题
-  校验标题格式与 README 改动日志一致性。
+  并执行完整提交门禁（标题格式、空白错误、测试落点、服务层落点、编译与代码规则子门禁）。
 
 把两类检查塞进同一个 `pre-commit` hook 会导致标题永远取不到、提交被无条件拦死，
 因此按 git 的实际语义拆成两个 hook。
@@ -51,12 +51,12 @@ set -euo pipefail
 HOOK_ROOT="$(git rev-parse --show-toplevel)"
 cd "$HOOK_ROOT"
 
-# 标题与 README 日志比对由 commit-msg hook 负责；此处只跑代码规则子门禁。
+# 标题相关门禁由 commit-msg hook 负责；此处只跑代码规则子门禁。
 # 门禁脚本从规则资产目录加载，被检范围取当前业务仓库。
 python -B "{_shell_path(CODE_RULES_GATE_SCRIPT)}" --root . --diff-only
 """
 
-# commit-msg hook：git 传入提交信息文件路径，标题校验在这里进行。
+# commit-msg hook：git 传入提交信息文件路径，标题在这里取出并交给完整提交门禁。
 COMMIT_MSG_BODY = f"""#!/usr/bin/env bash
 # luode-skills code rules gate
 # 由 git-collaboration-rules/scripts/install_precommit_hook.py 生成，请勿手工编辑。

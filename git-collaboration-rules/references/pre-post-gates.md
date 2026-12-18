@@ -24,13 +24,12 @@
 优先运行 `scripts/pre_commit_gate.sh "<title>"`。脚本或等价回退至少检查：
 
 - 标题匹配 `<type>: [中文简要说明] 标题说明`。
-- README 改动日志末行剥除时间戳后等于标题。
 - 同一业务目标的实现、测试与文档可以同笔提交，不按提交域拆开，也不因跨域混提阻断。
-- 本次新增或修改的 Go 测试必须位于根 `test/` 下；历史 `doc/5-tests/` 仅作为测试说明 / 证据文档，不作为活动测试代码根。
+- 本次新增或修改的 Go 测试必须位于根 `test/` 下；历史 `doc/5-tests/` 只读保留、不再新增，不作为活动测试代码根。
 - staged 不命中 `internal/service/[^/]+.go`。
 - `git diff --cached --check` 通过。
 - 代码项目最基本编译通过：按 `references/baseline-compile-gate.md` 选择入口并取得退出码 0；失败、超时或工具链缺失退出码为 19。
-- 代码规则子门禁通过：第 9 步调用 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only`，按聚合器当前子门禁集合执行（注释头、硬编码、目录落点及规则资产仓库自身的字典校验），其中目录落点子门禁以 `--diff-only` 只检查当前改动路径；任一子门禁判定为违规时退出码为 20。子门禁脚本缺失时同样以退出码 20 阻断，不得静默放行；真正不适用的子门禁按 `SKIP` 处理并在输出中说明原因。
+- 代码规则子门禁通过：第 8 步调用 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only`，按聚合器当前子门禁集合执行（注释头、硬编码、目录落点），其中目录落点子门禁以 `--diff-only` 只检查当前改动路径；任一子门禁判定为违规时退出码为 20。子门禁脚本缺失时同样以退出码 20 阻断，不得静默放行；真正不适用的子门禁按 `SKIP` 处理并在输出中说明原因。
 
 机械 gate 不替代 staged 基础代码核查与基础验收。
 
@@ -40,8 +39,6 @@
 |---|---|
 | 11 | 缺少提交标题 |
 | 12 | 标题格式不匹配 |
-| 13 | 根目录缺少 `README.md` |
-| 14 | README 改动日志末条与标题不一致 |
 | 15 | `*_test.go` 未落在根 `test/` |
 | 16 | staged 命中 `internal/service/*.go` 根目录直落 |
 | 18 | staged diff 存在空白错误 |
@@ -56,7 +53,7 @@
 - 状态：`python -B git-collaboration-rules/scripts/install_precommit_hook.py --status`
 - 回退：`python -B git-collaboration-rules/scripts/install_precommit_hook.py --uninstall`
 
-安装按 git 的实际语义拆成两个 hook：`pre-commit` 跑代码规则子门禁（git 不传参数），`commit-msg` 校验标题与 README 日志（git 传信息文件路径）。不提供「无条件跳过全部门禁」的永久开关。
+安装按 git 的实际语义拆成两个 hook：`pre-commit` 跑代码规则子门禁（git 不传参数），`commit-msg` 取出标题并执行完整提交门禁（git 传信息文件路径）。不提供「无条件跳过全部门禁」的永久开关。
 
 ### 编译闸门回退
 

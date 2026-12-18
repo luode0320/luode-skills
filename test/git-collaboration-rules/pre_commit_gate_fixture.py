@@ -2,7 +2,7 @@
 
 夹具按真实部署形态组织两个独立目录：
 - 规则资产目录：门禁脚本与子门禁脚本所在位置，随 Skill 分发。
-- 业务仓库目录：被检 Git 仓库，承载 staged 改动与 README 日志。
+- 业务仓库目录：被检 Git 仓库，承载 staged 改动。
 
 门禁脚本从规则资产目录调用、工作目录是业务仓库，因此测试天然覆盖
 「业务仓库不含规则目录」的跨仓库场景。
@@ -79,14 +79,10 @@ class GateTestCase(unittest.TestCase):
                 self._run_command(["git", "init"], root)
                 self._run_command(["git", "config", "user.email", "test@example.invalid"], root)
                 self._run_command(["git", "config", "user.name", "Pre Commit Gate Test"], root)
-                self.write_file(
-                    root,
-                    "README.md",
-                    f"# fixture\n\n## 改动日志\n2026-08-02 16:35:00 {title}\n",
-                )
                 for relative_path, content in files.items():
                     self.write_file(root, relative_path, content)
-                self._run_command(["git", "add", "--", "README.md", *files], root)
+                if files:
+                    self._run_command(["git", "add", "--", *files], root)
 
                 if fake_node is not None:
                     self.write_file(root, "fakebin/node", fake_node)

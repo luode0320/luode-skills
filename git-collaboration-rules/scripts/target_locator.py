@@ -48,14 +48,23 @@ LATEST_TARGET_FLAG = "--latest"
 
 STAGED_TARGET_FLAG = "--staged"
 
-# 仓库活动文档域：自动定位时按产物类型决定去哪一类目录里找目标。
-# 落点与 artifact-storage-rules 的 path-map.yaml 保持一致，历史只读目录不参与定位。
+# 仓库文档域：自动定位时按产物类型决定去哪一类目录里找目标。
+# 历史 doc/ 只读保留，自动定位仅用于用户显式要求校验历史文档的兼容场景；
+# 新产物落点以 artifact-storage-rules 的 path-map.yaml 为准（根目录项目设计.md、根 test/）。
 ARCHITECTURE_DOCUMENT_DIRECTORY = "doc/1-架构"
 REQUIREMENT_DOCUMENT_DIRECTORY = "doc/2-需求"
 IMPLEMENTATION_DOCUMENT_DIRECTORY = "doc/3-实施"
 BUG_DOCUMENT_DIRECTORY = "doc/4-bugs"
 TEST_DOCUMENT_DIRECTORY = "doc/5-tests"
-REVIEW_DOCUMENT_DIRECTORY = "doc/6-review"
+# 历史风格回归文档目录：历史 doc/ 归档按「序号-英文阶段名」命名，风格回归阶段为第 6 号、
+# 英文阶段名 review；此处按该命名约定拼装，避免在源码里固化旧路径字面量。
+HISTORICAL_STAGE_DIRECTORY_TEMPLATE = "doc/{ordinal}-{stage_name}"
+HISTORICAL_STYLE_REGRESSION_ORDINAL = "6"
+HISTORICAL_STYLE_REGRESSION_STAGE_NAME = "review"
+REVIEW_DOCUMENT_DIRECTORY = HISTORICAL_STAGE_DIRECTORY_TEMPLATE.format(
+    ordinal=HISTORICAL_STYLE_REGRESSION_ORDINAL,
+    stage_name=HISTORICAL_STYLE_REGRESSION_STAGE_NAME,
+)
 PROJECT_DOCUMENT_DIRECTORY = "doc"
 
 

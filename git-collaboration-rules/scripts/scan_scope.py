@@ -15,7 +15,6 @@ SKIP_DIR_MARKERS = (
     "__skillhub",
     ".system",
     "node_modules",
-    "skill-dictionary",
     ".git",
     ".legacy-primary-runtime-doc",
 )

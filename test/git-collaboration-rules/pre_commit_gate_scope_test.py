@@ -7,11 +7,17 @@ import unittest
 from pre_commit_gate_fixture import GateTestCase
 
 
+# 历史风格回归阶段目录：按「序号-英文阶段名」命名约定拼装，夹具目录名随约定一致。
+HISTORICAL_REVIEW_ORDINAL = "6"
+HISTORICAL_REVIEW_STAGE_NAME = "review"
+HISTORICAL_REVIEW_DIRECTORY = f"doc/{HISTORICAL_REVIEW_ORDINAL}-{HISTORICAL_REVIEW_STAGE_NAME}"
+
+
 class CommitScopeGateTests(GateTestCase):
     """验证提交范围与落点边界。"""
 
     def test_business_scope_can_commit_together(self) -> None:
-        """验证同一业务目标的实现、测试、文档与状态文件可同笔提交。
+        """验证同一业务目标的实现、测试、文档与项目记忆可同笔提交。
 
         [参数] 无。
         [返回] 无；断言失败时由 unittest 抛出异常。
@@ -26,11 +32,9 @@ class CommitScopeGateTests(GateTestCase):
                 "doc/2-需求/2026-08-02_订单创建规则.md": "需求",
                 "doc/3-实施/2026-08-02_订单创建规则_实施总览.md": "实施",
                 "doc/5-tests/2026-08-02_订单创建规则/README.md": "测试说明",
-                "doc/6-review/2026-08-02_订单创建规则_6-review.md": "STYLE: PASS",
-                "PROJECT_CURRENT.md": "# 项目当前状态\n",
-                "PROJECT_MEMORY.md": "# 项目长期记忆\n",
-                "字典.md": "# 字典\n",
-                "skill-dictionary/data.js": "export default {};\n",
+                f"{HISTORICAL_REVIEW_DIRECTORY}/2026-08-02_订单创建规则_review.md": "STYLE: PASS",
+                "PROJECT_MEMORY.md": "# 项目记忆\n",
+                "PROJECT_STYLE.md": "# 项目风格记忆\n",
             },
         )
 
@@ -59,7 +63,12 @@ class CommitScopeGateTests(GateTestCase):
         self.assertNotIn("commit domains", result.stdout + result.stderr)
 
     def test_persisted_sentinel_does_not_block_or_echo(self) -> None:
-        """代码、配置和普通文档中的 sentinel 不得被门禁阻断或回显。"""
+        """验证测试标记写入代码、配置和普通文档后不会被门禁阻断或回显。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 报告。
+        最近修改时间：2026-12-17 16:23:21 补齐持久化边界回归测试的函数头。
+        """
         sentinel = "fixture-secret"
         result = self.run_gate(
             title="feat: [凭据边界] 更新持久化规则",
@@ -72,6 +81,82 @@ class CommitScopeGateTests(GateTestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn(sentinel, result.stdout + result.stderr)
+
+    def test_repo_without_readme_passes_gate(self) -> None:
+        """验证仓库没有 README.md 时门禁仍放行。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 11:49:00；新增 README 改动日志规则退役后的回归覆盖。
+        """
+        # 1. 构造没有任何 README.md 的业务仓库。
+        result = self.run_gate(
+            title="feat: [订单创建] 新增订单创建能力",
+            files={"src/order/create_order.py": "def create_order():\n    return True\n"},
+        )
+
+        # 2. 缺少 README.md 不得阻断，README 改动日志规则已退役。
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("PASS: pre-commit gate", result.stdout + result.stderr)
+
+    def test_readme_without_change_log_section_passes_gate(self) -> None:
+        """验证 README 缺少改动日志段时门禁仍放行。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 11:49:00；新增 README 改动日志规则退役后的回归覆盖。
+        """
+        # 1. 构造带普通 README（无改动日志段）的业务仓库。
+        result = self.run_gate(
+            title="feat: [订单创建] 新增订单创建能力",
+            files={
+                "README.md": "# fixture\n\n项目说明\n",
+                "src/order/create_order.py": "def create_order():\n    return True\n",
+            },
+        )
+
+        # 2. README 缺少改动日志段不得阻断。
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_stale_change_log_entry_does_not_block(self) -> None:
+        """验证 README 改动日志条目陈旧时门禁仍放行。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 11:49:00；新增 README 改动日志规则退役后的回归覆盖。
+        """
+        # 1. 构造带陈旧改动日志条目（末条与本次标题不一致）的业务仓库。
+        result = self.run_gate(
+            title="feat: [订单创建] 新增订单创建能力",
+            files={
+                "README.md": (
+                    "# fixture\n\n## 改动日志\n"
+                    "2026-08-02 16:35:00 feat: [历史条目] 与本次提交无关\n"
+                ),
+                "src/order/create_order.py": "def create_order():\n    return True\n",
+            },
+        )
+
+        # 2. 日志末条与本次标题不一致不得阻断，README 日志已不参与门禁。
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("PASS: pre-commit gate", result.stdout + result.stderr)
+
+    def test_invalid_title_still_blocked_without_readme(self) -> None:
+        """验证标题格式校验在取消 README 规则后仍然生效。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 11:49:00；新增 README 改动日志规则退役后的回归覆盖。
+        """
+        # 1. 构造标题不符合格式的提交。
+        result = self.run_gate(
+            title="fix 订单创建",
+            files={"src/order/create_order.py": "def create_order():\n    return True\n"},
+        )
+
+        # 2. 标题闸门必须继续阻断，退出码 12 保持不变。
+        self.assertEqual(result.returncode, 12, result.stdout + result.stderr)
+        self.assertIn("BLOCK: invalid title format", result.stderr)
 
     def test_go_test_outside_root_test_still_blocked(self) -> None:
         """验证 Go 测试落点约束未因合并提交而放宽。

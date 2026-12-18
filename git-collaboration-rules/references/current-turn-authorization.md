@@ -1,6 +1,6 @@
 # 当前轮授权契约
 
-本文件是 Git 动作授权与用户改动放行的唯一详细定义；首条命中格式仍由 `skill-hit-check-rules` 所有。
+本文件是 Git 动作授权与用户改动放行的唯一详细定义；命中结论与理由的输出格式由 `git-collaboration-rules/SKILL.md` 自持。
 
 ### 当前轮隔离
 

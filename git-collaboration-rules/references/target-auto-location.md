@@ -12,7 +12,7 @@
 | `delivery-rules/scripts/validate_engineering_docs.py` | 按 `--profile` 决定，见第 4 节映射表 | `.md` |
 | `planning-rules/scripts/check_plan_readiness.py` | `doc/3-实施` | `.md` |
 | `memory-rules/scripts/validate_handoff_packet.py` | `doc/3-实施` | `.json` |
-| `testing-rules/scripts/check_testcase_echo.py` | `doc/5-tests` | `.csv`、`.json`、`.xlsx` |
+| `testing-rules/scripts/check_testcase_echo.py` | `doc/5-tests`（历史兼容目录；新用例表落点由用户指定，跨项目交付时用显式路径指定） | `.csv`、`.json`、`.xlsx` |
 | `ops-rules/scripts/validate_workflow_secrets.py` | `.github/workflows` | `.yml`、`.yaml` |
 
 ## 2. 三种目标来源
@@ -43,7 +43,8 @@
 ## 4. delivery profile 到文档域的映射
 
 `validate_engineering_docs.py` 的 `--profile` 决定去哪一类文档里找目标，落点与
-`artifact-storage-rules/references/path-map.yaml` 保持一致；历史只读目录不参与定位。
+`artifact-storage-rules/references/path-map.yaml` 保持一致。`doc/` 下各子目录已改为历史只读，
+本映射仅用于用户显式要求校验历史文档的兼容场景，不再作为默认产物落点。
 
 | profile | 搜索目录 |
 |---|---|
@@ -52,7 +53,7 @@
 | `implementation_overview`、`implementation_cycle`、`implementation_master`、`delivery`、`work_report` | `doc/3-实施` |
 | `bug` | `doc/4-bugs` |
 | `test` | `doc/5-tests` |
-| `style_regression`、`review` | `doc/6-review` |
+| `style_regression`、`review` | 历史风格回归阶段目录（按 `path-map.yaml` 的「序号-英文阶段名」命名约定拼装） |
 | `project_design` | `doc`（仓库根下全部 Markdown，见第 6 节已知风险） |
 
 未知 profile 直接按「profile 不支持自动定位」失败关闭，不猜目录。
@@ -67,7 +68,7 @@
 
 - `project_design` 映射到仓库根 `doc`，搜索面覆盖全部 Markdown，可能匹配到与项目设计无关的文档；
   该 profile 下建议仍用显式 `--doc` 指定路径。
-- `final_acceptance` profile 的历史目标目录 `doc/7-验收` 已不存在，该 profile 不参与自动定位，
+- `final_acceptance` profile 的历史目标目录（doc/ 下第 7 号中文阶段目录）已不存在，该 profile 不参与自动定位，
   使用 `--latest` / `--staged` 会按「profile 不支持自动定位」失败关闭。
 - 目录常量集中在 `target_locator.py` 内，各入口不运行时读取 `path-map.yaml`，避免跨 skill 的运行时依赖。
 

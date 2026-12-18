@@ -42,67 +42,34 @@ if ! git diff --cached --check; then
   exit 18
 fi
 
-# 3) README 必须在改动日志末尾追加本次标题日志
-if [[ ! -f README.md ]]; then
-  echo "BLOCK: README.md not found at repo root" >&2
-  exit 13
-fi
-LAST_LOG_LINE="$(awk '
-  BEGIN { in_section=0; last="" }
-  /^##[[:space:]]+改动日志[[:space:]]*$/ { in_section=1; next }
-  /^##[[:space:]]+/ && in_section { in_section=0 }
-  in_section {
-    line=$0
-    gsub(/\r$/, "", line)
-    if (line ~ /^[[:space:]]*$/) next
-    last=line
-  }
-  END { print last }
-' README.md)"
-if [[ -z "$LAST_LOG_LINE" ]]; then
-  echo "BLOCK: README.md change log section missing or empty" >&2
-  exit 14
-fi
-# Strip timestamp prefix if present (yyyy-MM-dd HH:mm:ss followed by space)
-LOG_TITLE="$LAST_LOG_LINE"
-if [[ "$LAST_LOG_LINE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9]{2}:[0-9]{2}:[0-9]{2}\ (.+)$ ]]; then
-  LOG_TITLE="${BASH_REMATCH[1]}"
-fi
-if [[ "$LOG_TITLE" != "$TITLE" ]]; then
-  echo "BLOCK: README.md last change log entry (title part) does not match this title" >&2
-  echo "EXPECT_LAST: $TITLE" >&2
-  echo "ACTUAL_LAST: $LOG_TITLE (raw: $LAST_LOG_LINE)" >&2
-  exit 14
-fi
-
-# 4) Go 测试文件位置扫描：只检查本次提交涉及的新增/修改 *_test.go
+# 3) Go 测试文件位置扫描：只检查本次提交涉及的新增/修改 *_test.go
 if staged_name_only --diff-filter=AM | rg '_test\.go$' | rg -v '^test/' >/dev/null; then
   echo "BLOCK: staged *_test.go must be under root test/" >&2
   staged_name_only --diff-filter=AM | rg '_test\.go$' | rg -v '^test/' >&2 || true
   exit 15
 fi
 
-# 5) staged 禁放扫描：internal/service/*.go 根目录直落
+# 4) staged 禁放扫描：internal/service/*.go 根目录直落
 if staged_name_only | rg '^internal/service/[^/]+\.go$' >/dev/null; then
   echo "BLOCK: staged file in internal/service/*.go root" >&2
   staged_name_only | rg '^internal/service/[^/]+\.go$' >&2 || true
   exit 16
 fi
 
-# 6) 代码项目最基本编译闸门：只要求能编译通过，不替代真实测试与功能验证
+# 5) 代码项目最基本编译闸门：只要求能编译通过，不替代真实测试与功能验证
 if ! compile_gate; then
   echo "BLOCK: baseline compile failed for code project" >&2
   exit 19
 fi
 
-# 7) 说明：提交粒度按业务目标划分，代码实现、可执行测试与流程文档可同笔提交；
-#    本脚本不再做提交域隔离阻断，落点约束由第 4、5 步继续保护。
+# 6) 说明：提交粒度按业务目标划分，代码实现、可执行测试与项目记忆可同笔提交；
+#    本脚本不再做提交域隔离阻断，落点约束由第 3、4 步继续保护。
 
-# 8) 盘点命令（供证据输出）
+# 7) 盘点命令（供证据输出）
 git status --short
 git diff --cached --stat || true
 
-# 9) 代码规则子门禁：注释头、硬编码、目录落点（规则资产仓库另含字典校验）
+# 8) 代码规则子门禁：注释头、硬编码、目录落点
 #    聚合器按脚本自身目录定位（规则资产随 Skill 分发），不要求业务仓库根目录存在规则目录；
 #    被检范围仍取当前业务仓库，聚合器缺失时必须阻断，不得因「脚本找不到」而静默放行。
 if [[ ! -f "$SCRIPT_DIR/code_rules_gate.py" ]]; then
