@@ -1,6 +1,6 @@
 # knowledge-flow 吸收裁决表
 
-> 归属 owner：`skill-absorption-rules` 流程登记。本表记录 knowledge-flow 吸收外部 skill 精华的完整裁决，供后续吸收对照。
+> 归属 owner：`skill-governance-rules` 流程登记。本表记录 knowledge-flow 吸收外部 skill 精华的完整裁决，供后续吸收对照。
 
 ## 2026-08-19: knowledge-spider v2.0.0（skillhub）
 

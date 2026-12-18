@@ -7,7 +7,7 @@
 ## 目录位置
 
 - 固定目录：`20-Knowledge/execution-failure-cases/<owner>/<case_id>.md`
-- owner 为负责该案例的 skill 名（如 `execution-failure-learning-rules`）
+- owner 为负责该案例的 skill 名（如 `ops-rules`）
 - case_id 为 ASCII slug
 
 ## 文件保护
@@ -50,6 +50,6 @@
 | `conflicted` | `active` / `rejected` | 权威证据裁决其中一方 |
 | `superseded` / `rejected` | 不自动恢复 | 需要创建新的 `case_key` 或人工裁决 |
 
-`candidate` 阶段即可追加 `conflicted`：去重命中但方案不兼容时保留两条并双向标记，这与 `execution-failure-learning-rules` 的 `SKILL.md` 与 `case-template.md` 口径一致。
+`candidate` 阶段即可追加 `conflicted`：去重命中但方案不兼容时保留两条并双向标记，这与 `ops-rules` 的「执行失败学习与运行期恢复」节口径一致。
 
 状态事件必须说明原因、证据、验证时间和 scope；不得只追加一个孤立状态词。

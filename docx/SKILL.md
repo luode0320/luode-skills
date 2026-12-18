@@ -1,6 +1,6 @@
 ---
 name: "docx"
-description: '读写 .docx/.doc 文档：创建、编辑、按模板套版、抽取正文与表格，交付前做视觉版式校验（分页、表格、图表）。触发于任务以 Word 文档为主要输入或输出时。边界：PDF 归 pdf，演示稿归 pptx，表格归 spreadsheet，Markdown 写作规则归 markdown-document-authoring-rules；格式转换按最终输出格式选 skill（docx 转 PDF 的交付归 pdf）。'
+description: '读写 .docx/.doc 文档：创建、编辑、按模板套版、抽取正文与表格，交付前做视觉版式校验（分页、表格、图表）。触发于任务以 Word 文档为主要输入或输出时。边界：PDF 归 pdf，演示稿归 pptx，表格归 spreadsheet；格式转换按最终输出格式选 skill（docx 转 PDF 的交付归 pdf）。'
 ---
 
 

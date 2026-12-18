@@ -13,16 +13,16 @@
 - 规则文件缺失或损坏时转交本 Skill 的 `rule-bootstrap` / `memory-bootstrap` 路由，完成前禁止继续主任务。
 - 重新读取的仓库规则与当前代码事实优先于压缩摘要中的旧口径。
 
-## 与 `history-recall-rules` 的关系
+## 与 `memory-rules` 历史回溯的关系
 
 - 恢复当前压缩会话时使用本 skill。
-- 用户明确追问“以前、上次、当时怎么做”且当前项目状态不足时，转交 `history-recall-rules` 做窄范围历史回溯。
+- 用户明确追问“以前、上次、当时怎么做”且当前项目状态不足时，转交 `memory-rules` 的历史回溯做窄范围历史回溯。
 - 不得用近期预热代替深度历史回忆。
 
-## 与 `project-timeline-rules` 的关系
+## 与 `delivery-rules` 项目时间线的关系
 
 - 本 skill 只恢复当前执行上下文，不输出长期项目历程。
-- 需要完整时间线时转交 `project-timeline-rules`。
+- 需要完整时间线时转交 `delivery-rules` 的项目时间线。
 
 ## 与主域 skill 的关系
 

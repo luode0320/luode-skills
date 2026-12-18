@@ -73,10 +73,10 @@ cmd /c mklink /J "C:\Users\luode\.claude\skills" "F:\luode-skills"
 并且，命中判断与并行分发的可见输出要求如下：
 
 - 首条中间进度用一句中文说明本轮命中了哪些 skill 及理由，不产出打卡字段、不阻断执行
-- 若本轮命中 `parallel-task-dispatch-rules`，说明计划线程数与实际启动数
+- 若本轮使用了子代理并行，说明计划线程数与实际启动数
 - 若最终没有真正启动任何并行 skill，也要明确说明串行或本地优先的原因
 - 本仓库默认处于 subagent 完全授权模式，用户已允许 agent 在任务可切分、写集不冲突、风险可控且环境支持时自动启动 subagent / delegation / parallel agent work
-- `parallel-task-dispatch-rules` 统一完成并行分类、授权与能力检查、真实启动、观测、回收和关闭；完全授权模式可满足工具显式授权前提，但系统规则、工具元数据和用户当前轮禁止优先，只输出线程分配或并行技能列表不算真正并行
+- 并行分发统一完成并行分类、授权与能力检查、真实启动、观测、回收和关闭；完全授权模式可满足工具显式授权前提，但系统规则、工具元数据和用户当前轮禁止优先，只输出线程分配或并行技能列表不算真正并行
 
 例如：
 
@@ -352,10 +352,10 @@ cmd /c mklink /J "C:\Users\luode\.claude\skills" "F:\luode-skills"
 
 当前已明确的一条优先级：
 
-- 前端样式“排版/对齐/歪斜”问题，默认先命中 `web-design-guidelines` 做审查，再命中 `frontend-design` 实施修复
+- 前端样式“排版/对齐/歪斜”问题，默认先按 `frontend-rules` 的视觉基线审查，再命中 `frontend-design` 实施修复
 - 前端 UI、组件、样式的调整/改进/界面 Bug 修复（非排版审查类），默认优先命中 `frontend-design`
-- 当 `frontend-design` 与 `frontend-component-rules`、`frontend-ui-visual-rules` 同时命中或冲突时，以 `frontend-design` 为主，其他 skill 作为补充约束
-- Go 场景中，默认先遵循本仓库内置自适应规则；外部 skill（`golang-patterns`）仅作补充约束，冲突时以内置规则为准
+- 当 `frontend-design` 与 `frontend-rules` 同时命中或冲突时，以 `frontend-design` 为主，`frontend-rules` 作为补充约束
+- Go 场景中，默认先遵循本仓库内置自适应规则；外部 skill 仅作补充约束，冲突时以内置规则为准
 
 ## 为什么推荐先 fork 再个性化
 

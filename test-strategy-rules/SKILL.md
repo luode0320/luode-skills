@@ -18,7 +18,7 @@ description: '适用于需要先回答「这次应该怎么测」的场景：确
 | 名称 | 权威文件 | 一句话 |
 |---|---|---|
 | 测试隔离红线 | `references/test-isolation-redline.md` | 禁止为测试改动生产代码，按引用面判据判定 |
-| 测试进程生命周期 | `references/test-process-lifecycle.md` | 测试收口必关进程与临时数据；执行细节见 `runtime-process-cleanup-rules` |
+| 测试进程生命周期 | `references/test-process-lifecycle.md` | 测试收口必关进程与临时数据；执行细节见 `ops-rules` |
 | 本地环境配置发现与连接 | `references/local-environment-connection.md` | MySQL 写只认 local 配置来源，读不限环境但非 local 须控频 |
 | 生产代码测试污染扫描 | `references/production-test-pollution.md` | 五类污染模式与治理四步；扫描脚本硬阻断 |
 
@@ -80,5 +80,4 @@ python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only
 - 需要风险分层结论时读 `references/risk-based-test-conclusion.md`。
 - 决定测试代码与历史文档落点时读 `../artifact-storage-rules/references/path-map.yaml` 与 `../artifact-storage-rules/references/update-policy.md`。
 - 用户要求落盘测试文档时读 `../delivery-rules/references/plain-language-document-contract.md`；涉及浏览器联调或第三方验证时读 `../delivery-rules/references/review-acceptance-gate-contract.md`。
-- Markdown 呈现统一读 `../markdown-document-authoring-rules/SKILL.md`，本 skill 不复制呈现规则。
 - 需要把源码或需求整理成人工可执行的手工测试用例表时读 `../testing-rules/SKILL.md`；本 skill 只定测什么与优先级，不产交付表。

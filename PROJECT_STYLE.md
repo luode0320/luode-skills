@@ -153,17 +153,18 @@
 - 类型: 工具风格
 - 示例: `Subagent 状态：\n- 已启动：019f...\n- 逻辑名：端到端子代理启动-A\n- 平台昵称：Avicenna\n- 线程：A\n- 执行 skill：parallel-task-dispatch-rules`
 - 说明: 子 agent 公告默认同时写 `逻辑名` 与 `平台昵称`。逻辑名来自脚本或主 agent 计划中的中文任务名，平台昵称来自真实启动工具返回值；完成公告还要补 `回收：已调用 close_agent`。
-- 来源: `parallel-task-dispatch-rules`
+- 来源: `parallel-task-dispatch-rules`（已随 2026-12-15 瘦身退役，13 步并行状态机删除）
 - 适用范围: 子 agent 启动、完成、回收进度消息
 - 更新时间: 2026-07-22
-- 状态: 启用
+- 状态: 废弃
+- 变更记录: 2026-12-18 来源 skill 退役且 13 步并行状态机删除，`close_agent` 回收与 `逻辑名/平台昵称` 双写不再适用；子代理统一用宿主 task 工具返回的 task_id 管理。
 
 ### 子 agent 完全授权写法
 - 别名: subagent 显式授权, 自动授权, 完全授权模式
 - 类型: 工具风格
 - 示例: `子线程启动:已启动2个/计划2个/实际2个`、`授权:项目级完全授权模式已生效`
 - 说明: 本仓库默认完全授权 subagent 自动启动；当任务可切分、写集不冲突、风险可控且环境支持时，主 agent 应将项目级 standing authorization 视为满足工具显式授权条件，不再因为当前轮没逐字说 subagent 而回退。
-- 来源: `parallel-task-dispatch-rules`
+- 来源: `README.md`「自动触发思路」（原 `parallel-task-dispatch-rules` 已随 2026-12-15 瘦身退役）
 - 适用范围: subagent 启动判定、并行回退公告、最终执行证据
 - 更新时间: 2026-07-22
 - 状态: 启用
@@ -233,7 +234,7 @@
 - 类型: 输出风格
 - 示例: `发现:`、`- [P1] 文件:行 - 问题标题`、`后续内容:`、`1. ...`
 - 说明: 普通说明、方案、流程、总结、审查报告、线程拆分和状态回报使用 Markdown 段落、列表、表格或引用块；不得用 ` ```text `、无语言代码围栏、缩进代码块或 HTML 包裹整段自然语言。代码围栏只用于真实代码、命令、配置、日志、JSON/YAML 等需要等宽保真的片段。
-- 来源: 用户截图确认、`reasoning-summary-structure-rules`、`project-agents-bootstrap`
+- 来源: 用户截图确认、`context-recovery-rules`（原 `project-agents-bootstrap` 自举脚本已并入；`reasoning-summary-structure-rules` 已随 2026-12-15 瘦身退役）
 - 适用范围: 最终回复、中间进度、审查报告、线程拆分、仓库规则文件模板
 - 更新时间: 2026-06-30
 - 状态: 启用
@@ -243,7 +244,7 @@
 - 类型: 工具风格
 - 示例: `普通命令: 在 Git Bash / bash 下经 //wsl.localhost/<distro>/home/<user>/<project> 或等价 Windows 可访问路径执行 rg、git status、读写文件；执行类命令: wsl.exe --cd /home/<user>/<project> go test ./...；PowerShell: 仅用于 .ps1、Windows 专用 cmdlet、profile / 编码初始化或用户明确要求`
 - 说明: Windows + WSL 规则文案要先写清“普通命令”和“执行类命令”的分层。Windows 下搜索、读写文件、规则检查、普通 git 盘点默认优先使用 Git Bash / bash；只有编译、运行、启动程序、测试、调试和执行类依赖安装才切到 `wsl.exe --cd`；PowerShell 只作为 Windows 专项入口保留。同时明确纯 Windows 项目或本轮不执行程序时不要误触发 WSL；面向用户展示的项目内文件引用必须另按用户访问环境输出，不沿用执行命令里的 `/home/...`。
-- 来源: 用户本轮确认、`wsl-windows-bridge/SKILL.md`、`windows-encoding-rules/SKILL.md`、`AGENTS.md`
+- 来源: 用户本轮确认、`ops-rules/SKILL.md`、`windows-encoding-rules/SKILL.md`、`AGENTS.md`（原 `wsl-windows-bridge` 已随 2026-12-15 瘦身归档移除）
 - 适用范围: `AGENTS.md`、环境规则 skill、命令模板、推荐工作流文档
 - 更新时间: 2026-07-02
 - 状态: 启用
@@ -253,7 +254,7 @@
 - 类型: 工具风格
 - 示例: `主路由: 普通仓库命令优先 Git Bash / bash；执行类命令优先 wsl.exe --cd；PowerShell: 仅在专项场景进入，进入后再遵守逻辑运算括号、ASCII-only、null check、Join-Path、ConvertTo-Json -Depth`
 - 说明: 编写 Windows 环境规则时，先写清 shell 选择主路由，再补 PowerShell 专项兜底；不要把 PowerShell 语法细节直接写成默认入口，也不要把“能用 PowerShell 完成”误写成“推荐用 PowerShell 完成”。PowerShell 保底内容优先沉到 reference 或专项段落，避免主 skill 被 PowerShell 技巧淹没。
-- 来源: 本轮对话确认、`wsl-windows-bridge/SKILL.md`、社区 skill `powershell-windows`
+- 来源: 本轮对话确认、`ops-rules/SKILL.md`、`windows-encoding-rules/SKILL.md`、社区 skill `powershell-windows`（原 `wsl-windows-bridge` 已随 2026-12-15 瘦身归档移除）
 - 适用范围: Windows 环境 skill、references、命令模板、仓库级规则文案
 - 更新时间: 2026-07-10
 - 状态: 启用
@@ -263,7 +264,7 @@
 - 类型: 工具风格
 - 示例: `command -v rg`
 - 说明: 怀疑 WSL 内命令误用 Windows 版工具（如报 `permission denied`）时，先用 `command -v <tool>` 校验实际路径，落在 `/mnt/` 下即为 Windows 版，不要直接假设是 Linux 权限问题就 `chmod`/`sudo`。新会话第一次在某 WSL 项目执行命令时，也可用 `command -v rg fd fzf 2>/dev/null` 之类的组合做一次性自检。
-- 来源: 对话确认、`wsl-windows-bridge/SKILL.md`
+- 来源: 对话确认（原 `wsl-windows-bridge/SKILL.md` 已随 2026-12-15 瘦身归档移除）
 - 适用范围: WSL 执行环境命令诊断
 - 更新时间: 2026-07-06
 - 状态: 启用
@@ -273,7 +274,7 @@
 - 类型: 输出风格
 - 示例: `推荐: \\wsl.localhost\Ubuntu-24.04\home\luode\code\ellipal_admin\PROJECT_MEMORY.md；禁止: /home/luode/code/ellipal_admin/PROJECT_MEMORY.md`
 - 说明: 凡回复中引用项目内文件，都按用户当前客户端可打开的路径输出。项目在 Windows 本地盘就输出 Windows 本地路径；项目在 WSL 且用户从 Windows / Codex Desktop / Claude Desktop 访问时，Markdown 链接、普通文本路径、审查证据路径、截图说明和最终总结中的项目内文件路径都使用 `\\wsl.localhost\<distro>\home\<user>\<project>\...`。`/home/<user>/<project>` 只用于命令参数、WSL shell 上下文和日志原文。
-- 来源: 用户本轮确认、`wsl-windows-bridge/SKILL.md`
+- 来源: 用户本轮确认（原 `wsl-windows-bridge/SKILL.md` 已随 2026-12-15 瘦身归档移除）
 - 适用范围: 最终回复、中间进度、审查报告、证据路径、截图说明、Markdown 链接和普通文本文件路径
 - 更新时间: 2026-07-02
 - 状态: 启用
@@ -342,8 +343,8 @@
 - 别名: swag 目录, OpenAPI YAML, Apifox 导入文件, swag manifest
 - 类型: 文档资产风格
 - 示例: `api_buySell_sell_getHistory_卖出历史.yaml`、`supported_onramps_all_法币渠道列表.yaml`、`Authorization -> 签名鉴权值`
-- 说明: OpenAPI / Swagger 正式产物固定写入项目根目录 `swag/`；单接口文件按 path 去掉开头 `/`、`/` 替换 `_`、保留原 path 大小写命名，同一路径多 method 时先追加小写 method，再拼中文简要说明后缀。中文后缀优先取显式 `summary`，缺失时允许基于 path 动词、controller 名、DTO 名和 route 上下文做受控推导；仍无法稳定得到时回退纯路径文件名，并在 manifest 记录 `summary_source: unresolved`。单接口 YAML 默认不通过 `tags` 制造 Apifox 父目录，总 YAML 可保留 `tags` 做全量分组。头部、请求参数、响应字段都必须补齐中文说明；源码注释不足时允许基于字段名、DTO 名、route 上下文做受控推导，但不得编造业务规则。校验脚本放在对应 skill 的 `scripts/validate_openapi_yaml.py`，生成逻辑第一版可由 agent 读代码生成，但收口必须脚本校验。
-- 来源: `swag-openapi-maintainer-rules/SKILL.md`、`swag-openapi-maintainer-rules/references/naming-rules.md`
+- 说明: OpenAPI / Swagger 正式产物固定写入项目根目录 `swag/`；单接口文件按 path 去掉开头 `/`、`/` 替换 `_`、保留原 path 大小写命名，同一路径多 method 时先追加小写 method，再拼中文简要说明后缀。中文后缀优先取显式 `summary`，缺失时允许基于 path 动词、controller 名、DTO 名和 route 上下文做受控推导；仍无法稳定得到时回退纯路径文件名，并在 manifest 记录 `summary_source: unresolved`。单接口 YAML 默认不通过 `tags` 制造 Apifox 父目录，总 YAML 可保留 `tags` 做全量分组。头部、请求参数、响应字段都必须补齐中文说明；源码注释不足时允许基于字段名、DTO 名、route 上下文做受控推导，但不得编造业务规则。校验脚本为 `backend-rules/scripts/validate_openapi_yaml.py`，生成逻辑第一版可由 agent 读代码生成，但收口必须脚本校验。
+- 来源: `backend-rules/SKILL.md` 的「swag / OpenAPI 文档链路」节、`backend-rules/scripts/validate_openapi_yaml.py`（原 `swag-openapi-maintainer-rules` 已随 2026-12-15 瘦身并入 `backend-rules`）
 - 适用范围: Swagger/OpenAPI 导出、Apifox YAML、swag 资产维护
 - 更新时间: 2026-07-22
 - 状态: 启用

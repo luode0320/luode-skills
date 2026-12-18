@@ -85,9 +85,9 @@ D:\谷歌云盘\知识库\
 
 | 目录 | 引用方 | 用途边界 |
 | --- | --- | --- |
-| `20-Knowledge/execution-failure-cases/<owner>/` | `execution-failure-learning-rules` | 跨任务执行失败的追加式正反例笔记 |
-| `20-Knowledge/project-rules/` | `project-memory-sync.md` | **仅**承载来自 `project-memory-rules` 的跨项目候选条目；目录缺失时首次沉淀再创建 |
-| `20-Knowledge/code-style/` | `project-memory-sync.md` | **仅**承载来自 `project-style-rules` 的跨项目候选条目 |
+| `20-Knowledge/execution-failure-cases/<owner>/` | `ops-rules` | 跨任务执行失败的追加式正反例笔记 |
+| `20-Knowledge/project-rules/` | `project-memory-sync.md` | **仅**承载来自 `memory-rules` 的跨项目候选条目；目录缺失时首次沉淀再创建 |
+| `20-Knowledge/code-style/` | `project-memory-sync.md` | **仅**承载来自 `memory-rules` 的项目风格候选条目 |
 
 `code-style/` 与 `代码规则/` 的边界：前者是契约窄用途（跨项目风格候选的落点），后者是通用编码规范。两者都存在是有意的，检索层通过机器索引的 `theme` 与标签同时命中，不要求执行方猜目录。
 

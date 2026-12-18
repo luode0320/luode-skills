@@ -1,6 +1,6 @@
 ---
 name: github-release-rules
-description: '【适用】GitHub Release 技术发布全流程：发布路径判定（tag 触发工作流还是 gh 手工发布）、版本推进与发布提交、打 tag 与重打 tag、Release 创建与多余 draft 清理、CI 运行与 job 失败定位、更新器签名密钥（minisign）配置与签名校验、发布产物一致性与 SHA-256 回下载核对。【边界】只负责技术发布动作与证据留痕，只覆盖 GitHub 仓库的 Release 发布链路本身。【不负责】不负责团队上线、灰度与回滚决策（归团队发布流程与 delivery-summary-rules），不负责提交与推送授权（归 git-collaboration-rules），不负责 GitHub Actions Secret 四要素配置（归 ops-rules），不负责业务代码正确性与功能测试（归测试域）。【触发】用户说发布第一版、发版、打 tag、发 GitHub Release，Release 工作流失败或产物没生成，CI 跑红需要定位原因，自动更新装不上或 latest.json 缺失，产物哈希对不上、出现 0 资产 draft 或同 tag 多条 release 时使用。'
+description: '【适用】GitHub Release 技术发布全流程：发布路径判定（tag 触发工作流还是 gh 手工发布）、版本推进与发布提交、打 tag 与重打 tag、Release 创建与多余 draft 清理、CI 运行与 job 失败定位、更新器签名密钥（minisign）配置与签名校验、发布产物一致性与 SHA-256 回下载核对。【边界】只负责技术发布动作与证据留痕，只覆盖 GitHub 仓库的 Release 发布链路本身。【不负责】不负责团队上线、灰度与回滚决策（归团队发布流程与 delivery-rules），不负责提交与推送授权（归 git-collaboration-rules），不负责 GitHub Actions Secret 四要素配置（归 ops-rules），不负责业务代码正确性与功能测试（归测试域）。【触发】用户说发布第一版、发版、打 tag、发 GitHub Release，Release 工作流失败或产物没生成，CI 跑红需要定位原因，自动更新装不上或 latest.json 缺失，产物哈希对不上、出现 0 资产 draft 或同 tag 多条 release 时使用。'
 ---
 
 # GitHub Release 发布规则
@@ -49,7 +49,7 @@ description: '【适用】GitHub Release 技术发布全流程：发布路径判
 - 提交与推送本身：`git-collaboration-rules`。
 - Actions Secret 与工作流凭据配置：`ops-rules`。
 - 业务功能正确性与回归：`testing-rules` 及其子 skill。
-- 上线说明、灰度与回滚安排：`delivery-summary-rules` 与团队发布流程。
+- 上线说明、灰度与回滚安排：`delivery-rules` 与团队发布流程。
 
 ## 7. 应读取哪些 references
 

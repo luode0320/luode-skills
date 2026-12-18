@@ -22,7 +22,7 @@
 | 性能 | 负载下是否还可用 | 响应时间、吞吐、并发、资源占用、长时稳定性 | 接口→`apifox-cli__skillhub/modules/test-performance.md` |
 | 界面 UI | 是否符合设计规范 | 布局、颜色字体、响应式、空/满/错误态、图标文案 | **不进 apifox** → 浏览器链路或人工 |
 | 易用性 | 用户能否无师自通 | 操作路径长度、错误提示可理解性、可恢复性 | **不进 apifox** → 人工/探索式 |
-| 兼容性 | 换环境是否还工作 | 浏览器/OS/设备/分辨率、版本升级前后、数据格式兼容 | 接口兼容→apifox；客户端兼容→`test-regression-rules` + 真机/浏览器 |
+| 兼容性 | 换环境是否还工作 | 浏览器/OS/设备/分辨率、版本升级前后、数据格式兼容 | 接口兼容→apifox；客户端兼容→`testing-rules` + 真机/浏览器 |
 | 领域专项 | 领域特有风险是否覆盖 | 见第五节（游戏）；其他领域按项目约定补充 | 按领域定 |
 
 **通道判据**：只有"测试对象是 HTTP 接口（有 method+path）"的维度才进 apifox；UI / 易用性 / 客户端兼容性 / 游戏体验这类非 HTTP 维度写不进 apifox 用例，不得为了凑覆盖而伪造接口用例（接口维度边界表见 `apifox-cli__skillhub/modules/test-case-from-requirement.md` 的 Step 3.5）。
@@ -90,5 +90,5 @@
 
 - 接口级用例生成/字段模板/RTM/P0-P2 → `apifox-cli__skillhub/modules/test-case-from-requirement.md`（需求驱动）、`modules/test-case-generation.md`（接口定义驱动）。
 - 优先级与策略取舍 → 本 skill 的 `references/priority-model.md`；维度裁剪见本文件第三节。
-- 真实运行验证与结论留痕 → `functional-validation-rules`；旧能力是否带坏 → `test-regression-rules`。
-- 测试程序/mock/fixture 落点 → `test-program-rules` 与 `test-strategy-rules` 的 `test-asset-governance` 条件路由。
+- 真实运行验证与结论留痕、旧能力是否带坏 → `testing-rules`。
+- 测试程序/mock/fixture 落点 → `testing-rules` 与 `test-strategy-rules` 的 `test-asset-governance` 条件路由。

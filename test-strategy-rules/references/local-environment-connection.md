@@ -9,7 +9,7 @@
 - 通用发现方式：在仓库内按命名模式搜索本地 / 开发环境配置，常见命名含 `local` / `dev` / `.env`，例如 `*config*local*`、`*local*config*`、`config.local.*`、`*_local_*`、`.env.local`、`.env.development`。
 - MySQL 写操作的连接信息只允许来自 local 配置；MySQL 只读查询及其他服务可使用任务需要的配置。
 - 典型示例（仅示例，具体以各项目实际为准）：`backend/configs/config.local.yaml`、`go-admin/config/config_local_yaml.go`。
-- 在某业务项目里确认到真实本地配置位置后，必须按 `project-memory-rules` 回写到「该业务项目」的 `PROJECT_MEMORY.md`，作为长期记忆，后续直接复用，避免每次重新搜索。
+- 在某业务项目里确认到真实本地配置位置后，必须按 `memory-rules` 回写到「该业务项目」的 `PROJECT_MEMORY.md`，作为长期记忆，后续直接复用，避免每次重新搜索。
 
 ### 连接真实环境的隔离安全约束（强制）
 

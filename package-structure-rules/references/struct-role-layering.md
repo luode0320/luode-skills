@@ -2,7 +2,7 @@
 
 本文件是“结构体 / 类型按类型与作用划分”的统一入口：判定一个结构属于哪个角色、落在哪个位置、注释写到什么颗粒度。
 
-落点以 `placement-catalog.yaml` 与 `project-layout-v2.md` 为唯一事实源；`entity/<v?>/` 内的文件切分与 `req` / `resp` 命名见 `entity-file-naming.md`；符号命名见 `naming-rules`；注释语言与写法见 `code-conventions-rules`。本文件只做角色映射与语言差异，不复制上述细则。
+落点以 `placement-catalog.yaml` 与 `project-layout-v2.md` 为唯一事实源；`entity/<v?>/` 内的文件切分与 `req` / `resp` 命名见 `entity-file-naming.md`；注释语言与写法见 `code-conventions-rules`。本文件只做角色映射与语言差异，不复制上述细则。
 
 ## 一、角色谱系与落点（语言无关）
 
@@ -68,5 +68,5 @@
 - 目录位置与版本化：`placement-catalog.yaml`、`project-layout-v2.md`。
 - `entity/<v?>/` 内文件切分与 `req` / `resp` 命名：`entity-file-naming.md`。
 - 各语言完整目录映射：`go-package-layout.md`、`java-layer-layout.md`、`node-python-module-layout.md`。
-- 符号命名：`naming-rules`；注释语言与颗粒度：`code-conventions-rules`。
+- 注释语言与颗粒度：`code-conventions-rules`。
 - 函数参数结构：`code-conventions-rules` 的「可读性与结构清晰度」与 `structure-general.md` 的「代码分解与目录内聚规则（强制）」。

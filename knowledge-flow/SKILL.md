@@ -58,13 +58,13 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
    - 需要连接数据库 / 中间件 / 服务器或调用带 token 的 API 时，按「凭据读取与写入路由」节处理：优先使用项目自身配置，需要知识库备份时先查 `60-Secrets/_SECRETS_INDEX.md`。
    - 需要把凭据备份到知识库或已登记备份需要更新时，按 [capture-retrieve-distill.md](references/capture-retrieve-distill.md) 的「凭据捕获路由」节判定是否可执行（没有就备份、有变化就更新）。
    - 做行为验证时读 [validation-checklist.md](references/validation-checklist.md)。
-   - 处理 project-memory-rules / project-style-rules 跨项目候选沉淀时读 [project-memory-sync.md](references/project-memory-sync.md)。
+   - 处理 memory-rules 的跨项目候选沉淀时读 [project-memory-sync.md](references/project-memory-sync.md)。
    - 需要项目身份与跨宿主路径别名口径时读 [project-memory-layout.md](references/project-memory-layout.md)。
 4. 写入前先通过文件工具检索，优先更新或链接现有笔记
 5. 保护用户手写内容，只做窄范围编辑
 6. 写入后补齐必要的 backlinks；索引由 query 自动重建，只有高价值笔记才补 INDEX.md 入口
 
-知识库目录、路径或读写入口出现非预期失败时，先触发 `execution-failure-learning-rules` 的 `recover`；确认根因并在同输入下复验通过后，才把经验写入案例笔记的 `candidate`。
+知识库目录、路径或读写入口出现非预期失败时，先触发 `ops-rules` 的 `recover`；确认根因并在同输入下复验通过后，才把经验写入案例笔记的 `candidate`。
 
 冲突候选用只读巡检入口 `python knowledge-flow/scripts/audit_vault_knowledge.py --json`；它默认覆盖全库，只输出候选、不做任何写入，处置仍走分级处置。归组要求同主题且共享标签达到下限，或标题相似度达阈值，并排除导航笔记（`type: moc`），避免候选清单被误报淹没。用 `--folder` 收窄范围时得到的是局部结论，不得当成全库结论引用。
 
@@ -102,7 +102,7 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
 - 严格遵循目录白名单：只能写入 7 个固定中文主题目录或 3 个契约目录，严禁新造目录，严禁在 20-Knowledge 根下产生散落笔记
 - **入网挂载硬门禁（严禁新增孤岛）**：写入新笔记在同一轮将其挂载到对应 MOC（或至少建立 1 处双链入链）；`工程实践/` 新增笔记归入对应二级 MOC 之一并在 MOC 补齐一句话索引与检索词
 - **版本接替与归档硬约束**：对同一方案或计划的多版本演进，沉淀新版本时标 `supersedes` 并反向修改旧版本为 `status: superseded` 与 `superseded_by`；历史退役版本移入 90-Archive/
-- project-memory-rules/project-style-rules 标记为跨项目候选的条目按规则选择性沉淀
+- `memory-rules` 标记为跨项目候选的条目按规则选择性沉淀
 - 只有多个相关笔记已经形成主题网络，或明显能提升检索效率时，才创建或更新 30-MOCs/；反复出现的项目、仓库、工具用项目地图承接，不单独建实体笔记
 - 不确定材料标 `confidence: medium` 或 `low` 并留在所属主题，不要把未确认内容伪装成高置信长期知识
 - 写入前按 [capture-retrieve-distill.md](references/capture-retrieve-distill.md) 的「三态判定硬信号」显式判定补充 / 矛盾未裁决 / 取代，并写出判定依据；查重命中同主题笔记时写明「为什么不是取代」

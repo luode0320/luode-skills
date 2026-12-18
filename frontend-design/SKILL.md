@@ -49,10 +49,8 @@ metadata:
 - **组件库示例页**（后台内的组件用法目录，人工核对全部组件真实渲染与挂载状态）→ 后台「组件库」分组，路由 `/gallery/<分类键>`，源码 `component-library/src/views/gallery/`；独立 html 入口已退役，示例统一在真实后台壳层与真实路由内呈现
 - **Apple 流体交互设计**（弹簧物理参数、毛玻璃材质、动效降级、交互校验）→ `references/apple-fluid-design.md`
 - **设计偏好学习**（从历史交互积累用户视觉品味）→ `frontend-rules`
-- **UI 视觉硬规则**（配色规范、主题变量、可访问性底线）→ `frontend-ui-visual-rules`
-- **Vue 工程实现** → `vue-best-practices` / `vue`；**React 工程实现** → `vercel-react-best-practices`
-- **UI 代码审查**（是否符合 Web Interface Guidelines）→ `web-design-guidelines`
-- **组件拆分与目录归属** → `frontend-component-rules`
+- **UI 视觉硬规则**（配色规范、主题变量、可访问性底线）→ `frontend-rules`
+- **组件拆分与目录归属** → `frontend-rules`
 
 ## 前端审美指导
 

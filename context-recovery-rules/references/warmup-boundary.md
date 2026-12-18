@@ -1,15 +1,15 @@
 # 边界规则
 
-## 与 `history-recall-rules` 的边界
+## 与 `memory-rules` 历史回溯的边界
 
 - `warmup` 路由是新会话的轻量预热，或压缩恢复确认缺少近期事实后的条件补充。
-- `history-recall-rules` 是用户明确要求回忆过去方案、修复或决策时的深度历史回溯。
-- 如果已明确要查“以前怎么做过”，转交 `history-recall-rules`，不扩大近期预热范围。
+- `memory-rules` 的历史回溯是用户明确要求回忆过去方案、修复或决策时的深度历史回溯。
+- 如果已明确要查“以前怎么做过”，转交 `memory-rules` 的历史回溯，不扩大近期预热范围。
 
-## 与 `project-timeline-rules` 的边界
+## 与 `delivery-rules` 项目时间线的边界
 
 - 这里只看近 3 天和共享契约记录的缺失项，不做长期项目阶段演进报告。
-- 用户要求完整历程或关键决策时间线时转交 `project-timeline-rules`。
+- 用户要求完整历程或关键决策时间线时转交 `delivery-rules` 的项目时间线。
 
 ## 与 `delivery-rules` 的边界
 

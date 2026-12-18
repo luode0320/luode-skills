@@ -39,4 +39,4 @@
 
 - `validate_engineering_docs.py` 在 `status: blocked`，以及历史审查结论“阻断”、历史最终验收结论“不通过/待重验”时强制检查“任务阻断收口”的全部字段。
 - 缺少章节或字段时输出 `blocker.closure_missing` 或 `blocker.closure_invalid`，并阻断文档放行。
-- 最终回复由 `reasoning-summary-structure-rules` 消费当前 `BLK-*` 记录；该 Skill 负责展示，不重新定义字段或生成第二套解决计划。
+- 最终回复直接消费当前 `BLK-*` 记录；展示时不重新定义字段或生成第二套解决计划。

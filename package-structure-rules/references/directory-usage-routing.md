@@ -13,10 +13,10 @@
 
 | 目录 | 关联 skill | recipe 索引 |
 | --- | --- | --- |
-| `utils/time/` | `time-util-rules`、`code-conventions-rules` | `usage-recipes-go.md#time` |
+| `utils/time/` | `backend-rules`、`code-conventions-rules` | `usage-recipes-go.md#time` |
 | `utils/convert/` | `code-conventions-rules` | `usage-recipes-go.md#convert` |
 
-| `utils/decimal/` | `code-conventions-rules`、`database-query-rules`、`database-schema-rules` | `usage-recipes-go.md#decimal` |
+| `utils/decimal/` | `code-conventions-rules`、`backend-rules` | `usage-recipes-go.md#decimal` |
 | `utils/cache/redis/` | `code-conventions-rules` | `usage-recipes-go.md#cache-redis` |
 | `utils/cache/mongo/` | `code-conventions-rules` | 暂无 |
 | `utils/http/` | `code-conventions-rules` | `usage-recipes-go.md#http` |
@@ -45,24 +45,24 @@
 | `common/request/` | `package-structure-rules` | 暂无 |
 | `common/response/` | `package-structure-rules` | 暂无 |
 | `common/constant/` | `code-conventions-rules` | 暂无 |
-| `common/error/` | `error-handling-rules` | 暂无 |
+| `common/error/` | `backend-rules` | 暂无 |
 | `common/validation/` | `package-structure-rules` | 暂无 |
 | `common/dto/` | `package-structure-rules` | 暂无 |
 | `common/page/` | `package-structure-rules` | 暂无 |
-| `common/msg/` | `package-structure-rules`、`error-handling-rules` | 暂无 |
+| `common/msg/` | `package-structure-rules`、`backend-rules` | 暂无 |
 | `common/util/` | `code-conventions-rules`、`package-structure-rules` | 暂无 |
 
 ### `database/` 数据存储
 
 | 目录 | 关联 skill | recipe 索引 |
 | --- | --- | --- |
-| `database/connection/` | `database-query-rules` | 暂无 |
-| `database/model/db/` | `database-schema-rules` | 暂无 |
-| `database/model/redis/` | `database-schema-rules` | 暂无 |
-| `database/model/mongo/` | `database-schema-rules` | 暂无 |
-| `database/repository/` | `database-query-rules` | 暂无 |
-| `database/migration/` | `database-schema-rules` | 暂无 |
-| `database/scripts/sql/ddl/` | `database-schema-rules` | 暂无 |
+| `database/connection/` | `backend-rules` | 暂无 |
+| `database/model/db/` | `backend-rules` | 暂无 |
+| `database/model/redis/` | `backend-rules` | 暂无 |
+| `database/model/mongo/` | `backend-rules` | 暂无 |
+| `database/repository/` | `backend-rules` | 暂无 |
+| `database/migration/` | `backend-rules` | 暂无 |
+| `database/scripts/sql/ddl/` | `backend-rules` | 暂无 |
 
 ## 持续扩展示例
 

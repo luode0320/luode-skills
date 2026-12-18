@@ -40,8 +40,6 @@ agent 本身跑在 WSL 内时，那套命令不可用，但**知识库仍然完�
    Windows 盘的符号链接（本机实测 `~/.claude/skills -> /mnt/d/谷歌云盘/luode-skills`）。
    `find <符号链接>` 默认不进入目标目录，**静默返回零结果且退出码 0**——会被误读成"库里没有
    这条笔记"。起点加尾斜杠、改用 `find -L`，或先 `readlink -f` 解出真实路径。
-   完整机理与其余 6 个静默失败陷阱见 `wsl-windows-bridge__skillhub` 的
-   `wsl-windows-bridge__skillhub/references/wsl-windows-comm-pitfalls.md`。
 
 ## 三、POSIX 工具对照（与 file-operations.md 的 PowerShell 表一一对应）
 
@@ -123,7 +121,7 @@ WSL 下调用要点：
 
 - 本文件只解决「WSL 内如何访问同一个知识库」，不改变知识库四态判定、目录落点、笔记 schema、
   三态判定与引用台账口径。
-- WSL 侧访问不需要 `wsl-windows-bridge__skillhub` 的 `win-ps` / `win-copy`：drvfs 直读即可，
-  引入 bridge 只会增加失败面。只有需要调用 Windows 侧程序（而非读写文件）时才用 bridge。
-- 需要在 WSL 与 Windows 路径形态间转换时用 `wslpath`（见 `wsl-path-converter__skillhub`），
+- WSL 侧访问用 drvfs 直读即可，不需要额外桥接命令；只有需要调用 Windows 侧程序（而非
+  读写文件）时才考虑跨宿主调用。
+- 需要在 WSL 与 Windows 路径形态间转换时用 `wslpath`，
   但笔记路径参数仍只用裸相对路径，不写入任何绝对路径形态。

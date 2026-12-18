@@ -79,4 +79,4 @@ internal/<domain>/entity/v1/
 - 目录位置、版本目录、包名别名：`placement-catalog.yaml` 的 `backend.entity` 与 `project-layout-v2.md`。
 - 根 `common/request`、`common/response` 的职责：`project-layout-v2.md` 与 Catalog 对应条目。
 - 具体语言的包声明与目录内组织惯例：`go-package-layout.md`、`java-layer-layout.md`、`node-python-module-layout.md`。
-- 符号命名（结构体、字段）本身不由本文件管辖，交 `naming-rules`。
+- 符号命名（结构体、字段）本身不由本文件管辖。

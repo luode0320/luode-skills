@@ -8,7 +8,7 @@
 - 条目格式见 `style-case-template.md`；只有 `active` 条目落盘于本文件。
 - 写入前必须经用户确认（candidate→active），写入流程见 `style-feedback-workflow.md`。
 - 命中同一去重键的重复反馈只更新出现次数与确认时间，不新增条目。
-- 本库承载“用户跨项目通用风格偏好”；某个项目专属的一次性风格约定仍写入该项目根目录 `PROJECT_STYLE.md`，由 `project-style-rules` 维护。
+- 本库承载“用户跨项目通用风格偏好”；某个项目专属的一次性风格约定仍写入该项目根目录 `PROJECT_STYLE.md`，由 `memory-rules` 维护。
 - `code-conventions-rules` 在写码前的风格契约环节把本库 `active` 条目并入本轮契约的“禁用写法”。
 
 ## 反例条目
@@ -274,7 +274,7 @@
   ToTokenId string `gorm:"column:to_token_id;...;comment:兑入币种标识，格式同兑出币，空串表示该兑出币的全部兑入方向" json:"toTokenId"`
   ```
 - 规则一句话: 模型字段上方禁止多行块注释；字段语义进 `comment:` tag，运行机制、来源区分决策、未来计划等过程信息一律删除，写进模块文档或提交说明，代码里一行不留。
-- 规则权威: `comment-rules` 硬约束（注释只留目的）+ `comment-placement.md` 第 5/8/10 条；本库只承载写码前规避用的正反例。
+- 规则权威: `code-conventions-rules` 的「注释」节（注释只留目的）；本库只承载写码前规避用的正反例。
 - 首次记录: 2026-09-12
 - 确认时间: 2026-09-12
 - 出现次数: 1
@@ -446,16 +446,16 @@
 - 2026-07-13：建立全局用户风格反例库，写入库结构示例条目 STYLE-CASE-GO-001。
 - 2026-07-13：经周期01捕获流程演练，用户确认后写入 active 条目 STYLE-CASE-GO-002（禁用 iota）。
 - 2026-08-06：用户截图反馈确认后写入 active 条目 STYLE-CASE-GO-003（函数内禁止 var 分组声明）。
-- 2026-08-21：用户截图反馈确认后写入 active 条目 STYLE-CASE-GO-004（仓储层禁止硬编码表名，引用 model 的 `TableName()`）；规则定义权威在 `database-schema-rules` 铁律 1.2，访问层检查在 `database-query-rules`，本库只承载写码前规避用的正反例。
-- 2026-08-21：用户截图反馈确认后写入 active 条目 STYLE-CASE-GO-005（ORM 模型字段行尾禁止重抄 `comment:` tag）；规则权威在 `comment-rules` 位置分区（`注释位置规则`），`database-schema-rules` 铁律 1 只声明"注释说明的载体是 comment tag / DDL COMMENT"，本库同样只承载正反例。
+- 2026-08-21：用户截图反馈确认后写入 active 条目 STYLE-CASE-GO-004（仓储层禁止硬编码表名，引用 model 的 `TableName()`）；规则定义权威在 `backend-rules` 的数据访问与表结构约定，本库只承载写码前规避用的正反例。
+- 2026-08-21：用户截图反馈确认后写入 active 条目 STYLE-CASE-GO-005（ORM 模型字段行尾禁止重抄 `comment:` tag）；规则权威在 `code-conventions-rules` 的「注释」节，本库同样只承载正反例。
 - 2026-09-03：用户文字反馈确认后写入 active 条目 STYLE-CASE-ALL-001（匿名闭包尽量用具名函数替换，语气为强烈不推荐而非绝对禁用，通用/Go/JS-TS/Python）。
-- 2026-09-08：用户贴 `internal/provider/buy/init.go` 正反对照并确认后写入 active 条目 STYLE-CASE-ALL-003（同构语句组内禁止插入多行块注释）；规则权威在 `comment-rules` 位置分区（`注释位置规则` 末条），本库只承载写码前规避用的正反例，不重复定义规则。
+- 2026-09-08：用户贴 `internal/provider/buy/init.go` 正反对照并确认后写入 active 条目 STYLE-CASE-ALL-003（同构语句组内禁止插入多行块注释）；规则权威在 `code-conventions-rules` 的「注释」节，本库只承载写码前规避用的正反例，不重复定义规则。
 - 2026-09-03：用户贴具体代码并确认"①+②过度抽象"后写入 active 条目 STYLE-CASE-ALL-002（禁用泛型+高阶函数+多回调的过度抽象，抽象收益<认知成本时宁可平铺直写；实例来自 loadSnapshot[V any] 通用快照工具，正例为单点调用时在业务层展开）。
-- 2026-09-10（复发）：STYLE-CASE-ALL-003 同去重键二次复发（用户在 `Init()` 注册区再次贴出 4 行反事实推演链，仍判"烂注释"），更新出现次数 1→2、确认时间为 2026-09-10，新增"复发提示"字段。同步在 `comment-rules`（SKILL.md 硬约束、comment-granularity.md、comment-placement.md、comment-examples.md「耦合约束正反例」）与 `code-conventions-rules 注释契约` 注释契约对齐。
-- 2026-09-10（口径收敛，撤销折中形态）：用户澄清"就是删除就行了，我们不需要过程注释，有一个简单的目的注释就行了"。据此撤销同日早先引入的"压成一行结论 + 文档锚点"折中形态：`comment-rules` SKILL.md 硬约束改为"注释只留目的，过程一律删除，不设折中形态"，`comment-granularity.md` 撤掉"允许一句因果说明"的例外条款，`comment-placement.md`、`comment-examples.md`（「耦合约束正反例」改为"没有第三种形态"）与 `code-conventions-rules 注释契约` 同步。`comment-rules` 收口口径统一为：**代码注释只有"目的注释"一类合格形态，过程信息（原因、权衡、后果推演、耦合约束）一律直接删除**。
+- 2026-09-10（复发）：STYLE-CASE-ALL-003 同去重键二次复发（用户在 `Init()` 注册区再次贴出 4 行反事实推演链，仍判"烂注释"），更新出现次数 1→2、确认时间为 2026-09-10，新增"复发提示"字段。同步在 `code-conventions-rules` 的「注释」节对齐（该 skill 已统一承载原 comment-* 细目）。
+- 2026-09-10（口径收敛，撤销折中形态）：用户澄清"就是删除就行了，我们不需要过程注释，有一个简单的目的注释就行了"。据此撤销同日早先引入的"压成一行结论 + 文档锚点"折中形态：`code-conventions-rules` 的注释硬约束改为"注释只留目的，过程一律删除，不设折中形态"，细则同步撤掉"允许一句因果说明"的例外条款。收口口径统一为：**代码注释只有"目的注释"一类合格形态，过程信息（原因、权衡、后果推演、耦合约束）一律直接删除**。
 - 2026-09-12：STYLE-CASE-GO-003 同去重键二次复发（用户贴出 var 块内 rows/err/repo 声明与初始化混排并判"这种定义风格是禁止"），出现次数 1→2、确认时间更新为 2026-09-12；正例补充带初始化的逐行 var 写法（`var repo = repository.NewExchangeCoinsOrderedRepo()`），规则一句话同步覆盖"带初始化赋值的局部声明同样逐行单独声明"，新增"复发提示"注明 var 与变量名分隔以 gofmt 输出为准（单空格），用户示例中的 tab / 双空格对齐不作规则要求。规则条文无需改动：`SKILL.md`「Go 局部变量声明风格约定」与 `go-coding-rules.md` 既有 bullet 已完整覆盖。
-- 2026-09-12：经用户确认新增 active 条目 STYLE-CASE-GO-006（模型字段上方禁止多行机制/决策块注释；字段语义进 `comment:` tag，运行机制、来源区分决策、未来计划等过程信息一律删除，写进模块文档或提交说明）。去重判定为新增而非复发：GO-005 管"行尾重抄 tag"、ALL-003 前提是"组内已形成行尾短注释风格"，均不覆盖"裸行组上方挂块注释"形态。规则权威在 `comment-rules` 硬约束与 `comment-placement.md` 第 5/8/10 条（同日第 10 条同步微调），本库只承载正反例。
-- 2026-09-18：经用户文字反馈确认新增 active 条目 STYLE-CASE-CFG-001（配置文件项上方禁止多行过程机制与事故历史注释；只保留单行目的与控制边界说明，运行机制细节、事故由来、状态机推演与关停行为对比等过程信息一律删除，写进 `doc/` 或提交说明）。规则权威在 `comment-rules` 统一硬约束（配置文件同等严格，只写目的不写过程）+ `comment-placement.md` 第 11 条 + `comment-granularity.md`。
+- 2026-09-12：经用户确认新增 active 条目 STYLE-CASE-GO-006（模型字段上方禁止多行机制/决策块注释；字段语义进 `comment:` tag，运行机制、来源区分决策、未来计划等过程信息一律删除，写进模块文档或提交说明）。去重判定为新增而非复发：GO-005 管"行尾重抄 tag"、ALL-003 前提是"组内已形成行尾短注释风格"，均不覆盖"裸行组上方挂块注释"形态。规则权威在 `code-conventions-rules` 的「注释」节，本库只承载正反例。
+- 2026-09-18：经用户文字反馈确认新增 active 条目 STYLE-CASE-CFG-001（配置文件项上方禁止多行过程机制与事故历史注释；只保留单行目的与控制边界说明，运行机制细节、事故由来、状态机推演与关停行为对比等过程信息一律删除，写进 `doc/` 或提交说明）。规则权威在 `code-conventions-rules` 的「注释」节（配置文件同等严格，只写目的不写过程）。
 - 2026-10-05：经用户文字反馈确认新增 active 条目 STYLE-CASE-ALL-004（严禁为少改代码而打补丁破坏架构；禁止外围堆 flag 特判、新老双轨分流、套壳胶水绕道、下游吞异常兜底；正向流程遗漏在原主流程直接补齐，主干业务保持统一模型与高可读性）。
 - 2026-12-17：经用户文字反馈确认新增 active 条目 STYLE-CASE-ALL-005（过度设计——重复计算、浅封装与过度命名常量；实例来自 EllipalFinance-go 预创建去重 CHG-004 至 CHG-006，简化后保留输入校验、安全边界、超时、锁与既有键格式，并以原有测试与构建验证）。
 - 2026-12-17：经用户文字反馈确认新增 active 条目 STYLE-CASE-ALL-006（过度使用中间件——单进程短时限频上 Redis；实例来自 EllipalFinance-go 预创建去重 CHG-007，改为进程内互斥锁与到期表，保留原子性、5 秒窗口、命中不续期和失败占窗）。

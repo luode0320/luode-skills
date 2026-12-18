@@ -88,14 +88,14 @@
 
 ## 编码后验证发散与最小改动的分工边界（2026-09-29 固化）
 
-- 稳定决策：**编码收敛、验证发散，两个阶段两种取向**——`code-conventions-rules` 在编码期执行最小改动（收缩改动范围、阻断顺手重构、拒绝发散无关项）；`verify-brainstorm-rules` 在编码完成后执行发散式验证（放开联想、多维度挑刺、主动找更多问题）。二者不是矛盾，而是同一条流水线的前后两个阶段。
-- 稳定决策：**发散只发生在“发现问题”这一步（强制铁律）**——`verify-brainstorm-rules` 对代码库只读，**绝不顺手改码**（含“只改一行”的一眼可见问题）；修复动作一律回流 `code-conventions-rules` 的最小改动收敛，确认为真缺陷的转 `bug-rules`（`verify-brainstorm-rules` 与 `bug-intake-rules` 已退役，本节机制描述保留为历史决策）。
+- 稳定决策（历史记录，`verify-brainstorm-rules` 已随 2026-12-15 瘦身退役，无承接方）：**编码收敛、验证发散，两个阶段两种取向**——`code-conventions-rules` 在编码期执行最小改动（收缩改动范围、阻断顺手重构、拒绝发散无关项）；`verify-brainstorm-rules` 在编码完成后执行发散式验证（放开联想、多维度挑刺、主动找更多问题）。二者不是矛盾，而是同一条流水线的前后两个阶段。
+- 稳定决策（历史记录）：**发散只发生在“发现问题”这一步（强制铁律）**——`verify-brainstorm-rules` 对代码库只读，**绝不顺手改码**（含“只改一行”的一眼可见问题）；修复动作一律回流 `code-conventions-rules` 的最小改动收敛，确认为真缺陷的转 `bug-rules`（`verify-brainstorm-rules` 已随 2026-12-15 瘦身退役，`bug-intake-rules` 已并入 `bug-rules`，本节机制描述保留为历史决策）。
 - 稳定决策：**裁决权始终在用户手上**——该 skill 只负责“捞问题”，不决定修哪些；报告必须把“建议优先级”与“用户裁决结论”分开呈现，不得把建议写成既定计划。
 - 稳定决策：**发散有界 + 维度穷举**——发散起点为本轮改动点，允许沿调用关系与数据流外扩一层（用户已确认口径），单轮问题上限 15 条并按严重度截断；必须逐维度走完 13 维矩阵（安全、性能、逻辑正确性、边界与空值、并发与竞态、异常与错误处理、数据精度与类型、资源与生命周期、兼容性、可观测性、配置与依赖、业务与用户视角、代码格式与风格），“无问题”也必须写出依据。
-- 稳定决策：**代码格式与风格纳入发散，但判据不搬家（2026-09-29 补）**——`verify-brainstorm-rules` 的第 13 维覆盖代码格式与风格偏离（命名、缩进、换行、导入顺序、注释颗粒度、文件落点、无关格式化混入 diff），但风格**判据权威与 `STYLE: PASS / FIX_REQUIRED` 判定仍归 `code-style-consistency-rules`**；本 skill 只做偏离发现、默认 P2（仅当直接导致构建 / CI / 工具链失败时才升 P1），不重新定义风格规则、不发起全仓统一格式化。
+- 稳定决策（历史记录）：**代码格式与风格纳入发散，但判据不搬家（2026-09-29 补）**——`verify-brainstorm-rules` 的第 13 维覆盖代码格式与风格偏离（命名、缩进、换行、导入顺序、注释颗粒度、文件落点、无关格式化混入 diff），但风格**判据权威与 `STYLE: PASS / FIX_REQUIRED` 判定仍归 `code-style-consistency-rules`**；该 skill 只做偏离发现、默认 P2（仅当直接导致构建 / CI / 工具链失败时才升 P1），不重新定义风格规则、不发起全仓统一格式化。
 - 稳定决策：**先收敛后发散**——顺序固定为“功能验证 / Bug 验证 / 回归验证（收敛判据）→ 验证发散（广度挖掘）”；收敛结论缺失时不得用发散结果替代或据此宣称功能可用。
 - 稳定决策：**触发口径**——用户提出“验证功能”“验证这个功能”“验证刚刚改动的代码”“验证一下”“再检查一遍”“检查一下”等表达即触发。
-- 来源：用户指令（2026-09-29）+ `verify-brainstorm-rules`（`SKILL.md` 与 4 个 references）+ `skill-absorption-rules` 的 `workbuddy-absorption-map.md`（2026-09-29 enhance-verify-mode 裁决）。
+- 来源：用户指令（2026-09-29）+ `verify-brainstorm-rules`（`SKILL.md` 与 4 个 references，已随 2026-12-15 瘦身退役）+ `skill-absorption-rules` 的 `workbuddy-absorption-map.md`（2026-09-29 enhance-verify-mode 裁决；`skill-absorption-rules` 已并入 `skill-governance-rules`）。
 - 更新时间：2026-09-29。
 
 ## Goal 模式阻塞自解决（2026-12-15 固化）
@@ -144,23 +144,23 @@
   - 指派策略：原指定测试优先，未指定时按杨莹、李红、韩忠宝轮询或业务模块负责划分指派；开发完成后禁止处理人留置为开发自身或留空。
 - 稳定决策：**新建需求 / 任务默认挂当前迭代（2026-09-29 固化）**：新建的 Story 与子 Task 一律显式传 `iteration_id=<当前迭代id>`，不留 `0`——`iteration_id=0` 的单不进迭代看板，多 workspace 场景下用户默认只看主项目，只给 id 会导致用户根本找不到。子 Task 跟随所属需求的迭代；需求本身没有迭代时，按当天日期取当前迭代。只有用户明确指定其他迭代或要求不挂迭代时才例外。禁止把"当前迭代"写成固定 id 常量（迭代按月滚动、同项目并存多个 open 迭代，只能按日期实时选）。
 - 稳定决策：**任务流转完成前必须先登记工时（2026-09-29 固化）**：Task 没有工时记录时 `status=done` 返回成功但回读仍是 `progressing`（静默不生效）。因此 task 的状态机顺序固定为「登记工时 → 改 done → 回读核对」，不得省略回读验证。
-- 来源：用户指令（2026-09-16、2026-09-17、2026-09-29）+ `tapd-task-executor`（`SKILL.md`、`config/qa-team.json`、`references/qa-assignment-rules.md`、`references/task-analysis-criteria.md`、`references/story-bug-task-workflow.md`、`references/cli-field-pitfalls.md` §九 / §十、`references/source-notes.md` 第十批）+ `tapd-openapi` + `tapd-addcomment` + 知识库《TAPD创建实体创建人身份规范》。
+- 来源：用户指令（2026-09-16、2026-09-17、2026-09-29）+ `tapd-task-executor`（`SKILL.md`、`config/qa-team.json`、`references/qa-assignment-rules.md`、`references/task-analysis-criteria.md`、`references/story-bug-task-workflow.md`、`references/cli-field-pitfalls.md` §九 / §十、`references/source-notes.md` 第十批；该 skill 已随 2026-12-15 瘦身并入 `tapd-rules`，`config/qa-team.json` 落点为 `tapd-rules/config/qa-team.json`）+ `tapd-openapi` + `tapd-addcomment`（均已并入 `tapd-rules`）+ 知识库《TAPD创建实体创建人身份规范》。
 - 更新时间：2026-09-29。
 
 ## TAPD 工具路由优先级（2026-11-23 改为强制 CLI，取代 2026-10-19 三级回退）
 
 - 稳定决策：TAPD 的查询、创建、更新、评论、工时与流转一律使用 `tapd-cli`，单条查询与批量操作都适用。**绝对禁止任何浏览器、网页读取、页面截图、网页自动化与 GUI 操作**；CLI 能力缺口、凭据缺失、鉴权失败、CLI 参数错误、页面已登录或页面已打开，都不构成切换通道的理由。
 - 稳定决策：直接 OpenAPI 脚本只是 `tapd-cli` 的内部实现能力，不是用户侧第二通道；CLI 无法完成的操作用 CLI 已有能力组合补齐，仍无法完成时如实报告缺口并停止。
-- 稳定决策：TAPD URL 在 `authenticated-url-routing-rules` 中为强制 CLI 例外，任何浏览器分支都不适用；`browser-session-automation-rules` 不承接 TAPD 任务。
-- 来源：用户指令（2026-11-23「再次优化tapd的skill规则, 绝对不要使用浏览器, 必须强制使用cli」）+ 五个 TAPD skill + `authenticated-url-routing-rules/SKILL.md`；2026-10-19 的 CLI → 直接 API → 浏览器顺序已作废。
+- 稳定决策：TAPD URL 强制走 `tapd-cli`，任何浏览器分支都不适用（`authenticated-url-routing-rules` 与 `browser-session-automation-rules` 已随 2026-12-15 瘦身并入 `browser-rules`，该强制例外现写在 `browser-rules/SKILL.md` 的通道选择第 0 条）。
+- 来源：用户指令（2026-11-23「再次优化tapd的skill规则, 绝对不要使用浏览器, 必须强制使用cli」）+ 五个 TAPD skill（已合并为 `tapd-rules`）+ `authenticated-url-routing-rules/SKILL.md`（已并入 `browser-rules`）；2026-10-19 的 CLI → 直接 API → 浏览器顺序已作废。
 - 更新时间：2026-11-23。
 
 ## 待裁定事项建议、选项与默认最安全兜底闭环规则（2026-09-16 固化）
 
 - 稳定决策：**严禁只抛问题不给建议（强制铁律）**——无论是工程执行任务收口、周期/阶段边界、任务中断点，还是独立结论区，凡总结中列出“需用户裁定的事 / 待决策项 / 阻断决策”，绝对禁止只提问题、只陈述矛盾或当传声筒；Agent 作为具备专业判断力的工作搭档，必须体现主见（带着答案回来，而不是带着问题回来）。
 - 稳定决策：**待裁定事项四要素闭环**——每一项需用户裁定的事必须严格包含：① 裁定点与影响（精准说明争议焦点、为什么必须此刻定夺及阻塞什么）；② 推荐建议与理由（加粗亮出明确倾向与 1 句硬核技术/业务理由，绝不模棱两可）；③ 选项选择（清晰罗列选项 A/B，标明推荐项，让用户可直接回复“选 A”拍板推进）；④ **默认最安全兜底方案**（明确声明“若未做裁定/直接回复继续，默认按最保守安全方案推进”，并阐明其安全性依据，如防限流、防击穿、防破坏性误删、最小改动等）。
-- 稳定决策：**硬闸自检与驳回闭环**——`reasoning-summary-structure-rules` 发送前自检必须逐项核对待裁定事项是否具备加粗推荐建议、选项选择与默认安全兜底方案；缺少任一要素的总结直接判定 FAIL 阻断，禁止发出。
-- 来源：用户指令（2026-09-16）+ `reasoning-summary-structure-rules`（`SKILL.md`、`summary-structure-template.md`、`conditional-sections-rules.md`、`output-examples.md`）。
+- 稳定决策（历史记录，`reasoning-summary-structure-rules` 已随 2026-12-15 瘦身退役，无承接方，总结结构由宿主对话直接呈现）：**硬闸自检与驳回闭环**——发送前自检必须逐项核对待裁定事项是否具备加粗推荐建议、选项选择与默认安全兜底方案；缺少任一要素的总结直接判定 FAIL 阻断，禁止发出。
+- 来源：用户指令（2026-09-16）+ `reasoning-summary-structure-rules`（`SKILL.md`、`summary-structure-template.md`、`conditional-sections-rules.md`、`output-examples.md`；已随 2026-12-15 瘦身退役）。
 - 更新时间：2026-09-16。
 
 ## 代码分解与目录内聚规则（2026-09-14 固化）
@@ -222,7 +222,7 @@
 - 稳定决策：**自检脚本的判据必须与同一份文档里的示例对齐，否则「照抄文档必被自判失败」**。本轮实测两处：必需段落只认代码框内（示例把段落写在框外），素材编号只认框外定义（示例把 `素材锚定` 写在框内）。新增或修改检查项后，必须用「文档原样示例 + 段落写框外 + 编号未定义」三类样例各跑一次，退出码分别应为 0 / 1 / 1。
 - 稳定决策：**凡是生成器写出的文件，写入时显式指定 LF 换行**。`Path.write_text` 不传 `newline` 时在 Windows 下写出 CRLF，而仓库 `.gitattributes` 是 `text=auto`，于是每次重建都产生一次纯换行的无意义 diff，索引永久脏。判定方法：连跑两次生成器比对文件哈希，不一致即中招。
 - 稳定决策：**吸收完成必须删除本地安装源并记入裁决表**，删除前做逐文件承接核对：非重复文件数、目标侧存在性、非空行数差是否恰好等于品牌剥离行数。差额对不上就是内容丢失，不得删除。
-- 来源：2026-11-14 本轮实测（novel-writing-ai-skill-pack-20 → `xiaoshuo`；script-writing-studio → `doubao-creative-drama`）+ `skill-absorption-rules` 第 0 步与「吸收即整理」条款 + 两轮独立 8 维评分（xiaoshuo 74.4 → 80.8，doubao-creative-drama 80.8 → 83.8）。
+- 来源：2026-11-14 本轮实测（novel-writing-ai-skill-pack-20 → `xiaoshuo`；script-writing-studio → `doubao-creative-drama`；两个 skill 已随 2026-12-15 瘦身归档移除）+ `skill-absorption-rules` 第 0 步与「吸收即整理」条款（该 skill 已并入 `skill-governance-rules`）+ 两轮独立 8 维评分（xiaoshuo 74.4 → 80.8，doubao-creative-drama 80.8 → 83.8）。
 - 更新时间：2026-11-14。
 
 ## 前端视觉改动对比 Demo 闸门（2026-10-25 固化）
@@ -231,7 +231,7 @@
 - 稳定决策：**demo 必须长在项目自己的样式上**——样式来源按五档优先级取第一条可行：`<link>` 真实构建产物 CSS → `@import` token 源文件 → 挂进项目跑真实组件 → `M3` 真实页面截图 → `getComputedStyle` 抽取兜底；复用真实 class 名与 DOM 结构，禁止凭记忆写 token 名、肉眼估算色值、默认字体冒充、另起一套 class。
 - 稳定决策：**before 版是校准基准**——before 必须与真实页面同尺寸并排校准到无肉眼可见差异后再交付；before 偏了，after 的通过与否都是假象。
 - 稳定决策：**免 demo 只有四类且必须写明依据**——用户已给出无歧义目标值、纯内部重构不改渲染结果、看不见的改动（接口接线 / 组件拆分 / 类型修正）、新增页面或组件无 before（走 `M4` 仅 after）。
-- 来源：用户指令（2026-10-25「前端改样式、改组件、调 CSS 不能只用文字说明，要给 HTML demo 对比新旧」+ 追加要求「demo 必须继承原项目样式」）+ `frontend-design/references/visual-change-demo.md`（唯一权威细则）+ `frontend-design/SKILL.md` 第 2 步闸门条 + `frontend-ui-visual-rules/SKILL.md` 暂停条件引用 + 知识库笔记 `20-Knowledge/AI协作/前端样式改动先出对比demo.md`。
+- 来源：用户指令（2026-10-25「前端改样式、改组件、调 CSS 不能只用文字说明，要给 HTML demo 对比新旧」+ 追加要求「demo 必须继承原项目样式」）+ `frontend-design/references/visual-change-demo.md`（唯一权威细则）+ `frontend-design/SKILL.md` 第 2 步闸门条 + `frontend-ui-visual-rules/SKILL.md` 暂停条件引用（该 skill 已随 2026-12-15 瘦身并入 `frontend-rules`）+ 知识库笔记 `20-Knowledge/AI协作/前端样式改动先出对比demo.md`。
 - 更新时间：2026-10-25。
 
 ## 组件库动效：形变语言与浮层入场规则（2026-11-01 固化）
@@ -260,13 +260,13 @@
 
 - 稳定决策：**自身可控渲染应用优先走应用内自渲染（app-internal-screenshot-rules）**——对 Godot、自研游戏、浏览器 CDP、Electron 等可控渲染应用，通过自身渲染通道（视口纹理 `get_image()`、CDP `Page.captureScreenshot`、Electron `capturePage()`）抓取，天然只含目标应用且不串味、不依赖前台、不出现黑屏或陈旧帧。
 - 稳定决策：**系统级第三方窗口走定向截屏与受控交互（window-scoped-capture）**——对普通操作系统窗口，使用 `PrintWindow`（`PW_CLIENTONLY`）锁定客户区截屏，使用 `PostMessage` 投递后台按键与比例坐标点击，避免全屏截图串味、不抢前台焦点、不动系统真实鼠标。
-- 来源：新增技能 `app-internal-screenshot-rules/SKILL.md` 与 `window-scoped-capture/SKILL.md`。
+- 来源：新增技能 `app-internal-screenshot-rules/SKILL.md` 与 `window-scoped-capture/SKILL.md`（均已随 2026-12-15 瘦身移除，`app-internal-screenshot-rules` 并入 `imagegen`，`window-scoped-capture` 无承接）。
 
 ## 本地项目浏览器调试优先使用 Agent 内置浏览器（2026-10-13 固化）
 
 - 稳定决策：需要在浏览器中调试本地项目页面时，优先使用当前 agent 宿主提供的内置浏览器通道；统一矩阵以 `Chrome DevTools MCP` 作为标准调试能力映射，只有宿主未提供该通道且任务不依赖 DevTools 专属能力时才条件回退到基础浏览器自动化。依赖用户真实 profile 中**已有**的标签页、登录态、Cookie 或扩展时仍使用 `Chrome Plugin`；HAR/性能/trace 和 Cloud 场景按各自专属路由承接。
 - 稳定决策：**「页面需要登录」本身不构成回退 Chrome Plugin 的理由（2026-10-15 固化）**——回退判据是「必须复用用户真实 Chrome profile 里已经存在的认证态」，不是「页面需要登录」。本地调试系统（`localhost` / `127.0.0.1` 等 local 环境）的登录凭据由调试侧提供，属于可自行注入的授权，应由内置浏览器通道自行完成登录；只有真实账号会话、SSO、企业内部系统、第三方托管文档等难以自行获取的授权态才回退 Chrome Plugin。
-- 来源：用户指令（2026-10-13、2026-10-15）+ `mcp-installation-rules/references/tool-priority.md`。
+- 来源：用户指令（2026-10-13、2026-10-15）+ `mcp-installation-rules/references/tool-priority.md`（该 skill 已随 2026-12-15 瘦身删除，工具发现改由 `--help` 与 `search_plugins` 完成）。
 - 更新时间：2026-10-15。
 - 更新时间：2026-10-05。
 
@@ -291,7 +291,7 @@
 
 - 稳定决策：`utils/decimal/` 是 Decimal 高精度数值类型封装唯一目录，Catalog ID `backend.utils.decimal`，Go 包别名 `decimalUtil`。
 - 稳定决策：Decimal 能力覆盖 sql.Scanner、driver.Valuer、ToFloat64、String、Add/Sub/Mul/Div、Cmp/Equals、IsZero/IsPositive/IsNegative、Abs/Round/Max/Min 与四个构造函数（NewDecimalFromFloat64、NewDecimalFromString、NewDecimalFromInt64、NewDecimalFromDecimal）。
-- 稳定决策：关联 skill 为 `code-conventions-rules`、`database-query-rules`、`database-schema-rules`，recipe 索引为 `usage-recipes-go.md#decimal`。
+- 稳定决策：关联 skill 为 `code-conventions-rules` 与 `backend-rules`（`database-query-rules`、`database-schema-rules` 已随 2026-12-15 瘦身并入 `backend-rules`），recipe 索引为 `usage-recipes-go.md#decimal`。
 - 来源：`package-structure-rules/references/placement-catalog.yaml`、`package-structure-rules/references/usage-recipes-go.md`、`package-structure-rules/references/backend-util-layout.md`、`package-structure-rules/references/directory-usage-routing.md`、`package-structure-rules/references/project-layout-v2.md`。
 - 更新时间：2026-08-09。
 
@@ -335,12 +335,12 @@
 
 ## 会话交接与新任务接续规则
 
-- 稳定决策：`session-handoff-rules` 是会话迁移唯一 Owner；命中“开新会话继续”“新会话中继续”“新会话继续”“会话太长”“归档旧会话”“迁移任务”“接续任务”“提取会话压缩信息”“唤起另一个会话”等语义时，先提取当前目标、范围、已完成、进行中、下一步、阻断、验证和关键决策，再生成脱敏交接包。
-- 稳定决策：交接包使用 `codex-session-handoff` v1 JSON 契约，字段白名单、UTF-8、24,576 字节上限、`next_steps` 非空和敏感字段 / 绝对路径拒绝由 `session-handoff-rules/scripts/validate_handoff_packet.py` 校验；交接包不得保存 `session_id`、`thread_id`、prompt、完整日志或凭据。
+- 稳定决策：会话交接由 `memory-rules` 的「会话交接包」一节承接（原 `session-handoff-rules` 已随 2026-12-15 瘦身并入 `memory-rules`）；命中“开新会话继续”“新会话中继续”“新会话继续”“会话太长”“归档旧会话”“迁移任务”“接续任务”“提取会话压缩信息”“唤起另一个会话”等语义时，先提取当前目标、范围、已完成、进行中、下一步、阻断、验证和关键决策，再生成脱敏交接包。
+- 稳定决策：交接包使用 `codex-session-handoff` v1 JSON 契约，字段白名单、UTF-8、24,576 字节上限、`next_steps` 非空和敏感字段 / 绝对路径拒绝由 `memory-rules/scripts/validate_handoff_packet.py` 校验；交接包不得保存 `session_id`、`thread_id`、prompt、完整日志或凭据。
 - 稳定决策：新任务必须先用 `codex_app__list_projects` 精确匹配当前保存项目，再用 `codex_app__create_thread` 的同项目 `environment: local` 创建；创建返回真实 `threadId` 后才可调用 `codex_app__wait_threads`，`clientThreadId` 只能报告 setup pending，不得当作真实线程 ID。
 - 稳定决策：新任务首轮必须由本轮命中的 skill 自持命中声明、读取项目规则与长期记忆、按自身 `session_id` 校验或建立 projection，并核验进行中断点；交接不复制旧任务 UI 状态、执行授权或未知非幂等操作。
 - 稳定决策：v1 归档策略固定为 `manual_only`。新任务 ready 后只提示用户人工归档旧任务，不自动调用 `codex_app__set_thread_archived`；创建失败、项目不确定或 setup pending 时不改变旧任务状态。
-- 来源：`session-handoff-rules/SKILL.md`、`session-handoff-rules/references/handoff-packet-contract.md`、`session-handoff-rules/references/codex-thread-routing.md`、`session-handoff-rules/scripts/validate_handoff_packet.py`、本轮用户确认的触发词。
+- 来源：`session-handoff-rules/SKILL.md`、`session-handoff-rules/references/handoff-packet-contract.md`、`session-handoff-rules/references/codex-thread-routing.md`、`session-handoff-rules/scripts/validate_handoff_packet.py`（已随 2026-12-15 瘦身并入 `memory-rules`，校验脚本落点 `memory-rules/scripts/validate_handoff_packet.py`）、本轮用户确认的触发词。
 - 更新时间：2026-08-02。
 
 
@@ -350,7 +350,7 @@
 - 稳定决策：`answers:{}`、答案缺失、缺少预期问题 ID、`null`/空返回和宿主隐式超时的下一动作只能是立即串行重发同一未决选择框；重发保持问题 ID、选项、推荐标记和冻结文案，部分答案只保存并重发剩余问题，每次只保留一个活动选择框。
 - 稳定决策：未决循环期间禁止冻结集合 `commentary`、`limited_plan`、`pending_summary`、`proposed_plan`、`final`、`summary`、`final_answer`、`task_complete`、`result_and_conclusion` 及中文“结果与结论”输出；也不得自动采用推荐项、创建 Goal、恢复任务投影或触发自动升级；总结消费方必须拒绝任何未决 `request_user_input` / `WAITING_DECISION`。
 - 稳定决策：只有用户完成全部选择、明确授权“你来定/按推荐”、明确要求停止，或工具明确不可恢复且无法再次调用时才离开等待；工具故障仍保持未决并报告宿主阻断。上下文压缩或会话恢复必须保留问题身份、选项、已选答案和等待状态。
-- 来源：`planning-rules/SKILL.md`、`planning-rules/references/plan-question-coverage.md`、`planning-rules/references/plan-output-gate.md`、`reasoning-summary-structure-rules/SKILL.md`、`doc/4-bugs/2026-07-26_040639_PlanMode选择框永久等待/README.md`（历史记录，已随 `doc/` 删除而不可达）、`doc/<序号>-<中文阶段名>/2026-07-26_040639_BUG-PLAN-WAIT-20260726-001_验收标准.md`、`doc/5-tests/2026-07-26_040607/plan_mode_wait_loop/test_plan_mode_wait_loop.py`（历史记录，已随 `doc/` 删除而不可达）。
+- 来源：`planning-rules/SKILL.md`、`planning-rules/references/plan-question-coverage.md`、`planning-rules/references/plan-output-gate.md`、`reasoning-summary-structure-rules/SKILL.md`（已随 2026-12-15 瘦身退役）、`doc/4-bugs/2026-07-26_040639_PlanMode选择框永久等待/README.md`（历史记录，已随 `doc/` 删除而不可达）、`doc/<序号>-<中文阶段名>/2026-07-26_040639_BUG-PLAN-WAIT-20260726-001_验收标准.md`、`doc/5-tests/2026-07-26_040607/plan_mode_wait_loop/test_plan_mode_wait_loop.py`（历史记录，已随 `doc/` 删除而不可达）。
 - 更新时间：2026-07-26。
 
 
@@ -391,24 +391,24 @@
 ## 项目级 Skill 自动沉淀落点规则
 
 - 稳定决策：项目级 skill 统一落地用户级 `~/.workbuddy/skills/project-<项目slug>-<topic>-rules/`（junction 与 luode-skills 仓库物理同址），不再使用项目根 `skill/`（非标准加载路径、不会被自动命中、历史零落地）。
-- 稳定决策：`project-local-skills-rules` 是项目级 skill 自动沉淀唯一 Owner，description 语义命中双通道触发（任务收口自动评估 + 用户点名）；自动评估聚焦项目写操作，触发条件为 5+ tool call / 踩坑解法 / 用户纠正 / 复用 workflow；不沉淀一次性任务、用户拒绝、纯闲聊。
+- 稳定决策：项目级 skill 自动沉淀归 `skill-governance-rules` 的「项目本地 skill 落点」一节（原 `project-local-skills-rules` 已随 2026-12-15 瘦身并入该 skill），description 语义命中双通道触发（任务收口主动评估 + 用户明确点名）；自动评估聚焦项目写操作，触发条件为 5+ tool call / 踩坑解法 / 用户纠正 / 复用 workflow；不沉淀一次性任务、用户拒绝、纯闲聊。
 - 稳定决策：quick_validate.py 要求 description 不得含尖括号（< >），模板占位符用自然语言描述。
-- 来源：`project-local-skills-rules/SKILL.md`、`project-local-skills-rules/references/auto-trigger-and-evaluation.md`、`references/dedup-and-update.md`、`references/workbuddy-absorption-map.md`、`references/source-notes.md`。
+- 来源：`project-local-skills-rules/SKILL.md`、`project-local-skills-rules/references/auto-trigger-and-evaluation.md`、`references/dedup-and-update.md`、`references/workbuddy-absorption-map.md`、`references/source-notes.md`（该 skill 已随 2026-12-15 瘦身并入 `skill-governance-rules`）。
 - 更新时间：2026-08-19。
 
 ## 低分 Skill 优化 SOP 规则
 
-- 稳定决策：评分巡检中低分 skill 的优化统一按 `skill-absorption-rules/references/low-score-skill-optimization-sop.md` 八步闭环执行（基线核验→市场检索→同域对照→裁决确认→落盘→机器校验→独立复评→闭环修复+沉淀）；市场检索为低收益动作（八轮 28+ 组关键词 0 候选），重点放在同域对照与「让脚本兑现宣称」。
+- 稳定决策（历史记录）：评分巡检中低分 skill 的优化统一按 `skill-absorption-rules/references/low-score-skill-optimization-sop.md` 八步闭环执行（基线核验→市场检索→同域对照→裁决确认→落盘→机器校验→独立复评→闭环修复+沉淀）；市场检索为低收益动作（八轮 28+ 组关键词 0 候选），重点放在同域对照与「让脚本兑现宣称」。该 SOP 文件已随 `skill-absorption-rules` 并入 `skill-governance-rules` 而不再存在，本节仅作历史口径保留。
 - 稳定决策：优化闭环收口必须含独立子代理 7 维复评（固定输出格式 `skill|D1..D7|总分|短板`）+ 维度 8 本机实测；复评发现问题按「本侧修正」原则闭环修复，不跨 skill 修改成熟资产。
 - 稳定决策：工具类 skill 的「隐性失实」短板（宣称"开箱即用"但框架依赖未装、宣称"免费无 key"但数据源不可达）→ 修复模式为「去框架依赖 + 数据源诚实声明 + `--check` 探测命令」，而非换源重写；DNS 解析到私有网段（172.x/10.x）+ TLS 握手失败 = 域名级不可达判据（free-api-50__skillhub 轮沉淀）。
-- 来源：`skill-absorption-rules/references/low-score-skill-optimization-sop.md`。
+- 来源：`skill-absorption-rules/references/low-score-skill-optimization-sop.md`（已随 2026-12-15 瘦身移除，`skill-absorption-rules` 并入 `skill-governance-rules`）。
 - 更新时间：2026-08-26。
 
 ## 任务阻断收口与恢复规则
 
 - 真实阻断唯一使用 `delivery-rules/references/task-blocker-closure-contract.md` 的 `BLK-*` 记录，至少包含任务状态、阻断阶段、依据与证据、已尝试动作与停止边界、影响、至多三步解决计划、恢复后重入点、去重键和必填字段“用户授权操作”。
 - 稳定决策：真实阻断收口必须展示“用户授权操作”，用户只需回复“同意授权”即可授权执行最近一条、唯一有效、仍未解除的 `BLK-*` 记录列明的恢复动作，回复“暂不授权”保持阻断；授权后必须执行原恢复步骤并通过原验证入口，验证失败保持阻断；授权不构成跨任务、跨会话或未来任意写入的通用许可。
-- 审查、验收、功能验证、Bug 验证、执行失败和运行时恢复只生产或校验阻断事实；`reasoning-summary-structure-rules` 是唯一面向用户渲染“任务阻断收口”的 owner，避免多处输出冲突计划。
+- 审查、验收、功能验证、Bug 验证、执行失败和运行时恢复只生产或校验阻断事实；面向用户的最终呈现由宿主对话直接给出（原 `reasoning-summary-structure-rules` 已随 2026-12-15 瘦身退役，无承接方）。
 - 仅 `blocked` 与 `manual_handoff` 触发任务阻断收口。`limited`、`not_applicable`、P2/P3、用户取消和预期负向测试不得生成 `BLK-*` 或写成任务已阻断。
 - 阻断计划最多三步；每步必须包含责任方、前置条件、动作、完成判据和验证入口。恢复后从原测试、复审、重验或健康检查的重入点继续。
 - 文档校验的正文 `N/A` 规则忽略 fenced code、示例与 Mermaid 内容，避免图中“不适用”分支被误判；正文声明仍必须给出原因或证据。
@@ -417,21 +417,21 @@
 
 ## Windows PowerShell 环境可靠性规则
 
-- `windows-powershell-environment-rules` 的会话默认策略是 `RequiredOnly`：`ready` 和 `degraded` 可以继续，只有 `blocked`、`busy`、`failed`、`rollback_refused` 不能作为已准备好结论。
-- 包恢复只接受 manifest 或调用方提供的精确 source/package ID；未知命令不搜索猜包。Git Bash 只能从 Git 安装根目录的 `bin\\bash.exe` 加 `MINGW|MSYS` 身份识别，WSL 原生命令不再由 `windows-wsl-execution-rules` 承接（该 skill 已删除，由 `wsl-windows-bridge` 提供 WSL↔Windows 工具桥）。
+- PowerShell 专项环境的会话默认策略是 `RequiredOnly`（原 `windows-powershell-environment-rules` 已随 2026-12-15 瘦身并入 `ops-rules` 的「WSL 拓扑与 Windows 宿主执行」）：`ready` 和 `degraded` 可以继续，只有 `blocked`、`busy`、`failed`、`rollback_refused` 不能作为已准备好结论。
+- 包恢复只接受 manifest 或调用方提供的精确 source/package ID；未知命令不搜索猜包。Git Bash 只能从 Git 安装根目录的 `bin\\bash.exe` 加 `MINGW|MSYS` 身份识别，WSL 原生命令不再由 `windows-wsl-execution-rules` 承接（该 skill 已删除，WSL 编译与起服务现按 `ops-rules` 的「WSL 拓扑与 Windows 宿主执行」执行；原 `wsl-windows-bridge` 已随 2026-12-15 瘦身归档移除）。
 - profile 与 Terminal 的 Apply/Rollback 由事务、备份和 after hash 保护；WhatIf 不写用户状态，hash 漂移时必须拒绝覆盖。含中文的 PowerShell 5.1 脚本使用 UTF-8 BOM，避免被默认 ANSI 解码。
 - 验证固定为临时目录 fixture：PowerShell 5.1 与 PowerShell 7 都要通过 TEST-PSENV-001 至 TEST-PSENV-009；不连接网络、不安装软件、不改真实用户配置。
-- 稳定决策：任何一次调用 PowerShell 命令（不是进入交互式终端）都必须显式使用 `-NoProfile -ExecutionPolicy Bypass -Command`；5.1 回退路径还要先在命令体设置 `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`，7 路径继续优先 `pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -Command`。标准调用前缀唯一真源随 `windows-wsl-execution-rules` 删除而撤销，现以 `windows-encoding-rules/SKILL.md` 内联前缀为唯一真源，`windows-encoding-rules` 与 `windows-powershell-environment-rules` 只做交叉引用。
-- 来源：`windows-powershell-environment-rules/SKILL.md`、`references/runtime-state-contract.md`、`windows-encoding-rules/SKILL.md`、`doc/2-需求/2026-08-14_223800_PowerShell控制继续优化.md`（历史记录，已随 `doc/` 删除而不可达）、`doc/3-实施/2026-08-14_223800_PowerShell控制继续优化_实施总览.md`（历史记录，已随 `doc/` 删除而不可达）、`doc/3-实施/2026-08-14_223800_PowerShell控制继续优化_实施周期01_标准调用前缀与三skill衔接.md`（历史记录，已随 `doc/` 删除而不可达）。
+- 稳定决策：任何一次调用 PowerShell 命令（不是进入交互式终端）都必须显式使用 `-NoProfile -ExecutionPolicy Bypass -Command`；5.1 回退路径还要先在命令体设置 `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8`，7 路径继续优先 `pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -Command`。标准调用前缀唯一真源随 `windows-wsl-execution-rules` 删除而撤销，现以 `windows-encoding-rules/SKILL.md` 内联前缀为唯一真源，`windows-encoding-rules` 与 `ops-rules` 只做交叉引用（原 `windows-powershell-environment-rules` 已并入 `ops-rules`）。
+- 来源：`windows-powershell-environment-rules/SKILL.md`、`references/runtime-state-contract.md`、`windows-encoding-rules/SKILL.md`（`windows-powershell-environment-rules` 已随 2026-12-15 瘦身并入 `ops-rules`，脚本落点 `ops-rules/scripts/`）、`doc/2-需求/2026-08-14_223800_PowerShell控制继续优化.md`（历史记录，已随 `doc/` 删除而不可达）、`doc/3-实施/2026-08-14_223800_PowerShell控制继续优化_实施总览.md`（历史记录，已随 `doc/` 删除而不可达）、`doc/3-实施/2026-08-14_223800_PowerShell控制继续优化_实施周期01_标准调用前缀与三skill衔接.md`（历史记录，已随 `doc/` 删除而不可达）。
 - 更新时间：2026-08-14。
 
 ## 统一智能体运行期自恢复规则
 
-- 稳定决策：`agent-runtime-recovery-rules` 是厂商无关的运行期恢复唯一 owner，覆盖 MCP、插件、浏览器会话、工具 transport 和智能体宿主；安装/注册仍由安装类 skill 负责，失败分类与案例生命周期由 `knowledge-flow` 的执行失败案例笔记承接。
+- 稳定决策：运行期恢复归 `ops-rules` 的「执行失败学习与运行期恢复」一节（原 `agent-runtime-recovery-rules` 已随 2026-12-15 瘦身并入该 skill），覆盖 MCP、插件、浏览器会话、工具 transport 和智能体宿主；安装/注册仍由安装类 skill 负责，失败分类与案例生命周期由 `knowledge-flow` 的执行失败案例笔记承接。
 - 稳定决策：恢复动作必须通过真实 adapter capability 准入，能力等级为 L0 观测、L1 探针、L2 重连、L3 重载、L4 受控重启、L5 检查点恢复与任务续接；无 L5 lifecycle API 时不得宣称任务自动续接。
 - 稳定决策：运行期恢复固定使用单飞锁、一次不变复验、每层最多一次动作、默认 600 秒冷却、幂等性分类和脱敏 checkpoint；非幂等或幂等性未知的写操作只允许查询状态并转人工交接。
-- 稳定决策：当前仓库只提供标准库状态原语 `agent-runtime-recovery-rules/scripts/recovery_state.py` 与 local 契约测试；真实平台插件重载、宿主重启和 L5 resume 由外部 adapter 提供，不能由规则猜测或伪造。
-- 来源：`agent-runtime-recovery-rules/SKILL.md`、`references/adapter-contract.schema.json`、`doc/2-需求/2026-07-12_210000_统一智能体运行期自恢复规则.md`（历史记录，已随 `doc/` 删除而不可达）。
+- 稳定决策：当前仓库只提供标准库状态原语 `ops-rules/scripts/recovery_state.py`（与 `recovery_engine.py`）与 local 契约测试；真实平台插件重载、宿主重启和 L5 resume 由外部 adapter 提供，不能由规则猜测或伪造。
+- 来源：`agent-runtime-recovery-rules/SKILL.md`、`references/adapter-contract.schema.json`（已随 2026-12-15 瘦身并入 `ops-rules`）、`doc/2-需求/2026-07-12_210000_统一智能体运行期自恢复规则.md`（历史记录，已随 `doc/` 删除而不可达）。
 - 更新时间：2026-07-12。
 
 ## 通用上线测试（apifox 链路）
@@ -590,15 +590,15 @@
 
 ## 日志使用链路规则
 
-- 读日志侧唯一权威：`log-analysis-rules` 统一承载日志文件定位、DEBUG 级别切换、request-id 反查、取证过滤、调试窗口纪律五项；其它 skill 查日志取证必须引用它，不重复发明读日志步骤。
-- 写侧可反查字段：日志必须含 request-id / trace-id / 订单号等可反查稳定标识（纯本地任务用业务键），命名与 `logging-trace-rules` 的 trace-propagation 约定一致。
+- 读日志侧唯一权威：`backend-rules` 的「日志与错误」节（原 `log-analysis-rules` 已随 2026-12-15 瘦身并入该 skill）统一承载日志文件定位、DEBUG 级别切换、request-id 反查、取证过滤、调试窗口纪律五项；其它 skill 查日志取证必须引用它，不重复发明读日志步骤。
+- 写侧可反查字段：日志必须含 request-id / trace-id / 订单号等可反查稳定标识（纯本地任务用业务键），命名与 `backend-rules` 的「日志与错误」节 trace 透传约定一致（原 `logging-trace-rules` 已并入该 skill）。
 - apifox 服务端取证：四层诊断无法从响应体定位时进入第 5 步服务端取证，按 request-id 反查服务日志，证据回贴测试主文档；服务日志不可达记 `ENV_LOG_BLOCKED`。
 - 测试脚本过程日志：默认放行项（默认必须输出 7 项最小过程日志），实施计划冻结可升级硬判。
 - 决策来源：`REQ-LOG-20260825-001`；更新时间 2026-08-25。
 
 ## Windows PowerShell 环境自动迭代规则
 
-- `windows-powershell-environment-rules` 的新会话入口是 `initialize_windows_powershell.ps1 -Mode SessionEnsure`；通过用户级 TTL marker 和原子锁避免重复准备，Apply journal 不完整时写 `complete=false`，不得伪造健康状态。
+- PowerShell 环境的新会话入口是 `ops-rules/scripts/initialize_windows_powershell.ps1 -Mode SessionEnsure`（原 `windows-powershell-environment-rules` 已随 2026-12-15 瘦身并入 `ops-rules`）；通过用户级 TTL marker 和原子锁避免重复准备，Apply journal 不完整时写 `complete=false`，不得伪造健康状态。
 - Windows PowerShell 命令缺失统一经 `recover_windows_command.ps1` / `RecoverCommand` 路由；canonical manifest 或显式精确 `PackageId` 才能安装，未知命令不执行 `winget search` 猜包。
 - 安装并真实版本探针验证成功的非 canonical 工具写入用户级 `discovered-tools.json`，仅 `verified=true` 且通过 ID/命令/source 白名单的记录在后续会话合并读取；canonical `tool-manifest.yaml` 不运行时修改。
 - 失败摘要写入用户级 `failure-cases.json`，必须 UTF-8、原子替换、去重、限长、脱敏；PowerShell Windows owner 与 WSL 原生 shell/`127` owner 分离。
@@ -609,10 +609,10 @@
 ## 总控层单向路由与合并规则
 
 - 稳定决策：命中结论声明由各 skill 自持，是每轮唯一首入口；它只确认联动，不复制 Git、失败恢复、并行或 Skill 资产 Owner 的执行细则。
-- 稳定决策：`parallel-task-dispatch-rules` 是并行分类与子代理生命周期的唯一 Owner，一次状态机完成串行/条件并行/可并行判定、上下文成本、互斥写集、系统能力与授权、真实启动、主路径继续、结果回收、关闭和回退；计划、启动、完成、关闭数量必须可核对。
+- 稳定决策（历史记录，`parallel-task-dispatch-rules` 已随 2026-12-15 瘦身退役，无承接方）：并行分类与子代理生命周期由该 skill 的状态机完成串行/条件并行/可并行判定、上下文成本、互斥写集、系统能力与授权、真实启动、主路径继续、结果回收、关闭和回退；计划、启动、完成、关闭数量必须可核对。
 - 稳定决策：`context-recovery-rules` 是项目自举唯一 Owner，内部保留 `rule-bootstrap` 与 `memory-bootstrap` 两个自举路由；规则文件非受管内容、UTF-8与长期记忆既有内容均为保护语义。
 - 稳定决策：压缩恢复先执行共享 `context-recovery-contract`；只有 `recent_context_state=missing` 才条件进入 `warmup` 路由，新会话预热、压缩恢复和明确历史回忆三个入口保持独立。
-- 稳定决策：注释细则由注释 Owner 定义，上层审查和收口只消费 PASS/FAIL、缺口与证据；执行合规和代码收口只产生状态，不重复定义最终 Markdown；`reasoning-summary-structure-rules` 唯一渲染阻断、合法后续和无下一步收口。
+- 稳定决策：注释细则由 `code-conventions-rules` 定义，上层审查和收口只消费 PASS/FAIL、缺口与证据；执行合规和代码收口只产生状态，不重复定义最终 Markdown（原 `reasoning-summary-structure-rules` 已随 2026-12-15 瘦身退役，最终结构由宿主对话直接呈现）。
 - 稳定决策：退役总控 Skill 前必须有 protected semantic mapping、trigger fixtures、active consumer 清零、physical asset owner、baseline tree、rollback locator、生命周期证据和 post-delete PASS；失败候选保持 HOLD，不为目标数量强删。
 - 来源：`doc/2-需求/2026-07-22_223221_总控层Skill精简合并与单向路由.md`（历史记录，已随 `doc/` 删除而不可达）、`doc/5-tests/2026-07-22_223221/control-plane-streamlining/`（历史记录，已随 `doc/` 删除而不可达）。
 - 更新时间：2026-07-22。
@@ -653,22 +653,22 @@
 
 ## 总结知识引用清单规则
 
-- 稳定决策：`reasoning-summary-structure-rules` 的最终总结新增条件小节 `## 📚 知识引用`，用「本轮引用」三列表与「本轮沉淀」四列表承载知识库事实；原先分散在「方案与根因」和「结果与结论」的两处单行摘要口径已作废。
+- 稳定决策：最终总结含条件小节 `## 📚 知识引用`，用「本轮引用」三列表与「本轮沉淀」四列表承载知识库事实（原 `reasoning-summary-structure-rules` 已随 2026-12-15 瘦身退役，引用台账口径仍见 `knowledge-flow/references/capture-retrieve-distill.md` 的「引用台账」）；原先分散在「方案与根因」和「结果与结论」的两处单行摘要口径已作废。
 - 稳定决策：无真实阻断时末尾顺序按引用台账分流——台账非空由知识引用收尾、改动点紧邻其前；台账为空由改动点收尾；真实阻断时两者都在阻断收口之前。
 - 稳定决策：`knowledge-flow` 每次读取、创建、追加笔记成功后必须立即登记引用台账（笔记名、所在目录、本轮用途、`status`、操作、回读结果六字段）；台账是会话内事实，不写入知识库、不落盘项目文件。
 - 稳定决策：只有真实读取成功的笔记可进引用表，检索命中未读取的一律不得入表；引用小节每一行都必须能回指一次成功返回的文件读/写调用。
 - 稳定决策：笔记名一律取自读写笔记时所用相对路径的文件名部分。（原附带的「禁止使用 CLI 回显文本，因官方 CLI 回显中文乱码」理由已于 2026-08-12 随 CLI 链路废除而失效）
 - 事实更新：知识库根目录已迁至 `D:\谷歌云盘\知识库\`，读写均通过标准文件工具直接完成，不再依赖任何 CLI 前置注册。
-- 来源：`reasoning-summary-structure-rules/SKILL.md`、`references/summary-structure-template.md`、`references/conditional-sections-rules.md`、`knowledge-flow/references/capture-retrieve-distill.md`、`doc/2-需求/2026-08-04_总结知识引用清单_Obsidian引用可视化.md`（历史记录，已随 `doc/` 删除而不可达）、`doc/3-实施/2026-08-04_总结知识引用清单_实施周期21_Obsidian引用可视化.md`（历史记录，已随 `doc/` 删除而不可达）。
+- 来源：`reasoning-summary-structure-rules/SKILL.md`、`references/summary-structure-template.md`、`references/conditional-sections-rules.md`（已随 2026-12-15 瘦身退役）、`knowledge-flow/references/capture-retrieve-distill.md`、`doc/2-需求/2026-08-04_总结知识引用清单_Obsidian引用可视化.md`（历史记录，已随 `doc/` 删除而不可达）、`doc/3-实施/2026-08-04_总结知识引用清单_实施周期21_Obsidian引用可视化.md`（历史记录，已随 `doc/` 删除而不可达）。
 - 更新时间：2026-08-04。
 
 ## 总结异步任务分流规则（2026-08-21）
 
-- 稳定决策：`reasoning-summary-structure-rules` 最终总结新增条件小节 `## 🔄 后台异步任务`——本轮启动了后台异步任务（`run_in_background` 轮询 / CI 等待 / 长任务后台执行）时必选，位于「结果与结论」之后、「后续内容」之前；逐项写明任务标识、任务类型、轮询节奏、预计完成信号、结果回流渠道（系统通知 / 下一会话 / 用户指令）与用户等待语义。
-- 稳定决策：该小节是「同步已完成 + 异步在跑」的收口信号——不是"任务未完成"、不是 `blocked`/`manual_handoff`、不触发「后续内容」、不让用户误判会话被阻断；`Stop` hook 校验认该小节为异步收口信号，缺失视为未收口。
-- 稳定决策：WorkBuddy hooks 可提高本 skill 触发准确率——`UserPromptSubmit` 注入 `additionalContext` 软提醒 + `Stop` 事件 exit code 2 硬校验（stderr 注入下一条消息强制补总结）；hook 配置在 `~/.workbuddy/settings.json` 或项目 `.workbuddy/settings.json` 的 `hooks` 字段，配置与脚本见 `reasoning-summary-structure-rules/references/hook-integration.md`；hook 支持需真实任务实测（文档列了不等于桌面版真的触发）。
-- 稳定决策（2026-08-21 追加）：异步任务（轮询 / CI 等待 / 异步下载 / 异步发布 / 异步构建 / 异步子会话）必须**执行期登记宿主任务列表**——启动时 `TaskCreate`（条目描述三段式：做什么 + 任务标识 + 何时查看），启动/等待/回收三阶段用 `TaskUpdate` 推进（pending → in_progress → completed），禁止裸 `run_in_background` 当唯一进度可见手段；执行期契约在 `autonomous-execution-rules`，收口期渲染与登记校验在 `reasoning-summary-structure-rules`（「🔄 后台异步任务」小节增加「宿主任务列表」映射字段）。「任务列表 UI 常驻未完成会话底部」属宿主产品诉求，不在规则仓库范围。
-- 来源：`reasoning-summary-structure-rules/SKILL.md`、`references/summary-structure-template.md`、`references/conditional-sections-rules.md`、`references/hook-integration.md`、`autonomous-execution-rules/SKILL.md`、WorkBuddy 官方 hook 文档（`workbuddy.cn/docs/ide/Features/Hooks`）。
+- 稳定决策（历史记录，`reasoning-summary-structure-rules` 已随 2026-12-15 瘦身退役，无承接方）：最终总结含条件小节 `## 🔄 后台异步任务`——本轮启动了后台异步任务（`run_in_background` 轮询 / CI 等待 / 长任务后台执行）时必选，位于「结果与结论」之后、「后续内容」之前；逐项写明任务标识、任务类型、轮询节奏、预计完成信号、结果回流渠道（系统通知 / 下一会话 / 用户指令）与用户等待语义。
+- 稳定决策（历史记录）：该小节是「同步已完成 + 异步在跑」的收口信号——不是"任务未完成"、不是 `blocked`/`manual_handoff`、不触发「后续内容」、不让用户误判会话被阻断；`Stop` hook 校验认该小节为异步收口信号，缺失视为未收口。
+- 稳定决策（历史记录）：WorkBuddy hooks 可提高触发准确率——`UserPromptSubmit` 注入 `additionalContext` 软提醒 + `Stop` 事件 exit code 2 硬校验（stderr 注入下一条消息强制补总结）；hook 配置在 `~/.workbuddy/settings.json` 或项目 `.workbuddy/settings.json` 的 `hooks` 字段，配置与脚本原见 `reasoning-summary-structure-rules/references/hook-integration.md`（已随瘦身移除）；hook 支持需真实任务实测（文档列了不等于桌面版真的触发）。
+- 稳定决策（历史记录，2026-08-21 追加）：异步任务（轮询 / CI 等待 / 异步下载 / 异步发布 / 异步构建 / 异步子会话）必须**执行期登记宿主任务列表**——启动时 `TaskCreate`（条目描述三段式：做什么 + 任务标识 + 何时查看），启动/等待/回收三阶段用 `TaskUpdate` 推进（pending → in_progress → completed），禁止裸 `run_in_background` 当唯一进度可见手段；执行期契约原在 `autonomous-execution-rules`，收口期渲染与登记校验原在 `reasoning-summary-structure-rules`（两者均已随 2026-12-15 瘦身退役，无承接方）。「任务列表 UI 常驻未完成会话底部」属宿主产品诉求，不在规则仓库范围。
+- 来源：`reasoning-summary-structure-rules/SKILL.md`、`references/summary-structure-template.md`、`references/conditional-sections-rules.md`、`references/hook-integration.md`、`autonomous-execution-rules/SKILL.md`（均已随 2026-12-15 瘦身退役）、WorkBuddy 官方 hook 文档（`workbuddy.cn/docs/ide/Features/Hooks`）。
 - 更新时间：2026-08-21。
 
 ## 知识库可迭代更新规则

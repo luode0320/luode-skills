@@ -1,7 +1,7 @@
 # 研发文档生命周期契约
 
 本文件是“一个研发任务从产生文档到收口”这条生命周期链上的唯一契约载体，由 `artifact-storage-rules` 拥有。
-它只规定**跨阶段共用的三件事**：正文与附录的分工、审查与验收门禁的接入条件、Markdown 排版规则的归属。
+它只规定**跨阶段共用的两件事**：正文与附录的分工、审查与验收门禁的接入条件。
 **不放**各阶段自己的语义（写什么现象、怎么收敛根因、怎么比较方案）、目录与命名（`path-map.yaml`）、同一任务复用还是新建（`update-policy.md`）、历史文档如何处置（`lifecycle-policy.md`）。
 
 下游 skill 一律引用本文件，不复制条款。
@@ -19,7 +19,7 @@
 
 - 正文必须能被不了解技术细节的业务读者独立读懂；读正文不需要跳转附录。
 - 技术执行细节一律下沉附录，不在正文里穿插。
-- 自然行文与去 AI 味标准：不写段末重述、不写升华、不用对比框架套路、不用翻译腔与专家腔，细节见 `../delivery-rules/references/plain-language-document-contract.md`。
+- 自然行文与去 AI 味标准：不写段末重述、不写升华、不用对比框架套路、不用翻译腔与专家腔，细节见 `../../delivery-rules/references/plain-language-document-contract.md`。
 - 标点按中文口径：全角与半角区分正确、中西文之间按项目口径加空格、不用破折号充当连接。逐字符检查运行 `python delivery-rules/scripts/check_punctuation.py --lang zh <文件>`。
 
 ## 二、审查与验收门禁的接入条件
@@ -28,9 +28,9 @@
 
 | 本轮资料包含 | 查阅文件 | 记录什么 |
 |---|---|---|
-| 历史审查、历史验收、功能验证、浏览器联调、第三方接口验证 | `../delivery-rules/references/review-acceptance-gate-contract.md` | 既有 `review_acceptance_gates` 的适用性、替代验证与受限交接 |
-| 真实任务阻断（不可继续且无替代路径） | `../delivery-rules/references/task-blocker-closure-contract.md` | `BLK-*` 阻断收口字段 |
-| 用户要求按文档质量机器校验 | `../delivery-rules/references/document-handoff-contract.md` + `document-quality-profiles.yaml` | 运行 `python delivery-rules/scripts/validate_engineering_docs.py`（可选工具） |
+| 历史审查、历史验收、功能验证、浏览器联调、第三方接口验证 | `../../delivery-rules/references/review-acceptance-gate-contract.md` | 既有 `review_acceptance_gates` 的适用性、替代验证与受限交接 |
+| 真实任务阻断（不可继续且无替代路径） | `../../delivery-rules/references/task-blocker-closure-contract.md` | `BLK-*` 阻断收口字段 |
+| 用户要求按文档质量机器校验 | `../../delivery-rules/references/document-handoff-contract.md` + `document-quality-profiles.yaml` | 运行 `python delivery-rules/scripts/validate_engineering_docs.py`（可选工具） |
 
 边界：
 
@@ -38,15 +38,7 @@
 - `limited`、`not_applicable`、普通待补测与 P2/P3 风险**不得**创建 `BLK-*`。
 - 文档门禁只判断“该写的写了没有、写在不在对的位置”，不判断业务正确性，不构成发布放行。
 
-## 三、Markdown 排版规则的归属
-
-Markdown 的标题层级、列表、表格、代码围栏、加粗与链接写法，唯一 owner 是 `markdown-document-authoring-rules`。
-
-- 任何 skill 需要写 Markdown 时读 `../markdown-document-authoring-rules/SKILL.md`，不复制排版规则。
-- 生命周期链上的 skill 只负责本领域语义、流程、字段、验收、测试、停止与回滚边界。
-- 排版规则变化只改 `markdown-document-authoring-rules`，不在下游 skill 逐个同步。
-
-## 四、阶段归档的共用形状
+## 三、阶段归档的共用形状
 
 `bug-*` 五个阶段与文档域 skill 的归档动作收敛为同一形状，避免每个阶段各写一套：
 
@@ -58,21 +50,20 @@ Markdown 的标题层级、列表、表格、代码围栏、加粗与链接写�
 
 各阶段**写什么字段**（现象、影响范围、复现步骤、证据链、风险等级、验证路径等）仍归各自 skill 拥有，本契约不接管。
 
-## 五、引用方式
+## 四、引用方式
 
 下游 skill 在需要上述契约时，用一行引用替代整段拷贝：
 
 ```markdown
-> 正文与附录分工、审查与验收门禁、Markdown 排版归属，统一遵循
-> `../artifact-storage-rules/references/lifecycle-doc-contract.md`；本 skill 只负责本阶段语义与字段。
+> 正文与附录分工、审查与验收门禁，统一遵循
+> `artifact-storage-rules/references/lifecycle-doc-contract.md`；本 skill 只负责本阶段语义与字段。
 ```
 
-`bug-*` 与文档域 skill 的“执行结果归档要求”保留本阶段字段，归档形状改为引用本文件第四节。
+`bug-*` 与文档域 skill 的“执行结果归档要求”保留本阶段字段，归档形状改为引用本文件第三节。
 
-## 六、边界
+## 五、边界
 
 - **`path-map.yaml`**：管根目录与命名模板。本契约不涉及。
 - **`update-policy.md`**：管同一任务复用还是新建。本契约只规定“阶段追加到同一份主文档”，不判断该不该复用。
 - **`lifecycle-policy.md`**：管历史文档如何处置。与本契约的“如何归档”是两个维度，互不替代。
 - **`delivery-rules`**：负责文档质量机器校验与交付总结口径；本契约只规定接入条件与被读文件的路径。
-- **`markdown-document-authoring-rules`**：排版唯一 owner，本契约只声明归属关系。
