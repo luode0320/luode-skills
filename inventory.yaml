@@ -24,7 +24,7 @@
   依赖失败策略: PARAM_UNRESOLVED
   可复用参数影响字段: []
   发现来源: route,doc
-  发现证据: doc\5-tests\2026-07-12_180240\project-release-test-rules\tests\test_core_engine.py:93
+  发现证据: （历史扫描证据，已随 doc/ 删除而不可达）
   完整度: 部分
   待确认项:
   - 鉴权要求
