@@ -95,7 +95,12 @@ class ScanTestPollutionTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        """加载被测脚本并确认 rg 可用。"""
+        """加载被测脚本并确认 rg 可用。
+
+        [参数] 无。
+        [返回] 无；通过类属性暴露加载结果。
+        最近修改时间：2026-12-18 12:20:00；补齐测试函数头元信息。
+        """
         if shutil.which("rg") is None:
             raise unittest.SkipTest("未找到 rg，无法统计符号引用面")
         cls.scanner = load_scanner()
@@ -111,7 +116,12 @@ class ScanTestPollutionTests(unittest.TestCase):
         return {item.symbol: item.verdict for item in result.findings}
 
     def test_symbol_only_referenced_by_test_is_pollution(self) -> None:
-        """生产符号只被 test/ 引用时判定为 POLLUTION，有生产调用方的对照组不受影响。"""
+        """生产符号只被 test/ 引用时判定为 POLLUTION，有生产调用方的对照组不受影响。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 12:20:00；补齐测试函数头元信息。
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             build_project(root, with_prod_caller=False)
@@ -123,7 +133,12 @@ class ScanTestPollutionTests(unittest.TestCase):
         self.assertTrue(result.blocking())
 
     def test_data_referenced_only_by_polluted_symbol_cascades(self) -> None:
-        """只被污染函数引用的静态数据按级联污染判定，复刻 seedAddressBlacklist 形态。"""
+        """只被污染函数引用的静态数据按级联污染判定，复刻 seedAddressBlacklist 形态。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 12:20:00；补齐测试函数头元信息。
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             build_project(root, with_prod_caller=False)
@@ -134,7 +149,12 @@ class ScanTestPollutionTests(unittest.TestCase):
         self.assertIn("级联污染", cascaded[0].reason)
 
     def test_symbol_with_production_caller_passes(self) -> None:
-        """生产侧存在调用方时不判污染，扫描通过。"""
+        """生产侧存在调用方时不判污染，扫描通过。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 12:20:00；补齐测试函数头元信息。
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             build_project(root, with_prod_caller=True)
@@ -143,7 +163,12 @@ class ScanTestPollutionTests(unittest.TestCase):
         self.assertEqual(result.blocking(), [])
 
     def test_allowlist_downgrades_pollution_to_exempted(self) -> None:
-        """已登记豁免的符号降级为 EXEMPTED 且不再阻断。"""
+        """已登记豁免的符号降级为 EXEMPTED 且不再阻断。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 12:20:00；补齐测试函数头元信息。
+        """
         allowlist = (
             "repository/repo.go::EnsureSeed  # 反射调用，无静态调用点\n"
             "repository/repo.go::seedAddressBlacklist  # REQ-DEMO-001 待接线\n"
@@ -159,7 +184,12 @@ class ScanTestPollutionTests(unittest.TestCase):
         self.assertEqual(result.blocking(), [])
 
     def test_runtime_test_branch_is_pollution(self) -> None:
-        """生产文件中的仅测试可达分支判定为 POLLUTION。"""
+        """生产文件中的仅测试可达分支判定为 POLLUTION。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 12:20:00；补齐测试函数头元信息。
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             build_project(root, with_prod_caller=True)
@@ -183,6 +213,10 @@ class ScanTestPollutionTests(unittest.TestCase):
         """P4 仅测试可达分支与符号类结论共用豁免通道：登记后降级且不再阻断。
 
         复刻真实场景：仓库冻结的第三方源码自带测试分支，不能修改，只能登记豁免。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 12:20:00；补齐测试函数头元信息。
         """
         branch_line = "    if env == \"test\" {"
         allowlist = f"service/gate.go::{branch_line}  # 冻结的第三方源码自带测试分支\n"
@@ -204,13 +238,18 @@ class ScanTestPollutionTests(unittest.TestCase):
 
         # 1. 豁免生效：该分支不再出现在阻断结论里。
         self.assertEqual(result.blocking(), [], [vars(item) for item in result.findings])
-        # 2. 仍在报告中列出为 EXEMPTED，便于 6-review 复核理由是否成立。
+        # 2. 仍在报告中列出为 EXEMPTED，便于风格回归复核理由是否成立。
         exempted = [item for item in result.findings if item.verdict == "EXEMPTED"]
         self.assertEqual(len(exempted), 1, [vars(item) for item in result.findings])
         self.assertIn("P4", exempted[0].reason)
 
     def test_diff_only_covers_untracked_new_directory(self) -> None:
-        """--diff-only 必须展开未跟踪新目录，否则新增生产文件会被漏扫。"""
+        """--diff-only 必须展开未跟踪新目录，否则新增生产文件会被漏扫。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 12:20:00；补齐测试函数头元信息。
+        """
         git = shutil.which("git")
         if git is None:
             self.skipTest("未找到 git，无法验证增量扫描范围")
@@ -227,7 +266,12 @@ class ScanTestPollutionTests(unittest.TestCase):
         self.assertIn("EnsureSeed", symbols)
 
     def test_main_returns_nonzero_on_pollution(self) -> None:
-        """命令行入口在存在阻断级污染时返回退出码 1。"""
+        """命令行入口在存在阻断级污染时返回退出码 1。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 12:20:00；补齐测试函数头元信息。
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             build_project(root, with_prod_caller=False)
@@ -236,7 +280,12 @@ class ScanTestPollutionTests(unittest.TestCase):
         self.assertEqual(code, 1)
 
     def test_main_returns_zero_when_clean(self) -> None:
-        """命令行入口在无污染时返回退出码 0。"""
+        """命令行入口在无污染时返回退出码 0。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 12:20:00；补齐测试函数头元信息。
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             build_project(root, with_prod_caller=True)

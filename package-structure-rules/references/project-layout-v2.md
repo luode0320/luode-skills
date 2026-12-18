@@ -11,7 +11,7 @@
    - 不落在 `forbidden_paths`（根 `data/`、`schema/`、`protocol/`、源码根 `util/`、`infrastructure/` 等）；
    - 不位于 `allowed_children` 已声明父目录下（`config/`、`database/model/`、`database/scripts/`、`common/`、`scripts/`、`deploy/`、`integration/`、`utils/discovery/` 的子目录集合仍封闭）；
    - 不与任何规范目录职责重复，也不是规范目录的同义别名；
-   - 创建后更新根目录 `项目设计.md` 的目录树（历史项目兼容读取 `doc/1-架构/2-目录树.md`）。
+   - 创建后更新根目录 `项目设计.md` 的目录树，不再保留 `doc/1-架构/2-目录树.md` 等历史兼容读取路径。
 5. **扩展目录不获得引用特权**：业务域之间禁止直接导入对方任何目录（无 `rpc/` 例外）；跨域共享结构仅走根 `common/`（request/response/constant/error/validation）与 `global/` 非业务运行引用。
 6. **Catalog 边界**：`placement_catalog.py query` 只对规范目录返回唯一位置；扩展目录不进入 Catalog、不由 `init` 创建、`check` 也不为其背书。
 7. **代码分解与目录内聚**：阈值与合法例外见 `structure-general.md` 的「代码分解与目录内聚规则（强制）」，本节不重复数字；本文件只规定拆完之后的落点——同级 diamond 文件留在原业务目录，跨业务则新建独立规范目录。

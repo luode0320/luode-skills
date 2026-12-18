@@ -191,8 +191,7 @@ class BackendCommonUtilLayoutTests(unittest.TestCase):
             old_file = old_root / "helper.go"
             old_root.mkdir(parents=True)
             old_file.touch()
-            manifest = root / "doc/1-架构/3-目录规则收敛清单.yaml"
-            manifest.parent.mkdir(parents=True)
+            manifest = root / "目录规则收敛清单.yaml"
             manifest.write_text(json.dumps({
                 "version": 1,
                 "project_kind": "backend",
@@ -207,7 +206,7 @@ class BackendCommonUtilLayoutTests(unittest.TestCase):
             }, ensure_ascii=False), encoding="utf-8")
             accepted = run_cli(
                 "check", "--root", str(root), "--project-kind", "backend", "--language", "go",
-                "--policy", "adoption", "--adoption-manifest", "doc/1-架构/3-目录规则收敛清单.yaml",
+                "--policy", "adoption", "--adoption-manifest", "目录规则收敛清单.yaml",
             )
             self.assertEqual(0, accepted.returncode, accepted.stdout)
 

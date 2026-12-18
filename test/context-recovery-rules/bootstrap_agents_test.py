@@ -73,6 +73,39 @@ class BootstrapAgentsTests(unittest.TestCase):
             self.assertNotIn("只作回退", agents)
             self.assertNotIn("禁止将真实 API key、token、密码、私钥、连接串原值或其他敏感配置写入代码、文档、日志、输出或 Git 提交", agents)
 
+    def test_bootstrap_ignores_retired_project_documents(self) -> None:
+        """验证自举不生成、不校验、不修改退役的项目文档。
+
+        [参数] 无。
+        [返回] 无。
+        最近修改时间：2026-12-17 16:12:00 覆盖缺失与存量退役文档。
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            retired = {
+                "PROJECT_CURRENT.md": b"x" * 51201,
+                "PROJECT_HISTORY.md": b"\xff",
+            }
+            for with_existing_documents in (False, True):
+                if with_existing_documents:
+                    for name, data in retired.items():
+                        (root / name).write_bytes(data)
+
+                result = subprocess.run(
+                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "both"],
+                    capture_output=True, check=False, cwd=ROOT, text=True, encoding="utf-8", env=os.environ.copy(),
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertTrue((root / "PROJECT_MEMORY.md").is_file())
+                for name, data in retired.items():
+                    self.assertNotIn(name, result.stdout)
+                    for rules in ("AGENTS.md", "CLAUDE.md"):
+                        self.assertNotIn(name, (root / rules).read_text(encoding="utf-8"))
+                    if with_existing_documents:
+                        self.assertEqual(data, (root / name).read_bytes())
+                    else:
+                        self.assertFalse((root / name).exists())
+
     def test_existing_environment_rule_is_replaced_and_remains_idempotent(self) -> None:
         """验证旧项目环境规则替换、手写内容保留及同步幂等。
 

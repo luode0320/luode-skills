@@ -17,7 +17,12 @@ LAYOUT = ROOT / "package-structure-rules" / "references" / "project-layout-v2.md
 
 
 def run_cli(*arguments: str) -> subprocess.CompletedProcess[str]:
-    """调用本地 Catalog CLI。"""
+    """调用本地目录规范命令行工具。
+
+    [参数] arguments：传给命令行工具的子命令和选项。
+    [返回] 子进程结果，包含退出码及 UTF-8 标准输出和标准错误。
+    最近修改时间：2026-12-17 16:23:21 补齐命令行测试辅助函数的函数头。
+    """
     return subprocess.run(
         [sys.executable, "-X", "utf8", str(CLI), *arguments],
         cwd=ROOT,
@@ -29,7 +34,7 @@ def run_cli(*arguments: str) -> subprocess.CompletedProcess[str]:
 
 
 class ProjectLayoutContractTests(unittest.TestCase):
-    """覆盖 fullstack、backend、frontend 的活动 doc 骨架。"""
+    """覆盖 fullstack、backend、frontend 的根 test 骨架与根目录项目设计文档。"""
 
     def test_catalog_query_and_strict_require_root_dockerfile(self):
         """确认三类项目均查询到根 Dockerfile，strict 强制存在而 adoption 保持兼容。
@@ -71,8 +76,7 @@ class ProjectLayoutContractTests(unittest.TestCase):
                 self.assertIn("缺少必需根文件: Dockerfile", strict.stdout)
 
                 # 2.3 adoption 必须保留旧项目缺失 Dockerfile 的渐进采纳兼容。
-                manifest = root / "doc" / "1-架构" / "3-目录规则收敛清单.yaml"
-                manifest.parent.mkdir(parents=True)
+                manifest = root / "目录规则收敛清单.yaml"
                 payload = {
                     "version": 1,
                     "project_kind": project_kind,
@@ -83,7 +87,7 @@ class ProjectLayoutContractTests(unittest.TestCase):
                     payload["language"] = "go"
                 manifest.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
                 arguments[-1] = "adoption"
-                arguments.extend(("--adoption-manifest", "doc/1-架构/3-目录规则收敛清单.yaml"))
+                arguments.extend(("--adoption-manifest", "目录规则收敛清单.yaml"))
                 adoption = run_cli(*arguments)
                 self.assertEqual(0, adoption.returncode, adoption.stdout)
 
@@ -127,64 +131,44 @@ class ProjectLayoutContractTests(unittest.TestCase):
                 self.assertFalse((Path(directory) / "backend/test").exists())
                 self.assertFalse((Path(directory) / "frontend/test").exists())
 
-    def test_catalog_and_layout_define_same_active_doc_tree(self):
-        """确认 Catalog skeleton 与人工目录树均只保留活动目录。
+    def test_catalog_and_layout_keep_only_root_test_and_design_doc(self):
+        """确认 Catalog skeleton 与人工目录树不再包含 doc 树，只保留根 test 与项目设计文档。
 
         [参数] self：unittest 测试实例。
         [返回] None：断言失败时由 unittest 报告。
-        最近修改时间: 2026-08-02 将根 test 纳入三类 skeleton 对账。
+        最近修改时间: 2026-12-17 取消 doc/ 过程文档强制，骨架只保留根 test。
         """
-        # 1. 对账活动 doc 目录、根 test 和历史目录排除项。
+        # 1. 对账根 test、无 doc 骨架与根目录项目设计文档。
         catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
-        active = [
-            "doc/1-架构",
-            "doc/2-需求",
-            "doc/3-实施",
-            "doc/4-bugs",
-            "doc/5-tests",
-            "doc/6-review",
-            "doc/data/images",
-        ]
         for project_kind in ("fullstack", "backend", "frontend"):
             skeleton = catalog["skeletons"][project_kind]
             self.assertIn("test", skeleton, (project_kind, "test"))
-            for path in active:
-                self.assertIn(path, skeleton, (project_kind, path))
-            self.assertNotIn("doc/6-审查", skeleton)
-            self.assertNotIn("doc/7-验收", skeleton)
+            self.assertFalse(any(path == "doc" or path.startswith("doc/") for path in skeleton), project_kind)
         layout = LAYOUT.read_text(encoding="utf-8")
-        self.assertNotIn("├── 6-审查", layout)
-        self.assertNotIn("├── 7-验收", layout)
-        self.assertNotIn("├── data/                                    # [条件·提交] 原始静态数据", layout)
+        self.assertIn("├── 项目设计.md", layout)
+        self.assertNotIn("├── doc/", layout)
+        # 目录树不得出现任何「序号-阶段名」形式的阶段子目录条目。
+        self.assertNotRegex(layout, r"[├└]──\s+\d+-")
 
-    def test_init_creates_doc_tree_for_all_project_kinds(self):
-        """确认三类初始化均创建完整活动 doc 树且不创建旧目录。
+    def test_init_creates_root_test_without_doc_tree(self):
+        """确认三类初始化只创建根 test，不创建 doc 树或历史目录。
 
         [参数] self：unittest 测试实例。
         [返回] None：断言失败时由 unittest 报告。
-        最近修改时间: 2026-08-04 将根 Dockerfile 纳入三类 init 骨架断言。
+        最近修改时间: 2026-12-17 取消 doc/ 过程文档强制，init 不再生成 doc 目录。
         """
-        # 1. 验证三类 init 创建根 test 和活动 doc 树，并排除历史目录。
-        expected = {
-            "test",
-            "doc/1-架构",
-            "doc/2-需求",
-            "doc/3-实施",
-            "doc/4-bugs",
-            "doc/5-tests",
-            "doc/6-review",
-            "doc/data/images",
-        }
+        # 1. 验证三类 init 只创建根 test，不生成 doc 树。
         for project_kind in ("fullstack", "backend", "frontend"):
             with self.subTest(project_kind=project_kind), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 result = run_cli("init", "--project-kind", project_kind, "--root", str(root))
                 self.assertEqual(0, result.returncode, result.stdout)
-                for relative in expected:
-                    self.assertTrue((root / relative).is_dir(), (project_kind, relative))
+                self.assertTrue((root / "test").is_dir(), project_kind)
+                self.assertFalse((root / "doc").exists(), project_kind)
                 self.assertTrue((root / "Dockerfile").is_file(), project_kind)
-                self.assertFalse((root / "doc/6-审查").exists())
-                self.assertFalse((root / "doc/7-验收").exists())
+                self.assertTrue((root / "PROJECT_MEMORY.md").is_file())
+                self.assertFalse((root / "PROJECT_CURRENT.md").exists())
+                self.assertFalse((root / "PROJECT_HISTORY.md").exists())
                 if project_kind == "frontend":
                     self.assertFalse((root / "data/business").exists())
                     self.assertFalse((root / "data/project").exists())

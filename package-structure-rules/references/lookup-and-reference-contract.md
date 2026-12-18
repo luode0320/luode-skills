@@ -32,7 +32,7 @@
 - `database/`、根 `utils/`、根 `common/`、根 `global/`、根 `middleware/` 禁止反向依赖具体业务域。
 - `database/connection/` 只提供数据存储连接与客户端初始化，`database/model/{db,redis,mongo}/` 只承载相应存储模型；二者不得承载业务流程。独立字段 SQL 只能使用 `database/scripts/sql/field/{create,update,delete}/` 的直接 `.sql` 文件，Mongo shell 脚本进入 `database/scripts/js/`，Redis 执行脚本进入 `database/scripts/lua/`，自动迁移源码仍只在 `database/migration/`。
 - `database/repository/` 不得调用迁移程序；自动迁移只允许启动装配、迁移命令和数据库初始化链路调用。
-- 新增目录、删除目录或职责迁移后，更新根目录 `项目设计.md`（历史项目兼容读取 `doc/1-架构/2-目录树.md`）。
+- 新增目录、删除目录或职责迁移后，更新根目录 `项目设计.md`，不再保留 `doc/1-架构/2-目录树.md` 等历史兼容读取路径。
 
 ## 版本化目录导入别名对齐（强制）
 

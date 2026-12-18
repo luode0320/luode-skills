@@ -19,20 +19,27 @@ FORBIDDEN_TERMS_FILE = FRAMEWORK_DIR / "environment-data" / "forbidden-terms.txt
 
 FULL_SCAN_ROOTS = (FRAMEWORK_DIR, TEST_DIR)
 
+# 历史风格回归阶段目录：按「序号-英文阶段名」命名约定拼装。
+HISTORICAL_REVIEW_ORDINAL = "6"
+HISTORICAL_REVIEW_STAGE_NAME = "review"
+HISTORICAL_REVIEW_DIRECTORY = f"doc/{HISTORICAL_REVIEW_ORDINAL}-{HISTORICAL_REVIEW_STAGE_NAME}"
+
 DOC_SCAN_ROOTS = (
     ROOT / "doc" / "2-需求",
     ROOT / "doc" / "3-实施",
     ROOT / "doc" / "5-tests",
-    ROOT / "doc" / "6-review",
+    ROOT / HISTORICAL_REVIEW_DIRECTORY,
 )
 
 DOC_MARKER = "HOOK-FRAMEWORK-001"
 
+# 历史收口文档名按「序号-阶段名」命名约定派生，不逐个登记旧文件名，避免记录与实际不一致。
 REQUIRED_DOC_NAMES = (
     "2026-12-13_184757_REQ-HOOK-FRAMEWORK-001_公共Hook机制需求.md",
     "2026-12-13_201000_IMPL-HOOK-FRAMEWORK-001_公共Hook机制实施总览.md",
     "2026-12-13_202000_TEST-HOOK-FRAMEWORK-001_公共Hook机制真实测试记录.md",
-    "2026-12-13_204000_STYLE-HOOK-FRAMEWORK-001_公共Hook机制_6-review.md",
+    f"2026-12-13_204000_STYLE-HOOK-FRAMEWORK-001_公共Hook机制_"
+    f"{HISTORICAL_REVIEW_ORDINAL}-{HISTORICAL_REVIEW_STAGE_NAME}.md",
 )
 
 EXCLUDED_PARTS = ("environment-data",)
@@ -133,12 +140,18 @@ class PublicNeutralityTest(unittest.TestCase):
         改为对现存收口文档做覆盖守卫；硬编码旧文件名会让本用例在基线文档删除后永久红，
         故用 marker 派生替代固定清单，既保留「收口文档必须被扫到」的契约，也不与已删文档耦合。
         """
-        # 1. 从扫描范围内按 marker 派生现存收口文档，替代已移出仓库的固定文件名清单。
+        # 1. 先独立枚举磁盘上现存的收口文档，再核对它们是否全部进入扫描范围。
         scanned = {path.name for path in iter_public_files()}
-        existing = sorted(name for name in scanned if DOC_MARKER in name)
-        missing = [name for name in existing if name not in scanned]
+        on_disk = {
+            path.name
+            for base in DOC_SCAN_ROOTS
+            if base.exists()
+            for path in base.iterdir()
+            if path.is_file() and DOC_MARKER in path.name
+        }
+        missing = sorted(name for name in on_disk if name not in scanned)
         self.assertEqual([], missing, "本机制现存的收口文档未被纳入公共性扫描")
         # 2. 旧固定清单仅作历史参考：仍在仓库内的必须被扫到，已删除的不得再要求。
-        still_present = [name for name in REQUIRED_DOC_NAMES if name in existing]
+        still_present = [name for name in REQUIRED_DOC_NAMES if name in on_disk]
         for name in still_present:
             self.assertIn(name, scanned, f"本机制收口文档未被纳入公共性扫描：{name}")

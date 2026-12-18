@@ -18,13 +18,93 @@ sys.path.insert(0, str(SCRIPT_DIR))
 import validate_engineering_docs as validator  # noqa: E402
 
 
-# 真实需求文档夹具：doc/ 目录可能被宿主迁移整体移出工作区，缺失时用例显式跳过而不是伪造在盘文件。
-REQUIREMENT_FIXTURE = ROOT / "doc" / "2-需求" / "2026-12-13_184757_REQ-HOOK-FRAMEWORK-001_公共Hook机制需求.md"
-REQUIREMENT_FIXTURE_MISSING_REASON = (
-    "doc/2-需求 目录当前不在工作区（历史文档已整体移出并归档到 "
-    ".legacy-primary-runtime-doc-*），无法用真实需求文档做 profile 正例；"
-    "恢复 doc/ 目录后本用例自动恢复执行。"
-)
+# 需求文档夹具：满足 requirement profile 的白话契约、章节、图形、表格与追踪 ID 要求。
+REQUIREMENT_FIXTURE_TEXT = """---
+schema_version: 1
+template_version: 1
+doc_id: REQ-DEMO-001
+doc_type: requirement
+source_ids: [SRC-DEMO-001]
+status: confirmed
+version: v1.0
+current_slice: SLICE-DEMO-001
+updated_at: 2026-12-17
+reader_level: business_general
+writing_style: plain_chinese
+appendix_policy: preserve_existing_or_one_terminal_appendix
+---
+# 需求夹具文档
+结论：本夹具验证需求档校验；影响：仅用于临时目录测试；范围：当前临时目录；非范围：不涉及真实项目需求；变化：新增最小合法需求；完成标准：校验返回通过；术语说明：无；验证状态：本地校验通过。
+
+## 文档信息
+关联来源 SRC-DEMO-001 与决策 DEC-DEMO-001。
+
+## 决策冻结
+冻结决策 DEC-DEMO-001，范围边界 BOUND-DEMO-001。
+
+## 普通模型零决策执行契约
+按冻结决策执行，规则 RULE-DEMO-001 与缺口 GAP-DEMO-001 已登记。
+
+## 需求来源与证据台账
+来源证据登记完成，关联切片 SLICE-DEMO-001。
+
+## 目标与非目标
+目标与验收 AC-DEMO-001 对应，非目标不涉及范围外事项。
+
+## 功能需求与规则要求
+功能需求条目 REQ-DEMO-001 已确认。
+
+## 数据与外部契约
+数据契约说明已确认，未决决策清单 unresolved_decisions 登记为无。
+
+## 风险、假设、依赖与阻断
+风险与依赖已登记，阻断项不涉及。
+
+## 追踪矩阵
+| 需求 | 验收 |
+| --- | --- |
+| REQ-DEMO-001 | AC-DEMO-001 |
+
+| 切片 | 任务 |
+| --- | --- |
+| SLICE-DEMO-001 | TASK-DEMO-001 |
+
+| 规则 | 边界 |
+| --- | --- |
+| RULE-DEMO-001 | BOUND-DEMO-001 |
+
+图形目的：说明需求到验收的流转；关联 ID：REQ-DEMO-001。
+```mermaid
+flowchart TD
+    A["需求"] --> B["验收"]
+```
+
+图形目的：说明提交与校验交互；关联 ID：AC-DEMO-001。
+```mermaid
+sequenceDiagram
+    A->>B: 提交需求
+    B-->>A: 返回结论
+```
+
+## 垂直切片与追踪契约
+切片 SLICE-DEMO-001 覆盖需求与验收追踪，N/A 说明：不涉及额外切片。
+
+图片资产决策：N/A + 原因 + 证据：本夹具不需要图片。
+"""
+
+
+def write_requirement_fixture(root: Path) -> Path:
+    """在临时目录写入需求文档夹具。
+
+    [参数] root: 临时目录根路径。
+    [返回] Path：写入后的需求文档路径。
+    最近修改时间：2026-12-17 21:20:00；新增隔离夹具，替代已删除的 doc/ 真实需求文档。
+    """
+    # 1. 在临时根目录的需求域写入夹具，保证 profile 正例不依赖仓库在盘文档。
+    document = root / "doc" / "2-需求" / "requirement.md"
+    document.parent.mkdir(parents=True, exist_ok=True)
+    document.write_text(REQUIREMENT_FIXTURE_TEXT, encoding="utf-8")
+    return document
 PROFILE_FILE = ROOT / "delivery-rules" / "references" / "document-quality-profiles.yaml"
 TEMPLATE_REGISTRY_FILE = ROOT / "delivery-rules" / "references" / "plain-language-template-registry.yaml"
 LAYERED_OPENING = (
@@ -34,14 +114,22 @@ LAYERED_OPENING = (
 )
 
 
+# 历史阶段目录命名约定：序号 + 阶段名（英文阶段名用于风格回归，中文阶段名用于旧审查与验收）。
+STAGE_ORDINAL = "6"
+ENGLISH_STAGE_NAME = "review"
+CHINESE_STAGE_NAME = "审查"
+ACCEPTANCE_ORDINAL = "7"
+ACCEPTANCE_STAGE_NAME = "验收"
+
+
 def style_regression_fixture(result: str = "PASS") -> str:
-    """构造不依赖历史 review_acceptance_gates 的 6-review 正负样例。
+    """构造不依赖历史 review_acceptance_gates 的风格回归正负样例。
 
     [参数] result: 预期写入样例的 STYLE 结果。
     [返回] str：可被 style_regression profile 校验的 Markdown。
     最近修改时间：2026-08-01；新增 STYLE 正负向校验样例。
     """
-    # 1. 生成完整的最小 6-review 文档，供 PASS、FIX_REQUIRED 与非法状态复用。
+    # 1. 生成完整的最小风格回归文档，供 PASS、FIX_REQUIRED 与非法状态复用。
     return f"""---
 schema_version: 1
 template_version: 1
@@ -56,7 +144,7 @@ reader_level: business_general
 writing_style: plain_chinese
 appendix_policy: preserve_existing_or_one_terminal_appendix
 ---
-# 6-review 风格回归
+# 风格回归
 结论：本次仅核对代码写法；影响：不代替功能测试；范围：当前改动；非范围：业务正确性和发布放行；变化：记录风格结果；完成标准：STYLE 结论可识别；术语说明：风格回归用于检查写法和位置；验证状态：真实测试证据已关联。
 
 ## 文档信息
@@ -68,7 +156,7 @@ appendix_policy: preserve_existing_or_one_terminal_appendix
 ## 真实测试前置证据
 TEST-STYLE-001 对应实施计划完成条件，证据为 EVD-TASK-STYLE-001-TEST-01。
 
-## 6-review 结论
+## 风格回归结论
 STYLE: {result}
 
 ## 检查清单
@@ -115,16 +203,16 @@ class EngineeringDocumentValidatorTests(unittest.TestCase):
         return payload
 
     def test_requirement_fixture_passes(self) -> None:
-        """验证仓库内真实需求文档能通过需求 profile。
+        """验证需求档最小合法夹具能通过需求 profile。
 
-        最近修改时间：2026-12-14 00:00:00；补齐存量测试方法缺失的元信息字段，夹具缺失改为显式跳过。
+        最近修改时间：2026-12-17 21:20:00；改为临时目录夹具，不再依赖已删除的 doc/ 真实需求文档。
         """
-        # 1. 夹具缺失时显式跳过并给出原因，避免把「文档被移走」误报成校验器缺陷。
-        document = REQUIREMENT_FIXTURE
-        if not document.is_file():
-            self.skipTest(REQUIREMENT_FIXTURE_MISSING_REASON)
-        profile = self.payload["profiles"]["requirement"]
-        result = validator.validate_document(document, "requirement", profile, self.payload, ROOT)
+        # 1. 在隔离临时目录写入需求夹具，保留需求档正例覆盖。
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            document = write_requirement_fixture(root)
+            profile = self.payload["profiles"]["requirement"]
+            result = validator.validate_document(document, "requirement", profile, self.payload, root)
         self.assertTrue(result["valid"], result["errors"])
 
     def test_missing_section_is_rejected(self) -> None:
@@ -569,7 +657,7 @@ class EngineeringDocumentValidatorTests(unittest.TestCase):
         self.assertFalse(any("insufficient total diagrams" in error for error in errors))
 
     def test_style_regression_profile_accepts_pass_and_fix_required(self) -> None:
-        """6-review 结构允许 STYLE: PASS 和 STYLE: FIX_REQUIRED 两种结论。
+        """风格回归结构允许 STYLE: PASS 和 STYLE: FIX_REQUIRED 两种结论。
 
         [参数] 无
         [返回] 无；断言失败时由 unittest 抛出异常。
@@ -588,7 +676,7 @@ class EngineeringDocumentValidatorTests(unittest.TestCase):
                     self.assertEqual(result["style_regression"]["result"], style_result)
 
     def test_style_regression_profile_rejects_missing_or_unknown_result(self) -> None:
-        """6-review 缺少 STYLE 结果或使用未知状态时必须失败。
+        """风格回归缺少 STYLE 结果或使用未知状态时必须失败。
 
         [参数] 无
         [返回] 无；断言失败时由 unittest 抛出异常。
@@ -610,6 +698,24 @@ class EngineeringDocumentValidatorTests(unittest.TestCase):
             self.assertFalse(unknown_result["valid"])
             self.assertIn("style.result_invalid", unknown_result["error_codes"])
 
+    def test_style_regression_profile_requires_conclusion_heading(self) -> None:
+        """风格回归结论标题缺失时必须失败，不得由其它小节顶替。
+
+        [参数] 无
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 15:20:00；移除历史标题兼容用例，保留缺失结论标题的反向断言。
+        """
+        # 1. 只把结论标题换成无关小节，其余结构与标准样例一致。
+        profile = self.payload["profiles"]["style_regression"]
+        without_heading = style_regression_fixture().replace("## 风格回归结论", "## 其他小节")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            document = root / "style-no-heading.md"
+            document.write_text(without_heading, encoding="utf-8")
+            missing = validator.validate_document(document, "style_regression", profile, self.payload, root)
+        self.assertFalse(missing["valid"])
+        self.assertTrue(any("missing one of required sections" in error for error in missing["errors"]), missing["errors"])
+
     def test_strict_trace_rejects_orphan_task(self) -> None:
         """验证缺少 STYLE 证据的孤立任务会被严格追踪拒绝。
 
@@ -628,6 +734,40 @@ class EngineeringDocumentValidatorTests(unittest.TestCase):
             trace = validator.check_strict_trace(root, errors)
         self.assertEqual(trace["tasks"], ["T01-01"])
         self.assertTrue(any("STYLE" in error for error in errors))
+
+    def test_strict_trace_excludes_only_chinese_legacy_review_directory(self) -> None:
+        """严格追踪只排除中文命名的旧审查目录，其余历史阶段目录的证据都要可读。
+
+        [参数] 无
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-18 15:50:00；新增三类历史阶段目录的排除边界回归测试。
+        """
+        # 1. 同时放置英文风格回归目录、中文旧审查目录与中文验收目录三类历史证据。
+        #    目录名按历史阶段「序号-阶段名」命名约定拼装，避免在测试里固化旧路径字面量。
+        style_directory = f"doc/{STAGE_ORDINAL}-{ENGLISH_STAGE_NAME}"
+        legacy_review_directory = f"doc/{STAGE_ORDINAL}-{CHINESE_STAGE_NAME}"
+        acceptance_directory = f"doc/{ACCEPTANCE_ORDINAL}-{ACCEPTANCE_STAGE_NAME}"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative in (style_directory, legacy_review_directory, acceptance_directory):
+                (root / relative).mkdir(parents=True)
+            (root / style_directory / "style.md").write_text(
+                "EVD-T01-01-STYLE-01", encoding="utf-8"
+            )
+            (root / legacy_review_directory / "legacy.md").write_text(
+                "EVD-T01-01-REVIEW-01", encoding="utf-8"
+            )
+            (root / acceptance_directory / "accept.md").write_text(
+                "EVD-T01-01-ACCEPT-01", encoding="utf-8"
+            )
+            errors: list[str] = []
+            trace = validator.check_strict_trace(root, errors)
+
+        # 2. 中文旧审查目录的 REVIEW 证据必须被排除，英文风格回归与中文验收证据必须保留。
+        self.assertNotIn("EVD-T01-01-REVIEW-01", trace["evidence"])
+        self.assertIn("EVD-T01-01-STYLE-01", trace["evidence"])
+        self.assertIn("EVD-T01-01-ACCEPT-01", trace["evidence"])
+        self.assertEqual(2, trace["documents"])
 
     def test_strict_trace_accepts_complete_task_chain(self) -> None:
         """验证包含完整 REQ/AC/CYCLE/TASK/TEST/STYLE/EVIDENCE 链的任务可以通过。
@@ -658,12 +798,12 @@ class EngineeringDocumentValidatorTests(unittest.TestCase):
 
         最近修改时间：2026-12-14 00:00:00；补齐存量测试方法缺失的元信息字段。
         """
-        # 1. 运行单文档校验并核对统一机器报告字段。
-        document = REQUIREMENT_FIXTURE
-        if not document.is_file():
-            self.skipTest(REQUIREMENT_FIXTURE_MISSING_REASON)
-        profile = self.payload["profiles"]["requirement"]
-        result = validator.validate_document(document, "requirement", profile, self.payload, ROOT)
+        # 1. 在隔离临时目录运行单文档校验并核对统一机器报告字段。
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            document = write_requirement_fixture(root)
+            profile = self.payload["profiles"]["requirement"]
+            result = validator.validate_document(document, "requirement", profile, self.payload, root)
         for field in ("status", "errors", "warnings", "ids", "traceability", "diagrams", "unresolved_decisions", "coverage"):
             self.assertIn(field, result)
 

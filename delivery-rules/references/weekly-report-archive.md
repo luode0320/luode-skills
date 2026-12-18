@@ -125,8 +125,8 @@ CLI 缺失、认证失败、目录无法确认、权限不足或回读不一致�
 
 ## 追踪附录
 
-- 承接依据：`doc/3-实施/2026-12-14_233027_Skill瘦身判决台账.md` C 节，`work-report-summary-rules` 与 `weekly-report-merge` 主判决均为 MERGE 到 `delivery-rules`。
+- 承接依据：`Skill瘦身判决台账`（历史记录，已随 `doc/` 删除而不可达）C 节，`work-report-summary-rules` 与 `weekly-report-merge` 主判决均为 MERGE 到 `delivery-rules`。
 - 旧文对照：`160837fd^:work-report-summary-rules/references/weekly-report-archive.md`（只作对照，不作复原底本；该文缺建目录、更新与删除契约）。
 - 本规则落点：`delivery-rules/references/weekly-report-archive.md`，由 `delivery-rules/SKILL.md` 周报节指向。
 - 配置落点：`delivery-rules/references/projects.json` 的 `weekly_report_archive` 节。
-- 实施计划：`doc/3-实施/2026-12-15_144500_周报内网归档规则恢复实施计划.md`。
+- 实施计划：`周报内网归档规则恢复实施计划`（历史记录，已随 `doc/` 删除而不可达）。

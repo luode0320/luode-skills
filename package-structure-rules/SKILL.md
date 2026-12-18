@@ -88,7 +88,7 @@ guide 返回结构化 JSON，包含目录、用途、owner_skill、related_skill
 ## 相邻 Skill 边界
 
 - `swag-openapi-maintainer-rules`：拥有 Swag/OpenAPI 内部文件规则。
-- 目录树文档：根目录 `项目设计.md` 是唯一项目级总架构与目录树组合文档（落点约定见 `artifact-storage-rules`）；目录新增、删除、迁移后更新该文档，历史项目兼容读取 `doc/1-架构/2-目录树.md`。
+- 目录树文档：根目录 `项目设计.md` 是唯一项目级总架构与目录树组合文档（落点约定见 `artifact-storage-rules`）；目录新增、删除、迁移后更新该文档，不再保留 `doc/1-架构/2-目录树.md` 等历史兼容读取路径。
 - `code-snippet-location-rules`：拥有用户仅提供代码片段时的真实文件定位流程。
 - `codegraph-analysis-rules`：拥有符号、调用链与影响面分析。
 - `code-conventions-rules`：拥有公共复用资格与复用检索判据；实际物理路径仍以本 Skill Catalog 为准。

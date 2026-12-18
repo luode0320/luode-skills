@@ -314,8 +314,7 @@ class ConfigurationLayoutTests(unittest.TestCase):
             self.assertTrue(json.loads(legacy.stdout)["warnings"])
             self.assertEqual(before, directory_hash(root))
 
-            manifest = root / "doc" / "1-架构" / "3-目录规则收敛清单.yaml"
-            manifest.parent.mkdir(parents=True)
+            manifest = root / "目录规则收敛清单.yaml"
             manifest.write_text(json.dumps({
                 "version": 1,
                 "project_kind": "backend",
@@ -326,7 +325,7 @@ class ConfigurationLayoutTests(unittest.TestCase):
             adoption_before = directory_hash(root)
             adoption = run_cli(
                 "check", "--root", str(root), "--project-kind", "backend", "--language", "go",
-                "--policy", "adoption", "--adoption-manifest", "doc/1-架构/3-目录规则收敛清单.yaml",
+                "--policy", "adoption", "--adoption-manifest", "目录规则收敛清单.yaml",
             )
             self.assertEqual(2, adoption.returncode, adoption.stdout)
             self.assertEqual(adoption_before, directory_hash(root))
@@ -467,8 +466,7 @@ class ConfigurationLayoutTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             write_files(root, ("config/embedded/config_test_yaml.go",))
-            manifest = root / "doc" / "1-架构" / "3-目录规则收敛清单.yaml"
-            manifest.parent.mkdir(parents=True)
+            manifest = root / "目录规则收敛清单.yaml"
             manifest.write_text(json.dumps({
                 "version": 1,
                 "project_kind": "backend",
@@ -480,7 +478,7 @@ class ConfigurationLayoutTests(unittest.TestCase):
             # 1. 未登记：embedded 未列入 legacy_source_roots，必须失败关闭。
             rejected = run_cli(
                 "check", "--root", str(root), "--project-kind", "backend", "--language", "go",
-                "--policy", "adoption", "--adoption-manifest", "doc/1-架构/3-目录规则收敛清单.yaml",
+                "--policy", "adoption", "--adoption-manifest", "目录规则收敛清单.yaml",
             )
             self.assertEqual(2, rejected.returncode, rejected.stdout)
 
@@ -499,7 +497,7 @@ class ConfigurationLayoutTests(unittest.TestCase):
             }), encoding="utf-8")
             accepted = run_cli(
                 "check", "--root", str(root), "--project-kind", "backend", "--language", "go",
-                "--policy", "adoption", "--adoption-manifest", "doc/1-架构/3-目录规则收敛清单.yaml",
+                "--policy", "adoption", "--adoption-manifest", "目录规则收敛清单.yaml",
             )
             self.assertEqual(0, accepted.returncode, accepted.stdout)
 

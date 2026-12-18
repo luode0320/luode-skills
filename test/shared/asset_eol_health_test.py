@@ -24,8 +24,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 # `.gitattributes` 明确声明 eol=lf 的后缀，必须与该文件保持同步。
 LF_ENFORCED_SUFFIXES = (".sh", ".bash", ".yaml", ".yml")
-# 排除目录：doc 为历史归档只读（其中测试证据 fixture 的字节内容已被 MD5/行数写进验证文档，
-# 按 `.gitattributes` 约定不得因空白检查改写），其余为版本控制与缓存产物。
+# 排除目录：doc 为历史归档只读（历史测试证据 fixture 的字节内容曾按 `.gitattributes` 约定豁免，
+# 该目录已于 2026-12-17 删除，相关豁免规则同步移除），其余为版本控制与缓存产物。
 EXCLUDED_DIRS = (
     ".git",
     ".codegraph",

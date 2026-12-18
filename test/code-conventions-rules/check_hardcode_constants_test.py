@@ -119,6 +119,33 @@ class CheckHardcodeConstantsTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout)
         self.assertIn("HARDCODE: PASS", result.stdout)
 
+    def test_map_key_line_filter_applies(self) -> None:
+        """验证 map 硬编码解析按增量行过滤，存量日志前缀不阻断无关改动。
+
+        [参数] 无：使用内联 Go 样例。
+        [返回] None: 断言仅变更行内的 map 位点被报告。
+        最近修改时间：2026-12-17 18:12:27；新增 map 增量行过滤用例。
+        """
+        sample_source = """package sample
+
+var values = map[string]interface{}{}
+
+func logValue() {
+\tprintln("[NEAR报价] 获取汇率")
+}
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            sample = base / "sample.go"
+            sample.write_text(sample_source, encoding="utf-8")
+            sys.path.insert(0, str(ROOT / "code-conventions-rules" / "scripts"))
+            from hardcode_findings import check_files
+
+            untouched = check_files([sample], base, {sample.resolve(): {1}})
+            self.assertFalse(any(item["kind"] == "map 硬编码解析" for item in untouched))
+            changed = check_files([sample], base, {sample.resolve(): {6}})
+            self.assertTrue(any(item["kind"] == "map 硬编码解析" and item["line"] == 6 for item in changed))
+
     def test_self_script_excluded(self) -> None:
         """验证门禁脚本自身的中文字面量不参与业务字面量判定。
 

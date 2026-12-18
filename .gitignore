@@ -11,3 +11,5 @@ Python/
 .legacy-primary-runtime-*/
 # 项目本地 Git worktree 工作区，不属于仓库内容
 worktree/
+# 宿主会话级临时产物（扫描脚本、记忆备份等），不属于仓库内容
+.mcode_*

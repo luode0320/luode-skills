@@ -41,7 +41,7 @@ def valid_packet() -> dict:
             "project_alias": "skills",
             "environment": "local",
             "archive_policy": "manual_only",
-            "new_session_prompt": "先命中检查并读取四件套。",
+            "new_session_prompt": "先核对项目规则与已有任务材料。",
         },
     }
 
