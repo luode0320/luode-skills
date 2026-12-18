@@ -22,6 +22,7 @@ def run_cli(*arguments: str) -> subprocess.CompletedProcess[str]:
 
     [参数] arguments：CLI 子命令及参数。
     [返回] subprocess.CompletedProcess[str]：本地命令结果。
+最近修改时间：2026-12-19 00:20:00；related_skills 断言改指承接方 backend-rules，函数头补齐元信息。
     """
     return subprocess.run(
         [sys.executable, "-X", "utf8", str(CLI), *arguments],
@@ -41,6 +42,7 @@ class BackendUtilsUsageRoutingTests(unittest.TestCase):
 
         [参数] self：测试实例。
         [返回] None：断言失败时由 unittest 报告。
+    最近修改时间：2026-12-19 00:20:00；related_skills 断言改指承接方 backend-rules / code-conventions-rules。
         """
         # 1. 查询 time 类别的 guide，校验返回包含 timeUtil 别名。
         result = run_cli("guide", "--category", "time", "--language", "go")
@@ -51,7 +53,7 @@ class BackendUtilsUsageRoutingTests(unittest.TestCase):
         time_entry = [e for e in data["usage"] if e["canonical_path"] == "utils/time"]
         self.assertEqual(1, len(time_entry), "应有唯一 utils/time 条目")
         self.assertEqual("timeUtil", time_entry[0]["package_alias"])
-        self.assertIn("time-util-rules", time_entry[0]["related_skills"])
+        self.assertIn("backend-rules", time_entry[0]["related_skills"])
         self.assertIn("usage-recipes-go.md#time", time_entry[0]["usage_recipes"])
 
     def test_guide_returns_conversion_recipe(self):
@@ -59,6 +61,7 @@ class BackendUtilsUsageRoutingTests(unittest.TestCase):
 
         [参数] self：测试实例。
         [返回] None：断言失败时由 unittest 报告。
+    最近修改时间：2026-12-19 00:20:00；related_skills 断言改指承接方 backend-rules / code-conventions-rules。
         """
         # 1. 查询 conversion 类别，校验返回 utils/convert 条目的 purpose。
         result = run_cli("guide", "--category", "conversion", "--language", "go")
@@ -74,6 +77,7 @@ class BackendUtilsUsageRoutingTests(unittest.TestCase):
 
         [参数] self：测试实例。
         [返回] None：断言失败时由 unittest 报告。
+    最近修改时间：2026-12-19 00:20:00；related_skills 断言改指承接方 backend-rules / code-conventions-rules。
         """
         # 1. 查询 cache/redis 类别，校验返回 utils/cache/redis。
         result = run_cli("guide", "--category", "cache", "--technology", "redis", "--language", "go")
@@ -88,6 +92,7 @@ class BackendUtilsUsageRoutingTests(unittest.TestCase):
 
         [参数] self：测试实例。
         [返回] None：断言失败时由 unittest 报告。
+    最近修改时间：2026-12-19 00:20:00；related_skills 断言改指承接方 backend-rules / code-conventions-rules。
         """
         # 1. 加载 Catalog 并检查所有 utils 条目都有 related_skills。
         catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
@@ -100,6 +105,7 @@ class BackendUtilsUsageRoutingTests(unittest.TestCase):
 
         [参数] self：测试实例。
         [返回] None：断言失败时由 unittest 报告。
+    最近修改时间：2026-12-19 00:20:00；related_skills 断言改指承接方 backend-rules / code-conventions-rules。
         """
         # 1. 从 backend-util-layout.md 提取工具目录名，与 Catalog 条目的 canonical_path 比对。
         layout = LAYOUT.read_text(encoding="utf-8")
@@ -122,6 +128,7 @@ class BackendUtilsUsageRoutingTests(unittest.TestCase):
 
         [参数] self：测试实例。
         [返回] None：断言失败时由 unittest 报告。
+    最近修改时间：2026-12-19 00:20:00；related_skills 断言改指承接方 backend-rules / code-conventions-rules。
         """
         # 1. 查询 decimal 类别，校验返回 utils/decimal 条目。
         result = run_cli("guide", "--category", "decimal", "--language", "go")
@@ -133,14 +140,15 @@ class BackendUtilsUsageRoutingTests(unittest.TestCase):
         self.assertEqual("utils/decimal", decimal_entry["canonical_path"])
         self.assertEqual("decimalUtil", decimal_entry["package_alias"])
         self.assertIn("usage-recipes-go.md#decimal", decimal_entry["usage_recipes"])
-        self.assertIn("database-query-rules", decimal_entry["related_skills"])
-        self.assertIn("database-schema-rules", decimal_entry["related_skills"])
+        self.assertIn("backend-rules", decimal_entry["related_skills"])
+        self.assertIn("code-conventions-rules", decimal_entry["related_skills"])
 
     def test_project_layout_contains_decimal_directory(self):
         """project-layout-v2.md 后端目录树包含 utils/decimal。
 
         [参数] self：测试实例。
         [返回] None：断言失败时由 unittest 报告。
+    最近修改时间：2026-12-19 00:20:00；related_skills 断言改指承接方 backend-rules / code-conventions-rules。
         """
         # 1. 读取项目目录树，确认 utils/decimal 已收录。
         layout = (ROOT / "package-structure-rules" / "references" / "project-layout-v2.md").read_text(encoding="utf-8")
@@ -152,6 +160,7 @@ class BackendUtilsUsageRoutingTests(unittest.TestCase):
 
         [参数] self：测试实例。
         [返回] None：断言失败时由 unittest 报告。
+    最近修改时间：2026-12-19 00:20:00；related_skills 断言改指承接方 backend-rules / code-conventions-rules。
         """
         # 1. 读取 recipe 文档，确认 decimal 小节存在且含 decimalUtil 别名。
         recipes = (ROOT / "package-structure-rules" / "references" / "usage-recipes-go.md").read_text(encoding="utf-8")
@@ -164,6 +173,7 @@ class BackendUtilsUsageRoutingTests(unittest.TestCase):
 
         [参数] self：测试实例。
         [返回] None：断言失败时由 unittest 报告。
+    最近修改时间：2026-12-19 00:20:00；related_skills 断言改指承接方 backend-rules / code-conventions-rules。
         """
         # 1. 读取用法索引，确认 utils/decimal 已登记。
         routing = (ROOT / "package-structure-rules" / "references" / "directory-usage-routing.md").read_text(encoding="utf-8")
