@@ -154,21 +154,27 @@ class CredentialPolicyContractTest(unittest.TestCase):
         self.assertNotIn("默认落点", content)
         self.assertNotIn("只作回退", content)
 
-    def test_05_reading_skill_hit_check(self):
-        """验证 skill-hit-check-rules 的凭据持久化规则已更新。
+    def test_05_knowledge_flow_carries_credential_contract(self):
+        """验证 knowledge-flow 承载现行凭据存取契约。
+
+        原用例读的是已随 2026-12-15 Skill 瘦身删除的 skill-hit-check-rules，
+        目录不存在时只会 skip，用例长期处于「跳过即通过」状态，实际什么都没验。
+        现行凭据存取契约的 owner 是 knowledge-flow：它同时负责 60-Secrets 备份落点、
+        索引定位顺序与过程性输出禁回显。此用例改为直接断言该 owner 的契约正文。
+
+        与 test_03（禁止回显）、test_04（AGENTS.md 受管章节）的分工：
+        本用例盯 knowledge-flow 自身的凭据路由与备份口径契约。
 
         最近修改时间：2026-12-12 20:30:00；补齐函数头元信息。
+        最近修改时间：2026-12-17 改指 knowledge-flow，目录不可读时由 skip 改为失败。
         """
-        content = _read_skill("skill-hit-check-rules")
-        if not content:
-            self.skipTest("skill-hit-check-rules 不可读取")
-        # 凭据持久化规则可能在 AGENTS.md 中，不在 SKILL.md 正文
-        # 检查是否有"凭据"相关表述
-        has_credential_ref = "凭据" in content or "secret" in content.lower() or "密钥" in content
-        if not has_credential_ref:
-            self.skipTest("skill-hit-check-rules 正文不包含凭据规则，规则在 AGENTS.md 中")
-        has_forbid_echo = ("禁止" in content and "回显" in content) or "Token 明文" in content
-        self.assertTrue(has_forbid_echo, "skill-hit-check-rules 缺少禁止回显")
+        content = _read_skill("knowledge-flow")
+        self.assertTrue(content, "knowledge-flow 的 SKILL.md 不可读取，凭据契约无 owner 可验")
+        # 凭据路由三要素：索引定位顺序、备份口径、过程性输出禁回显
+        self.assertIn("60-Secrets/_SECRETS_INDEX.md", content, "knowledge-flow 缺少凭据索引定位顺序")
+        self.assertIn("没有就备份", content, "knowledge-flow 缺少「没有就备份」备份口径")
+        self.assertIn("有变化就更新", content, "knowledge-flow 缺少「有变化就更新」备份口径")
+        self.assertIn("禁止回显", content, "knowledge-flow 缺少过程性输出禁止回显口径")
 
     def test_06_agents_md_declares_missing_skill_install_from_repo(self):
         """验证受管规则文件声明缺失 skill 从本仓库安装的规则。

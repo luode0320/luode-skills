@@ -24,18 +24,24 @@ FORBIDDEN_PREFIXES = (
     "知识库/INDEX",
 )
 # 参与扫描的 skill 资产目录：这些文件会被 agent 当作执行口径读取。
+#
+# 口径说明：execution-failure-learning-rules、reasoning-summary-structure-rules、
+# skill-hit-check-rules、project-memory-rules、project-style-rules、session-handoff-rules、
+# continuous-code-quality-supervisor-rules 均已随 2026-12-15 Skill 瘦身删除而不可达。
+# 原清单里的这 7 个目录名继续留着只会让扫描范围静默缩水而不报错。
+# 现按「谁在写知识库笔记路径」重建：
+# - knowledge-flow：知识库笔记沉淀与凭据备份的唯一 owner；
+# - ops-rules：承接原 execution-failure-learning-rules（已随 2026-12-15 Skill 瘦身删除而不可达）的执行失败案例落点
+#   （20-Knowledge/execution-failure-cases/ 与 30-MOCs/执行失败案例.md）；
+# - git-collaboration-rules：含知识库判断与凭据引用口径；
+# - context-recovery-rules：自举脚本是 AGENTS.md / CLAUDE.md 的模板源，
+#   漏检会导致下次自举写回旧路径写法。
 SCAN_TARGETS = (
     "knowledge-flow",
-    "execution-failure-learning-rules",
-    "reasoning-summary-structure-rules",
-    "skill-hit-check-rules",
-    "project-memory-rules",
-    "project-style-rules",
+    "ops-rules",
     "git-collaboration-rules",
-    "session-handoff-rules",
     # 自举脚本是 AGENTS.md / CLAUDE.md 的模板源，漏检会导致下次自举写回旧路径写法
     "context-recovery-rules",
-    "continuous-code-quality-supervisor-rules",
 )
 SCAN_SUFFIXES = (".md", ".py", ".yaml", ".sh")
 # 负向示例文件：这些文件必须保留前缀写法作为反例说明，不参与禁止扫描。
@@ -51,13 +57,14 @@ def iter_asset_files() -> list[Path]:
 
     [参数] 无。
     [返回] list[Path]：待扫描文件路径列表。
-    最近修改时间: 2026-08-12 新增路径前缀回归测试。
+    最近修改时间: 2026-08-12 新增路径前缀回归测试；2026-12-17 重建扫描目标并对缺失目标显式失败。
     """
     files = []
     for target in SCAN_TARGETS:
         base = ROOT / target
         if not base.exists():
-            continue
+            # 目标目录不存在会让扫描范围静默缩水，扫描结果随之失去意义；直接失败而不是跳过。
+            raise AssertionError(f"扫描目标目录不存在，扫描范围已失效：{target}")
         for path in base.rglob("*"):
             if not path.is_file() or path.suffix not in SCAN_SUFFIXES:
                 continue
