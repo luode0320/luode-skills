@@ -139,7 +139,7 @@
   2. **任务描述完善（"完善这个任务 / 完善任务"）**：明确说明该任务/需求描述不清楚、背景或信息缺失，需结合代码库现状、关联模型和接口，补充完善需求内容与规格说明（更新 description 或发布完善规格评论）。
   3. **批量扫描清任务流水线（"扫描tapd [xx], 清任务 / 开始做tapd[xx]任务 / 开始做tapd任务"）**：扫描指定项目或当前迭代的需求、任务、Bug，严格按统一优先级排序（缺陷 > 任务，严重度/优先级高 > 低），逐个串行推进状态机：先分析评论是否可做；若可做立即开工走全套流程（追加开工评论 → 编码自测 → 代码完成即本地commit → 总结评论 → 流转待版本验证并指派测试人员杨莹/李红/韩忠宝），闭环一个再做下一个；若不可做则记录缺口并推进下一条。
 - 稳定决策：**测试人员名单持久化配置与记忆**：
-  - 测试人员名单落盘配置文件：`<skills>/tapd-task-executor/config/qa-team.json`；
+  - 测试人员名单落盘配置文件：`tapd-rules/config/qa-team.json`（原 `tapd-task-executor/config/qa-team.json` 已随 2026-12-15 Skill 瘦身迁移）；
   - 持久化测试人员名单：**杨莹、李红、韩忠宝**；
   - 指派策略：原指定测试优先，未指定时按杨莹、李红、韩忠宝轮询或业务模块负责划分指派；开发完成后禁止处理人留置为开发自身或留空。
 - 稳定决策：**新建需求 / 任务默认挂当前迭代（2026-09-29 固化）**：新建的 Story 与子 Task 一律显式传 `iteration_id=<当前迭代id>`，不留 `0`——`iteration_id=0` 的单不进迭代看板，多 workspace 场景下用户默认只看主项目，只给 id 会导致用户根本找不到。子 Task 跟随所属需求的迭代；需求本身没有迭代时，按当天日期取当前迭代。只有用户明确指定其他迭代或要求不挂迭代时才例外。禁止把"当前迭代"写成固定 id 常量（迭代按月滚动、同项目并存多个 open 迭代，只能按日期实时选）。
@@ -260,7 +260,7 @@
 
 - 稳定决策：**自身可控渲染应用优先走应用内自渲染（app-internal-screenshot-rules）**——对 Godot、自研游戏、浏览器 CDP、Electron 等可控渲染应用，通过自身渲染通道（视口纹理 `get_image()`、CDP `Page.captureScreenshot`、Electron `capturePage()`）抓取，天然只含目标应用且不串味、不依赖前台、不出现黑屏或陈旧帧。
 - 稳定决策：**系统级第三方窗口走定向截屏与受控交互（window-scoped-capture）**——对普通操作系统窗口，使用 `PrintWindow`（`PW_CLIENTONLY`）锁定客户区截屏，使用 `PostMessage` 投递后台按键与比例坐标点击，避免全屏截图串味、不抢前台焦点、不动系统真实鼠标。
-- 来源：新增技能 `app-internal-screenshot-rules/SKILL.md` 与 `window-scoped-capture/SKILL.md`（均已随 2026-12-15 瘦身移除，`app-internal-screenshot-rules` 并入 `imagegen`，`window-scoped-capture` 无承接）。
+- 来源：新增技能 `app-internal-screenshot-rules/SKILL.md` 与 `window-scoped-capture/SKILL.md`（均已随 2026-12-15 瘦身移除；`imagegen` 仅做位图生成，不承接截图通道，两项判据当前无承接 skill）。
 
 ## 本地项目浏览器调试优先使用 Agent 内置浏览器（2026-10-13 固化）
 
@@ -443,7 +443,7 @@
 - 稳定决策：接口级结果固定为 `PASS`、`EXPECTED_FAIL`、`UNEXPECTED_FAIL`、`PENDING`；P0 入口任意非 `PASS` 阻断项目放行，项目门禁输出 `PASS`/`FAIL`/`PARTIAL`。
 - 稳定决策（2026-12-17 更新）：项目接口事实基线默认登记在项目根 `PROJECT_TEST.md` 或会话内；历史 `doc/5-tests/基线/` 只读保留，不再新建。apifox 执行前确认基线最新，执行后回写新发现接口与参数来源。
 - 稳定决策：报告明细的 request/response 固定为脱敏 JSON 字符串，`responses.json` 保留脱敏对象；基线以 append-only 事件和 v2 原子投影为事实源。
-- 稳定决策（2026-08-19 扩展）：接口级测试执行通道从「上线门禁专用」扩展到「所有接口级测试」——接口功能验证、回归、Bug 接口验证、上线门禁的接口部分统一走 apifox 真实测试并落地用例到 apifox「AI 团队」对应项目（`apifox test-case run` / `test-suite run`），环境只允许指向 local（localhost）；单元测试/代码级测试保留本地 go test/pytest。权威节为 `test-strategy-rules` 的《接口测试执行通道（强制）》；apifox skill 新增 `modules/ai-team-project.md`（AI 团队项目 projectId 解析与登记）与 `modules/api-sync-to-apifox.md`（接口新增/更新同步 apifox 强制流程，swag 生成仍归 swag-openapi-maintainer-rules）。
+- 稳定决策（2026-08-19 扩展）：接口级测试执行通道从「上线门禁专用」扩展到「所有接口级测试」——接口功能验证、回归、Bug 接口验证、上线门禁的接口部分统一走 apifox 真实测试并落地用例到 apifox「AI 团队」对应项目（`apifox test-case run` / `test-suite run`），环境只允许指向 local（localhost）；单元测试/代码级测试保留本地 go test/pytest。权威节为 `test-strategy-rules` 的《接口测试执行通道（强制）》；apifox skill 新增 `modules/ai-team-project.md`（AI 团队项目 projectId 解析与登记）与 `modules/api-sync-to-apifox.md`（接口新增/更新同步 apifox 强制流程，swag 生成归 `backend-rules`）。
 - 稳定决策（2026-08-20）：测试域单一事实源为项目根 `PROJECT_TEST.md`（Apifox 项目绑定 + 覆盖度铁律，团队/projectId/默认分支只登记一次）；任何 apifox 操作前先读该文件，未登记则阻断并要求用户指明。`AGENTS.md`/`CLAUDE.md` 仅保留指向 `PROJECT_TEST.md` 的一行指针，不重复写 projectId（避免多工具口径漂移）。
 - 稳定决策（2026-08-20）：apifox 环境三约定——默认测试执行环境 = apifox「开发环境」（baseUrl `http://127.0.0.1:<项目端口>`，即 local）；测试环境/正式环境保留存在但 agent 禁止选用（不删除、不修改、不选用，仅由人/CI 使用）。项目无可用开发环境时按 `modules/environment.md` 默认创建，环境 ID 回填 `PROJECT_TEST.md` 的「本地测试环境」表。
 - 稳定决策（2026-08-20）：开发环境必须**配置齐备环境变量**（鉴权签名 apiKey/apiSecret、默认测试登录账号密码、token 等），清单回填 `PROJECT_TEST.md`「环境变量登记」表（只登记名称/用途/来源，敏感值不落文档）；用例运行 401/403/签名错误先查环境变量缺失再查接口，不算接口失败。

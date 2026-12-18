@@ -1,6 +1,6 @@
 # API 索引
 
-> 本文件从 tapd-openapi/SKILL.md 下沉；内部路径均相对本文件所在的 references/ 目录，按需读取。
+> 本文件为 `tapd-rules` 域内的 API 索引（吸收自原 `tapd-openapi`）；内部路径均相对本文件所在的 references/ 目录，按需读取。
 
 下表中 **文档** 列为相对路径，基于 `references/` 目录。调用前用 `cat` 查看对应文档获取完整参数：
 

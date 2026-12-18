@@ -1,6 +1,6 @@
 # 接口测试执行通道（强制）
 
-> 本节是「接口级测试执行通道」的单一权威来源。接口功能验证、接口回归、Bug 接口验证、上线门禁的接口部分统一遵循本节；`testing-rules`、`bug-rules` 直接引用本节，不重复定义执行细节。
+> 本节是「接口级测试执行通道」的单一权威来源。接口功能验证、接口回归、Bug 接口验证、上线门禁的接口部分统一遵循本节，不重复定义执行细节。
 
 ### 判定边界：代码级 / 接口级 / 页面前端级 三条通道
 
@@ -35,7 +35,7 @@
 1. 本地启动被测服务，确认端口可访问
 2. 解析 apifox「AI 团队」项目 projectId（.apifox/settings.json 或 apifox project list）
 3. 确认或创建指向目标接口的 environment
-4. （项目级）project-interface-baseline-rules 刷新接口基线
+4. （项目级）刷新接口基线（接口事实基线口径见 `testing-rules/SKILL.md` 的「接口事实基线（可选资产）」节）
 5. endpoint 定位；不存在 → api-sync-to-apifox 模块先同步
 6. 生成/选择 test-case（category → cli-schema get/validate → create）
 7. test-case run <caseId> --project <projectId> --environment <environmentId>

@@ -1,6 +1,6 @@
 ---
 name: knowledge-flow
-description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录的跨项目知识库，按 retrieve、capture、distill、iterate 循环检索与沉淀，并管好凭据读写路由与项目本地记忆边界。触发于回答依赖历史决策与长期偏好、本轮形成可复用事实决策流程或调试经验、需要取用 60-Secrets 凭据，或用户说「apikey: <值>」「apikey <服务> <值>」「存一下这个 key/token/密钥」「apikey 查 <服务>」「<服务> 的 key 在哪」时。只负责知识库笔记与凭据存取，不负责项目本地记忆维护（memory-rules）、项目私有 skill 沉淀（project-local-skills-rules）与非凭据类配置项管理。'
+description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录的跨项目知识库，按 retrieve、capture、distill、iterate 循环检索与沉淀，并管好凭据读写路由与项目本地记忆边界。触发于回答依赖历史决策与长期偏好、本轮形成可复用事实决策流程或调试经验、需要取用 60-Secrets 凭据，或用户说「apikey: <值>」「apikey <服务> <值>」「存一下这个 key/token/密钥」「apikey 查 <服务>」「<服务> 的 key 在哪」时。只负责知识库笔记与凭据存取，不负责项目本地记忆维护（memory-rules）、项目私有 skill 沉淀（skill-governance-rules）与非凭据类配置项管理。'
 ---
 
 # 知识库知识流
@@ -58,7 +58,7 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
    - 需要连接数据库 / 中间件 / 服务器或调用带 token 的 API 时，按「凭据读取与写入路由」节处理：优先使用项目自身配置，需要知识库备份时先查 `60-Secrets/_SECRETS_INDEX.md`。
    - 需要把凭据备份到知识库或已登记备份需要更新时，按 [capture-retrieve-distill.md](references/capture-retrieve-distill.md) 的「凭据捕获路由」节判定是否可执行（没有就备份、有变化就更新）。
    - 做行为验证时读 [validation-checklist.md](references/validation-checklist.md)。
-   - 处理 memory-rules 的跨项目候选沉淀时读 [project-memory-sync.md](references/project-memory-sync.md)。
+   - 处理跨项目候选沉淀时读 [project-memory-sync.md](references/project-memory-sync.md)（原 `project-memory-rules` / `project-style-rules` 已随 2026-12-15 瘦身退役，`memory-rules` 当前未委派本文件）。
    - 需要项目身份与跨宿主路径别名口径时读 [project-memory-layout.md](references/project-memory-layout.md)。
 4. 写入前先通过文件工具检索，优先更新或链接现有笔记
 5. 保护用户手写内容，只做窄范围编辑

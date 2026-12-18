@@ -19,7 +19,7 @@
 | 用例质量四性 | 同文件 §4 | 与 apifox Step 5 分工，不层叠 |
 | 游戏测试专项 | 同文件 §5 | 条件化加载，去具体游戏名 |
 | 维度落地边界（apifox 可落地 vs 转出） | `apifox-cli__skillhub/modules/test-case-from-requirement.md` Step 3.5 | 防非 HTTP 维度伪造接口用例 |
-| 下游引用 | `functional-validation-rules/SKILL.md` references 读取规则 | 单一权威收敛 |
+| 下游引用 | `testing-rules/SKILL.md` references 读取规则 | 单一权威收敛 |
 | 主入口触发词 | 本 skill `SKILL.md` description + 「用例设计方法（单一权威）」小节 | — |
 
 ### 拒绝项及理由
