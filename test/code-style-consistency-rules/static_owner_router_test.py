@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 import sys
@@ -23,6 +24,7 @@ from static_owner_router import (  # noqa: E402
     _main,
     REVIEW_STEPS,
     OwnerSourceMapError,
+    collect_git_changed_files,
     iter_rule_reference_files,
     load_owner_source_map,
     owner_source_map_path,
@@ -561,6 +563,190 @@ class StaticOwnerRouterExitCodeTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIsInstance(json.loads(out_buffer.getvalue()), list)
         self.assertIn("STYLE: PASS（扫描 1 个文件）", err_buffer.getvalue())
+
+
+def _init_git_repo(root: Path) -> None:
+    """在临时仓库执行 git 初始化与首次提交，使后续新增文件成为唯一变更。
+
+    [参数] root：临时仓库根目录。
+    [返回] 无；初始化或提交失败时由子进程异常抛出。
+    最近修改时间：2026-12-19 23:55:00；新增 --changed-from-git 用例的 git 工作区夹具。
+    """
+
+    # 1. 初始化后立即提交全部既有文件，避免初始化产物污染变更集。
+    subprocess.run(["git", "init", "-q"], cwd=str(root), check=True, capture_output=True)
+    subprocess.run(["git", "add", "-A"], cwd=str(root), check=True, capture_output=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-q",
+            "-m",
+            "init",
+        ],
+        cwd=str(root),
+        check=True,
+        capture_output=True,
+    );
+
+
+def _commit_path(root: Path, relative: str) -> None:
+    """写入一个文件并提交到临时仓库。
+
+    [参数] root：临时仓库根目录；relative：相对仓库根的写入路径。
+    [返回] 无；写入或提交失败时由子进程异常抛出。
+    最近修改时间：2026-12-19 23:55:00；为重命名用例提供已提交的基线文件。
+    """
+
+    # 1. 文件落盘后加入暂存区并提交，确保后续 git mv 能识别为跟踪文件。
+    target = root / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("# stub\n", encoding="utf-8")
+    subprocess.run(["git", "add", relative], cwd=str(root), check=True, capture_output=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-q",
+            "-m",
+            "add",
+        ],
+        cwd=str(root),
+        check=True,
+        capture_output=True,
+    );
+
+
+class StaticOwnerRouterGitChangeTests(unittest.TestCase):
+    """验证 --changed-from-git 的变更收集与失败关闭语义。"""
+
+    def test_collect_git_changed_files_lists_dirty_path(self) -> None:
+        """验证收集函数返回工作区未跟踪文件的相对路径。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-19 23:55:00；覆盖 git 变更读取的正向路径。
+        """
+
+        # 1. 初始化已提交的最小仓库，再写入唯一的新文件。
+        holder = _build_minimal_repo()
+        self.addCleanup(holder.cleanup)
+        root = Path(holder.name)
+        _init_git_repo(root)
+        target = root / "src" / "service" / "user.py"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("# stub\n", encoding="utf-8")
+
+        # 2. 收集结果必须只包含新增文件且使用正斜杠相对路径。
+        self.assertEqual(collect_git_changed_files(root), ["src/service/user.py"])
+
+    def test_collect_git_changed_files_uses_renamed_target(self) -> None:
+        """验证重命名条目取箭头后的新路径。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-19 23:55:00；覆盖 porcelain 重命名行的路径解析。
+        """
+
+        # 1. 预先提交旧路径，再执行 git mv 制造重命名条目。
+        holder = _build_minimal_repo()
+        self.addCleanup(holder.cleanup)
+        root = Path(holder.name)
+        _init_git_repo(root)
+        _commit_path(root, "notes/old-name.md")
+        subprocess.run(["git", "mv", "notes/old-name.md", "notes/new-name.md"], cwd=str(root), check=True, capture_output=True)
+
+        # 2. 只保留重命名后的新路径，不把旧路径混入变更集。
+        self.assertEqual(collect_git_changed_files(root), ["notes/new-name.md"])
+
+    def test_changed_from_git_reports_scan_count(self) -> None:
+        """验证 --changed-from-git 能驱动路由并输出扫描计数行。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-19 23:55:00；覆盖门禁接入后的正向路径。
+        """
+
+        # 1. 在已提交的最小仓库新增一个路径，随后用 git 模式调用入口。
+        holder = _build_minimal_repo()
+        self.addCleanup(holder.cleanup)
+        root = Path(holder.name)
+        _init_git_repo(root)
+        target = root / "src" / "service" / "user.py"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("# stub\n", encoding="utf-8")
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = _main(["--root", str(root), "--changed-from-git"])
+
+        # 2. 退出码为 0 且计数行反映实际收集到的 1 个文件。
+        self.assertEqual(code, 0)
+        self.assertIn("STYLE: PASS（扫描 1 个文件）", buffer.getvalue())
+
+    def test_collect_git_changed_files_outside_repository_raises(self) -> None:
+        """验证非 git 目录收集变更时失败关闭并抛出 Owner 错误。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-19 23:55:00；覆盖 git 读取失败的错误语义。
+        """
+
+        # 1. 普通临时目录没有仓库元数据，读取必须失败而不是返回空集。
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        with self.assertRaisesRegex(OwnerSourceMapError, "读取 git 变更失败"):
+            collect_git_changed_files(Path(holder.name))
+
+    def test_changed_from_git_outside_repository_returns_two(self) -> None:
+        """验证非 git 目录下入口返回退出码 2 并把原因写到标准错误。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-19 23:55:00；覆盖门禁侧只告警不阻断的失败语义。
+        """
+
+        # 1. 普通临时目录触发 git 读取失败，入口必须返回 2。
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        out_buffer = io.StringIO()
+        err_buffer = io.StringIO()
+        with redirect_stdout(out_buffer), redirect_stderr(err_buffer):
+            code = _main(["--root", holder.name, "--changed-from-git"])
+
+        # 2. 标准错误包含 git 读取失败原因。
+        self.assertEqual(code, 2)
+        self.assertIn("读取 git 变更失败", err_buffer.getvalue())
+
+    def test_changed_from_git_missing_source_map_returns_two(self) -> None:
+        """验证 git 可读但缺少来源映射时返回退出码 2 并输出映射失败原因。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-19 23:55:00；覆盖映射校验失败的阻断标记路径。
+        """
+
+        # 1. 建一个只有未跟踪文件的 git 仓库，不写入来源映射文件。
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        root = Path(holder.name)
+        subprocess.run(["git", "init", "-q"], cwd=str(root), check=True, capture_output=True)
+        (root / "note.txt").write_text("# stub\n", encoding="utf-8")
+        out_buffer = io.StringIO()
+        err_buffer = io.StringIO()
+        with redirect_stdout(out_buffer), redirect_stderr(err_buffer):
+            code = _main(["--root", str(root), "--changed-from-git"])
+
+        # 2. 映射缺失属于映射校验失败，标准错误必须带有对应模板文案。
+        self.assertEqual(code, 2)
+        self.assertIn("来源映射校验失败", err_buffer.getvalue())
 
 
 if __name__ == "__main__":

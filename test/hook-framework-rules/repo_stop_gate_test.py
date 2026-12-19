@@ -11,9 +11,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -22,16 +23,34 @@ WRAPPER_RELATIVE = Path("hook-framework-rules") / "scripts" / "hooks" / "repo_st
 GATE_RELATIVE: Dict[str, Path] = {
     "code-rules": Path("git-collaboration-rules") / "scripts" / "code_rules_gate.py",
     "test-pollution": Path("test-strategy-rules") / "scripts" / "scan_test_pollution.py",
+    "skill-corpus": Path("skill-governance-rules") / "scripts" / "scan_skill_corpus.py",
+    "description-audit": Path("code-change-finalization-gate-rules") / "scripts" / "description_audit.py",
+    "pua-consistency": Path("pua") / "scripts" / "validate-consistency.py",
+    "owner-router": Path("code-style-consistency-rules") / "scripts" / "static_owner_router.py",
+    "punctuation": Path("delivery-rules") / "scripts" / "check_punctuation.py",
+    "frontend-static": Path("frontend-design") / "scripts" / "run_static_checks.py",
 }
 
 GATE_PASS_TEXT: Dict[str, str] = {
     "code-rules": "[code-rules-gate] CODE RULES GATE: PASS",
     "test-pollution": "POLLUTION: PASS",
+    "skill-corpus": "SCAN OK skills=38 total_desc_chars=10041",
+    "description-audit": "[audit] local=37 excluded=1 average=96",
+    "pua-consistency": "PUA_CONSISTENCY: PASS（15 项）",
+    "owner-router": "STYLE: PASS（扫描 2 个文件）",
+    "punctuation": "PUNCTUATION: PASS（检查 1 个文件）",
+    "frontend-static": "FRONTEND_STATIC: PASS（11/11 项通过）",
 }
 
 GATE_BLOCK_MARKER: Dict[str, str] = {
     "code-rules": "[code-rules-gate] 失败子门禁：HEADER",
     "test-pollution": "POLLUTION: FAIL（假污染项）",
+    "skill-corpus": "[FAIL] 未扫描到任何 skill 目录，扫描根不可信",
+    "description-audit": "[audit] gaps=3 -> missing_description,no_boundary,no_trigger",
+    "pua-consistency": "PUA_CONSISTENCY: FAIL（2/15 项失败）",
+    "owner-router": "来源映射校验失败",
+    "punctuation": "PUNCTUATION: FAIL（1 处违例）",
+    "frontend-static": "FRONTEND_STATIC: FAIL（1/11 项未通过）",
 }
 
 FAKE_MODE_ENV = "REPO_STOP_GATE_FAKE_MODE"
@@ -44,7 +63,17 @@ PROBE_TOKEN = "探针载荷不应回显"
 
 DIRTY_FILE_NAME = "dirty.txt"
 
-EXCLUDE_ENTRIES = ("hook-framework-rules/", "git-collaboration-rules/", "test-strategy-rules/")
+EXCLUDE_ENTRIES = (
+    "hook-framework-rules/",
+    "git-collaboration-rules/",
+    "test-strategy-rules/",
+    "skill-governance-rules/",
+    "code-change-finalization-gate-rules/",
+    "pua/",
+    "code-style-consistency-rules/",
+    "delivery-rules/",
+    "frontend-design/",
+)
 
 CODE_RULES_ARGS: List[str] = ["--check", "code-rules"]
 
@@ -52,10 +81,27 @@ PUBLIC_ARGS_POLLUTION: List[str] = ["--check", "test-pollution"]
 
 CLOSEOUT_ARGS: List[str] = ["--check", "repo-closeout"]
 
-# 合并检查的两个子检查按各自脚本名独立控制行为，用于验证顺序执行与首个阻断判定。
+# 合并检查的八个子检查按各自脚本名独立控制行为，用于验证顺序执行与首个阻断判定。
 SUBCHECK_MODE_ENV: Dict[str, str] = {
     "code-rules": "REPO_STOP_GATE_CODE_RULES_MODE",
     "test-pollution": "REPO_STOP_GATE_POLLUTION_MODE",
+    "skill-corpus": "REPO_STOP_GATE_SKILL_CORPUS_MODE",
+    "description-audit": "REPO_STOP_GATE_DESCRIPTION_AUDIT_MODE",
+    "pua-consistency": "REPO_STOP_GATE_PUA_CONSISTENCY_MODE",
+    "owner-router": "REPO_STOP_GATE_OWNER_ROUTER_MODE",
+    "punctuation": "REPO_STOP_GATE_PUNCTUATION_MODE",
+    "frontend-static": "REPO_STOP_GATE_FRONTEND_STATIC_MODE",
+}
+
+SUBCHECK_EXTRA_ARGS: Dict[str, Tuple[str, ...]] = {
+    "code-rules": ("--diff-only",),
+    "test-pollution": ("--diff-only",),
+    "skill-corpus": ("--summary",),
+    "description-audit": (),
+    "pua-consistency": ("--summary",),
+    "owner-router": ("--changed-from-git",),
+    "punctuation": ("--diff-only", "--summary"),
+    "frontend-static": (),
 }
 
 FAKE_TEMPLATE = """\"\"\"行为测试使用的假检查脚本。\"\"\"
@@ -67,6 +113,10 @@ from pathlib import Path
 MODE = os.environ.get("REPO_STOP_GATE_FAKE_MODE", "pass")
 # 合并检查下每个子检查读自己的专属模式变量，未设置时沿用通用模式。
 MODE = os.environ.get("{mode_env}", MODE)
+EXPECTED_ARGS = {expected_args}
+if sys.argv[1:] != ["--root", str(Path(__file__).resolve().parents[2]), *EXPECTED_ARGS]:
+    print("[fake-args-mismatch] " + repr(sys.argv[1:]))
+    sys.exit(64)
 Path("called.marker").write_text(MODE, encoding="utf-8")
 if MODE == "pass":
     print("{pass_text}")
@@ -78,6 +128,13 @@ if MODE == "block":
 if MODE == "block_no_marker":
     print("无标记失败输出")
     sys.exit(1)
+if MODE == "block_two":
+    print("{block_marker}")
+    print("填充输出" * 400)
+    sys.exit(2)
+if MODE == "fail_two_no_marker":
+    print("无标记失败输出")
+    sys.exit(2)
 if MODE == "crash":
     sys.exit(3)
 if MODE == "sleep":
@@ -96,11 +153,11 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
     """
 
     def _make_repo(self) -> Path:
-        """构造临时仓库并写入包装脚本与两个假检查脚本。
+        """构造临时仓库并写入包装脚本与八个假检查脚本。
 
         [参数] 无。
         [返回] Path：已初始化且工作树干净的临时仓库根目录。
-        最近修改时间：2026-12-15 23:45:00；新增临时仓库构造。
+        最近修改时间：2026-12-19 23:50:00；扩展为八个假检查并校验附加参数。
         """
         holder = tempfile.TemporaryDirectory(prefix="repo_stop_gate_")
         self.addCleanup(holder.cleanup)
@@ -115,6 +172,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
                 pass_text=GATE_PASS_TEXT[check],
                 block_marker=GATE_BLOCK_MARKER[check],
                 mode_env=SUBCHECK_MODE_ENV[check],
+                expected_args=repr(SUBCHECK_EXTRA_ARGS[check]),
             )
             script_path.write_text(text, encoding="utf-8", newline="\n")
         subprocess.run(
@@ -347,12 +405,12 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertEqual(b"", result.stdout)
         self.assertIn("检查未能完成", result.stderr.decode("utf-8"))
 
-    def test_closeout_passes_when_both_checks_pass(self) -> None:
-        """合并检查下两项子检查都通过时必须零输出放行。
+    def test_closeout_passes_when_all_checks_pass(self) -> None:
+        """合并检查下八项子检查都通过时必须零输出放行。
 
         [参数] 无。
         [返回] None。
-        最近修改时间：2026-12-17 02:45:00；新增合并检查通过用例。
+        最近修改时间：2026-12-19 23:50:00；扩展为八项子检查全部通过。
         """
         repo = self._make_repo()
         (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
@@ -361,7 +419,16 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
             repo,
             CLOSEOUT_ARGS,
             stdin_text,
-            subcheck_modes={"code-rules": "pass", "test-pollution": "pass"},
+            subcheck_modes={
+                "code-rules": "pass",
+                "test-pollution": "pass",
+                "skill-corpus": "pass",
+                "description-audit": "pass",
+                "pua-consistency": "pass",
+                "owner-router": "pass",
+                "punctuation": "pass",
+                "frontend-static": "pass",
+            },
         )
         self.assertEqual(0, result.returncode)
         self.assertEqual(b"", result.stdout)
@@ -412,6 +479,174 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertLessEqual(len(result.stderr), STDERR_LIMIT)
         self.assertIn(GATE_BLOCK_MARKER["test-pollution"], text)
         self.assertIn("[repo-stop-gate] repo-closeout 检查发现阻断项", text)
+
+    def test_closeout_blocks_on_skill_corpus_marker(self) -> None:
+        """合并检查下 skill-corpus 子检查阻断时必须阻断并给出对应标记。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-19 22:10:00；新增 skill-corpus 阻断用例。
+        """
+        repo = self._make_repo()
+        (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+        stdin_text = self._payload(repo)
+        result = self._run(
+            repo,
+            CLOSEOUT_ARGS,
+            stdin_text,
+            subcheck_modes={
+                "code-rules": "pass",
+                "test-pollution": "pass",
+                "skill-corpus": "block",
+                "description-audit": "pass",
+            },
+        )
+        text = result.stderr.decode("utf-8")
+        self.assertEqual(2, result.returncode)
+        self.assertEqual(b"", result.stdout)
+        self.assertLessEqual(len(result.stderr), STDERR_LIMIT)
+        self.assertIn("[FAIL]", text)
+        self.assertIn(GATE_BLOCK_MARKER["skill-corpus"], text)
+        self.assertIn("[repo-stop-gate] repo-closeout 检查发现阻断项", text)
+        self.assertNotIn(PROBE_TOKEN, text)
+
+    def test_closeout_blocks_on_description_audit_marker(self) -> None:
+        """合并检查下 description-audit 子检查阻断时必须阻断并给出对应标记。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-19 22:10:00；新增 description-audit 阻断用例。
+        """
+        repo = self._make_repo()
+        (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+        stdin_text = self._payload(repo)
+        result = self._run(
+            repo,
+            CLOSEOUT_ARGS,
+            stdin_text,
+            subcheck_modes={
+                "code-rules": "pass",
+                "test-pollution": "pass",
+                "skill-corpus": "pass",
+                "description-audit": "block",
+            },
+        )
+        text = result.stderr.decode("utf-8")
+        self.assertEqual(2, result.returncode)
+        self.assertEqual(b"", result.stdout)
+        self.assertLessEqual(len(result.stderr), STDERR_LIMIT)
+        self.assertIn("[audit] gaps=", text)
+        self.assertIn(GATE_BLOCK_MARKER["description-audit"], text)
+        self.assertIn("[repo-stop-gate] repo-closeout 检查发现阻断项", text)
+        self.assertNotIn(PROBE_TOKEN, text)
+
+    def test_closeout_new_check_without_marker_warns(self) -> None:
+        """新增子检查退出码非零但缺少阻断标记时必须告警而不是阻断。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-19 22:40:00；无标记告警覆盖退出码 1 与 2 两类失败。
+        """
+        for check, mode in (
+            ("skill-corpus", "block_no_marker"),
+            ("description-audit", "block_no_marker"),
+            ("pua-consistency", "block_no_marker"),
+            ("owner-router", "fail_two_no_marker"),
+            ("punctuation", "block_no_marker"),
+            ("frontend-static", "block_no_marker"),
+        ):
+            with self.subTest(check=check):
+                repo = self._make_repo()
+                (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+                stdin_text = self._payload(repo)
+                result = self._run(
+                    repo,
+                    CLOSEOUT_ARGS,
+                    stdin_text,
+                    subcheck_modes={check: mode},
+                )
+                text = result.stderr.decode("utf-8")
+                self.assertEqual(1, result.returncode)
+                self.assertEqual(b"", result.stdout)
+                self.assertIn("[repo-stop-gate] repo-closeout 检查未能完成", text)
+                self.assertNotIn("无标记失败输出", text)
+
+    def test_closeout_new_check_timeout_warns(self) -> None:
+        """新增子检查超时后必须按告警返回且不等待完整休眠时长。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-19 23:50:00；超时告警覆盖新增标点与语料子检查。
+        """
+        for check in ("skill-corpus", "punctuation"):
+            with self.subTest(check=check):
+                repo = self._make_repo()
+                (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+                stdin_text = self._payload(repo)
+                started = time.monotonic()
+                result = self._run(
+                    repo,
+                    CLOSEOUT_ARGS,
+                    stdin_text,
+                    subcheck_modes={check: "sleep"},
+                )
+                elapsed = time.monotonic() - started
+                self.assertEqual(1, result.returncode)
+                self.assertEqual(b"", result.stdout)
+                self.assertIn("检查未能完成", result.stderr.decode("utf-8"))
+                self.assertLess(elapsed, 5.0)
+
+    def test_closeout_new_check_crash_warns(self) -> None:
+        """新增子检查异常退出时必须按告警返回。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-19 23:50:00；异常退出告警覆盖全部后增子检查。
+        """
+        for check in ("description-audit", "pua-consistency", "owner-router", "punctuation", "frontend-static"):
+            with self.subTest(check=check):
+                repo = self._make_repo()
+                (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+                stdin_text = self._payload(repo)
+                result = self._run(
+                    repo,
+                    CLOSEOUT_ARGS,
+                    stdin_text,
+                    subcheck_modes={check: "crash"},
+                )
+                self.assertEqual(1, result.returncode)
+                self.assertEqual(b"", result.stdout)
+                self.assertIn("检查未能完成", result.stderr.decode("utf-8"))
+
+    def test_closeout_blocks_on_added_check_markers(self) -> None:
+        """新增四项子检查各自输出阻断标记时都必须阻断。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-19 22:40:00；覆盖四项新增子检查的逐项标记阻断判定，owner-router 按真实退出码 2 校验。
+        """
+        for check, mode in (
+            ("pua-consistency", "block"),
+            ("owner-router", "block_two"),
+            ("punctuation", "block"),
+            ("frontend-static", "block"),
+        ):
+            with self.subTest(check=check):
+                repo = self._make_repo()
+                (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+                stdin_text = self._payload(repo)
+                result = self._run(
+                    repo,
+                    CLOSEOUT_ARGS,
+                    stdin_text,
+                    subcheck_modes={check: mode},
+                )
+                text = result.stderr.decode("utf-8")
+                self.assertEqual(2, result.returncode)
+                self.assertEqual(b"", result.stdout)
+                self.assertLessEqual(len(result.stderr), STDERR_LIMIT)
+                self.assertIn(GATE_BLOCK_MARKER[check], text)
+                self.assertIn("[repo-stop-gate] repo-closeout 检查发现阻断项", text)
 
     def test_invalid_check_argument_warns(self) -> None:
         """命令行参数不合法时必须按告警返回。

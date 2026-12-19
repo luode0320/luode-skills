@@ -12,10 +12,18 @@ import re
 import os
 import sys
 import ast
+import argparse
 from pathlib import Path
 from typing import List, Tuple, Dict, Set
 
-ROOT = Path(__file__).resolve().parent.parent
+# 命令行入口：支持 --root 指定仓库根目录与 --summary 摘要模式，缺省行为保持不变。
+CMD_PARSER = argparse.ArgumentParser(description="Cross-file consistency validator for pua.")
+CMD_PARSER.add_argument("--root", default=None, help="仓库根目录，缺省按脚本位置推断")
+CMD_PARSER.add_argument("--summary", action="store_true", help="只输出失败项与汇总结论")
+CMD_ARGS = CMD_PARSER.parse_args()
+SUMMARY = bool(CMD_ARGS.summary)
+REPO_ROOT = Path(CMD_ARGS.root).expanduser().resolve() if CMD_ARGS.root else Path(__file__).resolve().parents[2]
+ROOT = REPO_ROOT / "pua"
 REFERENCES = ROOT / "references"
 SCRIPTS = ROOT / "scripts"
 MD_ROOT = ROOT / ".."
@@ -39,15 +47,17 @@ def report(ok: bool, msg: str, details: str = ""):
 
     [参数] ok：是否通过；msg：结论文字；details：补充细节。
     [返回] 无：直接打印结果，不返回业务数据。
-    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    最近修改时间：2026-12-19 23:10:00；摘要模式只输出失败项并截断过长细节。
     """
     global PASS, FAIL
     if ok:
         PASS += 1
-        print(f"  [PASS] {msg}")
-    else:
-        FAIL += 1
-        print(f"  [FAIL] {msg}" + (f"  → {details}" if details else ""))
+        if not SUMMARY:
+            print(f"  [PASS] {msg}")
+        return
+    FAIL += 1
+    line = f"  [FAIL] {msg}" + (f"  → {details}" if details else "")
+    print(line[:200] if SUMMARY else line)
 
 
 def section(text: str):
@@ -55,8 +65,10 @@ def section(text: str):
 
     [参数] text：标题文字。
     [返回] 无：直接打印标题，不返回业务数据。
-    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    最近修改时间：2026-12-19 23:10:00；摘要模式跳过分节标题输出。
     """
+    if SUMMARY:
+        return
     print(f"\n{'=' * 60}")
     print(f"  {text}")
     print(f"{'=' * 60}")
@@ -390,8 +402,15 @@ if all_exist:
 
 
 # ── SUMMARY ────────────────────────────────────────────────────
-print(f"\n{'=' * 60}")
 total = PASS + FAIL
+if SUMMARY:
+    if FAIL == 0:
+        print(f"  PUA_CONSISTENCY: PASS（{PASS} 项）")
+        sys.exit(0)
+    print(f"  PUA_CONSISTENCY: FAIL（{FAIL}/{total} 项失败）")
+    sys.exit(1)
+
+print(f"\n{'=' * 60}")
 if FAIL == 0:
     print(f"  ALL {PASS} CHECKS PASSED")
     sys.exit(0)

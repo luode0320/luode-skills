@@ -14,12 +14,18 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import re
+import subprocess
 from typing import Iterable
 
 
 # 扫描计数行文案：空转也必须输出，避免「没检查」被读成「已通过」。
 # 文本模式与 JSON 模式共用同一份文案，重复出现即违反业务字面量复用红线。
 SCAN_COUNT_TEMPLATE = "STYLE: PASS（扫描 {count} 个文件）"
+ERROR_REPORT_TEMPLATE = "来源映射校验失败：{detail}"
+GIT_STATUS_ERROR_TEMPLATE = "读取 git 变更失败：{detail}"
+GIT_EXECUTABLE = "git"
+GIT_STATUS_ARGS = ("-c", "core.quotepath=false", "status", "--porcelain", "--untracked-files=all")
+GIT_STATUS_TIMEOUT_SECONDS = 3
 
 
 OWNER_NAMES = {
@@ -588,12 +594,52 @@ def render_review_pipeline(pipeline: Iterable[dict]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def collect_git_changed_files(repository_root: str | Path) -> list[str]:
+    """从 git 工作区收集变更路径，供 `--changed-from-git` 复用。
+
+    [参数] repository_root：目标仓库根目录或工作目录。
+    [返回] 变更相对路径列表，保持 git 输出顺序并去重。
+    最近修改时间：2026-12-19 23:30:00；接入 Stop 门禁时需要从工作区读取变更路径。
+    """
+
+    # 1. 以只读 porcelain 输出覆盖已暂存、未暂存与未跟踪文件，关闭路径转义便于解析。
+    try:
+        completed = subprocess.run(
+            [GIT_EXECUTABLE, *GIT_STATUS_ARGS],
+            cwd=str(repository_root),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=GIT_STATUS_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except FileNotFoundError as error:
+        raise OwnerSourceMapError(GIT_STATUS_ERROR_TEMPLATE.format(detail=error)) from error
+    except subprocess.SubprocessError as error:
+        raise OwnerSourceMapError(GIT_STATUS_ERROR_TEMPLATE.format(detail=error)) from error
+    if completed.returncode != 0:
+        detail = completed.stderr.decode("utf-8", errors="replace").strip() or str(completed.returncode)
+        raise OwnerSourceMapError(GIT_STATUS_ERROR_TEMPLATE.format(detail=detail))
+    # 2. 解析 porcelain 行，重命名取箭头后的新路径，必要时去掉引号与转义。
+    paths: list[str] = []
+    for raw in completed.stdout.decode("utf-8", errors="replace").splitlines():
+        if len(raw) < 4:
+            continue
+        path = raw[3:]
+        if " -> " in path:
+            path = path.rsplit(" -> ", 1)[1]
+        if path.startswith('"') and path.endswith('"'):
+            path = path[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+        if path and path not in paths:
+            paths.append(path)
+    return paths
+
+
 def _main(argv: list[str] | None = None) -> int:
     """命令行入口：按变更路径输出风格回归检查流水线与扫描计数行。
 
     [参数] argv：命令行参数，缺省取 `sys.argv`。
     [返回] 进程退出码；0 表示路由成功，2 表示来源映射校验失败。
-    最近修改时间：2026-12-17 02:45:00；按 Goal 口径修正，退出码只取 0 与 2，仅补扫描计数行。
+    最近修改时间：2026-12-19 23:30:00；新增 `--changed-from-git`，供 Stop 门禁直接读取工作区变更。
     """
 
     import argparse
@@ -609,16 +655,26 @@ def _main(argv: list[str] | None = None) -> int:
     parser.add_argument("--signal", action="append", default=[], help="已确认语义信号，可重复")
     parser.add_argument("--root", default=".", help="仓库根目录")
     parser.add_argument("--json", action="store_true", help="输出 JSON 而非 Markdown")
+    parser.add_argument("--changed-from-git", action="store_true", help="从工作区收集变更路径，含未跟踪文件")
     args = parser.parse_args(argv)
 
     changed: list[str] = []
     for item in args.changed:
         changed.extend(part.strip() for part in item.split(",") if part.strip())
+    if args.changed_from_git:
+        try:
+            git_changed = collect_git_changed_files(args.root)
+        except OwnerSourceMapError as error:
+            print(str(error), file=sys.stderr)
+            return 2
+        for path in git_changed:
+            if path not in changed:
+                changed.append(path)
     # 2. 路由成功与否只由来源映射校验决定，越界路径不引入新的退出码语义。
     try:
         pipeline = route_review_pipeline(changed, args.signal, args.root)
     except OwnerSourceMapError as error:
-        print(f"来源映射校验失败：{error}", file=sys.stderr)
+        print(ERROR_REPORT_TEMPLATE.format(detail=error), file=sys.stderr)
         return 2
     if args.json:
         # 3. JSON 模式下标准输出必须是纯 JSON，计数行改写标准错误以免污染可解析输出。
@@ -646,6 +702,7 @@ __all__ = [
     "RULE_REFERENCE_SUFFIX",
     "SOURCE_MAP_VERSION",
     "OwnerSourceMapError",
+    "collect_git_changed_files",
     "iter_rule_reference_files",
     "load_owner_source_map",
     "owner_source_map_path",

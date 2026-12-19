@@ -28,20 +28,69 @@ CHECK_SCRIPTS: Dict[str, Tuple[str, int, str]] = {
     ),
 }
 
-# 合并检查：同一处理器内顺序执行代码规则与测试污染两项检查，共用一次改动状态读取。
-# 每项为（检查名, 脚本相对路径, 内部超时秒数, 阻断标记）。
-CLOSEOUT_CHECKS: Tuple[Tuple[str, str, int, str], ...] = (
+GATE_DIFF_ARG = "--diff-only"
+
+GATE_SUMMARY_ARG = "--summary"
+
+# 合并检查：同一处理器内顺序执行八项只读检查，共用一次改动状态读取。
+# 每项为（检查名, 脚本相对路径, 内部超时秒数, 阻断标记, 附加参数元组）。
+# 八项内部超时合计 6.95 秒，留在声明 10 秒的 Stop 预算内并预留 3 秒余量。
+CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...]], ...] = (
     (
         "code-rules",
         "git-collaboration-rules/scripts/code_rules_gate.py",
-        3,
+        0.7,
         "[code-rules-gate] 失败子门禁：",
+        (GATE_DIFF_ARG,),
     ),
     (
         "test-pollution",
         "test-strategy-rules/scripts/scan_test_pollution.py",
-        4,
+        3.0,
         "POLLUTION: FAIL",
+        (GATE_DIFF_ARG,),
+    ),
+    (
+        "skill-corpus",
+        "skill-governance-rules/scripts/scan_skill_corpus.py",
+        0.25,
+        "[FAIL]",
+        (GATE_SUMMARY_ARG,),
+    ),
+    (
+        "description-audit",
+        "code-change-finalization-gate-rules/scripts/description_audit.py",
+        0.25,
+        "[audit] gaps=",
+        (),
+    ),
+    (
+        "pua-consistency",
+        "pua/scripts/validate-consistency.py",
+        0.25,
+        "PUA_CONSISTENCY: FAIL",
+        (GATE_SUMMARY_ARG,),
+    ),
+    (
+        "owner-router",
+        "code-style-consistency-rules/scripts/static_owner_router.py",
+        0.25,
+        "来源映射校验失败",
+        ("--changed-from-git",),
+    ),
+    (
+        "punctuation",
+        "delivery-rules/scripts/check_punctuation.py",
+        0.35,
+        "PUNCTUATION: FAIL",
+        (GATE_DIFF_ARG, GATE_SUMMARY_ARG),
+    ),
+    (
+        "frontend-static",
+        "frontend-design/scripts/run_static_checks.py",
+        1.9,
+        "FRONTEND_STATIC: FAIL",
+        (),
     ),
 )
 
@@ -60,6 +109,10 @@ EXIT_WARN = 1
 
 EXIT_BLOCK = 2
 
+# 合并检查的退出码 1 与 2 都是检查结论失败：owner-router 按路由器契约用 2 报来源映射失败，
+# frontend-static 用 2 报组件根或 git 读取失败，因此两项都要参与阻断判定。
+CLOSEOUT_BLOCKING_CODES = (EXIT_WARN, EXIT_BLOCK)
+
 GIT_EXECUTABLE = "git"
 
 GIT_STATUS_ARGS: Tuple[str, ...] = ("status", "--porcelain", "--untracked-files=normal")
@@ -67,8 +120,6 @@ GIT_STATUS_ARGS: Tuple[str, ...] = ("status", "--porcelain", "--untracked-files=
 PYTHON_FLAG_NO_BYTECODE = "-B"
 
 GATE_ROOT_ARG = "--root"
-
-GATE_DIFF_ARG = "--diff-only"
 
 CHECK_FLAG = "--check"
 
@@ -193,12 +244,17 @@ def repo_has_changes() -> Optional[bool]:
     return bool(completed.stdout.strip())
 
 
-def run_check_script(relative: str, internal_timeout: int) -> Tuple[Optional[int], str]:
+def run_check_script(
+    relative: str,
+    internal_timeout: float,
+    extra_args: Tuple[str, ...],
+) -> Tuple[Optional[int], str]:
     """以只读参数运行单个检查脚本。
 
-    [参数] relative: 检查脚本相对仓库根的路径；internal_timeout: 子进程超时秒数。
+    [参数] relative: 检查脚本相对仓库根的路径；internal_timeout: 子进程超时秒数；
+    extra_args: 透传给检查脚本的附加参数元组。
     [返回] 元组：退出码在超时或启动失败时为 None，第二项为合并输出文本。
-    最近修改时间：2026-12-17 02:20:00；抽出单检查执行，供单检查与合并检查共用。
+    最近修改时间：2026-12-19 22:05:00；支持按检查透传附加参数并把超时改为浮点秒数。
     """
     # 1. 脚本路径与根目录都取本仓库，子进程环境固定 UTF-8 且不写字节码。
     script = REPO_ROOT / relative
@@ -214,7 +270,7 @@ def run_check_script(relative: str, internal_timeout: int) -> Tuple[Optional[int
                 str(script),
                 GATE_ROOT_ARG,
                 str(REPO_ROOT),
-                GATE_DIFF_ARG,
+                *extra_args,
             ],
             cwd=str(REPO_ROOT),
             stdout=subprocess.PIPE,
@@ -234,20 +290,20 @@ def run_gate(check: str) -> Tuple[Optional[int], str, bool]:
 
     [参数] check: 已校验的检查名。
     [返回] 三元组：退出码在超时或启动失败时为 None，第二项为合并输出文本，第三项为是否判定为阻断。
-    最近修改时间：2026-12-17 02:30:00；合并检查顺序执行两项子检查并返回首个阻断项。
+    最近修改时间：2026-12-19 22:40:00；合并检查的阻断判定同时识别退出码 1 与 2。
     """
     # 1. 合并检查顺序跑完各项，遇到阻断项即返回，避免后续检查继续消耗预算。
     if check == CLOSEOUT_CHECK_NAME:
-        for _name, relative, internal_timeout, marker in CLOSEOUT_CHECKS:
-            code, output_text = run_check_script(relative, internal_timeout)
+        for _name, relative, internal_timeout, marker, extra_args in CLOSEOUT_CHECKS:
+            code, output_text = run_check_script(relative, internal_timeout, extra_args)
             if code is None:
                 return None, "", False
             if code == EXIT_ALLOW:
                 continue
-            return code, output_text, code == EXIT_WARN and marker in output_text
+            return code, output_text, code in CLOSEOUT_BLOCKING_CODES and marker in output_text
         return EXIT_ALLOW, "", False
     relative, internal_timeout, marker = CHECK_SCRIPTS[check]
-    code, output_text = run_check_script(relative, internal_timeout)
+    code, output_text = run_check_script(relative, internal_timeout, (GATE_DIFF_ARG,))
     blocked = code == EXIT_WARN and marker in output_text
     return code, output_text, blocked
 
@@ -304,7 +360,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     [参数] argv: 命令行参数列表，缺省取进程实际参数。
     [返回] int：0 放行或跳过，1 非阻断告警，2 阻断。
-    最近修改时间：2026-12-15 23:45:00；新增八步判断主流程。
+    最近修改时间：2026-12-19 22:40:00；合并检查的阻断判定同时识别退出码 1 与 2。
     """
     # 1. 参数不合法时直接告警，无法确定要运行哪条检查。
     arguments = list(sys.argv[1:] if argv is None else argv)
@@ -331,7 +387,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return emit_warning(MSG_GIT_FAILED)
     if not changes:
         return EXIT_ALLOW
-    # 6. 运行检查脚本，只有退出码 1 且含阻断标记才判阻断。
+    # 6. 运行检查脚本，合并检查中退出码为 1 或 2 且含阻断标记即判阻断。
     code, output_text, blocked = run_gate(check)
     if code == EXIT_ALLOW:
         return EXIT_ALLOW
