@@ -57,11 +57,35 @@ FAKE_MODE_ENV = "REPO_STOP_GATE_FAKE_MODE"
 
 MARKER_NAME = "called.marker"
 
+
+def _marker(check: str) -> Path:
+    """返回单个子检查的调用标记路径。
+
+    [参数] check: 子检查名。
+    [返回] Path：仓库根下的标记文件名。
+    最近修改时间：2026-12-20 01:30:00；新增按子检查区分的调用标记。
+    """
+    return Path(MARKER_NAME + "_" + check)
+
 STDERR_LIMIT = 1600
 
 PROBE_TOKEN = "探针载荷不应回显"
 
 DIRTY_FILE_NAME = "dirty.txt"
+
+# 覆盖全部范围谓词的样本路径集合：代码、markdown、skill 入口与 pua 目录各一份。
+SCOPE_ALL_SAMPLES: Tuple[str, ...] = (
+    "pkg/sample.py",
+    "scope-note.md",
+    "sample-skill/SKILL.md",
+    "pua/README.md",
+)
+
+# 范围用例的样本路径：默认样本同时命中代码、markdown、skill 入口与 pua 范围。
+SCOPE_MARKDOWN_NAME = "scope-note.md"
+SCOPE_SKILL_ENTRY = "sample-skill/SKILL.md"
+SCOPE_PUA_FILE = "pua/README.md"
+SCOPE_CODE_FILE = "pkg/sample.py"
 
 EXCLUDE_ENTRIES = (
     "hook-framework-rules/",
@@ -117,7 +141,7 @@ EXPECTED_ARGS = {expected_args}
 if sys.argv[1:] != ["--root", str(Path(__file__).resolve().parents[2]), *EXPECTED_ARGS]:
     print("[fake-args-mismatch] " + repr(sys.argv[1:]))
     sys.exit(64)
-Path("called.marker").write_text(MODE, encoding="utf-8")
+Path("{marker_name}_{check_name}").write_text(MODE, encoding="utf-8")
 if MODE == "pass":
     print("{pass_text}")
     sys.exit(0)
@@ -173,6 +197,8 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
                 block_marker=GATE_BLOCK_MARKER[check],
                 mode_env=SUBCHECK_MODE_ENV[check],
                 expected_args=repr(SUBCHECK_EXTRA_ARGS[check]),
+                marker_name=MARKER_NAME,
+                check_name=check,
             )
             script_path.write_text(text, encoding="utf-8", newline="\n")
         subprocess.run(
@@ -253,7 +279,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertEqual(1, result.returncode)
         self.assertEqual(b"", result.stdout)
         self.assertIn("无法解析输入上下文", result.stderr.decode("utf-8"))
-        self.assertFalse((repo / MARKER_NAME).exists())
+        self.assertFalse((repo / _marker("code-rules")).exists())
 
     def test_missing_cwd_returns_warn(self) -> None:
         """上下文缺少目录字段时必须告警返回。
@@ -268,7 +294,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertEqual(1, result.returncode)
         self.assertEqual(b"", result.stdout)
         self.assertIn("无法解析工作目录上下文", result.stderr.decode("utf-8"))
-        self.assertFalse((repo / MARKER_NAME).exists())
+        self.assertFalse((repo / _marker("code-rules")).exists())
 
     def test_stop_hook_active_returns_allow(self) -> None:
         """续跑标志为真时必须静默放行。
@@ -284,7 +310,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertEqual(0, result.returncode)
         self.assertEqual(b"", result.stdout)
         self.assertEqual(b"", result.stderr)
-        self.assertFalse((repo / MARKER_NAME).exists())
+        self.assertFalse((repo / _marker("code-rules")).exists())
 
     def test_cwd_outside_repo_returns_allow(self) -> None:
         """仓库外目录必须静默放行且不启动检查子进程。
@@ -301,7 +327,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertEqual(0, result.returncode)
         self.assertEqual(b"", result.stdout)
         self.assertEqual(b"", result.stderr)
-        self.assertFalse((repo / MARKER_NAME).exists())
+        self.assertFalse((repo / _marker("code-rules")).exists())
 
     def test_clean_tree_returns_allow(self) -> None:
         """干净工作树必须静默放行且不启动检查子进程。
@@ -316,7 +342,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertEqual(0, result.returncode)
         self.assertEqual(b"", result.stdout)
         self.assertEqual(b"", result.stderr)
-        self.assertFalse((repo / MARKER_NAME).exists())
+        self.assertFalse((repo / _marker("code-rules")).exists())
 
     def test_pass_mode_dirty_tree_is_silent(self) -> None:
         """脏工作树且检查通过时必须零输出放行。
@@ -332,7 +358,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertEqual(0, result.returncode)
         self.assertEqual(b"", result.stdout)
         self.assertEqual(b"", result.stderr)
-        self.assertTrue((repo / MARKER_NAME).exists())
+        self.assertTrue((repo / _marker("code-rules")).exists())
 
     def test_block_mode_dirty_tree_blocks(self) -> None:
         """脏工作树且检查输出阻断标记时必须阻断并截断输出。
@@ -405,6 +431,133 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertEqual(b"", result.stdout)
         self.assertIn("检查未能完成", result.stderr.decode("utf-8"))
 
+    def _called_checks(self, repo: Path) -> List[str]:
+        """读取本轮被调用过的子检查名。
+
+        [参数] repo: 临时仓库根。
+        [返回] List[str]：假脚本写入的标记文件对应的检查名列表。
+        最近修改时间：2026-12-20 01:30:00；新增范围用例的执行记录读取。
+        """
+        return [check for check in GATE_RELATIVE if (repo / _marker(check)).exists()]
+
+    def _write_scope(self, repo: Path, relative_paths: Tuple[str, ...]) -> None:
+        """在临时仓库里写入指定相对路径的改动文件，并把它排除在忽略范围之外。
+
+        [参数] repo: 临时仓库根；relative_paths: 仓库相对路径元组。
+        [返回] None。
+        最近修改时间：2026-12-20 01:30:00；新增范围用例的改动文件构造，并解除夹具目录前缀对样本路径的忽略。
+        """
+        # 1. 夹具把八个规则目录写进 info/exclude，目录前缀行会连带忽略样本路径；
+        #    这里把对应目录行就地改成通配并追加否定规则，让样本文件以未跟踪状态出现在改动清单里。
+        exclude = repo / ".git" / "info" / "exclude"
+        lines = exclude.read_text(encoding="utf-8").splitlines()
+        for relative in relative_paths:
+            prefix = relative.split("/", 1)[0] + "/"
+            lines = [line + "*" if line == prefix else line for line in lines]
+            negation = "!" + relative
+            if negation not in lines:
+                lines.append(negation)
+        exclude.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        for relative in relative_paths:
+            target = repo / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("scope", encoding="utf-8", newline="\n")
+
+    def _run_closeout_scope(self, relative_paths: Tuple[str, ...]) -> Tuple[subprocess.CompletedProcess, List[str]]:
+        """构造只含指定改动的工作树并运行合并检查，返回结果与被执行子检查名。
+
+        [参数] relative_paths: 本次改动路径元组。
+        [返回] 元组：子进程结果与假脚本实际写入标记的子检查名列表。
+        最近修改时间：2026-12-20 01:30:00；新增范围用例的统一执行入口。
+        """
+        repo = self._make_repo()
+        self._write_scope(repo, relative_paths)
+        result = self._run(repo, CLOSEOUT_ARGS, self._payload(repo), env_mode="pass")
+        called = [check for check in GATE_RELATIVE if (repo / _marker(check)).exists()]
+        return result, called
+
+    def test_closeout_markdown_only_skips_code_checks(self) -> None:
+        """只改 Markdown 时必须跳过代码规则类子检查，只跑文档与入口相关项。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 01:30:00；新增纯文档改动的范围短路用例。
+        """
+        result, called = self._run_closeout_scope(("scope-note.md",))
+        self.assertEqual(0, result.returncode)
+        self.assertEqual(b"", result.stdout)
+        self.assertEqual(b"", result.stderr)
+        self.assertNotIn("code-rules", called)
+        self.assertNotIn("test-pollution", called)
+        self.assertNotIn("pua-consistency", called)
+        self.assertIn("punctuation", called)
+        self.assertIn("owner-router", called)
+
+    def test_closeout_code_only_skips_punctuation(self) -> None:
+        """只改源码时必须跳过标点检查，并执行代码规则类子检查。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 01:30:00；新增纯代码改动的范围短路用例。
+        """
+        result, called = self._run_closeout_scope(("pkg/sample.py",))
+        self.assertEqual(0, result.returncode)
+        self.assertNotIn("punctuation", called)
+        self.assertNotIn("skill-corpus", called)
+        self.assertNotIn("description-audit", called)
+        self.assertNotIn("pua-consistency", called)
+        self.assertIn("code-rules", called)
+        self.assertIn("test-pollution", called)
+        self.assertIn("owner-router", called)
+
+    def test_closeout_pua_change_runs_pua_check(self) -> None:
+        """改动落在 pua 目录时必须执行 pua 一致性检查。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 01:30:00；新增 pua 目录改动的范围用例。
+        """
+        result, called = self._run_closeout_scope(("pua/README.md",))
+        self.assertEqual(0, result.returncode)
+        self.assertIn("pua-consistency", called)
+
+    def test_closeout_skill_entry_change_runs_corpus_checks(self) -> None:
+        """改动落在仓库根单层 skill 入口时必须执行语料与描述审计检查。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 01:30:00；新增 skill 入口改动的范围用例。
+        """
+        result, called = self._run_closeout_scope(("sample-skill/SKILL.md",))
+        self.assertEqual(0, result.returncode)
+        self.assertIn("skill-corpus", called)
+        self.assertIn("description-audit", called)
+
+    def test_closeout_untracked_directory_expands_to_files(self) -> None:
+        """未跟踪目录必须展开为实际文件参与范围判定，不能按目录名漏判。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 01:30:00；新增未跟踪目录展开的范围用例。
+        """
+        result, called = self._run_closeout_scope(("newpkg/module.py",))
+        self.assertEqual(0, result.returncode)
+        self.assertIn("code-rules", called)
+        self.assertIn("test-pollution", called)
+
+    def test_closeout_unmatched_change_runs_no_check(self) -> None:
+        """改动不命中任何范围时必须不执行任何子检查并静默放行。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 01:30:00；新增无关后缀改动的空跑用例。
+        """
+        result, called = self._run_closeout_scope(("dirty.txt",))
+        self.assertEqual(0, result.returncode)
+        # frontend-static 自带 SKIP 门控且范围谓词恒为真，其余七项均不命中。
+        self.assertEqual(["frontend-static"], called)
+        self.assertEqual(b"", result.stderr)
+
     def test_closeout_passes_when_all_checks_pass(self) -> None:
         """合并检查下八项子检查都通过时必须零输出放行。
 
@@ -414,6 +567,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         """
         repo = self._make_repo()
         (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+        self._write_scope(repo, SCOPE_ALL_SAMPLES)
         stdin_text = self._payload(repo)
         result = self._run(
             repo,
@@ -443,6 +597,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         """
         repo = self._make_repo()
         (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+        self._write_scope(repo, SCOPE_ALL_SAMPLES)
         stdin_text = self._payload(repo)
         result = self._run(
             repo,
@@ -466,6 +621,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         """
         repo = self._make_repo()
         (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+        self._write_scope(repo, SCOPE_ALL_SAMPLES)
         stdin_text = self._payload(repo)
         result = self._run(
             repo,
@@ -489,6 +645,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         """
         repo = self._make_repo()
         (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+        self._write_scope(repo, SCOPE_ALL_SAMPLES)
         stdin_text = self._payload(repo)
         result = self._run(
             repo,
@@ -519,6 +676,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         """
         repo = self._make_repo()
         (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+        self._write_scope(repo, SCOPE_ALL_SAMPLES)
         stdin_text = self._payload(repo)
         result = self._run(
             repo,
@@ -558,6 +716,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
             with self.subTest(check=check):
                 repo = self._make_repo()
                 (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+                self._write_scope(repo, SCOPE_ALL_SAMPLES)
                 stdin_text = self._payload(repo)
                 result = self._run(
                     repo,
@@ -582,6 +741,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
             with self.subTest(check=check):
                 repo = self._make_repo()
                 (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+                self._write_scope(repo, SCOPE_ALL_SAMPLES)
                 stdin_text = self._payload(repo)
                 started = time.monotonic()
                 result = self._run(
@@ -607,6 +767,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
             with self.subTest(check=check):
                 repo = self._make_repo()
                 (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+                self._write_scope(repo, SCOPE_ALL_SAMPLES)
                 stdin_text = self._payload(repo)
                 result = self._run(
                     repo,
@@ -634,6 +795,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
             with self.subTest(check=check):
                 repo = self._make_repo()
                 (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
+                self._write_scope(repo, SCOPE_ALL_SAMPLES)
                 stdin_text = self._payload(repo)
                 result = self._run(
                     repo,
@@ -664,7 +826,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
                 self.assertEqual(1, result.returncode)
                 self.assertEqual(b"", result.stdout)
                 self.assertIn("参数不合法", result.stderr.decode("utf-8"))
-                self.assertFalse((repo / MARKER_NAME).exists())
+                self.assertFalse((repo / _marker("code-rules")).exists())
 
 
 class RepoStopGateDeclarationTest(unittest.TestCase):

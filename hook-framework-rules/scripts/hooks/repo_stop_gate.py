@@ -11,7 +11,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -32,16 +32,18 @@ GATE_DIFF_ARG = "--diff-only"
 
 GATE_SUMMARY_ARG = "--summary"
 
-# 合并检查：同一处理器内顺序执行八项只读检查，共用一次改动状态读取。
-# 每项为（检查名, 脚本相对路径, 内部超时秒数, 阻断标记, 附加参数元组）。
+# 合并检查：同一处理器内按改动范围顺序执行八项只读检查，共用一次改动状态读取。
+# 每项为（检查名, 脚本相对路径, 内部超时秒数, 阻断标记, 附加参数元组, 范围判定）。
+# 范围判定接收改动路径列表，返回 False 时跳过该项，避免与本次改动无关的检查消耗预算。
 # 八项内部超时合计 6.95 秒，留在声明 10 秒的 Stop 预算内并预留 3 秒余量。
-CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...]], ...] = (
+CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...], str], ...] = (
     (
         "code-rules",
         "git-collaboration-rules/scripts/code_rules_gate.py",
         0.7,
         "[code-rules-gate] 失败子门禁：",
         (GATE_DIFF_ARG,),
+        "touches_code",
     ),
     (
         "test-pollution",
@@ -49,6 +51,7 @@ CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...]], ...] = (
         3.0,
         "POLLUTION: FAIL",
         (GATE_DIFF_ARG,),
+        "touches_code",
     ),
     (
         "skill-corpus",
@@ -56,6 +59,7 @@ CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...]], ...] = (
         0.25,
         "[FAIL]",
         (GATE_SUMMARY_ARG,),
+        "touches_skill_entry",
     ),
     (
         "description-audit",
@@ -63,6 +67,7 @@ CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...]], ...] = (
         0.25,
         "[audit] gaps=",
         (),
+        "touches_skill_entry",
     ),
     (
         "pua-consistency",
@@ -70,6 +75,7 @@ CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...]], ...] = (
         0.25,
         "PUA_CONSISTENCY: FAIL",
         (GATE_SUMMARY_ARG,),
+        "touches_pua",
     ),
     (
         "owner-router",
@@ -77,6 +83,7 @@ CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...]], ...] = (
         0.25,
         "来源映射校验失败",
         ("--changed-from-git",),
+        "touches_code_or_markdown",
     ),
     (
         "punctuation",
@@ -84,6 +91,7 @@ CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...]], ...] = (
         0.35,
         "PUNCTUATION: FAIL",
         (GATE_DIFF_ARG, GATE_SUMMARY_ARG),
+        "touches_markdown",
     ),
     (
         "frontend-static",
@@ -91,6 +99,7 @@ CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...]], ...] = (
         1.9,
         "FRONTEND_STATIC: FAIL",
         (),
+        "always_applies",
     ),
 )
 
@@ -116,6 +125,21 @@ CLOSEOUT_BLOCKING_CODES = (EXIT_WARN, EXIT_BLOCK)
 GIT_EXECUTABLE = "git"
 
 GIT_STATUS_ARGS: Tuple[str, ...] = ("status", "--porcelain", "--untracked-files=normal")
+
+# 代码规则类子检查只看这些后缀的源码文件；口径取自 check_hardcode_constants 与 scan_test_pollution。
+CODE_SUFFIXES: Tuple[str, ...] = (".py", ".go", ".js", ".ts", ".tsx", ".jsx", ".vue", ".java")
+
+# 编码相关配置文件会命中 owner-router 的 windows-encoding-rules 路由。
+ENCODING_FILE_NAMES: Tuple[str, ...] = (".gitattributes", ".editorconfig")
+
+MARKDOWN_SUFFIX = ".md"
+
+PUA_PREFIX = "pua/"
+
+SKILL_ENTRY_NAME = "SKILL.md"
+
+# 测试资产与文档目录不参与代码规则扫描，与 scan_scope / scan_test_pollution 的跳过口径一致。
+CODE_SCAN_EXCLUDED_DIRS: Tuple[str, ...] = ("test", "doc", "node_modules", "vendor", ".venv", "dist", "build")
 
 PYTHON_FLAG_NO_BYTECODE = "-B"
 
@@ -221,12 +245,47 @@ def is_inside_repo(cwd: Path) -> bool:
     return cwd == REPO_ROOT or cwd.is_relative_to(REPO_ROOT)
 
 
-def repo_has_changes() -> Optional[bool]:
-    """读取仓库改动状态。
+def parse_status_paths(text: str) -> List[str]:
+    """把 porcelain 状态输出解析为仓库相对路径列表。
+
+    [参数] text: git status --porcelain 的标准输出文本。
+    [返回] List[str]：去重后的相对路径列表；重命名取箭头后的新路径，未跟踪目录展开为目录内实际文件。
+    最近修改时间：2026-12-20 01:30:00；新增状态路径解析，供改动范围判定与未跟踪目录展开复用。
+    """
+    # 1. 逐行取状态位之后的路径，重命名取箭头后的新路径并去掉引号转义。
+    paths: List[str] = []
+    for raw in text.splitlines():
+        if len(raw) < 4:
+            continue
+        entry = raw[3:]
+        if " -> " in entry:
+            entry = entry.rsplit(" -> ", 1)[1]
+        if entry.startswith('"') and entry.endswith('"'):
+            entry = entry[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+        entry = entry.strip()
+        if not entry:
+            continue
+        # 2. 未跟踪目录在 normal 模式下只给目录名，展开成实际文件，避免按目录名误判后缀。
+        if entry.endswith("/"):
+            directory = REPO_ROOT / entry.rstrip("/")
+            if directory.is_dir():
+                for item in sorted(directory.rglob("*")):
+                    if item.is_file():
+                        relative = item.relative_to(REPO_ROOT).as_posix()
+                        if relative not in paths:
+                            paths.append(relative)
+            continue
+        if entry not in paths:
+            paths.append(entry)
+    return paths
+
+
+def changed_paths() -> Optional[List[str]]:
+    """读取仓库改动路径。
 
     [参数] 无。
-    [返回] bool 或 None：有改动为真、无改动为假、读取失败为 None。
-    最近修改时间：2026-12-15 23:45:00；新增改动状态读取，失败与超时收敛为 None。
+    [返回] List[str] 或 None：改动路径列表，无改动为空列表，读取失败为 None。
+    最近修改时间：2026-12-20 01:30:00；由改动状态布尔值升级为路径列表，供范围短路复用。
     """
     # 1. 以仓库根为工作目录读取改动清单，失败或超时都不当作「无改动」。
     try:
@@ -241,7 +300,105 @@ def repo_has_changes() -> Optional[bool]:
         return None
     if completed.returncode != 0:
         return None
-    return bool(completed.stdout.strip())
+    return parse_status_paths(completed.stdout.decode(ENCODING_UTF8, "ignore"))
+
+
+def _is_code_scan_candidate(path: str) -> bool:
+    """判断单个改动路径是否属于代码规则扫描候选。
+
+    [参数] path: 仓库相对路径。
+    [返回] bool：后缀属于源码集合且不在跳过目录、或为编码配置文件时为 True。
+    最近修改时间：2026-12-20 01:30:00；新增代码规则候选判定。
+    """
+    # 1. 先排除测试资产与文档依赖目录，与扫描器自身跳过口径一致。
+    parts = path.split("/")
+    if any(part in CODE_SCAN_EXCLUDED_DIRS for part in parts[:-1]):
+        return False
+    name = parts[-1]
+    if name in ENCODING_FILE_NAMES:
+        return True
+    return any(name.endswith(suffix) for suffix in CODE_SUFFIXES)
+
+
+def touches_code(paths: List[str]) -> bool:
+    """判断改动是否触及代码规则类子检查的扫描范围。
+
+    [参数] paths: 改动路径列表。
+    [返回] bool：任一改动属于代码规则候选时为 True。
+    最近修改时间：2026-12-20 01:30:00；新增代码范围判定。
+    """
+    # 1. 逐个路径判定，命中即短路。
+    return any(_is_code_scan_candidate(path) for path in paths)
+
+
+def touches_markdown(paths: List[str]) -> bool:
+    """判断改动是否触及 Markdown 文件。
+
+    [参数] paths: 改动路径列表。
+    [返回] bool：任一改动以 .md 结尾时为 True。
+    最近修改时间：2026-12-20 01:30:00；新增标点检查范围判定。
+    """
+    # 1. 只按后缀判定，与 check_punctuation 的 MARKDOWN_SUFFIX 一致。
+    return any(path.endswith(MARKDOWN_SUFFIX) for path in paths)
+
+
+def touches_code_or_markdown(paths: List[str]) -> bool:
+    """判断改动是否触及风格路由器的来源范围。
+
+    [参数] paths: 改动路径列表。
+    [返回] bool：任一改动属于代码候选或 Markdown 时为 True。
+    最近修改时间：2026-12-20 01:30:00；新增路由范围判定，宁可多跑一次也不错跳。
+    """
+    # 1. 路由对源码后缀、编码配置与规则 Markdown 均有命中路径，两类取并集。
+    return touches_code(paths) or touches_markdown(paths)
+
+
+def touches_skill_entry(paths: List[str]) -> bool:
+    """判断改动是否触及仓库根单层 skill 入口文件。
+
+    [参数] paths: 改动路径列表。
+    [返回] bool：存在形如 `<目录>/SKILL.md` 的改动时为 True。
+    最近修改时间：2026-12-20 01:30:00；新增 skill 语料与描述审计范围判定。
+    """
+    # 1. 两项子检查都按 root.glob("*/SKILL.md") 扫描，只认仓库根下一层目录的入口文件。
+    for path in paths:
+        parts = path.split("/")
+        if len(parts) == 2 and parts[1] == SKILL_ENTRY_NAME:
+            return True
+    return False
+
+
+def touches_pua(paths: List[str]) -> bool:
+    """判断改动是否触及 pua 目录。
+
+    [参数] paths: 改动路径列表。
+    [返回] bool：任一改动位于 pua/ 前缀下时为 True。
+    最近修改时间：2026-12-20 01:30:00；新增 pua 一致性范围判定。
+    """
+    # 1. validate-consistency 的扫描根固定在 pua 目录，只认该前缀。
+    return any(path.startswith(PUA_PREFIX) for path in paths)
+
+
+def always_applies(paths: List[str]) -> bool:
+    """恒定适用的范围判定，用于自带变更门控的子检查。
+
+    [参数] paths: 改动路径列表，本函数不使用。
+    [返回] bool：恒为 True。
+    最近修改时间：2026-12-20 01:30:00；新增恒定范围判定。
+    """
+    # 1. frontend-static 自带 SKIP 门控，门禁层不重复判断。
+    return True
+
+
+# 范围谓词注册表：CLOSEOUT_CHECKS 元组用谓词名引用，运行时再解析，避免定义顺序耦合。
+SCOPE_PREDICATES: Dict[str, Callable[[List[str]], bool]] = {
+    "touches_code": touches_code,
+    "touches_markdown": touches_markdown,
+    "touches_code_or_markdown": touches_code_or_markdown,
+    "touches_skill_entry": touches_skill_entry,
+    "touches_pua": touches_pua,
+    "always_applies": always_applies,
+}
 
 
 def run_check_script(
@@ -285,16 +442,18 @@ def run_check_script(
     return completed.returncode, completed.stdout.decode(ENCODING_UTF8, "ignore")
 
 
-def run_gate(check: str) -> Tuple[Optional[int], str, bool]:
+def run_gate(check: str, paths: List[str]) -> Tuple[Optional[int], str, bool]:
     """以只读参数运行指定检查。
 
-    [参数] check: 已校验的检查名。
+    [参数] check: 已校验的检查名；paths: 本轮改动路径列表，用于按范围跳过无关子检查。
     [返回] 三元组：退出码在超时或启动失败时为 None，第二项为合并输出文本，第三项为是否判定为阻断。
-    最近修改时间：2026-12-19 22:40:00；合并检查的阻断判定同时识别退出码 1 与 2。
+    最近修改时间：2026-12-20 01:30:00；合并检查按改动范围跳过无关子检查。
     """
-    # 1. 合并检查顺序跑完各项，遇到阻断项即返回，避免后续检查继续消耗预算。
+    # 1. 合并检查按范围顺序跑各项，遇到阻断项即返回，避免后续检查继续消耗预算。
     if check == CLOSEOUT_CHECK_NAME:
-        for _name, relative, internal_timeout, marker, extra_args in CLOSEOUT_CHECKS:
+        for _name, relative, internal_timeout, marker, extra_args, predicate in CLOSEOUT_CHECKS:
+            if not SCOPE_PREDICATES[predicate](paths):
+                continue
             code, output_text = run_check_script(relative, internal_timeout, extra_args)
             if code is None:
                 return None, "", False
@@ -382,13 +541,13 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not is_inside_repo(cwd):
         return EXIT_ALLOW
     # 5. 工作树干净时跳过检查，不为无关改动付出子进程成本。
-    changes = repo_has_changes()
-    if changes is None:
+    paths = changed_paths()
+    if paths is None:
         return emit_warning(MSG_GIT_FAILED)
-    if not changes:
+    if not paths:
         return EXIT_ALLOW
-    # 6. 运行检查脚本，合并检查中退出码为 1 或 2 且含阻断标记即判阻断。
-    code, output_text, blocked = run_gate(check)
+    # 6. 运行检查脚本，合并检查按改动范围跳过无关子检查，退出码 1 或 2 且含阻断标记即判阻断。
+    code, output_text, blocked = run_gate(check, paths)
     if code == EXIT_ALLOW:
         return EXIT_ALLOW
     if blocked:
