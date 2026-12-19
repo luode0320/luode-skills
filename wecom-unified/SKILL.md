@@ -2,12 +2,13 @@
 name: wecom-unified
 description: '企业微信全能套件：通讯录、文档、在线表格、智能表格、智能文档、日程、会议、待办、微盘、邮件、消息与媒体文件读写。触发于用户要求读写企业微信文档、日程、待办、微盘或发消息时。references 是各能力域的 API 文档字典，按需读取；不代替相邻通用规则。'
 allowed-tools: Bash, Read
-version: 1.0.5
-display_name: "企业微信套件"
-display_name_en: "Wecom Unified"
-description_zh: "企业微信官方 CLI 套件，覆盖消息、邮件、文档、待办、日程、会议、微盘、通讯录等业务功能。支持机器人主动通知、新建与读取文档、文档搜索、新建与管理日程、预约与获取会议信息、新建与跟进待办、上传与获取微盘文件、发送与获取邮件、获取通讯录成员信息，以提升企业办公效率"
-description_en: "WeCom CLI suite covering docs, messages, calendars, meetings, todos, and contacts. For organizations with 10+ members: create and read docs, smart sheets, and smart docs. For individuals and small teams (10 or fewer): read/write docs, send/receive direct and group messages, manage calendars, meetings, and todos, and look up contacts."
-visibility: "public"
+metadata:
+  version: 1.0.5
+  display_name: "企业微信套件"
+  display_name_en: "Wecom Unified"
+  description_zh: "企业微信官方 CLI 套件，覆盖消息、邮件、文档、待办、日程、会议、微盘、通讯录等业务功能。支持机器人主动通知、新建与读取文档、文档搜索、新建与管理日程、预约与获取会议信息、新建与跟进待办、上传与获取微盘文件、发送与获取邮件、获取通讯录成员信息，以提升企业办公效率"
+  description_en: "WeCom CLI suite covering docs, messages, calendars, meetings, todos, and contacts. For organizations with 10+ members: create and read docs, smart sheets, and smart docs. For individuals and small teams (10 or fewer): read/write docs, send/receive direct and group messages, manage calendars, meetings, and todos, and look up contacts."
+  visibility: "public"
 ---
 
 # 企业微信套件 (WeCom Unified)

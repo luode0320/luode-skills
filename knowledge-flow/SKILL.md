@@ -1,6 +1,6 @@
 ---
 name: knowledge-flow
-description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录的跨项目知识库，按 retrieve、capture、distill、iterate 循环检索与沉淀，并管好凭据读写路由与项目本地记忆边界。触发于回答依赖历史决策与长期偏好、本轮形成可复用事实决策流程或调试经验、需要取用 60-Secrets 凭据，或用户说「apikey: <值>」「apikey <服务> <值>」「存一下这个 key/token/密钥」「apikey 查 <服务>」「<服务> 的 key 在哪」时。只负责知识库笔记与凭据存取，不负责项目本地记忆维护（memory-rules）、项目私有 skill 沉淀（skill-governance-rules）与非凭据类配置项管理。'
+description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录的跨项目知识库，按 retrieve、capture、distill、iterate 循环检索与沉淀，并管好凭据读写路由与项目本地记忆边界。触发于回答依赖历史决策与长期偏好、本轮形成可复用事实决策流程或调试经验、需要取用 60-Secrets 凭据，或用户说「apikey: 值」「apikey 服务名 值」「存一下这个 key/token/密钥」「apikey 查 服务名」「服务名的 key 在哪」时。只负责知识库笔记与凭据存取，不负责项目本地记忆维护（memory-rules）、项目私有 skill 沉淀（skill-governance-rules）与非凭据类配置项管理。'
 ---
 
 # 知识库知识流

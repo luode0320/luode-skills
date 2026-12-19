@@ -235,13 +235,13 @@ cmd /c mklink /J "C:\Users\luode\.claude\skills" "F:\luode-skills"
 
 截至当前版本：
 
-- 顶层已落地 Skill：`37`
+- 顶层已落地 Skill：`38`（本地规则 37 + 扩展种子 1）
 - 规划中待补 Skill：`0`
-- 扩展种子 Skill：`0`
+- 扩展种子 Skill：`1`
 
 ## 已落地 Skill 清单
 
-顶层共 37 个 Skill，按领域分组如下（与根目录真实目录一致，详细边界见各自 `SKILL.md`）。
+顶层共 38 个 Skill（本地规则 37 + 扩展种子 1），按领域分组如下（与根目录真实目录一致，详细边界见各自 `SKILL.md`）。
 
 ### 1. 总控与协作域
 
@@ -319,6 +319,7 @@ cmd /c mklink /J "C:\Users\luode\.claude\skills" "F:\luode-skills"
 | `rea` | 逆向工程分析工具：反编译、脱壳、代码抽取、ASAR 拆包、APK/IPA 包体分析与无源码功能原理分析。 |
 | `wecom-unified` | 企业微信全能套件：通讯录、文档、在线表格、智能表格、智能文档、日程、会议、待办、微盘、邮件、消息与媒体文件读写。 |
 | `tapd-rules` | TAPD 平台任务：链接解析、CLI 调用、环境变量与凭据、评论回写、任务推进与流转。 |
+| `apifox-cli__skillhub` | 扩展种子：Apifox CLI 全功能入口，覆盖登录与项目管理、API 设计、环境与 Mock、测试用例、自动化测试与 CI、导入导出及问题排查。 |
 
 ## 当前规划状态
 

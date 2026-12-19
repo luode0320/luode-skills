@@ -1,3 +1,13 @@
+## SKILL.md frontmatter 白名单与 metadata 迁移口径（2026-12-19 固化）
+
+- 稳定决策：**`quick_validate.py` 只允许五个顶层 frontmatter 键：`name`、`description`、`license`、`allowed-tools`、`metadata`**。`version`、`display_name`、`display_name_en`、`description_zh`、`description_en`、`category`、`author`、`disable-model-invocation`、`user-invocable`、`title`、`runtime`、`tags`、`dependencies`、`agent_created`、`visibility` 等扩展字段必须整块迁入 `metadata:` 下；`metadata:` 顶格写在 `description:` 行之后，`name` 与 `allowed-tools` 留顶层不动。
+- 稳定决策：**迁移 `version` 进 `metadata` 前必须全仓检索下游读取正则**。`pua/scripts/validate-consistency.py` 的 `extract_version` 原先按 `^version:` 读取，迁入缩进后读不到值，已同步放宽为 `^[ \t]*version:`；同类字段位置变更一律先查消费者再迁移。
+- 稳定决策：**校验器存在不等于门禁生效**。`quick_validate.py` 长期未接入 `code_rules_gate.py` 聚合门禁，是 5 个 SKILL.md frontmatter 不合规长期漏检的根因；本轮按用户范围只修复不合规文件，不擅自把 `quick_validate` 接入聚合门禁。
+- 稳定决策：**统计口径必须拆开写，不写易误读的加号形式**。仓库顶层 skill 38 个 = 本地规则 37 个 + 扩展种子 1 个（`apifox-cli__skillhub` 归第 11 领域），不写「38 + 1」以免被读成 39；`README.md` 清单与 `项目设计.md` 4.2/4.3 同步该口径。
+- 稳定决策：**`description` 禁止尖括号（`<` `>`）**，占位符改为自然语言表述（既有条目见「项目级 Skill 自动沉淀落点规则」）。
+- 来源：`knowledge-flow/SKILL.md`、`pptx/SKILL.md`、`pua/SKILL.md`、`rea/SKILL.md`、`wecom-unified/SKILL.md`、`pua/scripts/validate-consistency.py`、`README.md`、`项目设计.md`、`.system/skill-creator/scripts/quick_validate.py`；知识库笔记 `20-Knowledge/研发流程/SKILL.md顶层白名单只有五键-扩展字段迁入metadata与下游正则失效.md`。
+- 更新时间：2026-12-19。
+
 ## Hook 入口可装化的三段式改造口径（2026-12-17 固化）
 
 - 稳定决策：**入口要达到 Hook 可装状态，必须同时满足三条能力线，缺一条都不算可装**。第一条是退出码语义，入口的退出码必须就是结论，审计出缺口不能只体现在输出文本里；第二条是参数自治，目标必须能由命令行常量或自动定位参数决定，不能依赖运行时上下文；第三条是体积，输出必须压到 1KB 以内，否则会污染模型上下文。三条线各自对应 AUDIT-003 的 F5、F2、F4。

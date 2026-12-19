@@ -67,13 +67,13 @@ def extract_version(path: Path) -> str | None:
 
     [参数] path：目标文件路径。
     [返回] str | None：版本号；未找到时返回 None。
-    最近修改时间：2026-12-17 01:50:00；补齐函数头元信息。
+    最近修改时间：2026-12-19；version 迁入 metadata 后兼容缩进写法。
     """
     if not path.exists():
         return None
     content = path.read_text(encoding="utf-8")
-    # SKILL.md format: version: "1.0.7"
-    m = re.search(r'^version:\s*"([^"]+)"', content, re.MULTILINE)
+    # SKILL.md format: metadata 下缩进的 version: "1.0.7"
+    m = re.search(r'^[ \t]*version:\s*"([^"]+)"', content, re.MULTILINE)
     if m:
         return m.group(1)
     # README/REFERENCE inline: **版本 1.0.7**
@@ -84,8 +84,8 @@ def extract_version(path: Path) -> str | None:
     m = re.search(r'^\|\s*(\d+\.\d+\.\d+)\s*\|', content, re.MULTILINE)
     if m:
         return m.group(1)
-    # version: 1.0.7 (no quotes)
-    m = re.search(r'^version:\s*([\d.]+)', content, re.MULTILINE)
+    # metadata 下缩进的 version: 1.0.7 (no quotes)
+    m = re.search(r'^[ \t]*version:\s*([\d.]+)', content, re.MULTILINE)
     if m:
         return m.group(1)
     return None

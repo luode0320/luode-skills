@@ -1,20 +1,21 @@
 ---
 name: pptx
-display_name: "PPT 演示文稿"
-display_name_en: "PowerPoint"
 description: '创建与编辑 .pptx/.potx 演示稿：用 pptxgenjs 生成、套用既有模板改稿、抽取正文与备注、转图片做视觉 QA。触发于任务涉及幻灯片、路演稿或演示文档时。中文输入先读 references/zh-CN.md 并全程中文输出；边界：Word 归 docx，PDF 归 pdf，表格归 spreadsheet。'
-description_zh: "创建、读取、编辑 .pptx/.potx 演示文稿：幻灯片、版式、备注与模板。"
-description_en: "Creates, reads, and edits .pptx/.potx decks: slides, layouts, speaker notes, and templates."
-category: document
-version: "1.2.0"
-author: "zxh"
-disable-model-invocation: false
-user-invocable: true
-title: "PPT 演示文稿 / PowerPoint"
-runtime: generic
-tags: ["PPT", "pptx", "演示文稿", "幻灯片", "pitch deck", "slides", "presentation"]
-dependencies: []
-agent_created: true
+metadata:
+  display_name: "PPT 演示文稿"
+  display_name_en: "PowerPoint"
+  description_zh: "创建、读取、编辑 .pptx/.potx 演示文稿：幻灯片、版式、备注与模板。"
+  description_en: "Creates, reads, and edits .pptx/.potx decks: slides, layouts, speaker notes, and templates."
+  category: document
+  version: "1.2.0"
+  author: "zxh"
+  disable-model-invocation: false
+  user-invocable: true
+  title: "PPT 演示文稿 / PowerPoint"
+  runtime: generic
+  tags: ["PPT", "pptx", "演示文稿", "幻灯片", "pitch deck", "slides", "presentation"]
+  dependencies: []
+  agent_created: true
 ---
 
 # PPTX creation, editing, and analysis
