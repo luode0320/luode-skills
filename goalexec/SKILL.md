@@ -9,7 +9,7 @@ description: '【适用】用户主动调用 goalexec，或要一份能直接粘
 
 - 触发：用户调用本 skill（`/goalexec`、说「用 goalexec」「按实施阶段模板出一份 Goal 提示词」）。
 - 输入变量：任务名、计划文档路径、仓库根、项目规则入口、测试命令。用户未给全时先从当前会话与仓库读取补齐；仍无法确定的写进 Goal 提示词「执行前需核实」并附核实命令与判定标准。命中下方规则正文 Z1 至 Z3 时按该段停止并等待，其余缺项不反问、不阻塞交付。
-- 固定动作：① 只读仓库核实脚本、命令、路径与退出码；② 按下方规则正文与模板逐段填实；③ 只输出一个代码块承载的 Goal 提示词（首行 `<objective>`、末行 `</objective>`）；④ 代码块之后附 P1 至 P8 自检表，逐项写 PASS / FAIL 与证据位置；⑤ 交付即止。
+- 固定动作：① 只读仓库核实脚本、命令、路径与退出码；② 按下方规则正文与模板逐段填实；③ 只输出一个代码块承载的 Goal 提示词（首行 `<objective>`、末行 `</objective>`）；④ 代码块之后附 P1 至 P9 自检表，逐项写 PASS / FAIL 与证据位置；⑤ 交付即止。
 - 禁止：输出多份候选、在代码块外写实施正文、残留占位符、修改仓库文件、跑实施性命令、提交 Git。
 - 独立性：本 skill 单独即可产出完整 Goal 提示词，不依赖 goalplan，也不要求用户再给第二份提示词；只出计划阶段提示词时改用 goalplan。
 - 同源维护：本文件「规则正文」与仓库根 `提示词-执行.md` 同源，改规则两处同改。
@@ -24,7 +24,7 @@ description: '【适用】用户主动调用 goalexec，或要一份能直接粘
 
 变量：任务 {{任务名称}}；计划文档路径 {{计划文档路径}}；仓库根 {{代码仓库根路径}}；项目规则入口 {{项目规则入口}}；测试命令 {{测试命令}}。
 
-规则来源：本文按项目规则体系（`planning-rules`、`code-conventions-rules`、`code-style-consistency-rules`、`testing-rules`、`test-strategy-rules`、`delivery-rules`、`artifact-storage-rules`、`git-collaboration-rules`、`code-change-finalization-gate-rules`、`memory-rules`、`knowledge-flow`）的判据写成。目标项目缺少对应 skill 或脚本时按本文判据人工核对并在自检表注明「降级执行」及依据；不得据「脚本没报错」推断合规，也不得假报通过。
+规则来源：本文按项目规则体系（`planning-rules`、`code-conventions-rules`、`code-style-consistency-rules`、`testing-rules`、`test-strategy-rules`、`delivery-rules`、`artifact-storage-rules`、`git-collaboration-rules`、`code-change-finalization-gate-rules`、`goal-blocker-self-resolution-rules`、`memory-rules`、`knowledge-flow`）的判据写成。目标项目缺少对应 skill 或脚本时按本文判据人工核对并在自检表注明「降级执行」及依据；不得据「脚本没报错」推断合规，也不得假报通过。
 
 一、产出物规格（O1 至 O7）
 
@@ -72,10 +72,10 @@ O7 事实核对：Goal 提示词中的路径、符号、脚本参数、退出码
 <按七节 Y1 至 Y5 展开>
 
 ## G8 完成标准与闸门
-<按八节 D1 至 D8 展开：AC 核对、构建、证据、闸门命令与退出码>
+<按八节 D1 至 D8 展开：AC 核对、构建、证据、闸门命令与退出码、`code-change-finalization-gate-rules` 收口阻断清单>
 
 ## G9 约束与红线
-<按九节 C1 至 C12 展开：Git 授权、MySQL local 写、凭据指代、跨项目只读、测试不污染生产代码、编码规范、改动最小化与遗留项交接；并显式写入 S8 的改动最小化、严禁发散、遗留项集中交接三要素与最简解法优先第 4 要素>
+<按九节 C1 至 C13 展开：Git 授权、MySQL local 写、凭据指代、跨项目只读、阻塞自解决只读边界、测试不污染生产代码、编码规范、改动最小化与遗留项交接；并显式写入 S8 的改动最小化、严禁发散、遗留项集中交接三要素与最简解法优先第 4 要素>
 
 ## G10 零提问与取舍顺序
 <写明执行中不向用户提问，分歧按「满足目标与验收 > 最小可逆 > 有证据 > 守住红线」自行裁决并记录，计划文档缺项自行补齐后继续>
@@ -132,7 +132,7 @@ Q1 按计划指定层级逐层执行：单元级、接口级、页面或前端�
 Q2 一律使用项目既有命令与测试目录，不自建平行入口；接口级通过 Apifox 真实请求（environment 指向 localhost，项目名按项目配置），页面级走真实浏览器至少一条用户路径，移动端走目标平台模拟器；Apifox 不可用或项目无此通道时降级为项目既定真实请求并在结论中注明，本地脚本结果不能顶替接口或页面证据。新增用例落根 `test/` 镜像目录并沿用既有命名。
 Q3 每层记录：命令、退出码、用例总数 / 通过 / 失败 / 跳过、关键输出摘要。
 Q4 涉及页面或用户交互时，必须真实走通至少一条用户路径并留下可回看证据；只跑接口不算完成。
-Q5 不得为测试目的改生产代码、新增测试专用入口或测试专用字段；夹具、样本与构造逻辑放 `test/`。
+Q5 不得为测试目的改生产代码、新增测试专用入口、测试专用字段或仅测试可达分支；判据是引用面：生产目录符号的非定义引用全部来自 `test/` 且生产引用为 0 即判污染；夹具、样本与构造逻辑放 `test/`；改动生产代码或提交前跑 `python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only`，`POLLUTION: FAIL` 且未在 `.test-pollution-allowlist` 登记豁免即阻断。
 Q6 接口或数据类验证须使用真实数据分布（读接口至少 2 个场景并补异常路径），禁止伪造样本充当通过证据。
 Q7 回归验收：本轮改动相关路径的既有用例必须全部通过；项目原有失败用例在基线中归因区分，不计入本轮通过与失败，也不借机修改。
 Q8 环境不可达导致无法执行时标「未验证」并写人工验证步骤，不得标为跳过通过，也不得包装成已通过。
@@ -153,23 +153,24 @@ D3 改动文件清单与本轮实际差异完全一致：无计划外文件被�
 D4 全仓检索确认无遗留占位：TODO、FIXME、待补、空函数体、注释掉的旧实现。
 D5 代码项目须构建通过，并明确声明「构建通过不代表功能已验证」。
 D6 测试证据齐全：每层记录命令、退出码、用例总数 / 通过 / 失败 / 跳过、关键输出摘要；每个验证项标 `真实运行验证` 或 `仅静态验证` 或 `未验证`。
-D7 收口闸门命令与退出码语义写清：`python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only`（`POLLUTION: PASS`）、`python code-conventions-rules/scripts/check_function_header.py --root . --diff-only`（`HEADER: PASS`）、`python code-conventions-rules/scripts/check_hardcode_constants.py --root . --diff-only`；聚合入口 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only` 无违规即放行，任一违规阻断收口。脚本不存在时人工核对同一判据并写明依据。
-D8 交付报告：按文件列变更、AC 核对表、真实执行的命令、`STYLE` 结论、未验证项与风险、遗留项清单（逐条写为何不在本任务处理）、下一步建议（明确下一个任务应做什么）；本轮方案停在极简解法阶梯的哪一级台阶须一并写明，未触发更简实现回流的写「未发现更简实现」，触发的写明情形与处理结果；测试证据与结论默认留在交付报告与会话回复中，用户明确要求落盘时才写入指定路径。未验证内容不得写成已验证。
+D7 收口闸门命令与退出码语义写清：`python test-strategy-rules/scripts/scan_test_pollution.py --root . --diff-only`（`POLLUTION: PASS`，缺跑或 FAIL 未豁免即阻断）、`python code-conventions-rules/scripts/check_function_header.py --root . --diff-only`（`HEADER: PASS`）、`python code-conventions-rules/scripts/check_hardcode_constants.py --root . --diff-only`；聚合入口 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only` 无违规即放行，任一违规阻断收口。脚本不存在时人工核对同一判据并写明依据。
+D8 交付报告：按文件列变更、AC 核对表、真实执行的命令、`STYLE` 结论、`CLEANUP: N/A + 无废弃资产` 或已清理项清单、按 `code-change-finalization-gate-rules` 阻断级逐项核验的结论（含 `review.sh` / `review.sh verify` 的 OCR 证据）、未验证项与风险、遗留项清单（逐条写为何不在本任务处理）、下一步建议（明确下一个任务应做什么）；本轮方案停在极简解法阶梯的哪一级台阶须一并写明，未触发更简实现回流的写「未发现更简实现」，触发的写明情形与处理结果；测试证据与结论默认留在交付报告与会话回复中，用户明确要求落盘时才写入指定路径。未验证内容不得写成已验证。
 
-九、约束与红线（C1 至 C12，写进 Goal 提示词）
+九、约束与红线（C1 至 C13，写进 Goal 提示词）
 
 C1 不偏离范围：不改「本次不做」清单内容，不改计划未列出的模块、文件、配置。
 C2 计划存在歧义、矛盾或与代码不符时：按「目标与验收优先」取最保守可逆方案并记录取舍；触及需求变更、验收标准或红线时停止并按 G11 交接。
 C3 不得为让测试通过而改生产代码行为、不得关校验、加特判、改断言、跳过用例、降阈值来达成通过。
 C4 不得静默吞错误路径，不得用空实现、假数据、临时桩冒充完成（计划明确要求桩的除外）。
 C5 不新增第三方依赖；确需新增按最小可逆方案并在计划范围内取得依据，超出计划则按 G11 停止。
-C6 Git：只有当轮消息显式授权才提交、推送、合并、变基、打标签；授权不继承历史轮次，项目规则固化的例外（如「提交即推送」）从其项目规则文件，当轮显式「不要推送」优先；获授权后提交前须跑通基本编译闸门与 `git-collaboration-rules` 的 pre 与 post gate；不得回退用户手改内容，与旧上下文冲突时先重读当前文件再改。
-C7 其他项目目录一律只读，禁止任何写入、修改、删除或创建操作；唯一例外是用户显式执行 `/goal`，或已确认的 active Goal 为解决阻塞所必需，方可越过只读边界，且仅限该 Goal 必需的最小范围。
+C6 Git：只有当轮消息显式授权才提交、推送、合并、变基、打标签；授权不继承历史轮次，项目规则固化的例外（如「提交即推送」）从其项目规则文件，当轮显式「不要推送」优先；获授权后提交前须确认 `python -B git-collaboration-rules/scripts/install_precommit_hook.py --status` 的 hook 状态（未安装先 `--install`），并跑通 `git-collaboration-rules/scripts/pre_commit_gate.sh "<提交标题>"` 与 `post_commit_gate.sh`：退出码 11 缺标题、12 标题格式不符、15 `*_test.go` 未落根 `test/`、16 staged 命中 `internal/service/*.go`、18 空白错误、19 编译闸门失败、20 代码规则子门禁失败，任一非 0 即阻断提交；不得回退用户手改内容，与旧上下文冲突时先重读当前文件再改。
+C7 其他项目目录一律只读，禁止任何写入、修改、删除或创建操作；写入须走会话级跨项目写入授权 `WRT-*`（目标项目名与绝对路径、范围、操作类型、当前分支与 commit、改动意图、验证方式与回滚方案，用户当轮确认后生效）。只读例外仅限 `goal-blocker-self-resolution-rules`：用户显式 `/goal` 或已确认 active Goal 的阻塞自解决，按该规则的渠道、预算与只读边界读取其他项目配置并建立 MySQL、Redis、MongoDB 的 local/test/prod 只读查询；目标项目、环境、数据集与只读身份须事前已有用户授权或已登记的范围限定只读授权，只用经批准的最小范围只读身份，发现凭据不构成使用许可，未授权目标只能记 `UNVERIFIED` 并集中交接；该例外不覆盖写操作、普通非 Goal 任务与 agent 自建 Goal。
 C8 不在代码、日志、测试证据与回复中回显密钥、令牌、密码、私钥、连接串、原始鉴权头，指代写 `<见 60-Secrets/<文件名>>`。
 C9 单任务闭环：一个任务未通过验证不得开始下一个（计划允许并行时按其并行边界执行）。
-C10 每完成一个任务或本轮收尾时，清理自己启动的临时进程、临时文件、临时数据与 `__pycache__`，并回读确认已清理；临时数据固定放 `test/<skill>/temp/`。
+C10 每完成一个任务或本轮收尾时，清理自己启动的临时进程、临时文件、临时数据与 `__pycache__`，并回读确认已清理；临时数据固定放 `test/<skill>/temp/`；有测试资产变动时跑 `python test-strategy-rules/scripts/scan_stale_test_assets.py` 与 `python test-strategy-rules/scripts/cleanup_pycache.py`，残留即阻断收口。
 C11 测试资产落位：测试代码、mock、stub、fake、fixture、helper 只在根 `test/` 按被测源码镜像存放（Python 用 `*_test.py`，Go 用外部 `<target>_test` 包，源码目录禁止 `*_test.go`）；测试证据与结论默认留在会话回复，历史 `doc/5-tests/` 只读保留，不放可执行测试。
 C12 写入与编码：新增或修改文件 UTF-8 无 BOM、LF，命令行写文件显式指定编码，禁止用未确认编码的 `>`、`>>` 写入中文、代码、配置或文档。
+C13 收口前按 `code-change-finalization-gate-rules` 的阻断级清单逐项核验：代码或测试改动时运行 `bash code-change-finalization-gate-rules/scripts/review.sh worktree` 并保留 `[ocr-snapshot]`，逐文件证据交 `review.sh verify` 取得 `[ocr-evidence-ok]`；OCR 证据未通过或 Critical 未修复、注释链缺结论、风格回归未跑或需修复、核心运行路径无真实验证且未降级交接、只有 build / lint / 静态搜索却宣称功能可用、用户手改被回退、临时数据未清理、未提交改动内废弃资产残留，任一命中即阻断收口。
 
 十、停止条件（X1 至 X7，写进 Goal 提示词）
 
@@ -192,19 +193,20 @@ Z3 计划本身缺失或与本次任务不匹配，无法确认实施范围。
 
 停止时输出：缺什么、已尝试的检索、需要对方给出的具体信息，然后等待；不猜测继续。
 
-十二、交付前自检（P1 至 P8）
+十二、交付前自检（P1 至 P9）
 
 逐条自查并输出自检表（PASS / FAIL + 证据位置），全部 PASS 才算交付：
 
 P1 产出物合规：单个代码块、G1 至 G12 无空段、无占位符、含完成标记、含零提问口径、长度不超过 150 行；S8 的改动最小化、严禁发散、遗留项集中交接三要素与最简解法优先第 4 要素已写入 G9。
 P2 命令真实：G8 与 D7 列出的脚本路径、参数与退出码本轮实际核对过；项目无该脚本时写明降级核对方式。
 P3 判定可观测：每条 AC 有命令或可复现操作与可判定预期。
-P4 红线完整：G9 覆盖 Git 授权、MySQL local 写、凭据指代、跨项目只读、测试不污染生产代码、编码规范，并含 S8 的改动最小化、严禁发散、遗留项集中交接与最简解法优先第 4 要素。
+P4 红线完整：G9 覆盖 Git 授权、MySQL local 写、凭据指代、跨项目只读、阻塞自解决只读边界、测试不污染生产代码、编码规范与收口阻断清单，并含 S8 的改动最小化、严禁发散、遗留项集中交接与最简解法优先第 4 要素。
 P5 闭环与交付齐备：G4 的闭环顺序、G11 的停止与 BLK 交接、G12 的报告落位与临时产物清理。
 P6 范围纪律：每条要求都能映射到计划任务或 AC，未塞入与目标无关的偏好。
 P7 与项目规则入口无冲突；有冲突写明冲突点与按项目规则执行的口径。
 P8 实施阶段所需变量（计划文档路径、测试命令）在 Goal 提示词中已填实，不依赖对话记忆。
+P9 红线项已落地：C6 含 hook 状态与 pre/post gate 实际入口及退出码语义，C7 含 `goal-blocker-self-resolution-rules` 的限定边界，C10 含测试资产与 `__pycache__` 清理命令，C13 含 `code-change-finalization-gate-rules` 阻断级清单与 `review.sh verify`；缺失任一项即 FAIL。
 
 十三、交付即止
 
-输出一个代码块承载的 Goal 提示词 + P1 至 P8 自检表（PASS / FAIL 与证据位置）后结束。不进入实施、不写代码、不提交 Git、不再输出第二份候选版本。
+输出一个代码块承载的 Goal 提示词 + P1 至 P9 自检表（PASS / FAIL 与证据位置）后结束。不进入实施、不写代码、不提交 Git、不再输出第二份候选版本。
