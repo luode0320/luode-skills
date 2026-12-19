@@ -13,3 +13,5 @@ Python/
 worktree/
 # 宿主会话级临时产物（扫描脚本、记忆备份等），不属于仓库内容
 .mcode_*
+# IDE 本地状态（changelist 映射等），不属于仓库内容
+.openidea/
