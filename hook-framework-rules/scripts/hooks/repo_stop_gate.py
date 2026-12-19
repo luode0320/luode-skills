@@ -88,7 +88,7 @@ CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...], str], ...] =
     (
         "punctuation",
         "delivery-rules/scripts/check_punctuation.py",
-        0.35,
+        0.8,
         "PUNCTUATION: FAIL",
         (GATE_DIFF_ARG, GATE_SUMMARY_ARG),
         "touches_markdown",

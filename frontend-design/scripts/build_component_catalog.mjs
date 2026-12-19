@@ -135,6 +135,8 @@ function build() {
 /** 渲染 Markdown 目录：速查表在前，逐组件契约在后。 */
 function renderMarkdown(catalog) {
   const esc = (s) => String(s).replace(/\|/g, '\\|')
+  /* 中文标点口径禁用 em/en dash：组件注释里的区间写法在目录里换成中文「到」，避免生成物落盘即触发标点门禁 */
+  const zh = (s) => String(s).replace(/\s*[\u2013\u2014]\s*/g, ' 到 ')
   const catLine = CATEGORY_ORDER.filter((k) => catalog.categoryCounts[k])
     .map((k) => `${CATEGORY_LABEL[k]} ${catalog.categoryCounts[k]}`).join(' · ')
   const lines = [
@@ -152,8 +154,8 @@ function renderMarkdown(catalog) {
   ]
   for (const g of GROUP_ORDER) {
     for (const c of catalog.components.filter((x) => x.group === g)) {
-      const required = c.props.filter((p) => !p.optional).map((p) => p.name).join(', ') || '—'
-      lines.push(`| ${c.name} | ${CATEGORY_LABEL[c.category]} | ${GROUP_LABEL[g]} | \`${c.import}\` | ${esc(required)} | ${esc(c.description || '—')} |`)
+      const required = c.props.filter((p) => !p.optional).map((p) => p.name).join(', ') || '无'
+      lines.push(`| ${c.name} | ${CATEGORY_LABEL[c.category]} | ${GROUP_LABEL[g]} | \`${c.import}\` | ${esc(required)} | ${esc(zh(c.description || '无'))} |`)
     }
   }
   lines.push('', '## 组件契约', '')
@@ -163,14 +165,14 @@ function renderMarkdown(catalog) {
     lines.push(`### ${GROUP_LABEL[g]}（${items.length}）`, '')
     for (const c of items) {
       lines.push(`#### ${c.name}`, '')
-      if (c.description) lines.push(c.description, '')
+      if (c.description) lines.push(zh(c.description), '')
       lines.push('```vue', c.usage, '```', '')
       if (c.props.length) {
         lines.push('| prop | 类型 | 必填 | 默认 |', '| --- | --- | --- | --- |')
-        for (const p of c.props) lines.push(`| ${p.name} | \`${esc(p.type)}\` | ${p.optional ? '否' : '是'} | ${esc(p.default ?? '—')} |`)
+        for (const p of c.props) lines.push(`| ${p.name} | \`${esc(p.type)}\` | ${p.optional ? '否' : '是'} | ${esc(p.default ?? '无')} |`)
         lines.push('')
       }
-      if (c.emits.length) lines.push(`**事件**：${c.emits.map((e) => `\`${e.name}\`(${esc(e.payload)})`).join('、')}`, '')
+      if (c.emits.length) lines.push(`**事件**：${c.emits.map((e) => `\`${e.name}\`（${esc(e.payload)}）`).join('、')}`, '')
       if (c.slots.length) lines.push(`**插槽**：${c.slots.map((s) => `\`${s}\``).join('、')}`, '')
       if (c.types.length) lines.push(`**导出类型**：${c.types.map((t) => `\`${t}\``).join('、')}`, '')
       if (c.used_by.length) lines.push(`**参考实现**：${c.used_by.slice(0, 8).map((u) => `\`${u}\``).join('、')}`, '')

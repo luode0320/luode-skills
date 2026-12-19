@@ -30,6 +30,9 @@ PROVENANCE = "upstream-git-blob"
 
 # 本地受管例外：允许与上游内容漂移的文件，校验时记为 overridden 而不是 drift。
 # vite.config.ts 挂载本地 mock 插件；package-lock.json 由本机 npm 重写。
+# README.md 的仓库链接指向本地文档：上游写 ../README.md / ../DESIGN.md / ../PROJECT_MAP.md /
+# ../LICENSE，这些根文件在本地流程减负提交（751fbd95）后不再存在，改指 LOCAL-GUIDE.md / DESIGN.md /
+# LICENSE，属文档链接适配，不改任何代码行为。
 #
 # 例外清单本该只放配置层，下面这个 src 组件是**有意识的破例**，原因是上游的浮层入场
 # 只有 `pop` 分支（scale 0.98，实测幅度 1.4%，等同无动画），而参数写在逐字节冻结的
@@ -45,6 +48,7 @@ PROVENANCE = "upstream-git-blob"
 LOCAL_MANAGED = {
     "vite.config.ts",
     "package-lock.json",
+    "README.md",
     "src/components/ui/Select.vue",
     "src/components/ui/HoverCard.vue",
     "src/components/ui/Modal.vue",
@@ -96,6 +100,15 @@ LOCAL_MANAGED = {
 
 # 上游仓库根、按同路径收录进组件库的文件（设计契约与许可证）。
 ROOT_TRACKED = {"DESIGN.md", "LICENSE"}
+
+# 设计契约 DESIGN.md 的标点适配：上游正文里的破折号在中文标点口径下属禁用字符，
+# 收口门禁会按改动行判失败。这里只声明被替换的原文与替换结果，
+# 校验时先把这两处还原成上游写法再算哈希，因此「标点之外一个字节都不能变」的约束仍然成立，
+# 不算整文件豁免。
+DESIGN_PUNCT_ADAPT = {
+    "\u73cd\u73e0\u73bb\u7483\u2014\u2014\u6d45\u5e95\u70b9\u9635": "\u73cd\u73e0\u73bb\u7483\uff0c\u6d45\u5e95\u70b9\u9635",
+    "\u7ea6 70\u201390ms \u7ea7\u8054": "\u7ea6 70 \u5230 90ms \u7ea7\u8054",
+}
 
 # 登记缝隙：上游把「sys_menu.component → 页面组件」的登记表写死在 auth.ts 里，
 # 本地新增后台页面必须在此展开一次，否则页面无法被路由装配。

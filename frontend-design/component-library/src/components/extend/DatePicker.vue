@@ -6,6 +6,7 @@ import type { ControlSize } from '@/utils/controlSize'
 import Icon from '@/components/Icon.vue'
 import { overlayMenuEnter, overlayMenuLeave } from '@/composables/morph'
 import { floatingLayerFor } from '@/composables/focus'
+import { isDateDisabled } from '@/utils/dateGuard'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -19,6 +20,12 @@ const props = withDefaults(defineProps<{
   invalid?: boolean
   /** 只读：可以打开面板查看与翻月，但不写回值 */
   readonly?: boolean
+  /** 单日禁用：返回 true 的日期在面板里置灰且不可选，用来做「只能选工作日 / 不能选过去」 */
+  disabledDate?: (date: Date) => boolean
+  /** 最早可选日期（含）：YYYY-MM-DD，与 disabledDate 一起决定哪些日子可选 */
+  minDate?: string
+  /** 最晚可选日期（含）：YYYY-MM-DD */
+  maxDate?: string
 }>(), {
   placeholder: '请选择日期',
   format: 'YYYY-MM-DD',
@@ -85,9 +92,14 @@ function shiftMonth(step: number) {
   view.value = new Date(view.value.getFullYear(), view.value.getMonth() + step, 1)
 }
 
+/** [参数] date 待判定的日期 [返回] 是否不可选：disabledDate / minDate / maxDate 任一命中即禁用 */
+function isDisabledDate(date: Date): boolean {
+  return isDateDisabled(date, { minDate: props.minDate, maxDate: props.maxDate, disabledDate: props.disabledDate })
+}
+
 /** [参数] date 被点中的日期 [返回] 无：只读时只看不写，面板保持打开便于继续浏览 */
 function pick(date: Date) {
-  if (props.readonly) return
+  if (props.readonly || isDisabledDate(date)) return
   emit('update:modelValue', toIso(date))
   hide(true)
 }
@@ -195,11 +207,12 @@ onBeforeUnmount(() => hide())
             v-for="(cell, i) in cells"
             :key="i"
             type="button"
-            :disabled="!cell"
+            :disabled="!cell || isDisabledDate(cell)"
             :class="[
               'x-date-cell',
               cell && toIso(cell) === modelValue && 'is-selected',
               cell && toIso(cell) === toIso(today) && 'is-today',
+              cell && isDisabledDate(cell) && 'is-disabled',
             ]"
             @click="cell && pick(cell)"
           >{{ cell ? cell.getDate() : '' }}</button>
@@ -261,6 +274,9 @@ onBeforeUnmount(() => hide())
 }
 .x-date-cell:hover:not(:disabled) { background: var(--hover-bg); }
 .x-date-cell:disabled { cursor: default; }
+/* 不可选日期：置灰并划掉，hover 不再点亮，避免被误当成可选 */
+.x-date-cell.is-disabled { color: var(--ink-faint); opacity: .55; text-decoration: line-through; }
+.x-date-cell.is-disabled:hover { background: transparent; }
 .x-date-cell.is-today { color: var(--blue); font-weight: 640; }
 .x-date-cell.is-selected { background: var(--blue); color: var(--plate-ink); font-weight: 640; box-shadow: var(--e-accent); }
 </style>

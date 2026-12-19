@@ -4,6 +4,7 @@
    最近修改时间：2026-10-17 11:07:00；改动原因：日期时间族迁出到 curated-datetime，
    本文件补空值占位与多值状态等真实可见差异，并合并重复的对象字面量键。 */
 import { h } from 'vue'
+import { required } from '../../utils/validate'
 import Radio from '../../components/extend/Radio.vue'
 import StatusTag from '../../components/ui/StatusTag.vue'
 import SelectComp from '../../components/ui/Select.vue'
@@ -61,6 +62,18 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
     /* 控件档位只重设本表内的 --control-h，与页面其他区域无关，并排可见 30px 与 36px 的高差 */
     { label: '紧凑档位', props: { size: 'sm' } },
     { label: '宽松档位', props: { size: 'lg' } },
+    /* 字段联动：角色变化时重校验依赖它的字段；必须带上 rules，否则联动规则表为空看不出差异 */
+    {
+      label: '字段联动',
+      props: {
+        model: { role: 'admin', dept: '' },
+        rules: {
+          role: [required('请选择角色')],
+          dept: [required('请选择部门')],
+        },
+        linkage: { role: ['dept'] },
+      },
+    },
   ],
   /* 文本/搜索类：基础格都已 clearable，机械派生覆盖 disabled / clearable，
      这里补空值占位与另一组候选，让输入框在收起态也能看出差别 */
@@ -148,6 +161,8 @@ export const CURATED_INPUTS: Record<string, VariantShape[]> = {
     { label: '拖拽区', props: { drag: true, multiple: true, accept: 'image/*' } },
     /* 传 undefined 等于不传 fileList：组件自持列表，调用方不必先搭一层状态 */
     { label: '组件自持列表', props: { fileList: undefined } },
+    /* 真实上传通道：给了 action 才走 XHR，并把失败落到 error 事件 */
+    { label: '真实上传通道', props: { action: '/api/upload', fieldName: 'file', withCredentials: true } },
   ],
   Transfer: [
     { label: '自定义标题', props: { titles: ['待授权', '已授权'] } },

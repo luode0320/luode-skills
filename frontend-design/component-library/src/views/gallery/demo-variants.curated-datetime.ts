@@ -32,6 +32,8 @@ export const CURATED_DATETIME: Record<string, VariantShape[]> = {
     { label: '不可清除', props: { clearable: false } },
     { label: '禁用', props: { disabled: true } },
     { label: '空值占位', props: { modelValue: ['', ''], placeholder: '选择统计区间' } },
+    /* 区间上下界：超出 [minDate, maxDate] 的日期在面板里置灰不可点 */
+    { label: '限定区间', props: { modelValue: ['2026-03-02', '2026-03-08'], minDate: '2026-03-01', maxDate: '2026-03-31' } },
   ],
   DatePicker: [
     { label: '空值占位', props: { modelValue: '', placeholder: '选择生效日期' } },
@@ -42,6 +44,8 @@ export const CURATED_DATETIME: Record<string, VariantShape[]> = {
     { label: '校验不通过', props: { modelValue: '', invalid: true, placeholder: '日期必填' } },
     /* 只读：可打开面板查看与翻月，但点选不写回，也不给清空入口 */
     { label: '只读', props: { modelValue: '2026-03-05', readonly: true } },
+    /* 上下界：早于 minDate / 晚于 maxDate 的日子在月历里置灰不可点 */
+    { label: '限定上下界', props: { modelValue: '2026-03-05', minDate: '2026-03-01', maxDate: '2026-03-20' } },
   ],
   TimePicker: [
     { label: '空值占位', props: { modelValue: '', placeholder: '选择执行时刻' } },

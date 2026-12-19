@@ -19,6 +19,7 @@ from pathlib import Path
 from fidelity_upstream import (
     COMMIT,
     LIB,
+    DESIGN_PUNCT_ADAPT,
     LOCAL_MANAGED,
     SANCTIONED_SEAMS,
     ensure_clone,
@@ -48,6 +49,19 @@ def strip_seam(data, lines):
     return data
 
 
+def restore_punct(data):
+    """把 DESIGN.md 的标点适配还原成上游原文，再参与逐字节比对。
+
+    [参数] data: 本地文件字节
+    [返回] 还原后的字节；适配之外任何改动仍会被判漂移
+    最近修改时间：2026-12-20 03:55:00；改动原因：上游破折号触发中文标点门禁，只允许这两处标点适配。
+    """
+    # 1. 逐条把本地替换结果还原成上游写法，只做字节替换，不做模糊匹配。
+    for upstream, local in DESIGN_PUNCT_ADAPT.items():
+        data = data.replace(local.encode("utf-8"), upstream.encode("utf-8"))
+    return data
+
+
 def scan_local():
     """扫描本地组件库（排除构建与缓存产物），逐文件算 sha256。
 
@@ -74,6 +88,8 @@ def scan_local():
         seam = SANCTIONED_SEAMS.get(rel)
         if seam:
             data = strip_seam(data, seam)
+        if rel == "DESIGN.md":
+            data = restore_punct(data)
         manifest[rel] = hashlib.sha256(data).hexdigest()
     return manifest
 

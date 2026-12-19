@@ -7,6 +7,7 @@ import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 import { overlayMenuEnter, overlayMenuLeave } from '@/composables/morph'
 import { floatingLayerFor } from '@/composables/focus'
+import { isDateDisabled } from '@/utils/dateGuard'
 
 const props = withDefaults(defineProps<{
   modelValue?: [string, string]
@@ -14,6 +15,12 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   clearable?: boolean
   format?: string
+  /** 单日禁用：返回 true 的日期置灰且不可点，区间两端都不能落在这些日子上 */
+  disabledDate?: (date: Date) => boolean
+  /** 最早可选日期（含）：YYYY-MM-DD */
+  minDate?: string
+  /** 最晚可选日期（含）：YYYY-MM-DD */
+  maxDate?: string
 }>(), {
   placeholder: '请选择日期区间',
   format: 'YYYY-MM-DD',
@@ -88,12 +95,18 @@ const cells = computed(() => {
   return out
 })
 
+/** [参数] date 待判定日期 [返回] 是否不可选：disabledDate / minDate / maxDate 任一命中即禁用 */
+function isDisabledDate(date: Date): boolean {
+  return isDateDisabled(date, { minDate: props.minDate, maxDate: props.maxDate, disabledDate: props.disabledDate })
+}
+
 /** [参数] date 单元格日期 [返回] 该格的状态类名数组 */
 function cellClass(date: Date | null): string[] {
   if (!date) return []
   const t = date.getTime()
   const iso = toIso(date)
   const cls: string[] = []
+  if (isDisabledDate(date)) cls.push('is-disabled')
   if (iso === toIso(today)) cls.push('is-today')
   if (lo.value !== null && hi.value !== null && t >= lo.value && t <= hi.value) cls.push('is-in-range')
   if (t === lo.value) cls.push('is-range-start')
@@ -110,6 +123,7 @@ function cellClass(date: Date | null): string[] {
 
 /** [参数] date 被点中的日期 [返回] 无 */
 function pick(date: Date) {
+  if (isDisabledDate(date)) return
   const iso = toIso(date)
   /* 第一击只记下起点，第二击才提交，避免半成品区间流到父组件 */
   if (!picking.value) {
@@ -250,7 +264,7 @@ onBeforeUnmount(() => hide())
               v-for="(cell, i) in cells"
               :key="i"
               type="button"
-              :disabled="!cell"
+              :disabled="!cell || isDisabledDate(cell)"
               :class="['x-range-cell', cellClass(cell)]"
               @click="cell && pick(cell)"
               @mouseenter="preview(cell)"
@@ -302,6 +316,9 @@ onBeforeUnmount(() => hide())
 }
 .x-range-cell:hover:not(:disabled) { background: var(--hover-bg); }
 .x-range-cell:disabled { cursor: default; }
+/* 不可选日期：置灰并划掉，hover 不再点亮 */
+.x-range-cell.is-disabled { color: var(--ink-faint); opacity: .55; text-decoration: line-through; }
+.x-range-cell.is-disabled:hover { background: transparent; }
 .x-range-cell.is-in-range { background: var(--blue-soft); color: var(--ink); }
 .x-range-cell.is-today { color: var(--blue); font-weight: 640; }
 .x-range-cell.is-range-start,

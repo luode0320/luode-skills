@@ -1,6 +1,6 @@
 # 通用后台管理前端
 
-Vue 3 + TypeScript + Vite + Vue Router + GSAP 的后台开发底座，使用玻璃主题和自有组件库；已接入真实 Spring Boot 后端。
+Vue 3 + TypeScript + Vite + Vue Router + GSAP 的后台开发底座，使用珍珠玻璃主题和自有组件库；已接入真实 Spring Boot 后端。
 
 ## 开发
 

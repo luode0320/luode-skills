@@ -7,7 +7,7 @@ import Panel from '../../components/ui/Panel.vue'
 import DataTableComp from '../../components/ui/DataTable.vue'
 import type { VariantShape } from './demo-variants.types'
 import {
-  BOARD_COLUMNS, DICT_TYPES, GEN_TABLE, LADDER_POSTS, MATRIX_ROLES, MENU_TREE,
+  BOARD_COLUMNS, DICT_TYPES, GEN_TABLE, LADDER_POSTS, MATRIX_ROLES, MENU_TREE, TABLE_COLUMNS,
 } from './demo-business-samples'
 
 /** 业务组件的策展变体 */
@@ -85,6 +85,25 @@ export const CURATED_BUSINESS: Record<string, VariantShape[]> = {
     { label: '空数据', props: { data: [], emptyText: '暂无记录' } },
     { label: '不可选', props: { selectable: false } },
     { label: '宽表横向滚动', props: { minWidth: 640 } },
+    /* 可排序列：表头点击在 升序 → 降序 → 取消 之间循环 */
+    {
+      label: '列可排序',
+      /* 在共享表格列基础上打开排序列，避免逐列重复列标题字面量 */
+      props: {
+        columns: TABLE_COLUMNS.map((col) => ({ ...col, sortable: true })),
+      },
+    },
+    /* 虚拟滚动：数据量大时只渲染可视区附近的行，表体高度由 virtualHeight 限定 */
+    {
+      label: '虚拟滚动',
+      props: {
+        virtualHeight: 240,
+        rowHeight: 40,
+        selected: [],
+        columns: TABLE_COLUMNS,
+        data: Array.from({ length: 200 }, (_, i) => ({ id: i + 1, name: `账号 ${i + 1}`, owner: `负责人 ${i + 1}`, status: i % 3 ? '启用' : '停用' })),
+      },
+    },
     /* 嵌在面板里：去掉外框与竖线，避免与面板边线叠成双层框（Arco Table 的 bordered=false） */
     {
       label: '嵌面板无外框',

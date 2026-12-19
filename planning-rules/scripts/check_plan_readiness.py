@@ -38,20 +38,31 @@ FEAS_UNVERIFIED = re.compile(r"FEAS-[^\n]*(未验证|待验证|未探针)")
 
 
 def auto_tier(text):
-    """按 plan-output-gate 复杂判据自动定档：命中任一即 full。
+    """按 plan-output-gate 复杂任务判定五条自动定档：命中任一即 full，否则 lite。
 
+    五条判据：实施周期 >= 2、最小任务 >= 3、跨 >= 2 模块/领域/服务/包、
+    含 >= 2 参与方的调用时序、含 >= 2 个状态迁移或数据模型变更。
     [参数] text: 计划文档全文。
     [返回] str：full 或 lite。
-    最近修改时间：2026-11-26 23:31:00；新增计划完善度闸门机器校验脚本。
+    最近修改时间：2026-12-20 03:20:00；auto_tier 阈值对齐 plan-output-gate 五条判据。
     """
+    # 1. 实施周期 >= 2：统计出现过的期次标记。
     periods = set(re.findall(r"第[一二三四1-4]期|周期\s*[1-4一二三四]", text))
     if len(periods) >= 2:
         return "full"
+    # 2. 最小任务 >= 3：按“最小任务”出现次数估算任务数。
     if len(re.findall(r"最小任务", text)) >= 3:
         return "full"
-    if re.search(r"跨\s*[2-9两三四]\s*模块", text):
+    # 3. 跨 >= 2 个模块 / 领域 / 服务 / 包（允许数字与名词之间夹一个量词“个”）。
+    if re.search(r"跨\s*[2-9两三四]\s*个?\s*(模块|领域|服务|包)", text):
         return "full"
-    if re.search(r"时序图|状态迁移|状态机", text):
+    # 4. 含 >= 2 参与方的调用时序：出现时序图或“参与方/参与者”标记。
+    if re.search(r"时序图|参与方|参与者", text):
+        return "full"
+    # 5. 含 >= 2 个状态迁移，或含数据模型变更（新表 / 新关联）。
+    if re.search(r"状态迁移|状态机", text):
+        return "full"
+    if re.search(r"(新表|新关联|CREATE TABLE|ALTER TABLE)", text):
         return "full"
     return "lite"
 

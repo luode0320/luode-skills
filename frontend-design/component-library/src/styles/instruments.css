@@ -838,7 +838,7 @@
   .rg-node.is-core .rg-body::before { animation: none; }
 }
 
-/* ── 图谱舞台 variant="stage"（玻璃）：珍珠球 / 刻度表盘 / 圆点 / 光柱画在 Canvas，DOM 只留标签与命中区 ── */
+/* ── 图谱舞台 variant="stage"（珍珠玻璃）：珍珠球 / 刻度表盘 / 圆点 / 光柱画在 Canvas，DOM 只留标签与命中区 ── */
 .rg.is-stage {
   background:
     radial-gradient(circle, rgba(var(--shade), .07) 1px, transparent 1.2px) 0 0 / 22px 22px,

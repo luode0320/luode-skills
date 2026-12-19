@@ -6,7 +6,7 @@ import { useViewportPan } from '@/composables/viewport'
 import { paintDial, paintDot, paintHorizon, paintNetwork, paintOrb, paintOrbit, paintPillar, paintPulse, paintRipple, paintThread, readStagePalette, type NetworkData, type StagePalette } from '@/composables/neural'
 
 /* ============================================================
-   关系图：节点与连线由页面按当前层级算好目标坐标，本组件负责「活起来」——
+   关系图：节点与连线由页面按当前层级算好目标坐标，本组件负责「活起来」：
    - 节点以弹簧追随目标，层级切换即布局变形；新节点从 from 节点处长出（delay 依次长出 = 触须）
    - 连线是三次贝塞尔，带单向 / 往返脉冲（导 Conduct）
    - 悬停节点：一层邻居保持，其余降到 25%
@@ -40,7 +40,7 @@ export interface GraphNode {
   size?: number
   /** 台阶眉标（如「第 2 级」） */
   rank?: string
-  /** 表盘刻度的着色比例（0–1），如「已分配角色的用户占比」 */
+  /** 表盘刻度的着色比例（0 到 1），如「已分配角色的用户占比」 */
   ratio?: number
 }
 export interface GraphLink {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* 多行文本域：在 TextInput 的 multiline 之外补两项真实能力——自动高度与字数统计。
+/* 多行文本域：在 TextInput 的 multiline 之外补两项真实能力：自动高度与字数统计。
    之所以不直接给 TextInput 加这两个开关：它属上游冻结层，字节基线不允许改。
    自动高度按内容测 scrollHeight 并夹到 [minRows, maxRows]，超出后回落内部滚动，
    字数统计只在给了 maxlength 时才出现，避免无上限时显示一个没有意义的计数。 */

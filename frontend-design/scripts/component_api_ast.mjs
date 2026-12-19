@@ -102,10 +102,10 @@ export function readEmits(ts, sf) {
     if (ts.isCallSignatureDeclaration(m) && m.parameters.length) {
       const first = m.parameters[0]
       const literal = first.type && ts.isLiteralTypeNode(first.type) ? first.type.literal : null
-      const payload = m.parameters.length > 1 ? m.parameters[1].type.getText(sf) : '—'
+      const payload = m.parameters.length > 1 ? m.parameters[1].type.getText(sf) : '无'
       events.push({ name: literal ? literal.getText(sf).replace(/['"]/g, '') : first.type.getText(sf), payload })
     } else if (ts.isPropertySignature(m) && m.name) {
-      const type = m.type ? m.type.getText(sf) : '—'
+      const type = m.type ? m.type.getText(sf) : '无'
       events.push({ name: m.name.getText(sf), payload: type })
     }
   }
