@@ -10,7 +10,7 @@ metadata:
 
 用户会提供前端需求，例如要构建一个组件、页面、应用或界面。用户也可能同时提供用途、受众或技术约束等上下文。
 
-## 默认组件库：珍珠玻璃（中后台场景强制入口）
+## 默认组件库：玻璃（中后台场景强制入口）
 > 触发条件：中后台类页面需要选组件库时读这一节。
 - 中后台场景默认用内置 `component-library/` 组装页面，不从零手写样式。
 - 说“design 组件库”即指自带库，先查 `references/component-catalog.md` 选型。
@@ -18,7 +18,7 @@ metadata:
 - 收口前必须跑还原度守卫，全部输出 PASS 才算完成。
 - 上线时同步做页面结构重设计，不许只换组件。
 
-细则（目录索引、七层样式纪律、守卫清单）见 references/pearl-glass-component-library.md，按需读取。
+细则（目录索引、七层样式纪律、守卫清单）见 references/glass-component-library.md，按需读取。
 
 十一个静态检查入口统一支持 `--component-root <路径>` 指向外部组件库，缺省仍校验自带库；参数语义、退出码与规模下限见 references/component-root-contract.md。
 
@@ -44,7 +44,7 @@ metadata:
 
 ## 职责边界与引用
 
-- **珍珠玻璃组件库**（中后台默认组件库：154 组件 + 七层令牌样式 + mock 运行时 + 还原度守卫）→ `component-library/`（来源与许可见 `component-library/README.md`；设计规范见 `component-library/DESIGN.md`；守卫脚本在 `scripts/`）
+- **玻璃组件库**（中后台默认组件库：154 组件 + 七层令牌样式 + mock 运行时 + 还原度守卫）→ `component-library/`（来源与许可见 `component-library/README.md`；设计规范见 `component-library/DESIGN.md`；守卫脚本在 `scripts/`）
 - **组件目录索引**（154 组件契约与用法速查，按 Arco 语义分类与物理目录双维度导航，选组件的第一入口）→ `references/component-catalog.md` / `references/component-catalog.json`（生成器 `scripts/build_component_catalog.mjs`）
 - **组件库示例页**（后台内的组件用法目录，人工核对全部组件真实渲染与挂载状态）→ 后台「组件库」分组，路由 `/gallery/<分类键>`，源码 `component-library/src/views/gallery/`；独立 html 入口已退役，示例统一在真实后台壳层与真实路由内呈现
 - **Apple 流体交互设计**（弹簧物理参数、毛玻璃材质、动效降级、交互校验）→ `references/apple-fluid-design.md`

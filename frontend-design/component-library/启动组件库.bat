@@ -1,10 +1,10 @@
 @echo off
 setlocal EnableExtensions
 cd /d "%~dp0"
-title Pearl Glass Component Library - Dev Server
+title Glass Component Library - Dev Server
 
 rem ============================================================
-rem Double-click launcher for the Pearl Glass component library dev server.
+rem Double-click launcher for the Glass component library dev server.
 rem Keep this file pure ASCII: cmd.exe reads .bat by byte offset, so switching
 rem the code page mid-file makes it resume mid-character and run the fragment.
 rem Chinese prompts live in scripts\launch-message.mjs and are printed by node.

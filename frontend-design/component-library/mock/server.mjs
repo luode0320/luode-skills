@@ -1,5 +1,5 @@
 // ============================================================
-// 珍珠玻璃组件库本地 mock：vite dev 中间件，覆盖 /api 全部端点。
+// 玻璃组件库本地 mock：vite dev 中间件，覆盖 /api 全部端点。
 // 目的：npm run dev 零后端即可跑通全部页面；数据形状对齐页面真实消费字段。
 // 本文件属于本地增量，不属于上游还原基线；上游升级不受影响。
 // ============================================================
@@ -665,7 +665,7 @@ function buildMenuTree() {
 
 export default function pearlMock() {
   return {
-    name: 'pearl-glass-mock',
+    name: 'glass-mock',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url, 'http://localhost')

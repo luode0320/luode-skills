@@ -138,7 +138,7 @@ function renderMarkdown(catalog) {
   const catLine = CATEGORY_ORDER.filter((k) => catalog.categoryCounts[k])
     .map((k) => `${CATEGORY_LABEL[k]} ${catalog.categoryCounts[k]}`).join(' · ')
   const lines = [
-    '# 珍珠玻璃组件库 · 组件目录索引',
+    '# 玻璃组件库 · 组件目录索引',
     '',
     '> 本文件由 `scripts/build_component_catalog.mjs` 从组件源码自动生成，请勿手改；组件契约变化后重跑生成命令。',
     `> 共 ${catalog.total} 个组件。`,

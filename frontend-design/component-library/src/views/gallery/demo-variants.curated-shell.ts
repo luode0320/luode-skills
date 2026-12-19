@@ -30,7 +30,7 @@ export const CURATED_SHELL: Record<string, VariantShape[]> = {
       canvas: 320,
       slots: {
         default: () => h('div', { style: 'padding:24px' }, '内容区由默认插槽接管，未传插槽时回落 router-view'),
-        footer: () => h('span', '珍珠玻璃外壳 · 页脚插槽'),
+        footer: () => h('span', '玻璃组件库外壳 · 页脚插槽'),
       },
     },
   ],

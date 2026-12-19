@@ -1,4 +1,4 @@
-# 珍珠玻璃组件库（Pearl Glass Component Library）
+# 玻璃组件库（Glass Component Library）
 
 > 来源：[scaffold-master](https://github.com/wbr664393425-lgtm/scaffold-master) `scaffold-vue`，
 > 上游冻结 commit `577079e9a347555fadddd3865fc0bbcdb00d9fb4`，MIT License（GSAP 除外，见 LICENSE 注意事项）。

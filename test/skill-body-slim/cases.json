@@ -7,10 +7,10 @@
     "keyword": "作为对外入口"
   },
   {
-    "key": "fd-pearl-glass",
+    "key": "fd-glass",
     "skill": "frontend-design",
-    "h2": "默认组件库：珍珠玻璃（中后台场景强制入口）",
-    "ref": "references/pearl-glass-component-library.md",
+    "h2": "默认组件库：玻璃（中后台场景强制入口）",
+    "ref": "references/glass-component-library.md",
     "keyword": "内置一套完整"
   },
   {

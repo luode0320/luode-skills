@@ -11,7 +11,7 @@ import { paintDial, paintDot, paintHorizon, paintNetwork, paintOrb, paintOrbit, 
    - 连线是三次贝塞尔，带单向 / 往返脉冲（导 Conduct）
    - 悬停节点：一层邻居保持，其余降到 25%
    - 方向键在节点间空间导航，Esc 发出 back 由页面逐层返回
-   - variant="stage"：图谱舞台（珍珠玻璃）。连线、脉冲、珍珠球（core）、玻璃刻度表盘（hub）、
+   - variant="stage"：图谱舞台（玻璃）。连线、脉冲、珍珠球（core）、玻璃刻度表盘（hub）、
      圆点（dot）、台阶光柱（slab）与背景网络（network，真实数据点位）画在一张 Canvas 上；
      DOM 只保留可点的标签与命中区。右上角带「重播 / 暂停」。
    坐标单位是容器像素，容器尺寸通过 v-model:size 回传给页面做布局。

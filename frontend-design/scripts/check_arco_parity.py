@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Arco 品类对齐守卫：核对珍珠玻璃组件库是否覆盖 Arco Design Vue 的全部组件品类。
+"""Arco 品类对齐守卫：核对玻璃组件库是否覆盖 Arco Design Vue 的全部组件品类。
 
 [用途] 把「按 Arco 补齐、不得遗漏」变成机器可判定项：读 references/arco-parity.json，
        逐条校验 status 与 ours 组件文件是否真实存在，缺口一律判 FAIL。

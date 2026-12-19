@@ -4,12 +4,12 @@
 
 > 使用原则：先按 SKILL.md 确定阶段与职责边界，再在本表定位具体 reference；严禁凭本表描述或记忆拼参数，必须进入对应 reference 读取完整规范。
 
-## pearl-glass 组（2）
+## glass 组（2）
 
 | 文件 | 说明 |
 |---|---|
 | [design-workflow-checkpoints.md](design-workflow-checkpoints.md) | 工作流（5 步，每步带检查点） |
-| [pearl-glass-component-library.md](pearl-glass-component-library.md) | 默认组件库：珍珠玻璃（中后台场景强制入口） |
+| [glass-component-library.md](glass-component-library.md) | 默认组件库：玻璃（中后台场景强制入口） |
 
 ## 其他（19）
 
@@ -22,7 +22,7 @@
 | [arco-components.json](arco-components.json) | arco components |
 | [arco-parity.json](arco-parity.json) | arco parity |
 | [component-catalog.json](component-catalog.json) | component catalog |
-| [component-catalog.md](component-catalog.md) | 珍珠玻璃组件库 · 组件目录索引 |
+| [component-catalog.md](component-catalog.md) | 玻璃组件库 · 组件目录索引 |
 | [component-checklist.md](component-checklist.md) | 新增 / 改动组件检查清单 |
 | [component-library-baseline.json](component-library-baseline.json) | component library baseline |
 | [component-root-contract.md](component-root-contract.md) | 外部组件根契约：十一个静态入口的 `--component-root` 参数约定 |

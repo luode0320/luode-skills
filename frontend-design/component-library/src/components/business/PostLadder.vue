@@ -11,7 +11,7 @@ import { hasPermission } from '@/directives/permission'
 
 /* ============================================================
    岗位阶梯（图谱舞台）：岗位按 sort 沿对角线自左下向右上等距铺满舞台，
-   每级是带分类色上沿的珍珠玻璃台面，台面下淡色光柱垂到刻度地平线；脊线脉冲逐级向上传递。
+   每级是带分类色上沿的玻璃台面，台面下淡色光柱垂到刻度地平线；脊线脉冲逐级向上传递。
    选中岗位 → 在岗成员以带标签胶囊触须扇形长到左上空域；右上信息卡给出编辑与跳转。
    ============================================================ */
 export interface LadderPost { id: number; postName: string; postCode: string; sort: number; status: number; userCount: number }
