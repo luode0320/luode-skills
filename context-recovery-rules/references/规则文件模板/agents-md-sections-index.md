@@ -1,4 +1,4 @@
-# AGENTS.md / CLAUDE.md 受管章节索引
+# AGENTS.md 受管章节索引
 
 本文件只列出受管章节的标题与来源变量，不复制正文；正文的唯一权威来源是 `../../scripts/bootstrap_agents.sh` 内对应的 heredoc 变量（由 `sync_agents_file` 按 `MANAGED_SECTION_TITLES` 整章移除后，按下表顺序调用 `sync_section` 重建）。需要查看某一章节的确切文字时直接打开脚本对应变量，不在本仓库另存第二份正文。
 
@@ -30,4 +30,4 @@
 
 非受管但同属规则文件组的静态内容：`GITATTRIBUTES_CONTENT`（两种换行符变体）、`EDITORCONFIG_CONTENT`（两种换行符变体），只在 `.gitattributes` / `.editorconfig` 缺失时首次写入，不走 `sync_section` 增量同步。
 
-子目录规则文件可声明跳过受管章节同步：在文件中单独写一行 `<!-- bootstrap-agents:skip-managed-sections -->`（脚本变量 `SKIP_MANAGED_SECTIONS_MARKER`，由 `has_skip_marker` 判定，允许首尾空白与 CRLF 行尾）。含该标记的子目录 `AGENTS.md` / `CLAUDE.md` 不写入上表任何章节，脚本逐文件打印跳过原因；标记按文件生效，根目录规则文件忽略该标记，始终按上表同步。
+子目录规则文件可声明跳过受管章节同步：在文件中单独写一行 `<!-- bootstrap-agents:skip-managed-sections -->`（脚本变量 `SKIP_MANAGED_SECTIONS_MARKER`，由 `has_skip_marker` 判定，允许首尾空白与 CRLF 行尾）。含该标记的子目录 `AGENTS.md` 不写入上表任何章节，脚本逐文件打印跳过原因；标记按文件生效，根目录规则文件忽略该标记，始终按上表同步。

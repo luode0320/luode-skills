@@ -71,7 +71,6 @@ def baseline_files() -> dict[str, str]:
         "go.mod": "module example.com/demo\n\ngo 1.22\n",
         "Dockerfile": "FROM scratch\n",
         "AGENTS.md": "# rules\n",
-        "CLAUDE.md": "# rules\n",
         "internal/order/service/order.go": "package service\n",
     }
 
@@ -212,29 +211,25 @@ class PlacementDiffScopeTests(unittest.TestCase):
             self.assertEqual(2, diff.returncode, diff.stdout)
             self.assertIn("common/bad/order.go", diff.stdout)
 
-    def test_diff_only_triggers_rule_consistency_only_when_rules_changed(self) -> None:
-        """确认规则文件一致性只在改动触及规则文件时检查。
+    def test_claude_rule_file_is_no_longer_required_or_checked(self) -> None:
+        """确认仓库只维护 AGENTS.md，CLAUDE.md 缺失或改动都不再触发一致性检查。
 
         [参数] 无。
         [返回] 无；断言失败时由 unittest 抛出异常。
-        最近修改时间: 2026-12-16 11:45:00；覆盖规则文件按需触发。
+        最近修改时间: 2026-12-20；AGENTS-only 改造后改为断言 CLAUDE.md 不再被校验。
         """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            files = baseline_files()
-            files["CLAUDE.md"] = "# different\n"
-            initialize_repository(root, files)
-            target = root / "internal/order/service/order.go"
-            target.write_text("package service\n\nvar ready = true\n", encoding="utf-8", newline="\n")
-            unrelated = run_check(root, "--diff-only")
-            self.assertEqual(0, unrelated.returncode, unrelated.stdout)
-            self.assertNotIn("规则文件内容不一致", unrelated.stdout)
-
+            initialize_repository(root, baseline_files())
+            # 1. 不提交 CLAUDE.md 时 strict 全树检查仍应通过
+            full = run_check(root)
+            self.assertEqual(0, full.returncode, full.stdout)
+            # 2. 即使工作区新增或改动 CLAUDE.md，--diff-only 也不应再报规则文件内容不一致
             claude = root / "CLAUDE.md"
-            claude.write_text("# changed again\n", encoding="utf-8", newline="\n")
-            related = run_check(root, "--diff-only")
-            self.assertEqual(2, related.returncode, related.stdout)
-            self.assertIn("规则文件内容不一致", related.stdout)
+            claude.write_text("# different\n", encoding="utf-8", newline="\n")
+            diff = run_check(root, "--diff-only")
+            self.assertEqual(0, diff.returncode, diff.stdout)
+            self.assertNotIn("规则文件内容不一致", diff.stdout)
 
     def test_diff_only_triggers_embedded_config_only_when_touched(self) -> None:
         """确认废弃 embedded 目录只在改动触及该目录时报告。

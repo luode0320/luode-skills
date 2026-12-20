@@ -1,7 +1,7 @@
 ---
 name: context-recovery-rules
 description: >-
-  当新会话第一轮、上下文压缩后需要恢复，或项目规则与记忆文件（`AGENTS.md`、`CLAUDE.md`、`.gitattributes`、`.editorconfig`、`PROJECT_MEMORY.md`）缺失或受管章节未同步时触发。会话上下文准备与恢复的唯一 owner。`rule-bootstrap` / `memory-bootstrap` 路由：新会话第一轮默认触发，`AGENTS.md`、`CLAUDE.md`、`.gitattributes`、`.editorconfig` 或`PROJECT_MEMORY.md`任一缺失或受管章节未同步时幂等补齐，保留用户手写内容。`recent-context-bootstrap` 路由：新会话或上下文压缩后如需近期事实，从近 3 天 git 提交、工作区改动与根目录 `项目设计.md` 补取。同时拥有规则文件与记忆文件的生成脚本。不负责记忆与风格记忆内容（归 `memory-rules`）或跨项目知识沉淀（归 `knowledge-flow`）。
+  当新会话第一轮、上下文压缩后需要恢复，或项目规则与记忆文件（`AGENTS.md`、`.gitattributes`、`.editorconfig`、`PROJECT_MEMORY.md`）缺失或受管章节未同步时触发。会话上下文准备与恢复的唯一 owner。`rule-bootstrap` / `memory-bootstrap` 路由：新会话第一轮默认触发，`AGENTS.md`、`.gitattributes`、`.editorconfig` 或`PROJECT_MEMORY.md`任一缺失或受管章节未同步时幂等补齐，保留用户手写内容。`recent-context-bootstrap` 路由：新会话或上下文压缩后如需近期事实，从近 3 天 git 提交、工作区改动与根目录 `项目设计.md` 补取。同时拥有规则文件与记忆文件的生成脚本。不负责记忆与风格记忆内容（归 `memory-rules`）或跨项目知识沉淀（归 `knowledge-flow`）。
 ---
 
 # 上下文准备与恢复
@@ -15,9 +15,9 @@ description: >-
 
 ## 路由一：自举（`rule-bootstrap` / `memory-bootstrap`）
 
-唯一入口 `scripts/bootstrap_agents.sh [--repo PATH] [--target default|claude|both]`，幂等创建或同步规则文件与记忆骨架，保护非受管内容。
+唯一入口 `scripts/bootstrap_agents.sh [--repo PATH] [--target default|codex]`，幂等创建或同步规则文件与记忆骨架，保护非受管内容。
 
-- 规则文件按当前 AI 选择：Codex 用 `AGENTS.md`，Claude Code 用 `CLAUDE.md`；`--target both` 以 `AGENTS.md` 为唯一正文源。确切文字以脚本内 heredoc 为唯一权威源（索引 `references/规则文件模板/agents-md-sections-index.md`）。
+- 仓库只维护 `AGENTS.md` 一份规则文件，所有 AI 工具统一读取它，`--target claude|both` 直接报错。确切文字以脚本内 heredoc 为唯一权威源（索引 `references/规则文件模板/agents-md-sections-index.md`）。
 - 受管章节共 15 节（红线与入口），由脚本 `MANAGED_SECTION_TITLES` 与 `sync_agents_file` 维护：每次同步先用 `remove_managed_sections` 把旧版已退役标题与当前受管标题整章移除，再按固定顺序调用 `sync_section` 重建；手写章节原样保留，重复运行字节不变。要调整受管章节只改脚本，禁止在各仓库规则文件里手改。
 - 环境隔离章节由脚本 `BODY_LOCAL_ONLY_CONNECTION` 维护：仅 MySQL 写操作限定使用项目已有 local 配置，MySQL 只读查询及其他连接无需环境隔离，但非 local 只读不得高并发刷读。
 - 子目录规则文件含独占一行 `<!-- bootstrap-agents:skip-managed-sections -->` 时跳过；根目录始终同步。`.gitattributes` / `.editorconfig` 缺失时创建最小版本，已存在不覆盖。
@@ -31,13 +31,13 @@ description: >-
 
 | 脚本 | 触发时机 | 输入 | 输出 | 失败处置 |
 |---|---|---|---|---|
-| `scripts/bootstrap_agents.sh` | 路由一自举：创建或同步规则文件与记忆骨架（受管章节 + 文件级前言） | `[--repo PATH] [--target default|claude|both]` | 逐文件的新建 / 更新 / 跳过及原因 | 脚本失败、部分完成、覆盖非受管内容即阻断；受管章节按脚本内 heredoc 原位替换 |
+| `scripts/bootstrap_agents.sh` | 路由一自举：创建或同步规则文件与记忆骨架（受管章节 + 文件级前言） | `[--repo PATH] [--target default|codex]` | 逐文件的新建 / 更新 / 跳过及原因 | 脚本失败、部分完成、覆盖非受管内容即阻断；受管章节按脚本内 heredoc 原位替换 |
 
 命令行用法示例：
 
 ```bash
 # 自举：同步规则文件与记忆骨架
-bash scripts/bootstrap_agents.sh --repo . --target both
+bash scripts/bootstrap_agents.sh --repo . --target default
 ```
 
 ## 路由二：压缩恢复（`recovery`）

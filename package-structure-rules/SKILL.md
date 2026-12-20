@@ -41,7 +41,6 @@ python package-structure-rules/scripts/placement_catalog.py query --artifact uti
 python package-structure-rules/scripts/placement_catalog.py query --artifact common-util
 python package-structure-rules/scripts/placement_catalog.py query --artifact router
 python package-structure-rules/scripts/placement_catalog.py query --artifact project-governance --category agents
-python package-structure-rules/scripts/placement_catalog.py query --project-kind frontend --artifact project-governance --category claude
 python package-structure-rules/scripts/placement_catalog.py query --artifact database-migration --category field --operation create
 python package-structure-rules/scripts/placement_catalog.py query --artifact binary-entrypoint --category primary
 python package-structure-rules/scripts/placement_catalog.py query --project-kind fullstack --artifact binary-entrypoint --category additional
@@ -68,7 +67,7 @@ python package-structure-rules/scripts/placement_catalog.py guide --category all
 
 guide 返回结构化 JSON，包含目录、用途、owner_skill、related_skills、usage_recipes、package_alias 和 example_scope。category 支持别名映射：json -> serialization、log -> logging、convert/conversion、message/mq、scheduler/cron。
 
-`check` 始终只读；后端 `strict` 必须同时传入 `--project-kind backend` 与 `--language`，以校验 `common/util/` 的语言扩展名。strict 必须拒绝三类项目根缺失 `Dockerfile`，当 `AGENTS.md` 与 `CLAUDE.md` 同时存在时还必须拒绝正文不一致；旧项目的 `adoption` 不因缺失 Dockerfile 或治理文件而自动迁移。`--diff-only` 只检查当前 Git 工作区改动路径（覆盖已暂存、未暂存、未跟踪、重命名与删除路径的触发），根必需文件、规则文件一致性与 `config/embedded/` 废弃检查仅在改动触及对应路径时执行；改动路径自身违规仍会报告，历史未触及存量不阻断当前改动；不带该参数时保持全树审计，非 Git 仓库或非仓库根目录使用 `--diff-only` 时失败关闭。`init` 创建必需目录和必需根文件，并仅在 `--enable backend.root.project-style` 时创建条件 `PROJECT_STYLE.md`；它不移动、不删除、不重命名用户文件，也不代替对应 Owner 填充文件正文。
+`check` 始终只读；后端 `strict` 必须同时传入 `--project-kind backend` 与 `--language`，以校验 `common/util/` 的语言扩展名。strict 必须拒绝三类项目根缺失 `Dockerfile`；仓库只维护 `AGENTS.md` 一份规则文件，不再校验双规则文件正文一致性；旧项目的 `adoption` 不因缺失 Dockerfile 或治理文件而自动迁移。`--diff-only` 只检查当前 Git 工作区改动路径（覆盖已暂存、未暂存、未跟踪、重命名与删除路径的触发），根必需文件与 `config/embedded/` 废弃检查仅在改动触及对应路径时执行；改动路径自身违规仍会报告，历史未触及存量不阻断当前改动；不带该参数时保持全树审计，非 Git 仓库或非仓库根目录使用 `--diff-only` 时失败关闭。`init` 创建必需目录和必需根文件，并仅在 `--enable backend.root.project-style` 时创建条件 `PROJECT_STYLE.md`；它不移动、不删除、不重命名用户文件，也不代替对应 Owner 填充文件正文。
 
 创建版本化目录内的 `router/<v?>/`、`controller/<v?>/` 时，`init` 必须显式传入 `--enable backend.router --domain <domain> --language <language>`（Java 另传 `--base-package <base-package>`）；版本占位符 `<v?>` 默认解析为 `v1`，新增版本由调用方显式传入 `<v?>` 决定。
 

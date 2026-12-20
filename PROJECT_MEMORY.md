@@ -12,7 +12,7 @@
 
 - 稳定决策：**入口要达到 Hook 可装状态，必须同时满足三条能力线，缺一条都不算可装**。第一条是退出码语义，入口的退出码必须就是结论，审计出缺口不能只体现在输出文本里；第二条是参数自治，目标必须能由命令行常量或自动定位参数决定，不能依赖运行时上下文；第三条是体积，输出必须压到 1KB 以内，否则会污染模型上下文。三条线各自对应 AUDIT-003 的 F5、F2、F4。
 - 稳定决策：**同类改造先收敛到共享模块，再让各入口只做接线**。本周期新增 `git-collaboration-rules/scripts/target_locator.py` 承载五个入口的目标定位，新增 `frontend-design/scripts/component_root.py` 承载十一个入口的组件根解析；各入口不再各写一份实现，避免同一语义在多个文件里漂移。共享模块落点按「被谁消费」决定：跨 skill 复用的放 git-collaboration-rules，单 skill 内复用的放该 skill 自己的 scripts 目录。
-- 稳定决策：**同一事件的多个处理器必须合并，且内部超时之和要留出余量**。宿主对同一事件的所有匹配处理器共享 15 秒预算，处理器数越多越早触顶；合并后内部子检查超时之和要比声明超时少 3 秒以上，用于改动状态读取与进程启动。本周期 Stop 事件仍只有 `repo-closeout` 一个处理器，声明超时 10 秒，九项内部超时 0.7 秒加 2.8 秒加 0.15 秒加 0.15 秒加 0.15 秒加 0.2 秒加 0.35 秒加 0.2 秒加 2.3 秒合计 7.0 秒，分别对应 `code-rules`、`test-pollution`、`skill-corpus`、`description-audit`、`pua-consistency`、`owner-router`、`punctuation`、`frontend-static`、`markdown-links` 九个子检查；2026-12-20 按实测耗时重排过一次，原先 9.95 秒与声明 10 秒几乎没有余量。合并后的阻断判定必须逐项匹配各子检查的阻断标记，固定取首项会漏判后续项。
+- 稳定决策：**同一事件的多个处理器必须合并，且内部超时之和要留出余量**。宿主对同一事件的所有匹配处理器共享 15 秒预算，处理器数越多越早触顶；合并后内部子检查超时之和要比声明超时少 3 秒以上，用于改动状态读取与进程启动。本周期 Stop 事件仍只有 `repo-closeout` 一个处理器，声明超时 10 秒，九项内部超时 1.3 秒加 0.9 秒加 0.25 秒加 0.25 秒加 0.3 秒加 0.4 秒加 0.7 秒加 0.4 秒加 2.0 秒合计 6.5 秒，分别对应 `code-rules`、`test-pollution`、`skill-corpus`、`description-audit`、`pua-consistency`、`owner-router`、`punctuation`、`frontend-static`、`markdown-links` 九个子检查；2026-12-20 按实测耗时重排过两次，原先 9.95 秒与声明 10 秒几乎没有余量，第二次是在 test-pollution 与 markdown-links 改为剪枝遍历后把富余转给贴边的 code-rules、punctuation 与 frontend-static。合并后的阻断判定必须逐项匹配各子检查的阻断标记，固定取首项会漏判后续项。
 - 稳定决策：**宿主 `timeout` 硬上限是 10 秒，15 秒只在事件级共享预算上存在，不能写进 handler 声明**（2026-12-20 实证）。`@mavis/plugin-hooks/dist/parser.js` 的 `MAX_TIMEOUT_MS = 10_000` 且 `timeoutValue()` 对 `value < 1 || value > 10` 返回 `undefined`，上层随后丢弃该 handler；`hook-config-document.js` 的 `requireValidTimeout()` 用同样的闭区间；宿主文档 `hooks.md` 与 `local-plugin-hooks.md` 都写 `1 through 10 seconds`。事件级预算是 `runner.js` 的 `ORDINARY_EVENT_BUDGET_MS = 15_000`（`SessionEnd` 为 3 秒）。把 `repo-closeout` 声明从 10 秒改成 15 秒，加载器会报「handler.timeout_seconds 越界：15，范围 1 到 10」并跳过该声明，处理器整个失效而不是变成 15 秒。
 - 稳定决策：**Stop 门禁按改动范围短路，不改子脚本自身逻辑**。`repo-closeout` 的 `CLOSEOUT_CHECKS` 每项带范围谓词：代码类后缀（`.py/.go/.js/.ts/.tsx/.jsx/.vue/.java` 与 `.gitattributes/.editorconfig`）才跑 `code-rules`、`test-pollution`；`owner-router` 取代码或 Markdown 并集；`punctuation` 只看 `.md`；`skill-corpus`、`description-audit` 只看仓库根单层 `<目录>/SKILL.md`；`pua-consistency` 只看 `pua/` 前缀；`frontend-static` 恒执行（自带 SKIP 门控）。改动路径由 `changed_paths()` 解析 porcelain 得出，未跟踪目录展开为实际文件；解析失败仍返回 `None` 走告警，不当作干净放行。
 - 稳定决策：**声明标识必须与文件名一致，且与命令语义自洽**。本周期把 `repo-diff-gate` 改名为 `repo-closeout`，因为合并后的命令已同时做差异门禁与测试污染检查，沿用旧标识会让装载后的处理器名与实际行为不符。
@@ -44,7 +44,7 @@
 - 稳定决策：**取消项目 `doc/` 下保存需求、实施、测试、review 等过程文档的强制要求**。过程记录默认留在会话内，由用户当轮指定落点时才落盘；不再要求在 `doc/1-架构/`、`doc/2-需求/`、`doc/3-实施/`、`doc/4-bugs/`、`doc/5-tests/` 等历史目录新建文档。
 - 稳定决策：**只保留根 `test/` 下的单元测试规则**。根 `test/` 仍是唯一活动测试代码根，测试证据与结论默认留在会话回复。
 - 稳定决策：**根目录只保留一份总架构与目录树文档**，默认改写现有 `项目设计.md` 为唯一组合文档；本仓库 `doc/` 目录已于 2026-12-17 经用户确认物理删除（29 个文件），不再重建；其他项目的历史 `doc/` 默认只读保留、不新建、不强制校验、不自动批量迁移或删除。
-- 稳定决策：**跨项目 doc/ 已按会话级 WRT 授权物理删除（2026-12-17）**。用户当轮选择「全部删除（含未跟踪）」后，13 个项目与 3 个 worktree 的根 `doc/` 已物理删除；删除前复核过各自分支与 HEAD 无漂移，删除后逐个回读为无 `doc/` 目录；已跟踪文件在各仓库呈未暂存 `D`，未执行任何 `git commit`/`git push`。当时未删的两项（`EllipalFinance-go/test/codex_local_order_ggdahi02/doc` 与 `luode-skills/code-change-finalization-gate-rules/doc`）已于同日后续清理（见下条）。各项目 `AGENTS.md`/`CLAUDE.md` 的 doc/ 强制条款已于同日经用户确认修正（13 个项目与 3 个 worktree 共 22 个文件；EllipalNodeSync、WalletFlutter、ellipal_go_api 无此类条款未改），统一改为不强制写 `doc/` 的减负口径；指向 `doc/` 的 Markdown 断链已于同日后续处理（见下条）。
+- 稳定决策：**跨项目 doc/ 已按会话级 WRT 授权物理删除（2026-12-17）**。用户当轮选择「全部删除（含未跟踪）」后，13 个项目与 3 个 worktree 的根 `doc/` 已物理删除；删除前复核过各自分支与 HEAD 无漂移，删除后逐个回读为无 `doc/` 目录；已跟踪文件在各仓库呈未暂存 `D`，未执行任何 `git commit`/`git push`。当时未删的两项（`EllipalFinance-go/test/codex_local_order_ggdahi02/doc` 与 `luode-skills/code-change-finalization-gate-rules/doc`）已于同日后续清理（见下条）。各项目 `AGENTS.md` 的 doc/ 强制条款已于同日经用户确认修正（13 个项目与 3 个 worktree 共 22 个文件；EllipalNodeSync、WalletFlutter、ellipal_go_api 无此类条款未改），统一改为不强制写 `doc/` 的减负口径；指向 `doc/` 的 Markdown 断链已于同日后续处理（见下条）。
 - 稳定决策：**跨项目 Markdown 断链已清理（2026-12-17）**。对 13 个项目与 3 个 worktree 全量扫描 Markdown 指向已删 `doc/` 的断链，共 33 个文件 440 条链接：23 个文件 421 条按规则自动改写（句末引用改为「（历史记录：…）」，行内死链去链接语法保留可读名称，泛化 label 展开为文档标题；其中 `ellipal_hyperliquid/skills/project-ellipal-hyperliquid-micro-function-rules/references/source-notes.md` 含 230 条），另 1 条目标含空格的链接（同文件）由宽松复扫补获并同规则改写，10 个文件 18 条手动改写（`cpa-workbuddy-plugin/README.md` 删除 4 行死链表格行，`ellipal_stat/项目设计.md` 架构入口句与 8 个内部 README 改写为明确的「已随 `doc/` 删除」表述）；16 个文件在首个 H1 后插入一行历史说明 banner。改后以严格扫描器与宽松扫描器（覆盖引用式定义、HTML 链接、含空格/括号地址）复扫 16 个目标均为 0 断链；未改非链接的 `doc/` 历史文本提及。当时保留未动的两项（`EllipalFinance-go/test/codex_local_order_ggdahi02/doc/`、`luode-skills/code-change-finalization-gate-rules/doc/open-code-review-absorption-plan.md`）已于同日按用户指令清理（见下条）。改动未提交 Git。
 - 稳定决策：**三项残留项已清理（2026-12-17）**。按用户「需要留意的 3 个问题都清理掉」指令：
   - ① 删除外部会话新出现在 `EllipalFinance-go/doc/` 的 4 个未跟踪文档（`3-实施/` 1 个、风格回归阶段目录 3 个，文件名前缀 `WORKTREE-CLEANUP-20261217`）及空目录；
@@ -53,8 +53,8 @@
   - 删除前确认无代码/测试引用，删除后复读目录不存在；未提交 Git。
 - 稳定决策：**本仓库 doc/ 物理删除与测试同步（2026-12-17）**。`doc/` 目录（`3-实施/` 11 个、`5-tests/` 9 个、风格回归阶段目录 9 个，共 29 个文件，其中 13 个 git 已跟踪）已删除；依赖真实 `doc/` 的测试改为隔离临时仓库夹具（`test/shared/target_argument_contract_test.py`、`test/delivery-rules/validate_engineering_docs_test.py`），全量测试 537 个无失败。删除与改动尚未提交，须等用户当轮 Git 授权。
 - 稳定决策：**现役审查阶段名已统一改为「风格回归」（2026-12-18）**。按用户点名 `planning-rules/SKILL.md` 第 7 条「审查阶段旧名属旧 doc/ 规则残留」的指令，全仓 45 个活跃文件 130 行把现役阶段名改为「风格回归」：`planning-rules` 全部模板与清单、`code-style-consistency-rules`（SKILL、`openai.yaml`、三个 reference、`static_owner_router.py`）、`delivery-rules`（模板、profile、契约、`validate_engineering_docs.py`）、`artifact-storage-rules`、`code-change-finalization-gate-rules`、`code-conventions-rules`、`test-strategy-rules`（含 `scan_test_pollution.py` 的 ORPHAN 文案）、`goalplan`/`goalexec`/`提示词-计划/执行.md`、`README.md` 与 `PROJECT_STYLE.md` 的活跃描述、三处测试样例与注释；`document-quality-profiles.yaml` 的 `style_regression` 章节名与 `style-regression-template.md`、`validate_engineering_docs_test.py` 夹具同步改为「风格回归结论」。保留未改：所有历史 `doc/` 阶段目录路径，`README.md` 改动日志与 `PROJECT_STYLE.md` 变更记录中的阶段旧名，`PROJECT_MEMORY.md` 旧记录，`source-notes.md`、`.legacy-*` 备份，`frontend-design/scripts` 中残留的历史阶段旧名行，以及 `static_owner_router.py`/`delivery-residue-self-check.md` 的既有「最近修改时间」历史说明行；本轮已统一清除旧阶段名。`STYLE: PASS / FIX_REQUIRED` 与阻断语义未变。顺带补齐 `test/test-strategy-rules/scan_test_pollution_test.py` 10 个测试函数的函数头元信息（改注释后被 HEADER 子门禁拦下），并把 `validate_engineering_docs.py:1743` 注释改为「历史 TEST/STYLE 证据只读保留」。改动未提交 Git。
-- 稳定决策：**减负不减红线**。真实测试、Git 当轮授权、跨项目写入授权、测试污染、凭据脱敏、MySQL local 写隔离与提交前编译闸门全部保持；`AGENTS.md`/`CLAUDE.md` 的 6 条红线锚点与 9 个 Goal 只读例外锚点不变。
-- 来源：用户指令（2026-12-17，对 `doc/` 流程整体减负）+ `AGENTS.md`/`CLAUDE.md` 受管章节「工程产物与收口」+ `artifact-storage-rules/SKILL.md`、`delivery-rules/SKILL.md`、`testing-rules/SKILL.md`、`test-strategy-rules/SKILL.md`。
+- 稳定决策：**减负不减红线**。真实测试、Git 当轮授权、跨项目写入授权、测试污染、凭据脱敏、MySQL local 写隔离与提交前编译闸门全部保持；`AGENTS.md` 的 6 条红线锚点与 9 个 Goal 只读例外锚点不变。
+- 来源：用户指令（2026-12-17，对 `doc/` 流程整体减负）+ `AGENTS.md` 受管章节「工程产物与收口」+ `artifact-storage-rules/SKILL.md`、`delivery-rules/SKILL.md`、`testing-rules/SKILL.md`、`test-strategy-rules/SKILL.md`。
 - 更新时间：2026-12-18。
 
 ## README 改动日志追加规则退役（2026-12-18 固化）
@@ -118,7 +118,7 @@
 - 稳定决策：**受阻交接与独立步骤**：达到预算或确认无法取得后集中交接阻塞项、已查渠道、证据分类、最小补充项与恢复重入点，并继续可安全推进的独立步骤。
 - 稳定决策：**防自我授权与清理**：agent 为任务投影、异常修复或超时探测自动创建 Goal 不构成用户开启 Goal 模式；临时文件、临时脚本、临时目录、临时服务与后台任务在收口前清理并回读验证。
 - 已沉淀为 skill：`goal-blocker-self-resolution-rules`。
-- 来源：用户指令（2026-12-15）、`goal-blocker-self-resolution-rules`、`AGENTS.md`、`CLAUDE.md`、`knowledge-flow` 与 `test-strategy-rules`。
+- 来源：用户指令（2026-12-15）、`goal-blocker-self-resolution-rules`、`AGENTS.md`、`knowledge-flow` 与 `test-strategy-rules`。
 - 更新时间：2026-12-15。
 
 ## 配置文件项禁止多行过程注释与复杂逻辑专门文档规范（2026-09-18 固化）
@@ -184,7 +184,7 @@
 - 稳定决策：单个代码块或函数原则上不超过 80 行，超出时拆分为多个函数；【特殊场景例外】：① 状态机流转、事件派发主干或巨型 switch 映射（分支执行体抽为子函数）；② 长业务流水线入口编排函数（具体实现细节已全部下沉到各小封装子函数，各子函数严格 ≤ 80 行，仅顶层入口函数因纯步骤编排调度自然突破 80 行，属于正当特例；混杂具体实现细节的长函数一律属于坏味道，必须先拆解下沉，严禁掩盖）。
 - 稳定决策：函数参数和返回值原则上均不得超过 2 个，否则优先改用结构体传参或返回；【特殊场景例外】：三方库固定回调契约或底层原子构造函数若封装反造无意义空壳时允许保留原生签名。
 - 稳定决策：任何特殊场景例外必须在代码位点添加简短注释留痕（如 `// exemption: [理由]`），并在收口复核时复核其必要性与正当性。
-- 来源：用户决策（2026-09-14）+ `package-structure-rules` + `code-conventions-rules` + `AGENTS.md` / `CLAUDE.md`。
+- 来源：用户决策（2026-09-14）+ `package-structure-rules` + `code-conventions-rules` + `AGENTS.md`。
 - 更新时间：2026-09-14。
 
 ## 凭据持久化与输出脱敏
@@ -199,7 +199,7 @@
 - 稳定决策：授权记录 `WRT-*` 为会话级，本会话内对目标项目 + 授权范围 + 操作类型持续有效；授权以当前会话内用户明确确认为准。
 - 稳定决策：授权失效条件 = 会话结束 / 用户撤销 / 目标或范围越界 / 版本冻结漂移；失效后回到默认只读，须重新申请。
 - 稳定决策：授权不覆盖的独立红线（非本条子项，仍按各章执行）：`local` 本地连接调试测试红线、凭据不回显、个人文件安全与删除保护、当前项目自身 Git 写入的当轮意图要求。
-- 来源：用户决策（2026-09-10，AskUserQuestion 三项确认）+ `AGENTS.md` / `CLAUDE.md`「跨项目写入红线」+ `planning-rules/references/sibling-project-discovery.md`。
+- 来源：用户决策（2026-09-10，AskUserQuestion 三项确认）+ `AGENTS.md`「跨项目写入红线」+ `planning-rules/references/sibling-project-discovery.md`。
 - 更新时间：2026-09-10。
 
 ## 本项目 Git 提交即推送规则（2026-10-01 固化）
@@ -208,7 +208,7 @@
 - 稳定决策：**例外只放宽推送授权粒度**——提交前置门禁（pre/post gate、按业务目标拆分提交）继续逐笔执行，不因「提交即推送」降低验收标准。
 - 稳定决策：**负向边界绝对优先**——用户当轮显式写出「只提交，不要推送」「不要推送」等限制时，严格停在本地提交并等待后续指令，不得按默认闭环继续推送。
 - 稳定决策：**不扩散到其他项目**——其他仓库未显式声明「提交即推送」时仍按逐动作授权，不得把本例外套用到别的仓库。
-- 来源：用户指令（2026-10-01「推送, 这个项目提交并推送做为项目规则写进规则md」）+ `AGENTS.md` / `CLAUDE.md`「严禁自动提交 Git」章节 + `context-recovery-rules/scripts/bootstrap_agents.sh` 的 `BODY_NO_AUTO_COMMIT` + `git-collaboration-rules/references/current-turn-authorization.md` 项目级例外节。
+- 来源：用户指令（2026-10-01「推送，这个项目提交并推送做为项目规则写进规则 md」）+ `AGENTS.md`「严禁自动提交 Git」章节 + `context-recovery-rules/scripts/bootstrap_agents.sh` 的 `BODY_NO_AUTO_COMMIT` + `git-collaboration-rules/references/current-turn-authorization.md` 项目级例外节。
 - 沉淀状态：已沉淀，通用规则由 `git-collaboration-rules` 承接（`references/current-turn-authorization.md` 项目级例外节 + `SKILL.md` 行 29）；本条目不再重复吸收，后续引用走该 skill。
 - 更新时间：2026-10-29。
 
@@ -218,7 +218,7 @@
 - 稳定决策：**代码项目提交 git 前必须最基本编译通过**——仓库根命中 `go.mod`、`Cargo.toml`、`tsconfig.json`、定义了 `build` 脚本的 `package.json`、`pyproject.toml`、`setup.py` 任一标记即为代码项目，提交前必须真实执行对应编译入口并取得退出码 0。
 - 稳定决策：**工具链缺失与超时一律阻断**——命令不存在、node 无法执行、需要联网取包、超过 `COMPILE_GATE_TIMEOUT`（默认 600 秒）都阻断提交，不得静默判成「非代码项目」跳过；TypeScript 只认本地已安装的 `tsc`，禁止 `npx` 联网拉取 registry 上的同名无关包。
 - 稳定决策：**编译通过不等于功能可用**——编译只算最低门槛，功能、接口、页面验证仍由测试类 skill 负责，不得用「能编译」宣称「已验证可用」。
-- 来源：用户指令（2026-10-22「如果是代码的项目，提交git之前要保证最基本的编译通过才可以提交git」）+ `git-collaboration-rules/SKILL.md` 的「1.0 代码项目最基本编译闸门」+ `git-collaboration-rules/references/baseline-compile-gate.md` + `git-collaboration-rules/scripts/pre_commit_gate.sh` 第 6 步 + `AGENTS.md` / `CLAUDE.md`「代码项目提交前编译闸门」章节。
+- 来源：用户指令（2026-10-22「如果是代码的项目，提交 git 之前要保证最基本的编译通过才可以提交 git」）+ `git-collaboration-rules/SKILL.md` 的「1.0 代码项目最基本编译闸门」+ `git-collaboration-rules/references/baseline-compile-gate.md` + `git-collaboration-rules/scripts/pre_commit_gate.sh` 第 6 步 + `AGENTS.md`「代码项目提交前编译闸门」章节。
 - 更新时间：2026-10-22。
 
 ## 提交前索引漂移识别（2026-10-22 固化）
@@ -341,7 +341,7 @@
 - 稳定决策：正式实施计划的主章节仅包含章节标题、各任务缺少可执行具体字段内容即为无效计划；代码变更类计划必须给出代码落点目录树（text 代码块）。
 - 稳定决策：正式计划必须跨会话自包含：冻结主项目地址、仓库类型、代码基线、新会话接手第一步、当前周期/任务、local 环境入口和中断点核验顺序；计划不得依赖思考过程、悬浮窗或隐含工作目录。
 - 稳定决策：引用其他项目代码必须逐项提供 `EXT-*`、可复现地址、版本/提交、项目根相对路径、文件/符号、用途、许可证/复制边界、可达性失败停止条件和验证回指；无外部引用必须写 `N/A + 原因 + 证据`。
-- 来源：`planning-rules/references/plan-structure-template.md`、`plan-output-gate.md`、`plan-review-checklist.md`、`minimum-task-execution-contract.md`、`implementation-overview-template.md`、`implementation-cycle-template.md`、`cross-session-plan-execution-contract.md`、`AGENTS.md`、`CLAUDE.md`、`doc/3-实施/2026-08-09_190217_REQ-PLAN-DETAIL-COMPLETE-002_实施总览.md`（历史记录，已随 `doc/` 删除而不可达）。
+- 来源：`planning-rules/references/plan-structure-template.md`、`plan-output-gate.md`、`plan-review-checklist.md`、`minimum-task-execution-contract.md`、`implementation-overview-template.md`、`implementation-cycle-template.md`、`cross-session-plan-execution-contract.md`、`AGENTS.md`、`doc/3-实施/2026-08-09_190217_REQ-PLAN-DETAIL-COMPLETE-002_实施总览.md`（历史记录，已随 `doc/` 删除而不可达）。
 - 更新时间：2026-08-09。
 
 
@@ -456,7 +456,7 @@
 - 稳定决策（2026-12-17 更新）：项目接口事实基线默认登记在项目根 `PROJECT_TEST.md` 或会话内；历史 `doc/5-tests/基线/` 只读保留，不再新建。apifox 执行前确认基线最新，执行后回写新发现接口与参数来源。
 - 稳定决策：报告明细的 request/response 固定为脱敏 JSON 字符串，`responses.json` 保留脱敏对象；基线以 append-only 事件和 v2 原子投影为事实源。
 - 稳定决策（2026-08-19 扩展）：接口级测试执行通道从「上线门禁专用」扩展到「所有接口级测试」——接口功能验证、回归、Bug 接口验证、上线门禁的接口部分统一走 apifox 真实测试并落地用例到 apifox「AI 团队」对应项目（`apifox test-case run` / `test-suite run`），环境只允许指向 local（localhost）；单元测试/代码级测试保留本地 go test/pytest。权威节为 `test-strategy-rules` 的《接口测试执行通道（强制）》；apifox skill 新增 `modules/ai-team-project.md`（AI 团队项目 projectId 解析与登记）与 `modules/api-sync-to-apifox.md`（接口新增/更新同步 apifox 强制流程，swag 生成归 `backend-rules`）。
-- 稳定决策（2026-08-20）：测试域单一事实源为项目根 `PROJECT_TEST.md`（Apifox 项目绑定 + 覆盖度铁律，团队/projectId/默认分支只登记一次）；任何 apifox 操作前先读该文件，未登记则阻断并要求用户指明。`AGENTS.md`/`CLAUDE.md` 仅保留指向 `PROJECT_TEST.md` 的一行指针，不重复写 projectId（避免多工具口径漂移）。
+- 稳定决策（2026-08-20）：测试域单一事实源为项目根 `PROJECT_TEST.md`（Apifox 项目绑定 + 覆盖度铁律，团队/projectId/默认分支只登记一次）；任何 apifox 操作前先读该文件，未登记则阻断并要求用户指明。`AGENTS.md` 仅保留指向 `PROJECT_TEST.md` 的一行指针，不重复写 projectId（避免多工具口径漂移）。
 - 稳定决策（2026-08-20）：apifox 环境三约定——默认测试执行环境 = apifox「开发环境」（baseUrl `http://127.0.0.1:<项目端口>`，即 local）；测试环境/正式环境保留存在但 agent 禁止选用（不删除、不修改、不选用，仅由人/CI 使用）。项目无可用开发环境时按 `modules/environment.md` 默认创建，环境 ID 回填 `PROJECT_TEST.md` 的「本地测试环境」表。
 - 稳定决策（2026-08-20）：开发环境必须**配置齐备环境变量**（鉴权签名 apiKey/apiSecret、默认测试登录账号密码、token 等），清单回填 `PROJECT_TEST.md`「环境变量登记」表（只登记名称/用途/来源，敏感值不落文档）；用例运行 401/403/签名错误先查环境变量缺失再查接口，不算接口失败。
 - 稳定决策（2026-08-20）：鉴权自动化四方案（`apifox-cli__skillhub/modules/test-auth.md`）——A 登录用例+extractor 提取（默认）；B 前置脚本自动续期（token 过期快必用，preProcessor customScript 查 JWT exp 快过期重登）；C 本地脚本构造（JWT 自签/批量预取）；D 全局身份认证（优先启用，D+B 组合最稳）。测试默认用管理员账号；token 必须自动获取/续期，禁止手工复制粘贴。
@@ -633,7 +633,7 @@
 
 - 稳定决策：`package-structure-rules` 是三类项目的代码位置、查找与引用唯一 Owner；人工目录树、JSON 兼容 YAML Catalog、CLI 和相邻 Skill 必须保持一致。
 - 稳定决策：后端项目无关、可独立复制的技术工具、SDK 和服务注册发现统一位于项目根 `utils/<package>/`；`utils/` 仅允许工具包子目录且不得直接存放文件，服务发现只允许 `utils/discovery/polaris/`、`utils/discovery/nacos/`，不得使用 `infrastructure/`、根 `util/`、`utils/graphql/`、`utils/asyncapi/`、`utils/avro/` 或 `utils/api/http/`。需要引用项目其他包但不承载业务流程的高关联工具统一位于独立后端 `common/util/`，直接存放当前语言文件且禁止子目录；源码根 `util/` 为废弃位置。
-- 稳定决策：前后端同仓、独立后端和独立前端项目根都直接保存 `AGENTS.md`、`CLAUDE.md`、`PROJECT_MEMORY.md`；`PROJECT_STYLE.md` 是条件文件。`AGENTS.md` 与 `CLAUDE.md` 正文必须一致，分别供 Codex 与 Claude Code 读取。Catalog 将四项建模为 `.md` 文件节点，`init` 只创建三个必需文件位置，且仅在显式启用时创建 `PROJECT_STYLE.md`，不负责或覆盖各 Owner 的文件正文；strict 仅只读拒绝双文件正文漂移。
+- 稳定决策：前后端同仓、独立后端和独立前端项目根都直接保存 `AGENTS.md`、`PROJECT_MEMORY.md`；`PROJECT_STYLE.md` 是条件文件。仓库只维护 `AGENTS.md` 一份规则文件，所有 AI 工具统一读取它（2026-12-20 用户确认 AGENTS-only）。Catalog 将三项建模为 `.md` 文件节点，`init` 只创建两个必需文件位置，且仅在显式启用时创建 `PROJECT_STYLE.md`，不负责或覆盖各 Owner 的文件正文。
 - 稳定决策：`database/connection/` 是关系型数据库、Redis、Mongo 等数据存储服务的连接、连接池与客户端初始化入口；`database/model/` 只允许 `db/`、`redis/`、`mongo/` 子目录。`database/migration/` 是自动迁移生产源码，字段和索引均按 CRUD 分类；手工执行脚本统一进入 `database/scripts/`，按执行文件类型分子目录（独立 SQL 仅在 `database/scripts/sql/ddl/`、`database/scripts/sql/index/` 与 `database/scripts/sql/field/{create,update,delete}/`，Mongo shell 脚本在 `database/scripts/js/`，Redis 执行脚本在 `database/scripts/lua/`），每个脚本叶子目录只直接保存声明扩展名文件，且与迁移源码严格隔离；旧 `database/sql/` 已废弃，命中即禁止。
 - 稳定决策：后端项目根不建立 `data/`、`data/business/`、`data/project/` 或 `data/seed/`；Catalog 将根 `data` 作为禁止路径，query、init 与 strict 必须失败关闭。该限制不影响前端 `src/data/`、业务域数据或历史 `doc/data/`。
 - 稳定决策：旧项目不自动迁移。每个独立项目以项目根 `目录规则收敛清单.yaml`（历史项目兼容 `doc/1-架构/3-目录规则收敛清单.yaml`）人工登记 `adopted_paths` 与 `legacy_source_roots`；已采纳 V2 目录可按 Catalog 扩展，遗留快照只允许维护已登记的源码文件和目录。新业务、新模块与可独立演进逻辑必须使用 V2 唯一位置，`check --policy adoption` 全程只读且不得成为绕过禁止路径的通道。
@@ -713,7 +713,7 @@
 - 稳定决策：笔记路径基准是**相对知识库根的裸相对路径**（如 `20-Knowledge/topic/note.md`），**禁止再加 `知识库/` 前缀**。根目录本身已经是 `知识库`，前缀叠加会生成嵌套目录 `D:\谷歌云盘\知识库\知识库\`。这正是 2026-08-12 发现嵌套目录的根因，且该错误约定在 Obsidian 时代就已存在（原 `D:\obsidian_data\知识库\知识库\` 同样是它的产物）。知识库现有 `INDEX.md` 的 wikilink 一直用的就是裸相对路径，是正确写法的既有证据。
 - 稳定决策：`obsidian-knowledge-flow` skill 更名 `knowledge-flow`；每轮首条中间进度的状态字段由 `Obsidian:<检索/沉淀/不适用/阻断>` 改为 `知识库:<检索/沉淀/不适用/阻断>`。四态语义保留，只有 `阻断` 判据改为「知识库目录不存在或不可读 / 路径不合法 / 写入后回读不一致」。
 - 关键事实：知识库内容治理同步完成——嵌套层 1 篇实质笔记合并回 `20-Knowledge/研发流程/`，4 篇已作废 Obsidian CLI 笔记与 Obsidian 默认欢迎页删除，2 处散落文件归位到标准布局，`INDEX.md` 死链与过期措辞清理，笔记总数 65→59，全库 wikilink 无新增死链。blog-data 系列笔记里的 "Obsidian vault" 是源 vault 的真实来源事实，按历史事实保留不改。
-- 来源：`knowledge-flow/SKILL.md`、`knowledge-flow/references/file-operations.md`、`knowledge-flow/references/knowledge-layout.md`、`AGENTS.md`、`CLAUDE.md`、`context-recovery-rules/scripts/bootstrap_agents.sh`、用户在 Plan Mode 确认的方案（`C:\Users\luode\.claude\plans\d-mellow-hippo.md`）。
+- 来源：`knowledge-flow/SKILL.md`、`knowledge-flow/references/file-operations.md`、`knowledge-flow/references/knowledge-layout.md`、`AGENTS.md`、`context-recovery-rules/scripts/bootstrap_agents.sh`、用户在 Plan Mode 确认的方案（`C:\Users\luode\.claude\plans\d-mellow-hippo.md`）。
 - 更新时间：2026-08-12。
 
 ## 知识库检索准召与主题收敛规则
@@ -755,6 +755,11 @@
 - 本仓库落地: 编译标记实际在 `frontend-design/component-library/package.json`（根 `package.json` 无 `build` 脚本），`pre_commit_gate.sh` 会在根目录报「N/A: 未检测到代码项目标记」，需另跑子目录 `npm run build` 补真实退出码证据，不能把 N/A 当作编译通过。
 - 本仓库落地: 全仓扫描守卫（`test/shared/layout_policy.py` 的 `SCAN_IGNORED_DIRECTORIES`、`test/shared/asset_eol_health_test.py` 的 `EXCLUDED_DIRS`）必须排除项目根 `worktree/`；新建任何规定 worktree 落在项目根的 skill 时，同步在这两处补排除项，否则资产治理守卫会误报本地 worktree 实体目录。
 - 记忆文件恢复口径: 对记忆文件执行 `git checkout --` 会连带覆盖其他会话遗留的未提交内容。恢复时优先用会话快照里的完整 diff（`git apply`）并用 `git hash-object` 与快照记录的 blob 哈希对账；diff 被截断时先核验其他可信来源，不凭记忆手写。
-- 本仓库落地: 归档触发条件是「与」关系——日期小节超过 3 个**且**字节超过 40,000 才强制归档，只满足其一时不强制。`AGENTS.md`、`CLAUDE.md` 与 `bootstrap_agents.sh` 三处必须同步维护同一句口径，否则 bootstrap 重新注入会把规则文件覆盖回旧文案；改完跑一次 `bootstrap_agents.sh --repo <绝对路径> --target both` 验证幂等（两个规则文件应无差异）。
+- 本仓库落地：归档触发条件是「与」关系，日期小节超过 3 个**且**字节超过 40,000 才强制归档，只满足其一时不强制。`AGENTS.md` 与 `bootstrap_agents.sh` 两处必须同步维护同一句口径，否则 bootstrap 重新注入会把规则文件覆盖回旧文案；改完跑一次 `bootstrap_agents.sh --repo <绝对路径> --target default` 验证幂等（重跑字节不变）。
 - 通用口径: 根目录扫描类脚本一律要排除隐藏文件（`.` 前缀，含 `.tmp*` 临时产物），否则产物会收录未跟踪的临时文件链接，克隆后直接断链。
 - 更新时间：2026-12-13。
+## 删除即干净口径（2026-12-20 固化）
+
+- 稳定决策：规则、模板、生成脚本、`项目设计.md` 活跃描述删掉某项内容后只写正向现状，不补写「不再维护 X」「已删除 Y」「已退役」等否定式墓碑说明；判据归 `code-conventions-rules` 的「删除即干净，不留历史说明」，收口闸门 7.1 联动核验。
+- 本仓库落地：`context-recovery-rules/scripts/bootstrap_agents.sh` 的 `create_rule_file` 只生成 `> 所有 AI 工具统一读取本文件。`；守卫测试在 `test/context-recovery-rules/bootstrap_agents_test.py`（AGENTS 前言墓碑词）与 `test/shared/meta_rule_purge_test.py`（活跃规则墓碑残留）。
+- 更新时间：2026-12-20。

@@ -106,7 +106,7 @@ class BinaryEntrypointTests(unittest.TestCase):
         # 1. 在临时项目中写入合法路径，确认 strict 仅接受四种规范入口。
         cases = (
             ("backend", ("Dockerfile", "main.go", "cmd/api/main.go")),
-            ("fullstack", ("Dockerfile", "backend/main.go", "backend/cmd/worker/main.go", "backend/crontask/sync_order/main.go", "backend/AGENTS.md", "backend/CLAUDE.md")),
+            ("fullstack", ("Dockerfile", "backend/main.go", "backend/cmd/worker/main.go", "backend/crontask/sync_order/main.go", "backend/AGENTS.md")),
         )
         for project_kind, paths in cases:
             with self.subTest(project_kind=project_kind), tempfile.TemporaryDirectory() as directory:

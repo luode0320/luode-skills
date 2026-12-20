@@ -36,6 +36,39 @@ def git_bash_path(path: Path) -> str:
 
 
 class BootstrapAgentsTests(unittest.TestCase):
+    # 墓碑措辞黑名单：删除即干净，不留历史说明。
+    TOMBSTONE_WORDS = ("不再维护", "已删除", "已移除", "已退役", "已下线", "不再提供")
+
+    def test_agents_preface_has_no_tombstone_wording(self) -> None:
+        """仓库根 AGENTS.md 前言与生成的 AGENTS.md 均不得出现墓碑式历史说明。
+
+        [参数] 无。
+        [返回] 无。
+        最近修改时间：2026-12-20 19:00:00 删除即干净：守住 AGENTS.md 前言不再出现「不再维护 CLAUDE.md」。
+        """
+        # 1. 仓库自带的 AGENTS.md 第 3 行应只表达正向现状
+        agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8").splitlines()
+        self.assertIn("> 所有 AI 工具统一读取本文件。", agents)
+        for word in self.TOMBSTONE_WORDS:
+            self.assertNotIn(word, agents[2], f"AGENTS.md 前言出现墓碑措辞：{word}")
+
+        # 2. 自举脚本新建的 AGENTS.md 前言同样不含墓碑措辞
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            result = subprocess.run(
+                [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "default"],
+                capture_output=True,
+                check=False,
+                cwd=ROOT,
+                text=True,
+                encoding="utf-8",
+                env=os.environ.copy(),
+            )
+            self.assertEqual(0, result.returncode, result.stderr)
+            preface = "\n".join((root / "AGENTS.md").read_text(encoding="utf-8").splitlines()[:3])
+            for word in self.TOMBSTONE_WORDS:
+                self.assertNotIn(word, preface, f"生成的 AGENTS.md 前言出现墓碑措辞：{word}")
+
     def test_generated_rules_allow_persistence_and_forbid_output_echo(self) -> None:
         """验证生成规则允许持久化且禁止过程性输出凭据。
 
@@ -47,7 +80,7 @@ class BootstrapAgentsTests(unittest.TestCase):
             root = Path(directory)
             (root / "project.godot").write_text("[application]\nconfig/name=\"fixture\"\n", encoding="utf-8")
             result = subprocess.run(
-                [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "both"],
+                [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "default"],
                 capture_output=True,
                 check=False,
                 cwd=ROOT,
@@ -58,8 +91,7 @@ class BootstrapAgentsTests(unittest.TestCase):
 
             self.assertEqual(0, result.returncode, result.stderr)
             agents = (root / "AGENTS.md").read_text(encoding="utf-8")
-            claude = (root / "CLAUDE.md").read_text(encoding="utf-8")
-            self.assertEqual(agents, claude)
+            self.assertFalse((root / "CLAUDE.md").exists(), "自举不应再创建 CLAUDE.md")
             self.assertIn("自行控制", agents)
             self.assertIn("备份", agents)
             self.assertIn("60-Secrets", agents)
@@ -92,15 +124,15 @@ class BootstrapAgentsTests(unittest.TestCase):
                         (root / name).write_bytes(data)
 
                 result = subprocess.run(
-                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "both"],
+                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "default"],
                     capture_output=True, check=False, cwd=ROOT, text=True, encoding="utf-8", env=os.environ.copy(),
                 )
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertTrue((root / "PROJECT_MEMORY.md").is_file())
+                self.assertFalse((root / "CLAUDE.md").exists(), "自举不应再创建 CLAUDE.md")
                 for name, data in retired.items():
                     self.assertNotIn(name, result.stdout)
-                    for rules in ("AGENTS.md", "CLAUDE.md"):
-                        self.assertNotIn(name, (root / rules).read_text(encoding="utf-8"))
+                    self.assertNotIn(name, (root / "AGENTS.md").read_text(encoding="utf-8"))
                     if with_existing_documents:
                         self.assertEqual(data, (root / name).read_bytes())
                     else:
@@ -120,7 +152,7 @@ class BootstrapAgentsTests(unittest.TestCase):
             snapshots = []
             for _ in range(2):
                 result = subprocess.run(
-                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "both"],
+                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "default"],
                     capture_output=True, check=False, cwd=ROOT, text=True, encoding="utf-8", env=os.environ.copy(),
                 )
                 self.assertEqual(0, result.returncode, result.stderr)
@@ -133,7 +165,7 @@ class BootstrapAgentsTests(unittest.TestCase):
             self.assertIn("其他数据库、缓存、消息队列", agents)
             self.assertIn("请保留这条内容。", agents)
             self.assertNotIn("所有服务只能使用 local。", agents)
-            self.assertEqual(snapshots[0], (root / "CLAUDE.md").read_bytes())
+            self.assertFalse((root / "CLAUDE.md").exists(), "自举不应再创建 CLAUDE.md")
 
     def test_goal_blocker_readonly_exception_is_scoped_and_synced(self) -> None:
         """验证 Goal 阻塞自解决只读例外的生成内容、幂等与两份文件一致。
@@ -147,7 +179,7 @@ class BootstrapAgentsTests(unittest.TestCase):
             snapshots = []
             for _ in range(2):
                 result = subprocess.run(
-                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "both"],
+                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "default"],
                     capture_output=True,
                     check=False,
                     cwd=ROOT,
@@ -158,7 +190,7 @@ class BootstrapAgentsTests(unittest.TestCase):
                 self.assertEqual(0, result.returncode, result.stderr)
                 snapshots.append((root / "AGENTS.md").read_bytes())
             self.assertEqual(snapshots[0], snapshots[1])
-            self.assertEqual(snapshots[0], (root / "CLAUDE.md").read_bytes())
+            self.assertFalse((root / "CLAUDE.md").exists(), "自举不应再创建 CLAUDE.md")
             agents = snapshots[0].decode("utf-8")
             required = [
                 "goal-blocker-self-resolution-rules",
@@ -188,7 +220,7 @@ class BootstrapAgentsTests(unittest.TestCase):
                 root = Path(directory) / repo_name
                 root.mkdir()
                 subprocess.run(
-                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "both"],
+                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "default"],
                     capture_output=True,
                     check=True,
                     cwd=ROOT,
@@ -211,12 +243,13 @@ class BootstrapAgentsTests(unittest.TestCase):
             root = Path(directory)
             # 1. 构造带标记的根目录文件、带标记的隔离子目录文件（LF 与带首尾空白的 CRLF 各一份）和无标记的普通子目录文件
             (root / "isolated").mkdir()
+            (root / "isolated-crlf").mkdir()
             (root / "plain").mkdir()
             (root / "AGENTS.md").write_bytes(f"# 根规则\n{SKIP_MANAGED_SECTIONS_MARKER}\n".encode("utf-8"))
             (root / "plain" / "AGENTS.md").write_bytes("# 普通子目录规则\n".encode("utf-8"))
             skipped = {
                 root / "isolated" / "AGENTS.md": f"# 隔离规则\n{SKIP_MANAGED_SECTIONS_MARKER}\n\n## 本文件的定位\n".encode("utf-8"),
-                root / "isolated" / "CLAUDE.md": f"# 隔离规则\r\n  {SKIP_MANAGED_SECTIONS_MARKER}\t\r\n\r\n## 本文件的定位\r\n".encode("utf-8"),
+                root / "isolated-crlf" / "AGENTS.md": f"# 隔离规则\r\n  {SKIP_MANAGED_SECTIONS_MARKER}\t\r\n\r\n## 本文件的定位\r\n".encode("utf-8"),
             }
             for path, content in skipped.items():
                 path.write_bytes(content)
@@ -226,7 +259,7 @@ class BootstrapAgentsTests(unittest.TestCase):
             for _ in range(2):
                 # 2.1 运行一次自举脚本
                 result = subprocess.run(
-                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "both"],
+                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "default"],
                     capture_output=True,
                     check=False,
                     cwd=ROOT,
@@ -243,10 +276,10 @@ class BootstrapAgentsTests(unittest.TestCase):
                 skip_lines = [line for line in result.stdout.splitlines() if line.startswith("[INFO] 已跳过: ")]
                 self.assertEqual(len(skipped), len(skip_lines), result.stdout)
                 for path in skipped:
-                    self.assertTrue(any(f"/isolated/{path.name}（" in line for line in skip_lines), result.stdout)
+                    self.assertTrue(any(f"/{path.parent.name}/AGENTS.md（" in line for line in skip_lines), result.stdout)
             self.assertEqual(runs[0][1], runs[1][1])
 
-            # 4. 隔离文件字节不变；普通子目录与根目录同步出相同的受管章节，根目录两份规则文件一致
+            # 4. 隔离文件字节不变；普通子目录与根目录同步出相同的受管章节，且不再创建 CLAUDE.md
             for path, content in skipped.items():
                 self.assertEqual(content, path.read_bytes())
             headings = {
@@ -255,7 +288,7 @@ class BootstrapAgentsTests(unittest.TestCase):
             }
             self.assertTrue(headings[root / "AGENTS.md"])
             self.assertEqual(headings[root / "AGENTS.md"], headings[root / "plain" / "AGENTS.md"])
-            self.assertEqual((root / "AGENTS.md").read_bytes(), (root / "CLAUDE.md").read_bytes())
+            self.assertFalse((root / "CLAUDE.md").exists(), "自举不应再创建 CLAUDE.md")
 
 
 if __name__ == "__main__":

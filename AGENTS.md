@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> 默认 使用 `AGENTS.md`，Claude 使用 `CLAUDE.md`，内容规则相同。
+> 所有 AI 工具统一读取本文件。
 
 ## 用户托付与 PUA 施压规则（最高优先级）
 

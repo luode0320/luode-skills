@@ -709,33 +709,6 @@ def check_environment_config_path(
     return []
 
 
-def check_required_file_content_contracts(
-    catalog: dict[str, Any], root: Path, project_kind: str | None, touched_paths: set[str] | None = None,
-) -> list[str]:
-    """校验同项目根受 Catalog 约束的文件正文保持一致。
-
-    [参数] catalog 为位置 Catalog，root 为待检查项目根，project_kind 为项目类型，touched_paths 为增量触及路径集合。
-    [返回] list[str]：存在且应当同内容的文件不一致时返回稳定错误。
-    最近修改时间: 2026-12-16 11:45:00 支持 --diff-only 在相关文件被改动时才校验一致性。
-    """
-    if project_kind is None:
-        return []
-    errors: list[str] = []
-    # 1. 仅校验当前项目类型、文件节点且显式声明内容契约的 Catalog 条目。
-    for entry in catalog["entries"]:
-        expected_path = entry.get("content_must_match")
-        if entry["project_kind"] != project_kind or entry.get("node_kind") != "file" or not expected_path:
-            continue
-        if touched_paths is not None and entry["canonical_path"] not in touched_paths and expected_path not in touched_paths:
-            continue
-        target = root / entry["canonical_path"]
-        expected = root / expected_path
-        # 2. 旧项目可以暂未补齐双文件；只有二者实际存在时才拒绝正文漂移。
-        if target.is_file() and expected.is_file() and target.read_bytes() != expected.read_bytes():
-            errors.append(f"规则文件内容不一致: {entry['canonical_path']} 必须与 {expected_path} 一致")
-    return errors
-
-
 def check_required_root_files(
     catalog: dict[str, Any], root: Path, project_kind: str | None, touched_paths: set[str] | None = None,
 ) -> list[str]:
@@ -1116,10 +1089,9 @@ def command_check(catalog: dict[str, Any], args: argparse.Namespace) -> int:
     # 4.2 config/embedded/ 废弃检查在全树模式依赖全目录事实；增量模式仅在改动触及时执行。
     if args.policy == "strict":
         errors.extend(check_environment_config_mutual_exclusion(root, args.project_kind, touched_paths))
-    # 5. strict 校验新项目根 Dockerfile 和双平台规则正文；adoption 不借此强迫旧项目补迁移文件。
+    # 5. strict 校验新项目根 Dockerfile；adoption 不借此强迫旧项目补迁移文件。
     if args.policy == "strict":
         errors.extend(check_required_root_files(catalog, root, args.project_kind, touched_paths))
-        errors.extend(check_required_file_content_contracts(catalog, root, args.project_kind, touched_paths))
     payload = {
         "ok": not errors or args.policy == "legacy",
         "policy": args.policy,

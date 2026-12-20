@@ -5,13 +5,12 @@ set -euo pipefail
 # 用法:
 #   bootstrap_agents.sh
 #   bootstrap_agents.sh --repo /path/to/repo
-#   bootstrap_agents.sh --target claude        # Claude Code 环境，创建/同步 CLAUDE.md
 #   bootstrap_agents.sh --target default       # 默认环境，创建/同步 AGENTS.md（默认）
-#   bootstrap_agents.sh --target both          # 同时创建/同步 AGENTS.md 与 CLAUDE.md
+#   bootstrap_agents.sh --target codex         # 与 default 等价，创建/同步 AGENTS.md
 #
 # 说明:
-#   - --target 只决定根目录"缺失时创建哪个"规则文件；显式 --target both 会以 AGENTS.md 覆盖同步根 CLAUDE.md；
-#   - 无论 target 为何，根目录与子目录中所有已存在的 AGENTS.md / CLAUDE.md 都会被同步。
+#   - 仓库只维护 AGENTS.md 一份规则文件；--target claude / both 已退役，传入会直接报错。
+#   - 根目录与子目录中所有已存在的 AGENTS.md 都会被同步。
 #   - 例外：子目录规则文件含独占一行的 <!-- bootstrap-agents:skip-managed-sections --> 时只打印跳过原因、不写入；根目录文件不受该标记影响。
 
 REPO_DIR="$(pwd)"
@@ -29,22 +28,23 @@ while [[ $# -gt 0 ]]; do
       ;;
     --target)
       if [[ $# -lt 2 ]]; then
-        echo "[ERROR] --target 需要一个参数（default|claude|both）" >&2
+        echo "[ERROR] --target 需要一个参数（default|codex）" >&2
         exit 1
       fi
       case "$2" in
-        default|codex|claude|both) TARGET="$2" ;;
-        *) echo "[ERROR] --target 取值必须是 default|claude|both" >&2; exit 1 ;;
+        default|codex) TARGET="$2" ;;
+        claude|both) echo "[ERROR] --target $2 已退役：仓库只维护 AGENTS.md，不再创建或同步 CLAUDE.md" >&2; exit 1 ;;
+        *) echo "[ERROR] --target 取值必须是 default|codex" >&2; exit 1 ;;
       esac
       shift 2
       ;;
     -h|--help)
-      echo "Usage: $0 [--repo /path/to/repo] [--target default|claude|both]"
+      echo "Usage: $0 [--repo /path/to/repo] [--target default|codex]"
       exit 0
       ;;
     *)
       echo "[ERROR] 未知参数: $1" >&2
-      echo "Usage: $0 [--repo /path/to/repo] [--target default|claude|both]" >&2
+      echo "Usage: $0 [--repo /path/to/repo] [--target default|codex]" >&2
       exit 1
       ;;
   esac
@@ -190,7 +190,7 @@ EOF
 )
 
 BODY_LANGUAGE=$(cat <<'EOF'
-- 本仓库所有面向用户的自然语言输出——最终回复、中间进度、工具叙述、模型推理——默认一律使用简体中文。
+- 本仓库所有面向用户的自然语言输出（最终回复、中间进度、工具叙述、模型推理）默认一律使用简体中文。
 - 代码符号、命令、路径、字段名、报错原文可保留原文，解释性文字用简体中文。
 EOF
 )
@@ -491,9 +491,9 @@ PY
 
 create_rule_file() {
   local file="$1"
-  printf '# AGENTS.md / CLAUDE.md\n\n' > "$file"
+  printf '# AGENTS.md\n\n' > "$file"
   cat >> "$file" <<'EOF'
-> 默认 使用 `AGENTS.md`，Claude 使用 `CLAUDE.md`，内容规则相同。
+> 所有 AI 工具统一读取本文件。
 EOF
   echo "[OK] 已创建: $file"
 }
@@ -641,7 +641,7 @@ PY
 }
 
 # sync_agents_file
-# [参数] file: 需要同步受管章节的 AGENTS.md / CLAUDE.md 文件路径
+# [参数] file: 需要同步受管章节的 AGENTS.md 文件路径
 # [返回] 无
 # 最近修改时间: 2026-12-15 10:50:00 恢复用户托付与 PUA 施压章节为受管第 1 节，重建 15 节受管章节
 sync_agents_file() {
@@ -681,7 +681,7 @@ sync_agents_file() {
 
 # has_skip_marker
 # 判断规则文件是否含独占一行的跳过标记（允许首尾空白与 CRLF 行尾）
-# [参数] file: 子目录中的 AGENTS.md / CLAUDE.md 文件路径
+# [参数] file: 子目录中的 AGENTS.md 文件路径
 # [返回] 含跳过标记时退出码为 0，否则非 0
 # 最近修改时间: 2026-10-08 11:04:29 新增, 识别子目录精简规则文件的跳过标记
 has_skip_marker() {
@@ -695,13 +695,11 @@ resolve_python
 # 会导致中文 [INFO]/[ERROR] 提示在终端里乱码（实测复现）；强制 UTF-8 让文件与输出编码口径一致。
 export PYTHONIOENCODING=utf-8
 
-# 1) 按 --target 创建缺失的根目录规则文件
+# 1) 按 --target 创建缺失的根目录规则文件（仅 AGENTS.md）
 declare -a TARGET_FILES=()
 case "$TARGET" in
   default) TARGET_FILES=("$REPO_DIR/AGENTS.md") ;;
   codex)  TARGET_FILES=("$REPO_DIR/AGENTS.md") ;;
-  claude) TARGET_FILES=("$REPO_DIR/CLAUDE.md") ;;
-  both)   TARGET_FILES=("$REPO_DIR/AGENTS.md" "$REPO_DIR/CLAUDE.md") ;;
 esac
 
 for f in "${TARGET_FILES[@]}"; do
@@ -723,19 +721,11 @@ fi
 # 3) 初始化或同步项目长期记忆骨架
 sync_project_memory_file "$PROJECT_MEMORY_FILE"
 
-# 4) 同步根目录所有已存在的规则文件（AGENTS.md / CLAUDE.md）
-for name in AGENTS.md CLAUDE.md; do
-  sync_agents_file "$REPO_DIR/$name"
-done
-
-# 5) 显式要求双平台规则时，AGENTS.md 是唯一正文源，避免默认平台与 Claude Code 读取不同规则。
-if [[ "$TARGET" == "both" ]] && ! cmp -s "$REPO_DIR/AGENTS.md" "$REPO_DIR/CLAUDE.md"; then
-  cp "$REPO_DIR/AGENTS.md" "$REPO_DIR/CLAUDE.md"
-  echo "[INFO] 已以 AGENTS.md 同步根 CLAUDE.md"
-fi
+# 4) 同步根目录已存在的规则文件（仅 AGENTS.md）
+sync_agents_file "$REPO_DIR/AGENTS.md"
 
 # list_subdir_rule_files
-# 枚举子目录中的 AGENTS.md / CLAUDE.md，跳过依赖、构建缓存与版本库目录
+# 枚举子目录中的 AGENTS.md，跳过依赖、构建缓存与版本库目录
 # [参数] 无
 # [返回] 每行输出一个按路径排序的规则文件
 # 最近修改时间: 2026-12-10 00:00:00 改用 Python 枚举，避免 Windows PATH 中同名 find.exe 破坏参数解析
@@ -767,7 +757,7 @@ for current, dirs, files in os.walk(root):
     if current_path == root:
         continue
     for name in files:
-        if name in {"AGENTS.md", "CLAUDE.md"}:
+        if name == "AGENTS.md":
             matches.append((current_path / name).as_posix())
 
 for path in sorted(matches):
@@ -775,7 +765,7 @@ for path in sorted(matches):
 PY
 }
 
-# 6) 同步子目录中所有已存在的 AGENTS.md / CLAUDE.md
+# 6) 同步子目录中所有已存在的 AGENTS.md
 while IFS= read -r extra_file; do
   extra_file="$(to_bash_path "$extra_file")"
   # 1. 含跳过标记的刻意精简规则文件只提示原因，不写入

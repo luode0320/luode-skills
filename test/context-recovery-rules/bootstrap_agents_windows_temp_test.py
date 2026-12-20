@@ -35,7 +35,7 @@ class BootstrapAgentsWindowsTempTests(unittest.TestCase):
             snapshots = []
             for _ in range(2):
                 result = subprocess.run(
-                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "both"],
+                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "default"],
                     capture_output=True,
                     check=False,
                     cwd=ROOT,
@@ -61,9 +61,9 @@ class BootstrapAgentsWindowsTempTests(unittest.TestCase):
             self.assertIn("- 需用户手动清理。", agents)
             self.assertNotIn("cleanup-temp-targets", agents)
 
-            # 5. 其它受管章节照常同步，用户手写内容保留，双文件一致
+            # 5. 其它受管章节照常同步，用户手写内容保留，且不再创建 CLAUDE.md
             self.assertIn("请保留这条内容。", agents)
-            self.assertEqual(snapshots[0], (root / "CLAUDE.md").read_bytes())
+            self.assertFalse((root / "CLAUDE.md").exists(), "自举不应再创建 CLAUDE.md")
 
 
 if __name__ == "__main__":

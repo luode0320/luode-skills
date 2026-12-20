@@ -8,7 +8,7 @@
 
 本守卫把两类不可退让的事实钉成断言：
 1. 元规则字面量与已删除的 skill 目录不得回归；
-2. 六条安全红线必须在 `AGENTS.md` 与自举脚本常量里同时存在，且两份规则文件字节一致。
+2. 六条安全红线必须在 `AGENTS.md` 与自举脚本常量里同时存在，且 `CLAUDE.md` 不得再回归。
 
 第 2 项是这次重构唯一不能出错的地方：删规则时把红线一起带走，比流程链过长严重得多。
 """
@@ -158,18 +158,40 @@ class SafetyRedLineTest(unittest.TestCase):
         missing = [label for label, anchor in RED_LINE_ANCHORS.items() if anchor not in script]
         self.assertEqual(missing, [], f"自举脚本丢失安全红线：{missing}")
 
-    def test_rule_files_are_byte_identical(self) -> None:
-        """AGENTS.md 与 CLAUDE.md 必须逐字节一致。
+    def test_claude_rule_file_stays_removed(self) -> None:
+        """CLAUDE.md 已退役，不得重新出现。
+
+        仓库只维护 AGENTS.md 一份规则文件；本用例防止旧双文件口径回潮。
 
         [参数] 无。
         [返回] None：断言失败时抛出 AssertionError。
-        最近修改时间：2026-10-31；改动原因：重构删规则后守住安全红线。
+        最近修改时间：2026-12-20；改动原因：AGENTS-only 改造后改为断言 CLAUDE.md 不再存在。
         """
-        self.assertEqual(AGENTS.read_bytes(), CLAUDE.read_bytes(), "两份规则文件不一致")
+        self.assertFalse(CLAUDE.exists(), "CLAUDE.md 已退役，不应重新出现")
+
+    def test_no_tombstone_wording_for_retired_claude_md(self) -> None:
+        """退役 CLAUDE.md 后，活跃规则与设计文档不得残留「不再维护 CLAUDE.md」墓碑说明。
+
+        [参数] 无。
+        [返回] None：断言失败时抛出 AssertionError。
+        最近修改时间：2026-12-20 19:00:00 删除即干净：守住 CLAUDE.md 墓碑措辞不得残留于活跃规则与生成前言。
+        """
+        tombstone = ("不再维护 `CLAUDE.md`", "不再维护 CLAUDE.md")
+        targets = [ROOT / "AGENTS.md", ROOT / "项目设计.md"]
+        targets += sorted((ROOT / "package-structure-rules" / "references").glob("*.md"))
+        offenders: list[str] = []
+        for path in targets:
+            if not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8")
+            hits = [token for token in tombstone if token in text]
+            if hits:
+                offenders.append(f"{path.relative_to(ROOT).as_posix()} -> {hits}")
+        self.assertEqual(offenders, [], f"活跃规则残留 CLAUDE.md 墓碑说明：{offenders}")
 
 
     def test_goal_blocker_readonly_exception_anchors_present(self) -> None:
-        """验证三处规则均包含 Goal 只读例外并清除旧句且红线锚点仍在。
+        """验证两处规则均包含 Goal 只读例外并清除旧句且红线锚点仍在。
 
         [参数] 无。
         [返回] None：断言失败时抛出 AssertionError。
@@ -177,7 +199,6 @@ class SafetyRedLineTest(unittest.TestCase):
         """
         texts = {
             "AGENTS.md": AGENTS.read_text(encoding="utf-8"),
-            "CLAUDE.md": CLAUDE.read_text(encoding="utf-8"),
             "bootstrap_agents.sh": BOOTSTRAP.read_text(encoding="utf-8"),
         }
         required = [
