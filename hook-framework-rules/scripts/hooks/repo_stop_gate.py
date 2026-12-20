@@ -1,6 +1,6 @@
 """仓库级 Stop 门禁包装脚本：把两条只读检查接入会话结束时的门禁。
 
-本脚本只作为宿主与既有检查脚本之间的适配层：读取宿主编排上下文、判定当前工作目录是否归属本仓库、
+本脚本只作为宿主与既有检查脚本之间的适配层：读取宿主编排上下文、从当前工作目录解析被检仓库根、
 在有改动时以只读参数调用对应检查脚本，并把结论映射为宿主可识别的退出码。
 标准输出恒为空，阻断原因与告警只写标准错误，且总长度受上限约束。
 """
@@ -32,91 +32,113 @@ GATE_DIFF_ARG = "--diff-only"
 
 GATE_SUMMARY_ARG = "--summary"
 
+# 合并检查项的根归属：目标根表示子检查的 --root 语义是被检仓库；规则根表示子检查的 --root 语义是规则资产仓库；
+# 拆分根表示同一 --root 承担两种语义，需要同时把规则资产根单独透传，避免业务仓库里找不到规则目录与来源映射。
+ROOT_KIND_TARGET = "target"
+
+ROOT_KIND_RULES = "rules"
+
+ROOT_KIND_SPLIT = "split"
+
+RULES_ROOT_ARG = "--rules-root"
+
 # 合并检查：同一处理器内按改动范围顺序执行九项只读检查，共用一次改动状态读取。
-# 每项为（检查名, 脚本相对路径, 内部超时秒数, 阻断标记, 附加参数元组, 范围判定）。
+# 每项为（检查名, 脚本相对路径, 内部超时秒数, 阻断标记, 附加参数元组, 范围判定, 是否透传根, 根归属）。
 # 范围判定接收改动路径列表，返回 False 时跳过该项，避免与本次改动无关的检查消耗预算。
-# 九项内部超时合计 7.0 秒，比 hook 声明的 10 秒 Stop 预算少 3 秒，留足改动状态读取与进程启动余量。
-CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...], str, bool], ...] = (
+# 九项内部超时合计 6.5 秒，比 hook 声明的 10 秒 Stop 预算少 3.5 秒，留足改动状态读取与进程启动余量。
+# 单项分配按实测耗时留出余量：test-pollution 与 markdown-links 改为剪枝遍历后实测分别约 0.32 秒与
+# 0.84 秒，对应预算收到 0.5 秒与 1.5 秒；frontend-static 要跑完 11 个子脚本，实测约 1.4 到 1.6 秒，
+# 原 0.4 秒必然超时，故扩到 1.8 秒，其余各项沿用原分配。
+CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...], str, bool, str], ...] = (
     (
         "code-rules",
         "git-collaboration-rules/scripts/code_rules_gate.py",
-        0.7,
+        1.3,
         "[code-rules-gate] 失败子门禁：",
         (GATE_DIFF_ARG,),
         "touches_code",
         True,
+        ROOT_KIND_TARGET,
     ),
     (
         "test-pollution",
         "test-strategy-rules/scripts/scan_test_pollution.py",
-        2.8,
+        0.5,
         "POLLUTION: FAIL",
         (GATE_DIFF_ARG,),
         "touches_code",
         True,
+        ROOT_KIND_TARGET,
     ),
     (
         "skill-corpus",
         "skill-governance-rules/scripts/scan_skill_corpus.py",
-        0.15,
+        0.25,
         "[FAIL]",
         (GATE_SUMMARY_ARG,),
         "touches_skill_entry",
         True,
+        ROOT_KIND_RULES,
     ),
     (
         "description-audit",
         "code-change-finalization-gate-rules/scripts/description_audit.py",
-        0.15,
+        0.25,
         "[audit] gaps=",
         (),
         "touches_skill_entry",
         True,
+        ROOT_KIND_RULES,
     ),
     (
         "pua-consistency",
         "pua/scripts/validate-consistency.py",
-        0.15,
+        0.3,
         "PUA_CONSISTENCY: FAIL",
         (GATE_SUMMARY_ARG,),
         "touches_pua",
         True,
+        ROOT_KIND_RULES,
     ),
     (
         "owner-router",
         "code-style-consistency-rules/scripts/static_owner_router.py",
-        0.2,
+        0.4,
         "来源映射校验失败",
         ("--changed-from-git",),
         "touches_code_or_markdown",
         True,
+        ROOT_KIND_SPLIT,
     ),
     (
         "punctuation",
         "delivery-rules/scripts/check_punctuation.py",
-        0.35,
+        0.7,
         "PUNCTUATION: FAIL",
         (GATE_DIFF_ARG, GATE_SUMMARY_ARG),
         "touches_markdown",
         True,
+        ROOT_KIND_TARGET,
     ),
     (
         "frontend-static",
         "frontend-design/scripts/run_static_checks.py",
-        0.2,
+        1.8,
         "FRONTEND_STATIC: FAIL",
         (),
         "always_applies",
         True,
+        ROOT_KIND_TARGET,
     ),
     (
         "markdown-links",
         "test/shared/markdown_link_integrity_test.py",
-        2.3,
+        1.5,
         "FAILED (",
         (),
         "touches_markdown",
         False,
+        ROOT_KIND_TARGET,
     ),
 )
 
@@ -251,23 +273,29 @@ def resolve_cwd(payload: Dict[str, Any]) -> Optional[Path]:
         return None
 
 
-def is_inside_repo(cwd: Path) -> bool:
-    """判断工作目录是否归属本仓库。
+def resolve_work_root(cwd: Path) -> Optional[Path]:
+    """解析本次门禁要检查的仓库根目录。
 
-    [参数] cwd: 已解析的工作目录。
-    [返回] bool：等于仓库根或位于其子目录时为真。
-    最近修改时间：2026-12-15 23:45:00；新增归属判定，用路径前缀关系代替字符串比较。
+    [参数] cwd: 宿主传入并已解析的工作目录。
+    [返回] Path 或 None：cwd 位于规则仓库内时返回该仓库根；否则向上回溯到最近的带 .git 的目录并返回；找不到返回 None。
+    最近修改时间：2026-12-20 16:30:00；业务项目子目录也能回溯到项目根，避免只认仓库根目录本身。
     """
-    # 1. 归属只看解析后的路径关系，不看原始文本，避免别名路径误判。
-    return cwd == REPO_ROOT or cwd.is_relative_to(REPO_ROOT)
+    # 1. 规则仓库自身及其子目录统一回落到规则仓库根，保持自检口径不变。
+    if cwd == REPO_ROOT or cwd.is_relative_to(REPO_ROOT):
+        return REPO_ROOT
+    # 2. 业务项目场景：从宿主工作目录向上找最近的 git 仓库根，子目录同样能定位到项目根。
+    for candidate in (cwd, *cwd.parents):
+        if (candidate / GIT_DIR_NAME).exists():
+            return candidate
+    return None
 
 
-def parse_status_paths(text: str) -> List[str]:
+def parse_status_paths(text: str, work_root: Path = REPO_ROOT) -> List[str]:
     """把 porcelain 状态输出解析为仓库相对路径列表。
 
-    [参数] text: git status --porcelain 的标准输出文本。
+    [参数] text: git status --porcelain 的标准输出文本；work_root: 被检仓库根目录，用于展开未跟踪目录。
     [返回] List[str]：去重后的相对路径列表；重命名取箭头后的新路径，未跟踪目录展开为目录内实际文件。
-    最近修改时间：2026-12-20 01:30:00；新增状态路径解析，供改动范围判定与未跟踪目录展开复用。
+    最近修改时间：2026-12-20 15:40:00；未跟踪目录展开改为按被检仓库根解析，支持业务项目仓库。
     """
     # 1. 逐行取状态位之后的路径，重命名取箭头后的新路径并去掉引号转义。
     paths: List[str] = []
@@ -284,11 +312,11 @@ def parse_status_paths(text: str) -> List[str]:
             continue
         # 2. 未跟踪目录在 normal 模式下只给目录名，展开成实际文件，避免按目录名误判后缀。
         if entry.endswith("/"):
-            directory = REPO_ROOT / entry.rstrip("/")
+            directory = work_root / entry.rstrip("/")
             if directory.is_dir():
                 for item in sorted(directory.rglob("*")):
                     if item.is_file():
-                        relative = item.relative_to(REPO_ROOT).as_posix()
+                        relative = item.relative_to(work_root).as_posix()
                         if relative not in paths:
                             paths.append(relative)
             continue
@@ -297,18 +325,18 @@ def parse_status_paths(text: str) -> List[str]:
     return paths
 
 
-def changed_paths() -> Optional[List[str]]:
+def changed_paths(work_root: Path = REPO_ROOT) -> Optional[List[str]]:
     """读取仓库改动路径。
 
-    [参数] 无。
+    [参数] work_root: 被检仓库根目录，缺省为规则仓库根。
     [返回] List[str] 或 None：改动路径列表，无改动为空列表，读取失败为 None。
-    最近修改时间：2026-12-20 01:30:00；由改动状态布尔值升级为路径列表，供范围短路复用。
+    最近修改时间：2026-12-20 15:40:00；改为按被检仓库根读取改动清单，支持业务项目仓库。
     """
-    # 1. 以仓库根为工作目录读取改动清单，失败或超时都不当作「无改动」。
+    # 1. 以被检仓库根为工作目录读取改动清单，失败或超时都不当作「无改动」。
     try:
         completed = subprocess.run(
             [GIT_EXECUTABLE, *GIT_STATUS_ARGS],
-            cwd=str(REPO_ROOT),
+            cwd=str(work_root),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             timeout=GIT_STATUS_TIMEOUT_SECONDS,
@@ -317,7 +345,7 @@ def changed_paths() -> Optional[List[str]]:
         return None
     if completed.returncode != 0:
         return None
-    return parse_status_paths(completed.stdout.decode(ENCODING_UTF8, "ignore"))
+    return parse_status_paths(completed.stdout.decode(ENCODING_UTF8, "ignore"), work_root)
 
 
 def _is_code_scan_candidate(path: str) -> bool:
@@ -407,6 +435,9 @@ def always_applies(paths: List[str]) -> bool:
     return True
 
 
+# 被检仓库的 git 目录名，用于判定宿主工作目录自身是否为独立仓库根。
+GIT_DIR_NAME = ".git"
+
 # 范围谓词注册表：CLOSEOUT_CHECKS 元组用谓词名引用，运行时再解析，避免定义顺序耦合。
 SCOPE_PREDICATES: Dict[str, Callable[[List[str]], bool]] = {
     "touches_code": touches_code,
@@ -423,22 +454,33 @@ def run_check_script(
     internal_timeout: float,
     extra_args: Tuple[str, ...],
     pass_root: bool = True,
+    work_root: Path = REPO_ROOT,
+    root_kind: str = ROOT_KIND_TARGET,
 ) -> Tuple[Optional[int], str]:
     """以只读参数运行单个检查脚本。
 
-    [参数] relative: 检查脚本相对仓库根的路径；internal_timeout: 子进程超时秒数；
-    extra_args: 透传给检查脚本的附加参数元组。
+    [参数] relative: 检查脚本相对规则仓库根的路径；internal_timeout: 子进程超时秒数；
+    extra_args: 透传给检查脚本的附加参数元组；pass_root: 是否透传被检仓库根；work_root: 被检仓库根目录；
+    root_kind: 根归属，规则根时 --root 传规则资产根，拆分根时额外把规则资产根透传给 --rules-root。
     [返回] 元组：退出码在超时或启动失败时为 None，第二项为合并输出文本。
-    最近修改时间：2026-12-19 22:05:00；支持按检查透传附加参数并把超时改为浮点秒数。
+    最近修改时间：2026-12-20 17:55:00；按检查的根语义分别传被检仓库根、规则资产根或两者。
     """
-    # 1. 脚本路径与根目录都取本仓库，子进程环境固定 UTF-8 且不写字节码。
+    # 1. 脚本路径取规则仓库，子进程环境固定 UTF-8 且不写字节码。
     script = REPO_ROOT / relative
     environment = os.environ.copy()
     environment[CHILD_ENV_UTF8_MODE] = CHILD_ENV_ENABLED
     environment[CHILD_ENV_IO_ENCODING] = ENCODING_UTF8
     environment[CHILD_ENV_NO_BYTECODE] = CHILD_ENV_ENABLED
-    # 2. 仅对支持 `--root` 的检查透传根目录；unittest 脚本不接受该参数，直接按脚本路径运行。
-    root_args = (GATE_ROOT_ARG, str(REPO_ROOT)) if pass_root else ()
+    # 2. 仅对支持 `--root` 的检查透传根参数：规则语义的检查传规则资产根，
+    #    被检语义的检查传被检仓库根，拆分根检查两者都传；unittest 脚本不接受该参数，直接按脚本路径运行。
+    root_args: Tuple[str, ...] = ()
+    if pass_root:
+        if root_kind == ROOT_KIND_RULES:
+            root_args = (GATE_ROOT_ARG, str(REPO_ROOT))
+        elif root_kind == ROOT_KIND_SPLIT:
+            root_args = (GATE_ROOT_ARG, str(work_root), RULES_ROOT_ARG, str(REPO_ROOT))
+        else:
+            root_args = (GATE_ROOT_ARG, str(work_root))
     try:
         completed = subprocess.run(
             [
@@ -448,7 +490,7 @@ def run_check_script(
                 *root_args,
                 *extra_args,
             ],
-            cwd=str(REPO_ROOT),
+            cwd=str(work_root),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             timeout=internal_timeout,
@@ -461,19 +503,24 @@ def run_check_script(
     return completed.returncode, completed.stdout.decode(ENCODING_UTF8, "ignore")
 
 
-def run_gate(check: str, paths: List[str]) -> Tuple[Optional[int], str, bool]:
+def run_gate(
+    check: str,
+    paths: List[str],
+    work_root: Path = REPO_ROOT,
+) -> Tuple[Optional[int], str, bool]:
     """以只读参数运行指定检查。
 
-    [参数] check: 已校验的检查名；paths: 本轮改动路径列表，用于按范围跳过无关子检查。
+    [参数] check: 已校验的检查名；paths: 本轮改动路径列表，用于按范围跳过无关子检查；
+    work_root: 被检仓库根目录，由宿主工作目录解析得到。
     [返回] 三元组：退出码在超时或启动失败时为 None，第二项为合并输出文本，第三项为是否判定为阻断。
-    最近修改时间：2026-12-20 01:30:00；合并检查按改动范围跳过无关子检查。
+    最近修改时间：2026-12-20 15:40:00；把被检仓库根透传给子检查，不再固定规则仓库。
     """
     # 1. 合并检查按范围顺序跑各项，遇到阻断项即返回，避免后续检查继续消耗预算。
     if check == CLOSEOUT_CHECK_NAME:
-        for _name, relative, internal_timeout, marker, extra_args, predicate, pass_root in CLOSEOUT_CHECKS:
+        for _name, relative, internal_timeout, marker, extra_args, predicate, pass_root, root_kind in CLOSEOUT_CHECKS:
             if not SCOPE_PREDICATES[predicate](paths):
                 continue
-            code, output_text = run_check_script(relative, internal_timeout, extra_args, pass_root)
+            code, output_text = run_check_script(relative, internal_timeout, extra_args, pass_root, work_root, root_kind)
             if code is None:
                 return None, "", False
             if code == EXIT_ALLOW:
@@ -481,7 +528,7 @@ def run_gate(check: str, paths: List[str]) -> Tuple[Optional[int], str, bool]:
             return code, output_text, code in CLOSEOUT_BLOCKING_CODES and marker in output_text
         return EXIT_ALLOW, "", False
     relative, internal_timeout, marker = CHECK_SCRIPTS[check]
-    code, output_text = run_check_script(relative, internal_timeout, (GATE_DIFF_ARG,))
+    code, output_text = run_check_script(relative, internal_timeout, (GATE_DIFF_ARG,), work_root=work_root)
     blocked = code == EXIT_WARN and marker in output_text
     return code, output_text, blocked
 
@@ -557,16 +604,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     cwd = resolve_cwd(payload)
     if cwd is None:
         return emit_warning(MSG_CWD_INVALID)
-    if not is_inside_repo(cwd):
+    work_root = resolve_work_root(cwd)
+    if work_root is None:
         return EXIT_ALLOW
     # 5. 工作树干净时跳过检查，不为无关改动付出子进程成本。
-    paths = changed_paths()
+    paths = changed_paths(work_root)
     if paths is None:
         return emit_warning(MSG_GIT_FAILED)
     if not paths:
         return EXIT_ALLOW
     # 6. 运行检查脚本，合并检查按改动范围跳过无关子检查，退出码 1 或 2 且含阻断标记即判阻断。
-    code, output_text, blocked = run_gate(check, paths)
+    code, output_text, blocked = run_gate(check, paths, work_root)
     if code == EXIT_ALLOW:
         return EXIT_ALLOW
     if blocked:

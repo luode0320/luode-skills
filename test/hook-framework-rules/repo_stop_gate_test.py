@@ -138,6 +138,9 @@ SUBCHECK_EXTRA_ARGS: Dict[str, Tuple[str, ...]] = {
 # unittest 脚本不接受 `--root`，包装脚本对这两项只传脚本路径与附加参数。
 SUBCHECK_NO_ROOT: Tuple[str, ...] = ("markdown-links",)
 
+# 根语义拆分的子检查：除被检仓库根 `--root` 外，还必须收到规则资产根 `--rules-root`。
+SUBCHECK_RULES_ROOT: Tuple[str, ...] = ("owner-router",)
+
 CLOSEOUT_TIMEOUT_PATTERN = re.compile(r"^\s*(\d+(?:\.\d+)?),\s*$", re.MULTILINE)
 
 
@@ -161,9 +164,18 @@ MODE = os.environ.get("REPO_STOP_GATE_FAKE_MODE", "pass")
 # 合并检查下每个子检查读自己的专属模式变量，未设置时沿用通用模式。
 MODE = os.environ.get("{mode_env}", MODE)
 EXPECTED_ARGS = {expected_args}
-if sys.argv[1:] != list(EXPECTED_ARGS):
-    print("[fake-args-mismatch] " + repr(sys.argv[1:]))
+RAW_ARGS = sys.argv[1:]
+ROOT_FLAGS = ("--root", "--rules-root")
+# 根参数的值由调用方决定，这里只校验参数形状与顺序，并回写实际收到的根。
+SHAPE = ["<root>" if index and EXPECTED_ARGS[index - 1] in ROOT_FLAGS else item for index, item in enumerate(EXPECTED_ARGS)]
+ACTUAL_SHAPE = ["<root>" if index and index - 1 < len(RAW_ARGS) and RAW_ARGS[index - 1] in ROOT_FLAGS else item for index, item in enumerate(RAW_ARGS)]
+if ACTUAL_SHAPE != SHAPE:
+    print("[fake-args-mismatch] " + repr(RAW_ARGS))
     sys.exit(64)
+for index, flag in enumerate(EXPECTED_ARGS):
+    if flag in ROOT_FLAGS:
+        suffix = ".root" if flag == "--root" else "." + flag.lstrip("-") + ".root"
+        Path("{marker_name}_{check_name}" + suffix).write_text(RAW_ARGS[index + 1], encoding="utf-8")
 Path("{marker_name}_{check_name}").write_text(MODE, encoding="utf-8")
 if MODE == "pass":
     print("{pass_text}")
@@ -215,11 +227,12 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         for check, relative in GATE_RELATIVE.items():
             script_path = target / relative
             script_path.parent.mkdir(parents=True, exist_ok=True)
-            expected = (
-                repr(SUBCHECK_EXTRA_ARGS[check])
-                if check in SUBCHECK_NO_ROOT
-                else repr(("--root", str(target), *SUBCHECK_EXTRA_ARGS[check]))
-            )
+            if check in SUBCHECK_NO_ROOT:
+                expected = repr(SUBCHECK_EXTRA_ARGS[check])
+            elif check in SUBCHECK_RULES_ROOT:
+                expected = repr(("--root", str(target), "--rules-root", str(target), *SUBCHECK_EXTRA_ARGS[check]))
+            else:
+                expected = repr(("--root", str(target), *SUBCHECK_EXTRA_ARGS[check]))
             text = FAKE_TEMPLATE.format(
                 pass_text=GATE_PASS_TEXT[check],
                 block_marker=GATE_BLOCK_MARKER[check],
@@ -238,6 +251,27 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         )
         exclude = target / ".git" / "info" / "exclude"
         exclude.write_text("\n".join(EXCLUDE_ENTRIES) + "\n", encoding="utf-8", newline="\n")
+        return target
+
+    def _make_business_repo(self) -> Path:
+        """构造独立的业务项目仓库夹具，用于验证被检仓库根取自宿主工作目录。
+
+        [参数] 无。
+        [返回] Path：已初始化 git 的独立业务项目仓库根目录。
+        最近修改时间：2026-12-20 15:40:00；新增业务项目仓库夹具，支撑工作根契约断言。
+        """
+        holder = tempfile.TemporaryDirectory(prefix="repo_stop_gate_business_")
+        self.addCleanup(holder.cleanup)
+        target = Path(holder.name) / "business"
+        target.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["git", "init", "-q"],
+            cwd=str(target),
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        # 夹具在系统临时目录自建 .git，已是独立仓库根，不需要额外配置与基线提交。
         return target
 
     def _make_outside_dir(self) -> Path:
@@ -270,6 +304,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         stdin_text: str,
         env_mode: Optional[str] = None,
         subcheck_modes: Optional[Dict[str, str]] = None,
+        run_cwd: Optional[Path] = None,
     ) -> subprocess.CompletedProcess:
         """以子进程方式运行包装脚本并返回完整结果。
 
@@ -279,15 +314,16 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         最近修改时间：2026-12-17 02:45:00；支持按子检查分别指定假脚本模式。
         """
         environment = os.environ.copy()
+        # 临时仓库必须只受本用例控制：清掉可能由其他用例或宿主注入的门禁与假脚本变量。
+        for key in [FAKE_MODE_ENV, *SUBCHECK_MODE_ENV.values()]:
+            environment.pop(key, None)
         if env_mode is not None:
             environment[FAKE_MODE_ENV] = env_mode
-        else:
-            environment.pop(FAKE_MODE_ENV, None)
         for check, mode in (subcheck_modes or {}).items():
             environment[SUBCHECK_MODE_ENV[check]] = mode
         return subprocess.run(
             [sys.executable, "-B", str(repo / WRAPPER_RELATIVE), *args],
-            cwd=str(repo),
+            cwd=str(repo if run_cwd is None else run_cwd),
             input=stdin_text.encode("utf-8"),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -356,6 +392,79 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertEqual(b"", result.stdout)
         self.assertEqual(b"", result.stderr)
         self.assertFalse((repo / _marker("code-rules")).exists())
+
+    def test_business_repo_cwd_uses_project_root(self) -> None:
+        """业务项目工作目录必须被检仓库根接受，并把项目根透传给子检查。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 15:40:00；新增业务项目工作根断言，锁定门禁工作根不再固定规则仓库。
+        """
+        repo = self._make_repo()
+        business = self._make_business_repo()
+        (business / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline="\n")
+        stdin_text = self._payload(business)
+        result = self._run(repo, CODE_RULES_ARGS, stdin_text, env_mode="pass", run_cwd=business)
+        self.assertEqual(0, result.returncode)
+        self.assertTrue((business / _marker("code-rules")).exists(), "业务仓库未写入检查标记")
+        self.assertEqual(b"", result.stdout)
+        self.assertEqual(b"", result.stderr)
+        self.assertFalse((repo / _marker("code-rules")).exists(), "规则仓库不应被写入标记")
+
+    def test_business_repo_cwd_root_arg_matches_project(self) -> None:
+        """业务项目场景下透传给子检查的 --root 必须等于项目根。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 16:10:00；新增被检仓库根透传断言，锁定门禁工作根来源。
+        """
+        repo = self._make_repo()
+        business = self._make_business_repo()
+        (business / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline="\n")
+        stdin_text = self._payload(business)
+        result = self._run(repo, CODE_RULES_ARGS, stdin_text, env_mode="pass", run_cwd=business)
+        self.assertEqual(0, result.returncode)
+        self.assertEqual(b"", result.stdout)
+        self.assertEqual(b"", result.stderr)
+        self.assertTrue((business / _marker("code-rules")).exists())
+        self.assertEqual(str(business.resolve()), str(self._marker_root(business, "code-rules").resolve()))
+        self.assertFalse((repo / (MARKER_NAME + "_code-rules.root")).exists(), "根目录回写不应落在规则仓库")
+
+    def test_business_repo_subdir_resolves_project_root(self) -> None:
+        """业务项目子目录必须回溯到项目根作为被检仓库根。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 16:30:00；新增业务项目子目录工作根回溯断言。
+        """
+        repo = self._make_repo()
+        business = self._make_business_repo()
+        nested = business / "src" / "app"
+        nested.mkdir(parents=True, exist_ok=True)
+        (nested / "main.py").write_text("print(1)\n", encoding="utf-8", newline="\n")
+        stdin_text = self._payload(nested)
+        result = self._run(repo, CODE_RULES_ARGS, stdin_text, env_mode="pass", run_cwd=nested)
+        self.assertEqual(0, result.returncode)
+        self.assertEqual(b"", result.stdout)
+        self.assertEqual(b"", result.stderr)
+        self.assertTrue((business / _marker("code-rules")).exists())
+        self.assertEqual(str(business.resolve()), str(self._marker_root(business, "code-rules").resolve()))
+
+    def test_business_repo_cwd_reports_own_diff(self) -> None:
+        """业务项目工作目录读取的是项目自身改动，而非规则仓库改动。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 15:40:00；新增业务项目改动来源断言，防止误读规则仓库改动状态。
+        """
+        repo = self._make_repo()
+        business = self._make_business_repo()
+        stdin_text = self._payload(business)
+        result = self._run(repo, CODE_RULES_ARGS, stdin_text, env_mode="block", run_cwd=business)
+        self.assertEqual(0, result.returncode)
+        self.assertEqual(b"", result.stdout)
+        self.assertEqual(b"", result.stderr)
+        self.assertFalse((business / _marker("code-rules")).exists())
 
     def test_clean_tree_returns_allow(self) -> None:
         """干净工作树必须静默放行且不启动检查子进程。
@@ -490,6 +599,74 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
             target = repo / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text("scope", encoding="utf-8", newline="\n")
+
+    def _marker_root(self, repo: Path, check: str) -> Path:
+        """读取假检查脚本写入的实际被检仓库根路径。
+
+        [参数] repo: 临时仓库根；check: 子检查名。
+        [返回] Path：假脚本记录的根目录，缺失时返回仓库根。
+        最近修改时间：2026-12-20 16:10:00；新增根目录回写读取，支撑被检仓库根断言。
+        """
+        root_file = repo / (MARKER_NAME + "_" + check + ".root")
+        if not root_file.exists():
+            return repo
+        return Path(root_file.read_text(encoding="utf-8"))
+
+    def _marker_rules_root(self, repo: Path, check: str) -> Path:
+        """读取假检查脚本写入的实际规则资产根路径。
+
+        [参数] repo: 临时仓库根；check: 子检查名。
+        [返回] Path：假脚本记录的规则资产根目录，缺失时返回仓库根。
+        最近修改时间：2026-12-20 17:45:00；新增拆分根回写读取，支撑规则资产根断言。
+        """
+        root_file = repo / (MARKER_NAME + "_" + check + ".rules-root.root")
+        if not root_file.exists():
+            return repo
+        return Path(root_file.read_text(encoding="utf-8"))
+
+    def test_business_repo_owner_router_keeps_rules_root(self) -> None:
+        """业务仓库下 owner-router 必须同时收到被检仓库根与规则资产根。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 17:45:00；新增拆分根断言，防止业务仓库找不到来源映射。
+        """
+        repo = self._make_repo()
+        business = self._make_business_repo()
+        # owner-router 只在改动触及代码或 Markdown 时运行，样本必须命中范围谓词。
+        (business / SCOPE_CODE_FILE).parent.mkdir(parents=True, exist_ok=True)
+        (business / SCOPE_CODE_FILE).write_text("print(1)\n", encoding="utf-8", newline=chr(10))
+        stdin_text = self._payload(business)
+        result = self._run(repo, CLOSEOUT_ARGS, stdin_text, env_mode="pass", run_cwd=business)
+        self.assertEqual(0, result.returncode)
+        self.assertEqual(b"", result.stdout)
+        self.assertEqual(b"", result.stderr)
+        self.assertTrue((business / _marker("owner-router")).exists())
+        self.assertEqual(str(business.resolve()), str(self._marker_root(business, "owner-router").resolve()))
+        self.assertEqual(str(repo.resolve()), str(self._marker_rules_root(business, "owner-router").resolve()))
+
+    def test_business_repo_rules_scoped_checks_keep_rules_root(self) -> None:
+        """业务仓库下规则语义词检查的 --root 必须指向规则资产根而不是业务仓库根。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 18:00:00；新增规则根语义断言，防止业务仓库被当规则语料扫描根。
+        """
+        repo = self._make_repo()
+        business = self._make_business_repo()
+        for relative in SCOPE_ALL_SAMPLES:
+            target = business / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("# stub\n", encoding="utf-8", newline=chr(10))
+        stdin_text = self._payload(business)
+        result = self._run(repo, CLOSEOUT_ARGS, stdin_text, env_mode="pass", run_cwd=business)
+        self.assertEqual(0, result.returncode)
+        self.assertEqual(b"", result.stdout)
+        self.assertEqual(b"", result.stderr)
+        for check in ("skill-corpus", "description-audit", "pua-consistency"):
+            with self.subTest(check=check):
+                self.assertTrue((business / _marker(check)).exists())
+                self.assertEqual(str(repo.resolve()), str(self._marker_root(business, check).resolve()))
 
     def _run_closeout_scope(self, relative_paths: Tuple[str, ...]) -> Tuple[subprocess.CompletedProcess, List[str]]:
         """构造只含指定改动的工作树并运行合并检查，返回结果与被执行子检查名。
