@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,7 @@ GATE_RELATIVE: Dict[str, Path] = {
     "owner-router": Path("code-style-consistency-rules") / "scripts" / "static_owner_router.py",
     "punctuation": Path("delivery-rules") / "scripts" / "check_punctuation.py",
     "frontend-static": Path("frontend-design") / "scripts" / "run_static_checks.py",
+    "markdown-links": Path("test") / "shared" / "markdown_link_integrity_test.py",
 }
 
 GATE_PASS_TEXT: Dict[str, str] = {
@@ -40,6 +42,7 @@ GATE_PASS_TEXT: Dict[str, str] = {
     "owner-router": "STYLE: PASS（扫描 2 个文件）",
     "punctuation": "PUNCTUATION: PASS（检查 1 个文件）",
     "frontend-static": "FRONTEND_STATIC: PASS（11/11 项通过）",
+    "markdown-links": "Ran 4 tests in 1.7s",
 }
 
 GATE_BLOCK_MARKER: Dict[str, str] = {
@@ -51,6 +54,7 @@ GATE_BLOCK_MARKER: Dict[str, str] = {
     "owner-router": "来源映射校验失败",
     "punctuation": "PUNCTUATION: FAIL（1 处违例）",
     "frontend-static": "FRONTEND_STATIC: FAIL（1/11 项未通过）",
+    "markdown-links": "FAILED (failures=1)",
 }
 
 FAKE_MODE_ENV = "REPO_STOP_GATE_FAKE_MODE"
@@ -97,6 +101,7 @@ EXCLUDE_ENTRIES = (
     "code-style-consistency-rules/",
     "delivery-rules/",
     "frontend-design/",
+    "test/",
 )
 
 CODE_RULES_ARGS: List[str] = ["--check", "code-rules"]
@@ -115,6 +120,7 @@ SUBCHECK_MODE_ENV: Dict[str, str] = {
     "owner-router": "REPO_STOP_GATE_OWNER_ROUTER_MODE",
     "punctuation": "REPO_STOP_GATE_PUNCTUATION_MODE",
     "frontend-static": "REPO_STOP_GATE_FRONTEND_STATIC_MODE",
+    "markdown-links": "REPO_STOP_GATE_MARKDOWN_LINKS_MODE",
 }
 
 SUBCHECK_EXTRA_ARGS: Dict[str, Tuple[str, ...]] = {
@@ -126,7 +132,24 @@ SUBCHECK_EXTRA_ARGS: Dict[str, Tuple[str, ...]] = {
     "owner-router": ("--changed-from-git",),
     "punctuation": ("--diff-only", "--summary"),
     "frontend-static": (),
+    "markdown-links": (),
 }
+
+# unittest 脚本不接受 `--root`，包装脚本对这两项只传脚本路径与附加参数。
+SUBCHECK_NO_ROOT: Tuple[str, ...] = ("markdown-links",)
+
+CLOSEOUT_TIMEOUT_PATTERN = re.compile(r"^\s*(\d+(?:\.\d+)?),\s*$", re.MULTILINE)
+
+
+def _sum_internal_timeouts(block: str) -> float:
+    """累加合并检查定义块中各子检查的内部超时秒数。
+
+    [参数] block: 从 CLOSEOUT_CHECKS 起始到 CLOSEOUT_CHECK_NAME 之前的源码片段。
+    [返回] float：内部超时合计秒数。
+    最近修改时间：2026-12-20 14:40:00；新增内部超时合计余量用例的解析辅助。
+    """
+    return sum(float(value) for value in CLOSEOUT_TIMEOUT_PATTERN.findall(block))
+
 
 FAKE_TEMPLATE = """\"\"\"行为测试使用的假检查脚本。\"\"\"
 import os
@@ -138,7 +161,7 @@ MODE = os.environ.get("REPO_STOP_GATE_FAKE_MODE", "pass")
 # 合并检查下每个子检查读自己的专属模式变量，未设置时沿用通用模式。
 MODE = os.environ.get("{mode_env}", MODE)
 EXPECTED_ARGS = {expected_args}
-if sys.argv[1:] != ["--root", str(Path(__file__).resolve().parents[2]), *EXPECTED_ARGS]:
+if sys.argv[1:] != list(EXPECTED_ARGS):
     print("[fake-args-mismatch] " + repr(sys.argv[1:]))
     sys.exit(64)
 Path("{marker_name}_{check_name}").write_text(MODE, encoding="utf-8")
@@ -192,11 +215,16 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         for check, relative in GATE_RELATIVE.items():
             script_path = target / relative
             script_path.parent.mkdir(parents=True, exist_ok=True)
+            expected = (
+                repr(SUBCHECK_EXTRA_ARGS[check])
+                if check in SUBCHECK_NO_ROOT
+                else repr(("--root", str(target), *SUBCHECK_EXTRA_ARGS[check]))
+            )
             text = FAKE_TEMPLATE.format(
                 pass_text=GATE_PASS_TEXT[check],
                 block_marker=GATE_BLOCK_MARKER[check],
                 mode_env=SUBCHECK_MODE_ENV[check],
-                expected_args=repr(SUBCHECK_EXTRA_ARGS[check]),
+                expected_args=expected,
                 marker_name=MARKER_NAME,
                 check_name=check,
             )
@@ -492,6 +520,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertNotIn("pua-consistency", called)
         self.assertIn("punctuation", called)
         self.assertIn("owner-router", called)
+        self.assertIn("markdown-links", called)
 
     def test_closeout_code_only_skips_punctuation(self) -> None:
         """只改源码时必须跳过标点检查，并执行代码规则类子检查。
@@ -544,6 +573,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         self.assertEqual(0, result.returncode)
         self.assertIn("code-rules", called)
         self.assertIn("test-pollution", called)
+        self.assertNotIn("markdown-links", called)
 
     def test_closeout_unmatched_change_runs_no_check(self) -> None:
         """改动不命中任何范围时必须不执行任何子检查并静默放行。
@@ -554,16 +584,16 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
         """
         result, called = self._run_closeout_scope(("dirty.txt",))
         self.assertEqual(0, result.returncode)
-        # frontend-static 自带 SKIP 门控且范围谓词恒为真，其余七项均不命中。
+        # frontend-static 自带 SKIP 门控且范围谓词恒为真，其余八项均不命中。
         self.assertEqual(["frontend-static"], called)
         self.assertEqual(b"", result.stderr)
 
     def test_closeout_passes_when_all_checks_pass(self) -> None:
-        """合并检查下八项子检查都通过时必须零输出放行。
+        """合并检查下九项子检查都通过时必须零输出放行。
 
         [参数] 无。
         [返回] None。
-        最近修改时间：2026-12-19 23:50:00；扩展为八项子检查全部通过。
+        最近修改时间：2026-12-20 04:20:00；扩展为九项子检查全部通过（新增 markdown-links）。
         """
         repo = self._make_repo()
         (repo / DIRTY_FILE_NAME).write_text("x", encoding="utf-8", newline=chr(10))
@@ -582,6 +612,7 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
                 "owner-router": "pass",
                 "punctuation": "pass",
                 "frontend-static": "pass",
+                "markdown-links": "pass",
             },
         )
         self.assertEqual(0, result.returncode)
@@ -780,17 +811,18 @@ class RepoStopGateBehaviorTest(unittest.TestCase):
                 self.assertIn("检查未能完成", result.stderr.decode("utf-8"))
 
     def test_closeout_blocks_on_added_check_markers(self) -> None:
-        """新增四项子检查各自输出阻断标记时都必须阻断。
+        """新增子检查各自输出阻断标记时都必须阻断。
 
         [参数] 无。
         [返回] None。
-        最近修改时间：2026-12-19 22:40:00；覆盖四项新增子检查的逐项标记阻断判定，owner-router 按真实退出码 2 校验。
+        最近修改时间：2026-12-20 04:20:00；覆盖新增子检查的逐项标记阻断判定，新增 markdown-links。
         """
         for check, mode in (
             ("pua-consistency", "block"),
             ("owner-router", "block_two"),
             ("punctuation", "block"),
             ("frontend-static", "block"),
+            ("markdown-links", "block"),
         ):
             with self.subTest(check=check):
                 repo = self._make_repo()
@@ -914,7 +946,7 @@ class RepoStopGateDeclarationTest(unittest.TestCase):
 
         [参数] 无。
         [返回] None。
-        最近修改时间：2026-12-17 02:35:00；声明合并为单一收口处理器，超时改为 10 秒。
+        最近修改时间：2026-12-20 04:45:00；收口处理器超时保持 10 秒，与宿主 1 到 10 秒上限一致。
         """
         paths = self._declaration_paths()
         expected = {
@@ -949,12 +981,29 @@ class RepoStopGateDeclarationTest(unittest.TestCase):
                 for text in (handler["command"], handler["command_windows"]):
                     self.assertFalse(any("\u4e00" <= ch <= "\u9fff" for ch in text))
 
+    def test_internal_timeouts_leave_budget_margin(self) -> None:
+        """九项内部超时合计必须比声明超时少 3 秒以上。
+
+        [参数] 无。
+        [返回] None。
+        最近修改时间：2026-12-20 14:40:00；新增内部超时合计余量用例，防止再次出现接近声明值的分配。
+        """
+        declaration = self._declaration_paths()["repo-closeout"]
+        handler = self._load_declaration(declaration)["hooks"][0]["handler"]
+        declared = int(handler["timeout_seconds"])
+        source = (ROOT / WRAPPER_RELATIVE).read_text(encoding="utf-8")
+        start = source.index("CLOSEOUT_CHECKS")
+        end = source.index("CLOSEOUT_CHECK_NAME")
+        internal_total = _sum_internal_timeouts(source[start:end])
+        self.assertLessEqual(internal_total, declared - 3.0)
+        self.assertGreaterEqual(internal_total, 0.0)
+
     def test_stop_timeouts_fit_shared_budget(self) -> None:
         """Stop 超时合计必须不超过同事件共享预算。
 
         [参数] 无。
         [返回] None。
-        最近修改时间：2026-12-17 02:35:00；合并后 Stop 只剩一个处理器，合计 10 秒。
+        最近修改时间：2026-12-20 04:45:00；合并后 Stop 只剩一个处理器，超时合计 10 秒。
         """
         paths = self._declaration_paths()
         stop_total = 0
@@ -962,7 +1011,7 @@ class RepoStopGateDeclarationTest(unittest.TestCase):
             handler = self._load_declaration(paths[identifier])["hooks"][0]["handler"]
             stop_total += int(handler["timeout_seconds"])
         self.assertEqual(10, stop_total)
-        self.assertLessEqual(stop_total, 15)
+        self.assertLessEqual(stop_total, 10)
         bootstrap = self._load_declaration(paths["bootstrap-sync"])["hooks"][0]
         self.assertEqual("session_start", bootstrap["event"])
 
@@ -1017,7 +1066,7 @@ class RepoStopGateDeclarationTest(unittest.TestCase):
 
         [参数] 无。
         [返回] None。
-        最近修改时间：2026-12-17 02:35:00；写入演练改为两个处理器，超时合计 15 秒。
+        最近修改时间：2026-12-20 14:10:00；写入演练两个处理器超时 5 秒加 10 秒，合计 15 秒。
         """
         holder = tempfile.TemporaryDirectory(prefix="repo_stop_gate_drill_")
         self.addCleanup(holder.cleanup)

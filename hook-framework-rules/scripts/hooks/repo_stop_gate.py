@@ -32,11 +32,11 @@ GATE_DIFF_ARG = "--diff-only"
 
 GATE_SUMMARY_ARG = "--summary"
 
-# 合并检查：同一处理器内按改动范围顺序执行八项只读检查，共用一次改动状态读取。
+# 合并检查：同一处理器内按改动范围顺序执行九项只读检查，共用一次改动状态读取。
 # 每项为（检查名, 脚本相对路径, 内部超时秒数, 阻断标记, 附加参数元组, 范围判定）。
 # 范围判定接收改动路径列表，返回 False 时跳过该项，避免与本次改动无关的检查消耗预算。
-# 八项内部超时合计 6.95 秒，留在声明 10 秒的 Stop 预算内并预留 3 秒余量。
-CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...], str], ...] = (
+# 九项内部超时合计 7.0 秒，比 hook 声明的 10 秒 Stop 预算少 3 秒，留足改动状态读取与进程启动余量。
+CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...], str, bool], ...] = (
     (
         "code-rules",
         "git-collaboration-rules/scripts/code_rules_gate.py",
@@ -44,62 +44,79 @@ CLOSEOUT_CHECKS: Tuple[Tuple[str, str, float, str, Tuple[str, ...], str], ...] =
         "[code-rules-gate] 失败子门禁：",
         (GATE_DIFF_ARG,),
         "touches_code",
+        True,
     ),
     (
         "test-pollution",
         "test-strategy-rules/scripts/scan_test_pollution.py",
-        3.0,
+        2.8,
         "POLLUTION: FAIL",
         (GATE_DIFF_ARG,),
         "touches_code",
+        True,
     ),
     (
         "skill-corpus",
         "skill-governance-rules/scripts/scan_skill_corpus.py",
-        0.25,
+        0.15,
         "[FAIL]",
         (GATE_SUMMARY_ARG,),
         "touches_skill_entry",
+        True,
     ),
     (
         "description-audit",
         "code-change-finalization-gate-rules/scripts/description_audit.py",
-        0.25,
+        0.15,
         "[audit] gaps=",
         (),
         "touches_skill_entry",
+        True,
     ),
     (
         "pua-consistency",
         "pua/scripts/validate-consistency.py",
-        0.25,
+        0.15,
         "PUA_CONSISTENCY: FAIL",
         (GATE_SUMMARY_ARG,),
         "touches_pua",
+        True,
     ),
     (
         "owner-router",
         "code-style-consistency-rules/scripts/static_owner_router.py",
-        0.25,
+        0.2,
         "来源映射校验失败",
         ("--changed-from-git",),
         "touches_code_or_markdown",
+        True,
     ),
     (
         "punctuation",
         "delivery-rules/scripts/check_punctuation.py",
-        0.8,
+        0.35,
         "PUNCTUATION: FAIL",
         (GATE_DIFF_ARG, GATE_SUMMARY_ARG),
         "touches_markdown",
+        True,
     ),
     (
         "frontend-static",
         "frontend-design/scripts/run_static_checks.py",
-        1.9,
+        0.2,
         "FRONTEND_STATIC: FAIL",
         (),
         "always_applies",
+        True,
+    ),
+    (
+        "markdown-links",
+        "test/shared/markdown_link_integrity_test.py",
+        2.3,
+        "FAILED (",
+        (),
+        "touches_markdown",
+        False,
     ),
 )
 
@@ -405,6 +422,7 @@ def run_check_script(
     relative: str,
     internal_timeout: float,
     extra_args: Tuple[str, ...],
+    pass_root: bool = True,
 ) -> Tuple[Optional[int], str]:
     """以只读参数运行单个检查脚本。
 
@@ -419,14 +437,15 @@ def run_check_script(
     environment[CHILD_ENV_UTF8_MODE] = CHILD_ENV_ENABLED
     environment[CHILD_ENV_IO_ENCODING] = ENCODING_UTF8
     environment[CHILD_ENV_NO_BYTECODE] = CHILD_ENV_ENABLED
+    # 2. 仅对支持 `--root` 的检查透传根目录；unittest 脚本不接受该参数，直接按脚本路径运行。
+    root_args = (GATE_ROOT_ARG, str(REPO_ROOT)) if pass_root else ()
     try:
         completed = subprocess.run(
             [
                 sys.executable,
                 PYTHON_FLAG_NO_BYTECODE,
                 str(script),
-                GATE_ROOT_ARG,
-                str(REPO_ROOT),
+                *root_args,
                 *extra_args,
             ],
             cwd=str(REPO_ROOT),
@@ -451,10 +470,10 @@ def run_gate(check: str, paths: List[str]) -> Tuple[Optional[int], str, bool]:
     """
     # 1. 合并检查按范围顺序跑各项，遇到阻断项即返回，避免后续检查继续消耗预算。
     if check == CLOSEOUT_CHECK_NAME:
-        for _name, relative, internal_timeout, marker, extra_args, predicate in CLOSEOUT_CHECKS:
+        for _name, relative, internal_timeout, marker, extra_args, predicate, pass_root in CLOSEOUT_CHECKS:
             if not SCOPE_PREDICATES[predicate](paths):
                 continue
-            code, output_text = run_check_script(relative, internal_timeout, extra_args)
+            code, output_text = run_check_script(relative, internal_timeout, extra_args, pass_root)
             if code is None:
                 return None, "", False
             if code == EXIT_ALLOW:
