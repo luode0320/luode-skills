@@ -14,7 +14,7 @@ metadata:
 
 ## 安装（强制，最高优先级）
 
-> **apifox CLI 是本 skill 的硬依赖**：做任何 apifox 操作（查询/写入/测试）前，必须先确认 `apifox` 命令可用。**未安装时必须立即安装，不得跳过、不得以"CLI 未安装"为由放弃任务、不得仅提示用户自行安装后继续**——安装是任务的前置步骤，属于本 skill 职责，不是用户的事。
+> **apifox CLI 是本 skill 的硬依赖**：做任何 apifox 操作（查询/写入/测试）前，必须先确认 `apifox` 命令可用。**未安装时必须立即安装，不得跳过、不得以"CLI 未安装"为由放弃任务、不得仅提示用户自行安装后继续**。安装是任务的前置步骤，属于本 skill 职责，不是用户的事。
 
 ### 前置检查（每个 apifox 任务的第一步）
 
@@ -53,7 +53,7 @@ apifox --version   # 或 which apifox
 
 ### 升级策略（区别于安装）
 
-- 安装是**强制**的（无 CLI 必须装）；升级是**按需**的——只有命令返回版本过低/unknown command/参数缺失疑似旧版导致，或用户任务依赖新能力时，才升级
+- 安装是**强制**的（无 CLI 必须装）；升级是**按需**的：只有命令返回版本过低/unknown command/参数缺失疑似旧版导致，或用户任务依赖新能力时，才升级
 - 已装可用版本时不默认升级
 
 ### 遥测与弹窗问题（Windows）
@@ -103,10 +103,10 @@ apifox whoami
 |---|---|---|
 | 安装、登录、项目、初次使用、help | `modules/quick-start.md` | login, project, 基础用法 |
 | AI 团队、项目定位、projectId、默认项目登记、首轮未指明阻断、持久化到 PROJECT_TEST.md、新项目接入自动生成测试文档 | `modules/ai-team-project.md` | project, settings（AI 团队项目解析）；标准模板见 `references/project-test-md-template.md` |
-| 接口新增/更新同步 apifox、代码→swag→import、契约校验（含中文展示与字段说明完整性）、接口落地 | `modules/api-sync-to-apifox.md` | import, endpoint 校验, test-case 落地（与 swag 联动，硬动作 A3） |
-| 接口、endpoint、Schema、目录/文件夹、安全方案、展示与阅读中文规范（API路径英文、名称/目录/文档/参数/响应统一简体中文）、字段说明铁律（参数/响应/头部必须有中文 description）、folder 选择规范（创建即归类，禁止停在「默认模块/接口」平铺层，禁止英文目录）、硬动作 A1 创建后立即 endpoint get 审计字段说明与中文规范 | `modules/api-design.md` | endpoint, schema, response-component, security-scheme, folder |
+| 接口新增/更新同步 apifox、代码→swag→import、契约校验（含中文展示与字段说明完整性）、接口落地 | `modules/api-sync-to-apifox.md` | import，endpoint 校验，test-case 落地（与 swag 联动，硬动作 A3） |
+| 接口、endpoint、Schema、目录/文件夹、安全方案、展示与阅读中文规范（API 路径英文、名称/目录/文档/参数/响应统一简体中文）、字段说明铁律（参数/响应/头部必须有中文 description）、folder 选择规范（创建即归类，禁止停在「默认模块/接口」平铺层，禁止英文目录）、硬动作 A1 创建后立即 endpoint get 审计字段说明与中文规范 | `modules/api-design.md` | endpoint, schema, response-component, security-scheme, folder |
 | 接口归类与持续整理、接口堆在默认模块未按业务归类、folder 目录组织、禁止英文文件夹、接口迁移/合并/拆分/归档、定期归类审计、硬动作 A11 创建/导入后立即校验 folder 归类与中文命名 | `modules/api-folder-organization.md` | folder, endpoint 归类维护 |
-| Mock 期望、Mock 创建/更新/删除、Mock 自动同步（测试前检查覆盖度/测试后对齐真实数据/接口 schema 变更后同步更新）、Mock 兜底创建、Mock 条件匹配、Mock 质量门禁、接口测试返回 404 先查 Mock | `modules/mock.md` | mock, mock expectation, Mock 期望, Mock 同步 |
+| Mock 期望、Mock 创建/更新/删除、Mock 自动同步（测试前检查覆盖度/测试后对齐真实数据/接口 schema 变更后同步更新）、Mock 兜底创建、Mock 条件匹配、Mock 质量门禁、接口测试返回 404 先查 Mock | `modules/mock.md` | mock, mock expectation，Mock 期望，Mock 同步 |
 | 环境、变量、数据库连接、鉴权参数、端口探测与服务生命周期；MySQL 连接信息必须来自 local 配置，其他服务按任务需要连接 | `modules/environment.md` | environment, variables, database-connection |
 | 分支、合并、merge request、AI 分支、pick-to | `modules/branch.md` | branch, merge-request |
 | 测试用例创建/更新/运行、测试数据、处理器/断言字段、参数完整性校验（接口有参必须带参，无参=无效）、JSON 格式化 T-1（requestBody.data 必须 pretty-print）、Mock 真实性 T-2（200 示例禁止 `{}` 空壳）、**调试用例请求示例 T-3（接口树下的用例 body 空、点开只有空壳、example 该放哪一层）**、双重闸门 A7（CLI 操作层）、header-only 接口空 body 例外（schema 无必填 + 维度全在请求头时 `{}` 是真实契约）、**两类用例是两套资源（`api.cases[]` DEBUG_CASE vs `apiTestCaseCollection`，CLI 只能写后者）** | `modules/test-case.md` | test-case, test-data |
@@ -159,7 +159,7 @@ apifox <command> <subcommand> --help
 - 项目未指定时，**先读项目根目录下 `PROJECT_TEST.md`**（测试域单一事实源；或用户约定的其他测试文档），命中则直接取登记的 projectId
 - 项目 ID 可从「项目设置 - 基本设置 - 项目 ID」获取，或 `apifox project list`
 - **首轮必须指明**：本项目此前未登记过 Apifox 项目时，必须先让用户指明 [AI] 团队下对应的项目，否则**阻断会话**（不得猜测、不得"先试试别的"）
-- **指明后必须持久化**：用户指明后写入项目根目录 `PROJECT_TEST.md`（团队/项目名/projectId/默认分支/登记时间），后续会话自动复用；`AGENTS.md` / `CLAUDE.md` 只放一行指针，不重复写 projectId（避免多工具口径漂移）
+- **指明后必须持久化**：用户指明后写入项目根目录 `PROJECT_TEST.md`（团队/项目名/projectId/默认分支/登记时间），后续会话自动复用；`AGENTS.md` 只放一行指针，不重复写 projectId（避免多工具口径漂移）
 - 写入本地配置文件（`PROJECT_TEST.md` 或 `.apifox/settings.json`）前先询问用户
 - 「AI 团队」对应项目的 projectId 解析、登记细节与阻断话术模板，见 `modules/ai-team-project.md`
 
@@ -167,9 +167,9 @@ apifox <command> <subcommand> --help
 
 执行 `create` 或 `update` 前必须：
 
-1. `apifox cli-schema get <schemaKey>` — 获取 JSON schema
+1. `apifox cli-schema get <schemaKey>`：获取 JSON schema
 2. 生成资源的 JSON 数据文件
-3. `apifox cli-schema validate <schemaKey> --file <path>` — 校验
+3. `apifox cli-schema validate <schemaKey> --file <path>`：校验
 4. 只有 `validate` 无误后才执行 `create` 或 `update`
 5. 命令完成后读取 `agentHints.nextSteps` 继续执行或恢复
 
@@ -237,7 +237,7 @@ apifox <command> <subcommand> --help
 
 ### 用例任务门禁（强制）
 
-> 吸收自 buer2233/ai-api-test-skill 方法论层（2026-09-01，改写为通用形态、不绑定任何 agent；脚本层 / pytest / mitmproxy 不吸收——接口测试必须经 apifox 落地）。接「写测试用例 / 补接口用例 / 生成用例」类任务时，**动笔前先过五元组门禁**，任一不满足先向用户确认或补齐，不得直接创建用例。
+> 吸收自 buer2233/ai-api-test-skill 方法论层（2026-09-01，改写为通用形态、不绑定任何 agent；脚本层 / pytest / mitmproxy 不吸收；接口测试必须经 apifox 落地）。接「写测试用例 / 补接口用例 / 生成用例」类任务时，**动笔前先过五元组门禁**，任一不满足先向用户确认或补齐，不得直接创建用例。
 
 | # | 前置条件（五元组） | 缺失时处理 |
 |---|-------------------|-----------|

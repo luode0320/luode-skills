@@ -32,7 +32,7 @@ description: '【适用】WSL 项目在 Windows 宿主的编译启动调试、Po
 
 ## Git 行尾符与出网 DNS
 
-- 行尾符：`git diff --ignore-all-space --shortstat` 归零即纯行尾差异，此时精确暂存、禁 `git add -A`；根治写 `* text=auto eol=lf`（二进制自动跳过，实测不被覆盖），`.gitattributes` 自身必须 LF；加完先看 `git status` 数量——索引为 LF 则假 diff 自动消失无需 renormalize，索引为 CRLF 则 `git add --renormalize .` 单独一笔提交；白名单迁全覆盖前先 `git ls-files --eol` 查 i/crlf，保留 linguist 与 binary 配置。
+- 行尾符：`git diff --ignore-all-space --shortstat` 归零即纯行尾差异，此时精确暂存、禁 `git add -A`；根治写 `* text=auto eol=lf`（二进制自动跳过，实测不被覆盖），`.gitattributes` 自身必须 LF；加完先看 `git status` 数量：索引为 LF 则假 diff 自动消失无需 renormalize，索引为 CRLF 则 `git add --renormalize .` 单独一笔提交；白名单迁全覆盖前先 `git ls-files --eol` 查 i/crlf，保留 linguist 与 binary 配置。
 - DNS 分层顺序：接口 → 网关 → 公网 IP → TCP 端口 → DNS，用 IP 不用域名；控制组 `ping 1.2.3.4` 必须全丢包，否则 ping 结果不可信、以 TCP 建连为准。
 - 判读与修复：公网 IP 与 TCP 通而 DNS 失败即 DNS 故障；境外服务器误配 `223.5.5.5`/`114.114.114.114` 表现为完全不能出网（境外用 1.1.1.1 + 8.8.8.8，境内用 223.5.5.5 + 119.29.29.29，不留不可达 DNS）；systemd-resolved inactive 时 netplan apply 不写 /etc/resolv.conf，必须 netplan 与 resolv.conf 双写；容器 nameserver 为 127.0.0.53 死桩时 `docker restart` 无效，须 `--force-recreate` 重建。改 DNS 前备份、后台带自动回滚执行、先声明目标并取得确认。
 

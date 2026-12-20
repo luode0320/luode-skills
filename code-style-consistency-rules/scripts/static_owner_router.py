@@ -653,10 +653,13 @@ def _main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="按变更路径输出风格回归检查流水线")
     parser.add_argument("--changed", action="append", default=[], help="变更文件相对路径，可重复或逗号分隔")
     parser.add_argument("--signal", action="append", default=[], help="已确认语义信号，可重复")
-    parser.add_argument("--root", default=".", help="仓库根目录")
+    parser.add_argument("--root", default=".", help="被检仓库根目录，用于读取变更路径")
+    parser.add_argument("--rules-root", default=None, help="规则资产根目录，用于加载来源映射；缺省与 --root 相同")
     parser.add_argument("--json", action="store_true", help="输出 JSON 而非 Markdown")
     parser.add_argument("--changed-from-git", action="store_true", help="从工作区收集变更路径，含未跟踪文件")
     args = parser.parse_args(argv)
+    # 1.1 规则资产根缺省与被检仓库根相同，兼容在规则仓库内直接调用的既有口径。
+    rules_root = args.rules_root or args.root
 
     changed: list[str] = []
     for item in args.changed:
@@ -672,7 +675,7 @@ def _main(argv: list[str] | None = None) -> int:
                 changed.append(path)
     # 2. 路由成功与否只由来源映射校验决定，越界路径不引入新的退出码语义。
     try:
-        pipeline = route_review_pipeline(changed, args.signal, args.root)
+        pipeline = route_review_pipeline(changed, args.signal, rules_root)
     except OwnerSourceMapError as error:
         print(ERROR_REPORT_TEMPLATE.format(detail=error), file=sys.stderr)
         return 2

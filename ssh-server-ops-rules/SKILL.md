@@ -33,7 +33,7 @@ description: 'Linux/Unix 服务器 SSH 运维：多机连接管理、命令执�
 
 1. **密码用后即弃**：密码只存在于首次连接的进程内存（脚本参数或环境变量）中，公钥推送成功后立即丢弃，**任何配置文件、日志、会话记录都不得写入密码**。
 2. **每主机一钥**：密钥文件按服务器别名命名 `id_ed25519_<alias>`，隔离性好，单台泄露不影响其他服务器。
-3. **统一落点**：密钥与服务器配置默认存 `$SSH_HOME`（Windows 为 `%USERPROFILE%\.ssh`,Linux/macOS 为 `~/.ssh`；本机示例 `C:\Users\luode\.ssh`）。后续连接一律 `ssh -i <keyPath>`,不再需要密码。
+3. **统一落点**：密钥与服务器配置默认存 `$SSH_HOME`（Windows 为 `%USERPROFILE%\.ssh`,Linux/macOS 为 `~/.ssh`；本机示例 `C:\Users\luode\.ssh`）。后续连接一律 `ssh -i <keyPath>`，不再需要密码。
 4. **配置不含密码**：`servers.json` 只存 `alias / host / port / user / keyPath`，密码永不落盘。
 
 ## 首次接入流程（摘要）
@@ -101,7 +101,7 @@ description: 'Linux/Unix 服务器 SSH 运维：多机连接管理、命令执�
 
 ### 三阶段强制流程
 
-**① 改动前 —— 建还原点**
+**① 改动前：建还原点**
 
 1. **侦察现状**：真实执行只读命令确认目标存在与当前状态，不得凭记忆推测。
 2. **声明目标**：`→ 目标: <alias> (<host>:<port>)`。
@@ -110,12 +110,12 @@ description: 'Linux/Unix 服务器 SSH 运维：多机连接管理、命令执�
 5. **生成清单**：`manifest.md`（每项含原路径、备份文件、sha256、回滚动作）+ `rollback.sh`（一键回滚）。
 6. **回报用户**：还原点 ID、备份对象清单、一键回滚命令。
 
-**② 改动中 —— 保持可回滚**
+**② 改动中：保持可回滚**
 
 - 优先原子操作（`mv` 覆盖，而非先删后建）；分步执行，每步独立校验退出码。
 - 不把多个不可逆操作串成一步；**不得删除或覆盖**本次及历史还原点。
 
-**③ 改动后 —— 验证，失败即回滚**
+**③ 改动后：验证，失败即回滚**
 
 - 立即验证：服务状态、端口监听、配置语法、日志无新报错、功能探测。
 - **成功**：还原点标记保留（默认 ≥24h，或经用户确认后清理）。
@@ -171,7 +171,7 @@ description: 'Linux/Unix 服务器 SSH 运维：多机连接管理、命令执�
 
 ## References
 
-- `references/credential-guide.md` — 凭证引导完整流程、servers.json schema、常见错误处理
-- `references/backup-and-rollback.md` — 改动前备份、还原点管理与回滚完整规程（备份策略矩阵、三阶段流程、回滚操作）
-- `scripts/push_pubkey.js` — 密码首连推送公钥脚本（Node + ssh2）
-- `scripts/backup_before_change.sh` — 改动前在远端创建可验证还原点的脚本（含 manifest 与一键回滚脚本生成）
+- `references/credential-guide.md`：凭证引导完整流程、servers.json schema、常见错误处理
+- `references/backup-and-rollback.md`：改动前备份、还原点管理与回滚完整规程（备份策略矩阵、三阶段流程、回滚操作）
+- `scripts/push_pubkey.js`：密码首连推送公钥脚本（Node + ssh2）
+- `scripts/backup_before_change.sh`：改动前在远端创建可验证还原点的脚本（含 manifest 与一键回滚脚本生成）

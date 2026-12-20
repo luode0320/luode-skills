@@ -18,6 +18,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import unittest
 from pathlib import Path
@@ -184,17 +185,19 @@ def markdown_files() -> list[Path]:
 
     [参数] 无。
     [返回] list[Path]：按路径排序的 Markdown 文件列表。
-    最近修改时间：2026-12-17 18:30:00；固定扫描范围，排除临时目录与运行时目录。
+    最近修改时间：2026-12-20 17:20:00；改为进入被跳过目录前剪枝的 os.walk，避免全量遍历 node_modules。
     """
+    # 1. 用 os.walk 在进入被跳过目录前就剪枝，避免为 node_modules 等目录付出全量遍历成本。
     collected: list[Path] = []
-    for path in ROOT.rglob("*.md"):
-        relative = path.relative_to(ROOT).as_posix()
-        parts = relative.split("/")
-        if any(part in SKIPPED_DIRECTORIES for part in parts):
-            continue
-        if any(part.startswith(TEMPORARY_DIRECTORY_PREFIX) for part in parts):
-            continue
-        collected.append(path)
+    for current, dirs, names in os.walk(ROOT):
+        dirs[:] = sorted(
+            name
+            for name in dirs
+            if name not in SKIPPED_DIRECTORIES and not name.startswith(TEMPORARY_DIRECTORY_PREFIX)
+        )
+        for name in names:
+            if name.endswith(".md"):
+                collected.append(Path(current) / name)
     return sorted(collected)
 
 

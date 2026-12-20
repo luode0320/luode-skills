@@ -183,7 +183,7 @@ apifox mock delete --help
 
 ### Schema 驱动 Mock 数据生成规则（强制）
 
-> 吸收自单元测试 Mock 生成器（原 `z-dev-unit-mock`，已随瘦身删除）的核心方法论：**输入 schema 字段定义 → 输出可用的 Mock 数据**。避免生成空壳 `{}` 或肉眼可见的占位符（如全是 `"string"`、`123`）。
+> 吸收自单元测试 Mock 生成器的核心方法论：**输入 schema 字段定义 → 输出可用的 Mock 数据**。避免生成空壳 `{}` 或肉眼可见的占位符（如全是 `"string"`、`123`）。
 
 以下表按字段类型定义 Mock 数据值，agent 创建兜底 Mock 时按此规则自动生成 `bodyData`：
 

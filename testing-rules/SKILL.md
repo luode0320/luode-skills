@@ -11,6 +11,7 @@ description: '【适用】测试程序编写、功能验证、回归验证、接
 
 - 功能验证默认走真实运行：接口用 apifox 真实请求（environment 指向 localhost），页面用浏览器真实交互，移动端用目标平台模拟器，导出与提交类入口从真实入口触发一次；仅 build、lint、静态搜索、读代码或审查结论不能作为「功能已验证通过」的证据。
 - 环境、授权、样本不足时结论标「未完成真实验证 / 待人工验证」，并写原因、人工验证步骤与已做的静态检查；不得包装成可用。
+- 功能验证结论模板与样例见 [references/validation-template-and-examples.md](references/validation-template-and-examples.md)。
 - 每个验证项标 `真实运行验证` / `仅静态验证` / `未验证`；`limited` 与 `not_applicable` 要写明未覆盖项。纯后端改动三条件同时成立才可记 `not_applicable`：不影响前端可见行为、不涉及前端调用的接口，并附检索依据。
 
 ## 测试资产落点
@@ -36,6 +37,7 @@ description: '【适用】测试程序编写、功能验证、回归验证、接
 - 回归只回答「这次改动有没有把旧能力带坏」，当前需求本身是否做对归功能验证；修复型回归先写修复前失败测试，再重跑原始场景确认通过。
 - 接口回归在 apifox 用 `test-suite` / `test-case run` 执行，用例落「AI 团队」对应项目；本地 `go test` / `pytest` 只跑代码级回归。
 - 回归范围未稳定前不宣告可交付；未覆盖项与遗留风险写进测试结论。
+- 回归结论模板与样例见 [references/regression-template-and-examples.md](references/regression-template-and-examples.md)。
 - 本次未提交改动中因方案调整被废弃的行为，其专属测试用例一并删除；仍有回归价值的断言与覆盖幸存契约的用例不得删除，也不得为让测试通过而删用例。判据归 `code-conventions-rules`。
 
 ## 写接口测试脚本日志
@@ -64,3 +66,4 @@ description: '【适用】测试程序编写、功能验证、回归验证、接
 - 交付前自检 `python testing-rules/scripts/check_testcase_echo.py <文件> --contract default`；ERROR 必须改写，WARN 逐条说明。
 - 用例表目标可自动定位：`--latest` 或 `--staged`，与位置参数互斥、缺省仍要求显式指定；零候选输出 `SKIP` 且退出码 0，来源非法或多候选失败关闭（退出码 2）。详见 `git-collaboration-rules/references/target-auto-location.md`。
 - 只能改代码或数据库才能触发的分支不入表，单列「建议单测覆盖」清单；用例表交付不等于已验证通过。
+- 影响面回归：本轮改动涉及既有功能（共享模块、公共接口、通用组件、数据库结构）时，用例表必须包含受影响功能的回归条目；无法确认受影响时，在用例表末尾显式写「影响面：无」，并附检索依据（检索范围、关键词或命令、结论）。项目尚无既有用例表时写「影响面：N/A + 无既有用例表」，并列出待建用例表的功能清单。缺少影响面条目且无检索依据时，用例表交付不完整。

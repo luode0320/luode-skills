@@ -1,6 +1,6 @@
 ---
 name: artifact-storage-rules
-description: '裁定研发产物放在哪里、叫什么：根目录唯一总架构与目录树文档 项目设计.md、根 test/ 单元测试代码、根 skills/ 项目本地 skill；历史 doc/ 只读保留，不再强制保存需求、实施、测试、review 等过程文档。触发于需要决定产物落点、命名，或发现多个 skill 对同一产物存放位置说法冲突时。只负责存放约定，不负责需求完整性、Bug 定位与测试结论，也不负责生产代码包结构（package-structure-rules）。'
+description: '裁定研发产物放在哪里、叫什么：根目录唯一总架构与目录树文档 `项目设计.md`、根 test/ 单元测试代码、根 skills/ 项目本地 skill；历史 doc/ 只读保留，不再强制保存需求、实施、测试、review 等过程文档。触发于需要决定产物落点、命名，或发现多个 skill 对同一产物存放位置说法冲突时。只负责存放约定，不负责需求完整性、Bug 定位与测试结论，也不负责生产代码包结构（package-structure-rules）'
 ---
 
 # 研发产物存储规则

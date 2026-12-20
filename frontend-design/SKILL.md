@@ -73,19 +73,19 @@ metadata:
 
 审美之外，字体还有工程可靠性维度。以下问题都在真实项目里翻过车，使用自托管字体（@fontsource 或手写 @font-face）时必须逐项验收：
 
-- **@fontsource 子集陷阱（最易踩）**：@fontsource 按「字重 × 子集（latin / latin-ext / …）」拆分 @font-face 声明。产物目录里存在某字重的字体**文件** ≠ CSS **声明**完整——实测 Outfit 的 500/600 权重只有 latin-ext 子集（unicode-range 不含基本拉丁 a-z），用该字重渲染拉丁文本会因无可用字形回退失败，显示为**乱码块（tofu）**，而非简单变小。
-  - **验收动作**：构建后 grep 产物 CSS（不是源码），确认所用字重的 `latin` 基本子集声明真实存在——如 `font-weight:500` 的规则里引用了 `xxx-latin-500.woff2`，而不仅是 `xxx-latin-ext-500`。
+- **@fontsource 子集陷阱（最易踩）**：@fontsource 按「字重 × 子集（latin / latin-ext / …）」拆分 @font-face 声明。产物目录里存在某字重的字体**文件** ≠ CSS **声明**完整；实测 Outfit 的 500/600 权重只有 latin-ext 子集（unicode-range 不含基本拉丁 a-z），用该字重渲染拉丁文本会因无可用字形回退失败，显示为**乱码块（tofu）**，而非简单变小。
+  - **验收动作**：构建后 grep 产物 CSS（不是源码），确认所用字重的 `latin` 基本子集声明真实存在；如 `font-weight:500` 的规则里引用了 `xxx-latin-500.woff2`，而不仅是 `xxx-latin-ext-500`。
   - 需要加粗小字时优先选用已验证 latin 子集完整的字体组合（如 Manrope + JetBrains Mono 各字重子集齐全）。
 - **input/textarea 必须显式 line-height**：input 元素默认 `overflow: hidden`，自托管几何字体（Outfit/Manrope 类）字体度量偏紧，依赖 `normal` 行高会裁掉字形下缘。文本输入类元素显式声明 `line-height: 1.5`（或更高）。
-- **SPA 自托管必须控缓存**：入口页（index.html，含 SPA 回退分支）响应 `Cache-Control: no-cache`；带 hash 的 assets 加 `Cache-Control: public, max-age=31536000, immutable`。否则浏览器启发式缓存旧入口页、引用旧 hash 资源，出现"改了样式刷新也看不到"的假 bug——排查会浪费大量时间在错误方向上。
-- **选型补一条视觉标准**：拉丁字体的 x-height 决定与中文混排的视觉均衡——Outfit 拉丁小写字母视觉高度只有字号的 ~55%，与方块中文同排会显得小一号、弱一档。为中文界面选拉丁字体时优先 x-height 大的（如 Manrope），需要加粗小字时同时用 500/600 字重增强笔画存在感（前提是子集声明完整）。
-- **故障定性方法**：用户反馈"文字显示不全"时，先获取清晰放大截图区分三种形态——**乱码块**（tofu → 字体子集/字形缺失）、**偏小**（字号/字重/x-height 视觉问题）、**裁切**（line-height/overflow 问题），三者修法完全不同。再用产物级 grep（检查构建产物 CSS 而非源码）区分"构建丢失 / 浏览器缓存 / 代码错误"，避免在错误层反复修。
+- **SPA 自托管必须控缓存**：入口页（index.html，含 SPA 回退分支）响应 `Cache-Control: no-cache`；带 hash 的 assets 加 `Cache-Control: public, max-age=31536000, immutable`。否则浏览器启发式缓存旧入口页、引用旧 hash 资源，出现"改了样式刷新也看不到"的假 bug；排查会浪费大量时间在错误方向上。
+- **选型补一条视觉标准**：拉丁字体的 x-height 决定与中文混排的视觉均衡：Outfit 拉丁小写字母视觉高度只有字号的 ~55%，与方块中文同排会显得小一号、弱一档。为中文界面选拉丁字体时优先 x-height 大的（如 Manrope），需要加粗小字时同时用 500/600 字重增强笔画存在感（前提是子集声明完整）。
+- **故障定性方法**：用户反馈"文字显示不全"时，先获取清晰放大截图区分三种形态：**乱码块**（tofu → 字体子集/字形缺失）、**偏小**（字号/字重/x-height 视觉问题）、**裁切**（line-height/overflow 问题），三者修法完全不同。再用产物级 grep（检查构建产物 CSS 而非源码）区分"构建丢失 / 浏览器缓存 / 代码错误"，避免在错误层反复修。
 
 ## 边界条件
 
 - **需求模糊**（用途/受众/技术栈未知）：先在第 1 步补齐信息再进入设计，不脑补默认受众。
 - **技术栈约束冲突**：审美理想与现实约束冲突时（如性能、可访问性、老旧浏览器），优先保可访问性与性能，并向用户说明取舍。
-- **无障碍动效降级**：使用 `prefers-reduced-motion` 和 `prefers-reduced-transparency` 媒体查询提供降级方案——弹窗/sheet 降为简单淡入淡出（transition opacity 200ms）、毛玻璃降为纯色背景。不得默认禁用所有动效，降级后保留核心功能语义。无障 config 适配代码参考 `references/apple-fluid-design.md`。
+- **无障碍动效降级**：使用 `prefers-reduced-motion` 和 `prefers-reduced-transparency` 媒体查询提供降级方案：弹窗/sheet 降为简单淡入淡出（transition opacity 200ms）、毛玻璃降为纯色背景。不得默认禁用所有动效，降级后保留核心功能语义。无障 config 适配代码参考 `references/apple-fluid-design.md`。
 - **用户对激进设计犹豫**：退回提供 2-3 个收敛方向供选择，不强行坚持单一方向。
 - **迭代失控**：用户连续多轮提修改时，每轮只改本轮要求范围，不顺手重构无关部分。
 

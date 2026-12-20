@@ -18,7 +18,7 @@ description: '【适用】项目本地 skill 的创建与落点、外部 skill �
 
 - 三条通道：外部吸收、内部更新（用户级更新同步到项目本地副本）、执行中 gap 回补。
 - 五条设计内核：单一可编辑资产；双重评估棘轮只升不降；独立评分与人在回路；吸收即整理、净增最小；通用不绑单一 agent。
-- 三态裁决：保留本地、合并、拒绝——裁决表先给用户确认再落手，一次只推进一个 skill。
+- 三态裁决：保留本地、合并、拒绝；裁决表先给用户确认再落手，一次只推进一个 skill。
 - 外部吸收完成后删除本地安装源并登记「已删除源」；吸收与查重记录写入 `workbuddy-absorption-map.md` 与 `source-notes.md`。
 - 与通用 skill 冲突时交由本 skill 裁决，不在业务 skill 内私改通用层。
 
@@ -28,4 +28,4 @@ description: '【适用】项目本地 skill 的创建与落点、外部 skill �
 - builtin plugin 读 `.codebuddy-plugin/plugin.json` 的 `name`，微件被托管、升级会回写，只能作临时补丁。
 - 不改 `slug`/`name`（那是调用关键字）；改完重启应用后生效。自建 skill 的 `_skillhub_meta.json` 中 `source` 标 `user-self-built`。
 - 中文名优先级：`SLUG_TO_ZH_OVERRIDES` → `agents/openai.yaml` 的 `interface.display_name`（含中文）→ SKILL.md H1（含中文）→ 英文名 → 目录名；`github`、`TAPD`、`WSL Chrome CDP` 等专有名保留原名。
-- 工具目录 `~/.workbuddy/.displayname-patch-tool/`：`scan_skills.py`、`patch_meta.py`、`create_meta.py`、`cleanup_skillmd.py`；`apply_patch.py` 已废弃。
+- 工具目录 `~/.workbuddy/.displayname-patch-tool/`：`scan_skills.py`、`patch_meta.py`、`create_meta.py`、`cleanup_skillmd.py`。

@@ -17,19 +17,22 @@ Bug 域的唯一规则入口。五个阶段共享一份 Bug 主文档，结论�
 - 记录异常现象、影响范围、出现环境、触发条件、出现频率、期望结果与实际结果；先描述现象，不先猜根因。
 - 区分「信息不足」与「可进入定位」：基础信息缺失时先主动侦察（读代码、看日志、按 request-id 反查、只读查 local 库、看截图），仍缺再问。
 - 判断需要重构或重新设计时，在入口阶段就写明「需要重构」并让提示随文档流转。
+- 入口记录模板见 [references/bug-description-template.md](references/bug-description-template.md)，主动侦察输出格式见 [references/bug-discovery-output-template.md](references/bug-discovery-output-template.md)。
 
 ## 复现
 
 - 输出最小复现步骤、前置条件、环境与输入数据、稳定性结论（稳定 / 条件复现 / 偶发）。
 - 先建立快速确定的 pass/fail 反馈回路，再记录步骤；偶发但暂未复现不等于不存在，必须写明已尝试路径与缺失条件。
 - 复现脚本、样本与验证程序放统一测试目录（由 `testing-rules` 与 `test-strategy-rules` 决定，根 `test/` 镜像路径）。
+- 复现阶段追加结构见 [references/reproduction-template.md](references/reproduction-template.md)。
 
 ## 根因定位
 
 - 靠静态证据收敛：代码、日志、trace、调用链、上下游行为；证据不足时转运行时诊断（临时断言、日志、断点只用于观察，必须清理，不得残留为业务逻辑）。
-- 按症状映射方向（返回错误 / 数据不对 / 性能退化 / 没反应 / 偶发），按「外部 → 配置 → 数据 → 代码」缩小范围；列 3–5 个排序假设与可证伪预测，再逐项验证。
+- 按症状映射方向（返回错误 / 数据不对 / 性能退化 / 没反应 / 偶发），按「外部 → 配置 → 数据 → 代码」缩小范围；列 3 到 5 个排序假设与可证伪预测，再逐项验证。
 - 区分实现问题、状态问题、依赖问题与设计问题；没有证据链不得下根因结论。
 - 根因指向架构缺陷时明确提示「需要重构 / 重新设计」，禁止为少改代码而打补丁或双轨兼容。
+- 根因候选、证据等级与侦察取证输出格式见 [references/bug-discovery-output-template.md](references/bug-discovery-output-template.md)。
 
 ## 修复建议
 
@@ -37,9 +40,11 @@ Bug 域的唯一规则入口。五个阶段共享一份 Bug 主文档，结论�
 - 给出主方案、备选方案、影响范围、风险点、验证方式与是否需要用户确认。
 - 涉及公共方法、共享模块、接口、数据库、缓存、兼容性或异常语义时先做风险分级，再决定是否需用户确认后编码。
 - 修复说明与根因摘要写 Bug 主文档，不写进代码注释。
+- 修复建议追加结构见 [references/fix-proposal-template.md](references/fix-proposal-template.md)。
 
 ## 修复验证
 
 - 对照原始现象与复现路径确认主现象消失，检查副作用与未覆盖分支；接口类验证走 apifox 用例并记录 caseId 与报告链接，代码级验证本地真实运行。
 - 结论写入 `## 修复验证`，写明验证环境、路径、通过项、未通过项、未覆盖说明与关闭建议；未通过回流修复。
 - 关闭前做一次复盘：什么能阻止这个 Bug，是否需要架构后续项。仅关闭所必需验证无法继续且无替代验证时才登记阻断项。
+- 修复验证追加结构与阻断收口见 [references/validation-template.md](references/validation-template.md)。

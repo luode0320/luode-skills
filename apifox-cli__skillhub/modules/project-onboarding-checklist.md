@@ -238,7 +238,7 @@ python tools/scan_missing_descriptions.py endpoints.json > missing-desc.json
 
 # 对每个缺 description 接口，逐一 get 然后 put（用 swag 注释回填）
 apifox endpoint get <endpointId>  # 拉真实结构
-# 在 editor 中补 description（参考 swag-openapi-maintainer-rules/references/description-rules.md 的字段说明规范）
+# 在 editor 中补 description（字段说明规范见 modules/api-design.md「字段说明铁律」节与 backend-rules/SKILL.md「swag / OpenAPI 文档链路」节）
 apifox endpoint update <endpointId> --file <patched-endpoint.json>
 ```
 

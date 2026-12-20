@@ -34,13 +34,13 @@ FORBIDDEN_PREFIXES = (
 # - ops-rules：承接原 execution-failure-learning-rules（已随 2026-12-15 Skill 瘦身删除而不可达）的执行失败案例落点
 #   （20-Knowledge/execution-failure-cases/ 与 30-MOCs/执行失败案例.md）；
 # - git-collaboration-rules：含知识库判断与凭据引用口径；
-# - context-recovery-rules：自举脚本是 AGENTS.md / CLAUDE.md 的模板源，
+# - context-recovery-rules：自举脚本是 AGENTS.md 的模板源，
 #   漏检会导致下次自举写回旧路径写法。
 SCAN_TARGETS = (
     "knowledge-flow",
     "ops-rules",
     "git-collaboration-rules",
-    # 自举脚本是 AGENTS.md / CLAUDE.md 的模板源，漏检会导致下次自举写回旧路径写法
+    # 自举脚本是 AGENTS.md 的模板源，漏检会导致下次自举写回旧路径写法
     "context-recovery-rules",
 )
 SCAN_SUFFIXES = (".md", ".py", ".yaml", ".sh")

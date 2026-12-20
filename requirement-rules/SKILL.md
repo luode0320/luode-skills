@@ -20,6 +20,7 @@ description: '【适用】需求接入、边界、拆分与变更的统一规则
 2. **主动侦察**：一句话 idea 或资料缺失时，先查项目事实、代码、schema、上下游、URL、GitHub 与官方文档；能自己查到的不追问用户。
 3. **单缺口推进**：侦察后仍有方向级缺口时，一次只推进一个真实关键问题；不得把猜测或未授权默认值写成已确认结论。
 4. 原始实现不符合原需求 → 归 `bug-rules`；Plan Mode 或编码前拆解 → 归 `planning-rules`。
+5. 主动侦察输出格式见 [references/initial-discovery-output-template.md](references/initial-discovery-output-template.md)，主文档结构见 [references/requirement-structure-template.md](references/requirement-structure-template.md)。
 
 ## 边界（四问）
 
@@ -32,6 +33,7 @@ description: '【适用】需求接入、边界、拆分与变更的统一规则
 - 多个独立子系统先做顶层拆分，不在一轮写深全部细节；切片按业务流程、角色、风险或依赖切，不机械按技术层切。
 - 每个需求点只归一个主 `SLICE-*`；共享能力单列依赖；依赖 DAG 必须无环并写明阻断条件。
 - 只把当前优先闭环回写主文档；切片稳定后交 `planning-rules` 冻结文件、任务与完成条件。
+- 需求主文档结构见 [references/requirement-structure-template.md](references/requirement-structure-template.md)。
 
 ## 变更（CHG-*）
 

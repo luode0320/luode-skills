@@ -86,7 +86,7 @@
   - `modules/testing-pitfalls.md` ← 陷阱 12-1（runner 结果统计口径，grep 数 √/× 会漏计失败）、18-2（上游无权限被静默降级成空值）
   - `modules/test-case.md` ← 运行规则「结果统计口径（强制）」
   - `modules/environment.md` ← **纠错**：删除做不到的"值写入 apifox 环境变量时用 CLI 写入"，改为"人工在客户端填 + agent 只建脚本 + CLI 无此能力"
-  - `swag-openapi-maintainer-rules/SKILL.md`（跨 skill，生成侧真相源）← `securitySchemes` 必须按真实校验方式生成；口径变更属全量重生成范围
+  - `backend-rules/SKILL.md`（跨 skill，生成侧真相源）← `securitySchemes` 必须按真实校验方式生成；口径变更属全量重生成范围
 - **拒绝的记录**：密钥来源名/库名/caseId 等项目事实留在项目 `PROJECT_TEST.md`；密钥值不落任何文档。
 - **实战证据**：项目内 `doc/5-tests/2026-08-21_160751_getActivityExposure接口apifox测试.md`（含鉴权补齐追加节）；case study 第七节。
 

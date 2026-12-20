@@ -23,11 +23,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ROOT / "test" / "skill-body-slim" / "cases.json"
 
-# 本轮新建 INDEX 的 references 目录。这些目录此前没有索引入口。
+# 需要索引守卫的 references 目录：先前列出的 3 个，加上 2026-12-20 补齐索引的 12 个 skill。
 INDEXED_SKILLS = (
-    "code-change-finalization-gate-rules",
-    "imagegen",
     "artifact-storage-rules",
+    "bug-rules",
+    "code-change-finalization-gate-rules",
+    "context-recovery-rules",
+    "delivery-rules",
+    "github-release-rules",
+    "hook-framework-rules",
+    "imagegen",
+    "ops-rules",
+    "planning-rules",
+    "pua",
+    "rea",
+    "requirement-rules",
+    "ssh-server-ops-rules",
+    "testing-rules",
 )
 
 # 本轮新增 reference 的 skill 中，需要索引登记的其余目录。

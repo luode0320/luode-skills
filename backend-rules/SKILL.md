@@ -53,6 +53,6 @@ description: '【适用】后端接口契约、数据库访问与结构迁移、
 ## Redis、时间与 MeterSphere
 
 - Redis：连接取 `REDIS_HOST/REDIS_PORT/REDIS_DB/REDIS_PASSWORD`（缺省 `127.0.0.1:6379/0`），禁硬编码；先 `PING` 校验；读前 `TYPE <key>` 分发并展示 TTL，不要一律 `GET`；备份行格式 `TYPE|key|ttl|值`；`FLUSHDB` 先展示待删数量并键入 `YES FLUSH` 双确认；生产实例无确认禁 `MONITOR`、`KEYS '*'`；每步留审计记录。缓存 key 设计、过期策略与并发保护不在本域。
-- 时间：业务时间统一复用 `timeUtil`——`GetNow()`、日月边界工具、`ParseTime`/`TimeToString`/`SecondsToTime`/`MillisecondsToTime`/`FormatYYYYToTimestamp`；不在业务主逻辑散写 `time.Now().In(...)`、`time.Date(...)` 与裸日期格式串；能力不足先补 `timeUtil` 再改调用方。
+- 时间：业务时间统一复用 `timeUtil`：`GetNow()`、日月边界工具、`ParseTime`/`TimeToString`/`SecondsToTime`/`MillisecondsToTime`/`FormatYYYYToTimestamp`；不在业务主逻辑散写 `time.Now().In(...)`、`time.Date(...)` 与裸日期格式串；能力不足先补 `timeUtil` 再改调用方。
 - MeterSphere：凭据由项目配置 / 进程环境变量自行控制，备份见 `60-Secrets/apitoken--metersphere--main.env`（`METERSPHERE_BASE_URL`、`METERSPHERE_API_KEY`），进程环境变量优先、缺失时载入备份，绝不回显；密钥须为 `msai_v1.<AppID>.<SigningKey>` 三段式。签名与发送统一走 `python backend-rules/scripts/metersphere_client.py`（projects / modules / create-module / import / request / selftest），默认 HTTP OpenAPI v1；仅用户明确要求且每请求单独签名时才走 `/mcp`，同批只用一条通道。
-- MeterSphere 约束：执行前先拉 `/api/v1/help` 对齐路径；单批导入 1–30 条、`page_size` ≤100、场景步骤 ≤100；`name` 只写接口名，`method`、`path` 分开填；枚举值须有源码依据；修改或删除带读取到的 `revision`，遇 409 / `REVISION_CONFLICT` 不自行合并、交用户裁决；5xx 最多重试一次并保留幂等键。
+- MeterSphere 约束：执行前先拉 `/api/v1/help` 对齐路径；单批导入 1 到 30 条、`page_size` ≤100、场景步骤 ≤100；`name` 只写接口名，`method`、`path` 分开填；枚举值须有源码依据；修改或删除带读取到的 `revision`，遇 409 / `REVISION_CONFLICT` 不自行合并、交用户裁决；5xx 最多重试一次并保留幂等键。

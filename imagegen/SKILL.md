@@ -1,6 +1,6 @@
 ---
 name: "imagegen"
-description: "用于生成或编辑位图图片，例如插画、照片、纹理、精灵图、UI 图、概念图、透明底抠图等。当用户要“生图”“改图”“参考图出新图”“做图片素材”时使用；覆盖文生图、图生图、图片编辑、电商图、广告图、详情页、带货种草等图片场景。优先使用宿主内置出图工具；内置工具不可用或用户要求 CLI/API/模型参数控制时，使用本 skill 捆绑的双模 CLI 通道（唯一模型 gpt-image-2，支持多Key并发池与OpenAI/AI Hive兼容端点）出图。不要用于更适合直接修改 SVG、矢量资源或代码原生图形的任务。"
+description: "用于生成或编辑位图图片，例如插画、照片、纹理、精灵图、UI 图、概念图、透明底抠图等。当用户要“生图”“改图”“参考图出新图”“做图片素材”时使用；覆盖文生图、图生图、图片编辑、电商图、广告图、详情页、带货种草等图片场景。优先使用宿主内置出图工具；内置工具不可用或用户要求 CLI/API/模型参数控制时，使用本 skill 捆绑的双模 CLI 通道（唯一模型 gpt-image-2，支持多 Key 并发池与 OpenAI/AI Hive 兼容端点）出图。不要用于更适合直接修改 SVG、矢量资源或代码原生图形的任务。"
 ---
 
 # Image Generation Skill（imagegen）
@@ -135,14 +135,14 @@ description: "用于生成或编辑位图图片，例如插画、照片、纹理
 
 ## 参考文件
 
-- `references/prompting.md` — prompt 结构、specificity、use-case taxonomy、共享模板
-- `references/sample-prompts.md` — 可直接复制的 prompt 样例
-- `references/cli.md` — AI Hive CLI 通道完整参考（generate/task/upload/init 参数与模型说明）
-- `references/error-casebook.md` — 已验证错误案例库（active/candidate 状态演进）
-- `references/config.example.json` — API 配置示例
-- `references/config-and-key-pool.md` — 全局配置体系、加载优先级与多 Key 并发池
-- `references/cli-channels.md` — CLI fallback 与并发批量通道完整参考（JSONL、参数表、实测耗时、子命令速查）
-- `references/env-selfcheck.md` — CLI fallback 环境依赖与三步自检
-- `scripts/imagegen.py` — AI Hive CLI 通道（固定 `public_model_gpt_image_2`）
-- `scripts/remove_chroma_key.py` — 透明底本地去底（纯 Pillow，通道无关）
-- `workbuddy-absorption-map.md` / `references/source-notes.md` — 吸收登记（gpt-image-2 → imagegen）
+- `references/prompting.md`：prompt 结构、specificity、use-case taxonomy、共享模板
+- `references/sample-prompts.md`：可直接复制的 prompt 样例
+- `references/cli.md`：AI Hive CLI 通道完整参考（generate/task/upload/init 参数与模型说明）
+- `references/error-casebook.md`：已验证错误案例库（active/candidate 状态演进）
+- `references/config.example.json`：API 配置示例
+- `references/config-and-key-pool.md`：全局配置体系、加载优先级与多 Key 并发池
+- `references/cli-channels.md`：CLI fallback 与并发批量通道完整参考（JSONL、参数表、实测耗时、子命令速查）
+- `references/env-selfcheck.md`：CLI fallback 环境依赖与三步自检
+- `scripts/imagegen.py`：AI Hive CLI 通道（固定 `public_model_gpt_image_2`）
+- `scripts/remove_chroma_key.py`：透明底本地去底（纯 Pillow，通道无关）
+- `workbuddy-absorption-map.md` / `references/source-notes.md`：吸收登记（gpt-image-2 → imagegen）

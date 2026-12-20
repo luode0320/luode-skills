@@ -55,7 +55,7 @@
 
 - 枚举范围限 Markdown（`RULE_REFERENCE_SUFFIX`）；脚本与配置由各自的登记位点单独负责，不在本断言范围。
 - 豁免目录 `NON_RULE_DIR_NAMES`：`templates`、`data`、`assets`、`scripts`、`__pycache__`、`.workbuddy`。豁免只是「不要求登记」，已登记的文件不受影响。
-- 豁免文件 `NON_RULE_FILE_NAMES`：`source-notes.md`、`workbuddy-absorption-map.md`，以及仓库治理文件（`README.md`、`LICENSE.md`、`SYNC.md`、`AGENTS.md`、`CLAUDE.md`、`CHANGELOG.md`）。这些是溯源登记或吸收映射，不承载判定口径，不进入风格回归来源投影。
+- 豁免文件 `NON_RULE_FILE_NAMES`：`source-notes.md`、`workbuddy-absorption-map.md`，以及仓库治理文件（`README.md`、`LICENSE.md`、`SYNC.md`、`AGENTS.md`、`CHANGELOG.md`）。这些是溯源登记或吸收映射，不承载判定口径，不进入风格回归来源投影。
 - 豁免模式 `NON_RULE_FILE_PATTERN`：`case-<topic>-absorption.md`，属吸收案例记录而非规则。
 
 调整豁免名单等同于调整规则边界，必须在同一轮同步本契约、测试与 `source-notes.md`。

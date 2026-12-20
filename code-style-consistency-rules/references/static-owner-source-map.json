@@ -99,6 +99,7 @@
           "consumption": "static-only",
           "source_paths": [
             "testing-rules/SKILL.md",
+            "testing-rules/references/INDEX.md",
             "testing-rules/references/regression-template-and-examples.md",
             "testing-rules/references/validation-template-and-examples.md"
           ],

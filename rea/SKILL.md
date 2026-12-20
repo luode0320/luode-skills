@@ -1,10 +1,10 @@
 ---
 name: rea
-description: 【强制自动触发】当识别到用户需要逆向、逆向工程、反编译、脱壳、代码抽取、ASAR拆包、Electron应用逆向、APK/IPA包体分析、无源码应用功能原理分析、提取Go/Rust/WASM二进制编译器信息与依赖、分析.NET程序集元数据或PCAP/HAR数据包协议时强制自动触发。提供REA逆向分析工作流与CLI命令；本地未安装时引导从官方Releases页面(https://github.com/morluto/rea/releases)安装。只负责逆向分析工作流与 REA CLI 调用；有源码项目的常规代码阅读、调用链追踪与架构理解归 CodeGraph 工具（原 codegraph-analysis-rules，历史记录，已随 2026-12-15 Skill 瘦身删除而不可达）。
+description: 【强制自动触发】当识别到用户需要逆向、逆向工程、反编译、脱壳、代码抽取、ASAR 拆包、Electron 应用逆向、APK/IPA 包体分析、无源码应用功能原理分析、提取 Go/Rust/WASM 二进制编译器信息与依赖、分析 .NET 程序集元数据或 PCAP/HAR 数据包协议时强制自动触发。提供 REA 逆向分析工作流与 CLI 命令；本地未安装时引导从官方 Releases 页面（https://github.com/morluto/rea/releases）安装。只负责逆向分析工作流与 REA CLI 调用；有源码项目的常规代码阅读、调用链追踪与架构理解归 CodeGraph 工具。
 metadata:
   display_name: REA 逆向工程分析工具
   display_name_en: Reverse Engineer Anything (REA)
-  description_zh: 【强制自动触发】当识别到用户需要逆向、逆向工程、反编译、脱壳、代码抽取、ASAR拆包、Electron应用逆向、APK/IPA包体分析、无源码应用功能原理分析、提取Go/Rust/WASM二进制编译器信息与依赖、分析.NET程序集元数据或PCAP/HAR数据包协议时强制自动触发。提供REA逆向分析工作流与CLI命令；本地未安装时引导从官方Releases页面(https://github.com/morluto/rea/releases)安装。只负责逆向分析工作流与 REA CLI 调用；有源码项目的常规代码阅读、调用链追踪与架构理解归 CodeGraph 工具（原 codegraph-analysis-rules，历史记录，已随 2026-12-15 Skill 瘦身删除而不可达）。
+  description_zh: 【强制自动触发】当识别到用户需要逆向、逆向工程、反编译、脱壳、代码抽取、ASAR 拆包、Electron 应用逆向、APK/IPA 包体分析、无源码应用功能原理分析、提取 Go/Rust/WASM 二进制编译器信息与依赖、分析 .NET 程序集元数据或 PCAP/HAR 数据包协议时强制自动触发。提供 REA 逆向分析工作流与 CLI 命令；本地未安装时引导从官方 Releases 页面（https://github.com/morluto/rea/releases）安装。只负责逆向分析工作流与 REA CLI 调用；有源码项目的常规代码阅读、调用链追踪与架构理解归 CodeGraph 工具。
   description_en: Automatically triggers when reverse engineering, decompiling, unpacking, ASAR/Electron analysis, APK analysis, inspecting Go/Rust/WASM binaries, or analyzing PCAP captures. Provides REA reverse engineering workflows and CLI guidance; guides installation from GitHub Releases if not installed.
   category: tools
   version: 1.0.0
@@ -63,7 +63,7 @@ rea --version
 
 | 目标类型 | 典型文件 / 格式 | 推荐 REA 命令 | 典型产出与证据 |
 |---------|---------------|---------------|--------------|
-| **JavaScript / Electron** | `.asar`, 解包目录, `.js`, `.bundle` | `rea analyze-javascript-application <path> --json` | 模块依赖图、IPC 边界、路由、原生扩展关系 |
+| **JavaScript / Electron** | `.asar`，解包目录、`.js`、`.bundle` | `rea analyze-javascript-application <path> --json` | 模块依赖图、IPC 边界、路由、原生扩展关系 |
 | **Electron 安全配置** | 打包后的 Electron 可执行程序 | `rea inspect-electron-fuses <binary-path>` | 检查 Electron Fuses（如是否禁用 runAsNode） |
 | **Go 二进制** | ELF / PE / Mach-O Go 编译产物 | `rea inspect-go-binary <binary-path>` | 编译器版本、依赖 Module 清单、构建参数 |
 | **Rust 二进制** | 带 cargo-auditable 的二进制 | `rea inspect-rust-binary <binary-path>` | 编译内嵌的完整 Rust crates 依赖清单 |

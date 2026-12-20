@@ -279,13 +279,13 @@ task_grades:
       required_profiles: [implementation_cycle]
       optional_profiles: [test, style_regression, architecture]
       upgrade_when:
-        - 涉及 AGENTS.md 或 CLAUDE.md 受管章节，升到 S3
+        - 涉及 AGENTS.md 受管章节，升到 S3
         - 涉及 Skill description、触发规则或职责边界变更，升到 S3
         - 涉及红线规则正文（Git、跨项目写入、测试污染、凭据、local 连接），升到 S3
     S3:
       label: 规则资产与治理级改动
       signals:
-        - AGENTS.md 或 CLAUDE.md 受管章节变更
+        - AGENTS.md 受管章节变更
         - Skill description、触发规则或职责边界变更
         - 需求、Bug、测试、风格回归流程契约或文档质量 profile 变更
         - 规则门禁、红线判定口径或项目记忆文件内容变更

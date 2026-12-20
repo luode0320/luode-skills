@@ -64,7 +64,7 @@
 - 本项目所有 apifox 操作（接口导入、测试用例创建/补全、自动化测试运行、契约校验）默认作用于上述 projectId。
 - 除非用户显式说明切换到其他项目，否则不再重复询问。
 - 登记方式：用户提供 Apifox 项目名或 projectId（「项目设置 - 基本设置 - 项目 ID」），确认后回填上表。
-- 多工具通用约定：`AGENTS.md` / `CLAUDE.md` 仅保留指向本文件的一行指针，**不重复写入 projectId**，避免口径漂移。
+- 多工具通用约定：`AGENTS.md` 仅保留指向本文件的一行指针，**不重复写入 projectId**，避免口径漂移。
 
 ## 测试覆盖度铁律（强制）
 
@@ -137,5 +137,5 @@
 
 - **生成时机**：新项目首次进入 apifox / 测试任务、且项目根目录不存在 `PROJECT_TEST.md` 时，由 apifox skill「新项目接入」流程自动生成本模板（见 `modules/ai-team-project.md` 规则二）。
 - **同步规则**：本模板与 `modules/test-case-generation.md`（覆盖度铁律 + 规则 F 数据清理铁律）、`modules/test-case.md`（CLI 操作 + 数据清理机制）、`modules/environment.md`（开发环境约定）同源；skill 规则更新时同步回填本模板的「测试覆盖度铁律」「写接口测试数据清理铁律」「测试执行约定」三节与「本地测试环境」表。
-- **多工具通用**：`AGENTS.md` / `CLAUDE.md` 各自只放一行指针（"Apifox 操作先读项目根 `PROJECT_TEST.md`；未登记先询问"），不重复写 projectId。
+- **多工具通用**：`AGENTS.md` 只放一行指针（"Apifox 操作先读项目根 `PROJECT_TEST.md`；未登记先询问"），不重复写 projectId。
 - **覆盖关系**：项目已有其他测试文档（如 `doc/5-tests/` 下文档）时，`PROJECT_TEST.md` 作为顶层入口与绑定事实源，细节文档保持原有归属，不迁移。

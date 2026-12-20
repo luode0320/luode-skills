@@ -23,13 +23,13 @@
   - 默认分支（如 `1.main`，或项目约定分支）
   - 登记时间（YYYY-MM-DD）
 - **标准模板**：`PROJECT_TEST.md` 的完整模板见 `references/project-test-md-template.md`（含 Apifox 绑定表 + 测试覆盖度铁律 + 测试执行约定）。新项目接入时按模板生成；模板与 `modules/test-case-generation.md`（覆盖度铁律）、`modules/test-case.md`（CLI 操作）同源，skill 规则更新时同步回填模板的「测试覆盖度铁律」「测试执行约定」两节。
-- **为什么是 `PROJECT_TEST.md` 而不是 `.workbuddy/`、`AGENTS.md`、`CLAUDE.md`、`PROJECT_MEMORY.md`、`README.md`**：
+- **为什么是 `PROJECT_TEST.md` 而不是 `.workbuddy/`、`AGENTS.md`、`PROJECT_MEMORY.md`、`README.md`**：
   - `.workbuddy/` 是 WorkBuddy 专属目录，Codex / Claude Code / Cursor 等工具不读取，导致多工具不通用
-  - `AGENTS.md` / `CLAUDE.md` 是工具专属规则文件：写 AGENTS.md 只对默认平台生效，写 CLAUDE.md 只对 Claude 生效，且它们是"规则"不是"数据"，projectId 属数据
+  - `AGENTS.md` 是工具专属规则文件，且它是"规则"不是"数据"，projectId 属数据
   - `PROJECT_MEMORY.md` 承载长期记忆（双区模型），157KB 级体量，projectId 属操作配置而非知识
   - `README.md` 面向人阅读，projectId 是内部配置不应进对外文档
   - `PROJECT_TEST.md` 与 `PROJECT_MEMORY.md` / `PROJECT_STYLE.md` 等 PROJECT_* 系列平级，职责单一（测试域），工具无关，任何 agent 工具都能读取
-- **多工具通用方案**：`PROJECT_TEST.md` 是**单一事实源（SSOT）**；`AGENTS.md` 与 `CLAUDE.md` 各放**一行指针**（"Apifox 操作先读项目根 `PROJECT_TEST.md` 的 Apifox 项目绑定；未登记先询问用户"），不重复写 projectId，避免口径漂移
+- **多工具通用方案**：`PROJECT_TEST.md` 是**单一事实源（SSOT）**；`AGENTS.md` 放**一行指针**（"Apifox 操作先读项目根 `PROJECT_TEST.md` 的 Apifox 项目绑定；未登记先询问用户"），不重复写 projectId，避免口径漂移
 - 文件结构示例（详见标准模板）：
 
   ```markdown
@@ -63,7 +63,7 @@
   3. 用户指明后回填绑定表 → 完成接入
   4. **确认/创建开发环境**：若项目下无可用开发环境，按 `modules/environment.md` 创建，baseUrl `http://127.0.0.1:<项目端口>`，环境 ID 回填 `PROJECT_TEST.md` 的「本地测试环境（开发环境）」表
   5. **配置环境变量（强制）**：按 `modules/environment.md`「开发环境环境变量（强制）」节补齐开发环境变量——鉴权签名（apiKey/apiSecret/appId/nonce/signature）、默认测试登录账号密码（testUsername/testPassword）、token（登录用例 extractor 回写）等；变量值由谁填按隔离等级分流——**apifox 测试专用隔离项目 agent 经开放 API 代填**（见 `modules/environment.md`「agent 代填通道」），共享/正式项目由用户手动填；变量清单回填 `PROJECT_TEST.md` 的「环境变量登记」表（只登记名称/用途/来源，**不登记敏感值**）
-  6. 在 `AGENTS.md` / `CLAUDE.md` 各放一行指针（指向 `PROJECT_TEST.md`；若项目无这两个文件则跳过并在输出中说明）
+  6. 在 `AGENTS.md` 放一行指针（指向 `PROJECT_TEST.md`；若项目无该文件则跳过并在输出中说明）
 - **后续其他项目**：同一 skill 在**每个新项目**首次接入时都会重复此流程，生成该项目自己的 `PROJECT_TEST.md`——该文件是**所有项目的标配**（如同 `AGENTS.md` / `PROJECT_MEMORY.md`），不是当前项目独有
 - **何时不重复生成**：项目根目录已存在 `PROJECT_TEST.md`（或用户约定的其他测试文档）→ 直接复用，不覆盖已有内容
 - **环境变量就绪校验（强制）**：用例运行失败出现 401/403/签名错误/token 无效时，**先查开发环境变量是否缺失/过期**（对照 `PROJECT_TEST.md`「环境变量登记」表逐项核对），再查接口/代码问题——不要把环境变量缺失导致的失败算成接口失败（与 `modules/test-data-and-judgement.md` 的阻断分类一致）
@@ -152,7 +152,7 @@
 ## 不可违反规则
 
 1. **首轮未指明 Apifox 项目 → 必须阻断会话**，不得用任何「先试试」绕过
-2. 用户指明 Apifox 项目后必须**持久化到项目根目录 `PROJECT_TEST.md`**（单一事实源），后续复用；`AGENTS.md` / `CLAUDE.md` 只放一行指针，不重复写 projectId
+2. 用户指明 Apifox 项目后必须**持久化到项目根目录 `PROJECT_TEST.md`**（单一事实源），后续复用；`AGENTS.md` 只放一行指针，不重复写 projectId
 3. 多候选项目必须列出让用户选，不要猜测
 4. 写入 `.apifox/settings.json` 前必须询问用户
 5. 目标主分支受保护时优先 merge-request，不直接 merge

@@ -89,7 +89,7 @@ PowerShell 7 前缀（默认路径）：
 pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "<你的命令>"
 ```
 
-该模板的完整原因、引号嵌套规则和临时脚本建议以本文件上文「PowerShell 前缀」段落为唯一真源（原 `windows-wsl-execution-rules` 的 PowerShell 前缀模板随旧 skill 删除而撤销）。编码 skill 不重复维护语法保底规则，只保证在 PowerShell 专项场景中先按上述前缀执行。
+该模板的完整原因、引号嵌套规则和临时脚本建议以本文件上文「PowerShell 前缀」段落为唯一真源。编码 skill 不重复维护语法保底规则，只保证在 PowerShell 专项场景中先按上述前缀执行。
 
 ## 换行判定与写入（实证陷阱）
 

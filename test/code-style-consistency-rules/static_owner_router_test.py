@@ -749,5 +749,30 @@ class StaticOwnerRouterGitChangeTests(unittest.TestCase):
         self.assertIn("来源映射校验失败", err_buffer.getvalue())
 
 
+    def test_changed_from_git_rules_root_separates_source_map(self) -> None:
+        """验证规则资产根与被检仓库根分离时仍能加载来源映射并成功路由。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-20 17:50:00；覆盖业务仓库无来源映射目录时的规则资产根入口。
+        """
+
+        # 1. 被检仓库只放代码改动，不写入规则目录；来源映射由规则资产根提供。
+        holder = tempfile.TemporaryDirectory()
+        self.addCleanup(holder.cleanup)
+        root = Path(holder.name)
+        subprocess.run(["git", "init", "-q"], cwd=str(root), check=True, capture_output=True)
+        target = root / "src" / "service" / "user.py"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("# stub\n", encoding="utf-8")
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = _main(["--root", str(root), "--rules-root", str(REPO_ROOT), "--changed-from-git"])
+
+        # 2. 路由成功且计数行反映被检仓库的 1 个变更文件。
+        self.assertEqual(code, 0)
+        self.assertIn("STYLE: PASS（扫描 1 个文件）", buffer.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
