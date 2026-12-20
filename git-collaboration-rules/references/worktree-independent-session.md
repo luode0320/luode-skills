@@ -46,7 +46,7 @@ worktree 的隔离是**文件系统与 Git 检出**层面的：两个目录各�
 - 首条消息要写清任务目标，并要求该会话先做绑定核对（见 2.3）；核对命令与期望值（worktree 路径、分支名、`--git-dir`）直接写进消息，不让子会话自己猜。派发首条消息至少包含：
   - 目标 worktree 路径与分支名；
   - 三层绑定核对命令与期望输出，不通过就停下回报；
-  - 若含初始化快照迁移：源 worktree 路径、迁移与校验步骤（`worktree-lifecycle.md` 第 1.8 节）与预期条目数；
+  - 若含初始化快照迁移：源 worktree 路径、迁移与校验步骤（`worktree-snapshot-init.md`）与预期条目数；
   - 编译闸门与测试档位；
   - 失败归因方法（`worktree-troubleshooting.md` 第 6.9 节）；
   - 纪律：只在本 worktree 写，不修改源 worktree 与主工作区，不提交、不推送；

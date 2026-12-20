@@ -64,10 +64,10 @@ description: '【强制触发】当前轮用户消息出现 Git 协作动作即�
 - 并发写入：分支已是 `worktree/` 且各有绑定到该 worktree 的独立会话时，允许并发修改**同一个 worktree** 的代码（不同 worktree 天然可并行；同一 worktree 同一文件须显式协调写集）；并发写入不触发规则 5 的跨会话隔离，细则见 `references/worktree-lifecycle.md` 第 2.2 节。
 - 合回：按 `references/worktree-merge-back.md` 向用户呈现合回请求并取得主动确认；确认后做前置复验，执行 `git merge --squash worktree/<名>` 并补 commit 落地，push 不在合回授权内；冲突不由 agent 自动裁决，未确认或冲突未裁决时保留 worktree 与分支并标记「已完成待合回」，未合回的成果不得在收口时清掉。
 - 复用同名资源：同名分支须同时满足无独有提交（`git log --oneline "refs/heads/worktree/<名>" --not <基点> --` 为空）且提交 ID 等于基点（`git rev-parse "refs/heads/worktree/<名>"` 与 `git rev-parse <基点>` 相同），才直接 `git worktree add "worktree/<名>" "worktree/<名>"` 复用，不用 `-b` / `-B`；同名失效注册项先定向 `git worktree remove "worktree/<名>"`，带 `locked` 字段的先确认归属并获授权后 `git worktree unlock` 再定向移除；清理失效注册项只用定向 `git worktree remove`，禁止用全仓 `git worktree prune` 代替。
-- 已有 worktree 对齐：用户要求以某个已有 worktree 的代码为准建新 worktree 时，对齐的是该 worktree 的**工作区快照**（已跟踪修改 + 未跟踪非忽略文件），不是提交；快照迁移是写入目标 worktree 的动作，由绑定后的独立会话执行（规则 7），原会话只创建与派发。迁移前确认目标干净、无忽略冲突并记录源文件原始字节指纹，删除/重命名/软链接/索引异常停下报告，复制失败立即停止；迁移后做状态字节比对、路径集合（NUL 全程保留）、逐文件原始字节、diff 汇总四项校验并复核源侧状态与字节指纹未变，详见 `references/worktree-lifecycle.md` 第 1.8 节。
+- 已有 worktree 对齐：用户要求以某个已有 worktree 的代码为准建新 worktree 时，对齐的是该 worktree 的**工作区快照**（已跟踪修改 + 未跟踪非忽略文件），不是提交；快照迁移是写入目标 worktree 的动作，由绑定后的独立会话执行（规则 7），原会话只创建与派发。迁移前确认目标干净、无忽略冲突并记录源文件原始字节指纹，删除/重命名/软链接/索引异常停下报告，复制失败立即停止；迁移后做状态字节比对、路径集合（NUL 全程保留）、逐文件原始字节、diff 汇总四项校验并复核源侧状态与字节指纹未变，详见 `references/worktree-snapshot-init.md`。
 - 基线归因：基线验证失败用 `git archive --format=tar <基线提交号> | tar -xf -` 导出到本次 `mktemp -d` 新建的独立目录做只读副本对照，并检查管道两端退出码（副本只代表该基线提交内容，不代表完整环境）；禁用 `git stash`、`git reset --hard`、`git clean`、`git checkout --`，详见 `references/worktree-troubleshooting.md` 第 6.9 节。
 
-按需读取 `references/worktree-lifecycle.md`、`references/worktree-isolation.md`、`references/worktree-merge-back.md`、`references/worktree-independent-session.md` 与 `references/worktree-troubleshooting.md`；报错排查见 `references/worktree-troubleshooting.md`。
+按需读取 `references/worktree-lifecycle.md`、`references/worktree-isolation.md`、`references/worktree-merge-back.md`、`references/worktree-independent-session.md` 与 `references/worktree-troubleshooting.md`；以已有 worktree 工作区快照初始化新 worktree 时另读 `references/worktree-snapshot-init.md`；报错排查见 `references/worktree-troubleshooting.md`。
 
 ## 2. 阻断条件（脚本化/回退等价）
 
@@ -117,6 +117,7 @@ description: '【强制触发】当前轮用户消息出现 Git 协作动作即�
 - `references/pre-post-gates.md`
 - `references/staged-review-and-evidence.md`
 - Worktree 硬规则、创建与清理：`references/worktree-lifecycle.md`
+- 以已有 worktree 工作区快照初始化新 worktree：`references/worktree-snapshot-init.md`
 - 跨会话隔离判定与迁移：`references/worktree-isolation.md`
 - worktree 成果合回协议：`references/worktree-merge-back.md`
 - 独立会话承载与绑定核对：`references/worktree-independent-session.md`

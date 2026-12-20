@@ -119,7 +119,7 @@ git ls-files --others --exclude-standard
 
    未跟踪新文件不能走 `git restore`，因为该路径在基线提交中不存在，恢复命令对它无效。单个文件若同时存在他人未提交改动，硬停报告，不自动迁移。
 
-   以上「先验证基线、再迁移本会话改动」的顺序只适用于迁移本会话增量改动。若任务是用已有 worktree 的工作区快照初始化新 worktree（用户要求「以某 worktree 的代码为准」），迁移的就是要验证的快照本身：顺序改为先迁移后验证，失败归因用记录的基线提交号导出只读副本对照（见 `worktree-troubleshooting.md` 第 6.9 节），流程见 `worktree-lifecycle.md` 第 1.8 节。
+   以上「先验证基线、再迁移本会话改动」的顺序只适用于迁移本会话增量改动。若任务是用已有 worktree 的工作区快照初始化新 worktree（用户要求「以某 worktree 的代码为准」），迁移的就是要验证的快照本身：顺序改为先迁移后验证，失败归因用记录的基线提交号导出只读副本对照（见 `worktree-troubleshooting.md` 第 6.9 节），流程见 `worktree-snapshot-init.md`。
 
 6. 迁移后双侧校验：
 

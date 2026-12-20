@@ -223,7 +223,7 @@ fi
 - 边界：`git archive` 导出的是**该基线提交的内容**，不含未提交改动、未跟踪文件与 `.gitignore` 忽略目录。副本结论只回答「该失败是否在该基线提交上就存在」；失败若依赖本地未跟踪资产、环境变量或外部服务状态，要把这类差异写进报告，不能直接外推到完整环境。
 - 禁止用 `git stash`、`git reset --hard`、`git clean`、`git checkout --` 做归因对照：它们会破坏要保留的工作区快照。
 - `git archive` 要求 `$BASELINE` 在该仓库里存在；基线提交是记录下来的那一笔，若旧对象被清理（如浅克隆、`git gc --prune` 后）会导出失败，此时按 `EXPORT_FAIL` 报告，不拿 `HEAD` 顶替。
-- 若任务是以已有 worktree 的工作区快照初始化新 worktree（`worktree-lifecycle.md` 第 1.8 节），迁移的就是要验证的快照本身，此时顺序是先迁移后验证，失败归因用上述只读副本对照。
+- 若任务是以已有 worktree 的工作区快照初始化新 worktree（`worktree-snapshot-init.md`），迁移的就是要验证的快照本身，此时顺序是先迁移后验证，失败归因用上述只读副本对照。
 
 ## 7. 排查用命令速查
 
