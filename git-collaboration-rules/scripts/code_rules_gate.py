@@ -11,6 +11,7 @@
 退出码约定沿用子门禁自身语义：0 通过、1 存在违规、2 配置或范围问题。
 退出码 2 的归属由子门禁定义决定：真正不适用（例如仓库不是代码项目）归为 SKIP 并说明原因；
 扫描范围未能确定这类「扫描未完成」按失败关闭处理，避免本可检出的违规被跳过。
+带 `hint_only` 标记的子门禁（如测试伴随提示）退出码 1 归一化为 HINT，只在报告中展示，不参与阻断。
 
 用法：
     python git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only
@@ -26,7 +27,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from code_rules_gates import STATUS_FAIL, collect_gates  # noqa: E402
+from code_rules_gates import STATUS_FAIL, STATUS_HINT, collect_gates  # noqa: E402
 from code_rules_gates_run import run_gates  # noqa: E402
 from gate_context import GateContext  # noqa: E402
 
@@ -36,7 +37,7 @@ def render(results: list[dict]) -> str:
 
     [参数] results: 子门禁结论列表。
     [返回] str: 渲染后的报告文本。
-    最近修改时间：2026-12-13 18:30:00；由 code_rules_gate 拆出为独立渲染函数。
+    最近修改时间：2026-12-20 16:55:00；提示级 HINT 结论与失败项一样展开输出，但不影响退出码。
     """
 
     # 1. 先给总览，再展开每个非通过子门禁的关键输出。
@@ -83,8 +84,8 @@ def main() -> int:
     """解析命令行参数并输出子门禁汇总结论。
 
     [参数] 无: 全部参数来自命令行。
-    [返回] int: 存在违规子门禁时返回 1，否则返回 0。
-    最近修改时间：2026-12-13 18:30:00；由 code_rules_gate 拆出为独立入口函数。
+    [返回] int: 存在违规子门禁时返回 1，否则返回 0；提示级 HINT 不影响退出码。
+    最近修改时间：2026-12-20 16:55:00；明确提示级 HINT 不参与阻断判定。
     """
 
     parser = argparse.ArgumentParser(description="代码规则子门禁聚合器")
@@ -104,6 +105,9 @@ def main() -> int:
     if failed:
         print(f"[code-rules-gate] 失败子门禁：{', '.join(item['label'] for item in failed)}")
         return 1
+    hinted = [item for item in results if item["status"] == STATUS_HINT]
+    if hinted:
+        print(f"[code-rules-gate] 提示级子门禁（不阻断）：{', '.join(item['label'] for item in hinted)}")
     print("[code-rules-gate] CODE RULES GATE: PASS")
     return 0
 

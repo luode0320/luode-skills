@@ -13,7 +13,7 @@ from __future__ import annotations
 import sys
 
 from code_rules_gate_exec import GateExecution, _run_json_gate, _run_plain
-from code_rules_gates import STATUS_FAIL, STATUS_SKIP
+from code_rules_gates import STATUS_FAIL, STATUS_HINT, STATUS_SKIP
 from gate_context import GateContext
 
 
@@ -22,7 +22,7 @@ def _run_gate(context: GateContext, gate: dict) -> dict:
 
     [参数] context: 门禁运行上下文；gate: 子门禁定义。
     [返回] dict: 含 label、status、returncode、output 的结论。
-    最近修改时间：2026-12-14 14:30:00；新增单子门禁执行编排。
+    最近修改时间：2026-12-20 17:10:00；提示级子门禁脚本缺失时降为 HINT，保持提示级永不阻断。
     """
 
     # 1. 基础设施失败优先判定：路由缺失与脚本缺失都是阻断条件，不得静默放行。
@@ -46,9 +46,11 @@ def _run_gate(context: GateContext, gate: dict) -> dict:
     # 3. 子门禁脚本从规则资产根加载，工作目录与 --root 取业务仓库根。
     script = context.rules_root / gate["script"]
     if not script.is_file():
+        # 提示级子门禁永不阻断：脚本缺失同样只降为 HINT，不改变整体退出码。
+        missing_status = STATUS_HINT if gate.get("hint_only") else STATUS_FAIL
         return {
             "label": gate["label"],
-            "status": STATUS_FAIL,
+            "status": missing_status,
             "returncode": 2,
             "output": f"门禁脚本不存在：{script}",
         }
@@ -57,6 +59,7 @@ def _run_gate(context: GateContext, gate: dict) -> dict:
         command=[sys.executable, "-B", str(script), *gate["args"]],
         cwd=context.target_root,
         fail_on_incomplete=bool(gate.get("fail_on_incomplete")),
+        hint_only=bool(gate.get("hint_only")),
     )
     if gate.get("json_output"):
         return _run_json_gate(execution)

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -123,17 +124,18 @@ def iter_source_files(root: Path) -> list[Path]:
 
     [参数] root：项目根目录。
     [返回] list[Path]：已排除文档、依赖和缓存目录的源码文件列表。
-    最近修改时间: 2026-08-17 新增生产代码测试污染扫描。
+    最近修改时间：2026-12-20 17:20:00；改为进入被排除目录前剪枝的 os.walk，避免全量遍历 node_modules。
     """
+    # 1. 用 os.walk 在进入被排除目录前就剪枝，避免为 node_modules 等目录付出全量遍历成本。
     files: list[Path] = []
-    for path in sorted(root.rglob("*")):
-        if not path.is_file() or path.suffix not in SYMBOL_PATTERNS:
-            continue
-        relative = path.relative_to(root)
-        if EXCLUDED_DIRS.intersection(relative.parts):
-            continue
-        files.append(path)
-    return files
+    for current, dirs, names in os.walk(root):
+        dirs[:] = sorted(name for name in dirs if name not in EXCLUDED_DIRS)
+        for name in names:
+            path = Path(current) / name
+            if not path.is_file() or path.suffix not in SYMBOL_PATTERNS:
+                continue
+            files.append(path)
+    return sorted(files)
 
 
 def load_allowlist(root: Path) -> set[tuple[str, str]]:

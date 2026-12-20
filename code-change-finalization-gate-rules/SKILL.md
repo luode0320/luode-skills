@@ -23,11 +23,13 @@ description: '用户要求审核某个提交、审核当前改动的代码、代
 6. **风格回归**：真实测试完成后执行 `code-style-consistency-rules` 的风格回归，消费 `STYLE` 结论；不执行或结果为需要修复即阻断。
 7. **测试资产清理**：本轮产生临时测试数据时按 test-asset-lifecycle 清理，`__pycache__` 一并清理；未产生则写 `N/A + 无临时数据产生`。
 
-7.1 **未提交改动内的废弃资产清理**：以当前工作树方案为准，核对本次未提交改动中因方案调整而废弃的代码、测试、文档、注释是否已清理——不再使用的旧实现、旧入口、旧配置键、只覆盖废弃行为的旧测试、过时注释与文档段落、死链接均须删除；仍承载历史证据的权威文档不改写事实，只在活动文档标「已废弃」并指向替代物。无关的历史存量死代码不在此列。未清理按阻断处理，全部无残留写 `CLEANUP: N/A + 无废弃资产`。判据归 `code-conventions-rules`，本项只核验。
-8. **`internal/router` 风格**：改动包含 `internal/router` 时检查——无 `.GET(`/`.PUT(`/`.PATCH(`/`.DELETE(`、无 `:id` / `{id}` 路径参数、无 `registerPostRoutes` 或 route 列表驱动注册、路由 path 未经本地常量引用（允许全局根前缀常量）。任一不满足先回改。
+7.1 **未提交改动内的废弃资产清理**：以当前工作树方案为准，核对本次未提交改动中因方案调整而废弃的代码、测试、文档、注释是否已清理：不再使用的旧实现、旧入口、旧配置键、只覆盖废弃行为的旧测试、过时注释与文档段落、死链接均须删除；用「不再维护 X」「已删除 Y」「已废弃」等墓碑说明替代删除同样按未清理残留处理（判据见 `code-conventions-rules`「删除即干净，不留历史说明」）；仍承载历史证据的权威文档不改写事实，只在活动文档标「已废弃」并指向替代物。无关的历史存量死代码不在此列。未清理按阻断处理，全部无残留写 `CLEANUP: N/A + 无废弃资产`。判据归 `code-conventions-rules`，本项只核验。
+8. **`internal/router` 风格**：改动包含 `internal/router` 时检查：无 `.GET(`/`.PUT(`/`.PATCH(`/`.DELETE(`、无 `:id` / `{id}` 路径参数、无 `registerPostRoutes` 或 route 列表驱动注册、路由 path 未经本地常量引用（允许全局根前缀常量）。任一不满足先回改。
 9. **用户手改保护**：与旧上下文冲突时先重读当前文件再改，确认最终 diff 未回退用户内容。
 10. **硬编码与常量复用**：`python code-conventions-rules/scripts/check_hardcode_constants.py --root . --diff-only`。重复业务字面量或 map 硬编码解析为违规；脚本只判定含中文的业务字面量，纯英文业务枚举需人工复核后补记证据。
-11. **业务函数结构**：改动包含业务函数时，按 `code-conventions-rules` 的「可读性与结构清晰度」与 `package-structure-rules/references/structure-general.md` 的「代码分解与目录内聚规则（强制）」人工核验：函数是否单一职责、是否命中 `package-structure-rules/references/structure-general.md` 的单文件与函数行数阈值、参数与返回值数量是否超限、是否需要结构体收敛、是否出现只有转发或改名的浅封装。核验结论与依据必须写明，不得据「静态检查没报错」推断合规；命中阈值超标时要求按 `// exemption: <理由>` 留痕并说明理由。代码规则的聚合入口是 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only`，任一子门禁违规即阻断。
+11. **单元测试真实运行**：本轮新增或修改业务代码、测试程序时，在收口结论写明跑了哪些测试文件与真实结果（命令、通过/失败/跳过数）。可运行根 `test/run_python_tests.py` 或改动镜像目录对应的测试文件；单测被跑挂且未说明原因与修复计划的，阻断收口。仅有静态检查或「测试文件存在」不算已验证。
+12. **测试用例表更新与影响面核对**：本轮改动涉及既有功能或用户要求交付/更新用例表时，收口结论必须给出用例表路径（无既有用例表时写 `N/A + 无既有用例表`）、影响面条目数或「影响面：无 + 检索依据」。判据与表格契约见 `testing-rules` 的「手工测试用例交付」；缺少影响面结论且无检索依据的，阻断收口。
+13. **业务函数结构**：改动包含业务函数时，按 `code-conventions-rules` 的「可读性与结构清晰度」与 `package-structure-rules/references/structure-general.md` 的「代码分解与目录内聚规则（强制）」人工核验：函数是否单一职责、是否命中 `package-structure-rules/references/structure-general.md` 的单文件与函数行数阈值、参数与返回值数量是否超限、是否需要结构体收敛、是否出现只有转发或改名的浅封装。核验结论与依据必须写明，不得据「静态检查没报错」推断合规；命中阈值超标时要求按 `// exemption: <理由>` 留痕并说明理由。代码规则的聚合入口是 `python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only`，任一子门禁违规即阻断；该聚合器当前含 HEADER / HARDCODE / PLACEMENT 三个阻断级子门禁与 TEST-COMPANION 提示级子门禁（只提示不阻断），函数结构（本项）、测试污染（`test-strategy-rules/scripts/scan_test_pollution.py`）与风格回归（`code-style-consistency-rules/scripts/static_owner_router.py`）不在其内，须分别独立执行并在收口结论给出结论与证据。
 
 本轮无代码改动、但命中多个 skill 时：
 
@@ -38,7 +40,7 @@ description: '用户要求审核某个提交、审核当前改动的代码、代
 
 ## 阻断判定
 
-阻断级：OCR 逐文件证据未通过校验或 Critical 未修复；移动 App 缺少本轮构建的模拟器通过证据；测试资产适用但专职 Owner 未执行或缺证据；污染扫描未跑、FAIL 未豁免或豁免理由不成立；测试文件未按镜像与命名规则落位；`code-conventions-rules` 的注释链缺结论或结果需修复；未跑风格回归或结果需修复；核心运行路径无真实验证且未降级交接；只有 build / lint / 静态搜索却宣称功能可用；用户手改被回退；临时数据未清理；本次未提交改动内因方案调整而废弃的代码、测试、文档、注释仍残留。
+阻断级：OCR 逐文件证据未通过校验或 Critical 未修复；移动 App 缺少本轮构建的模拟器通过证据；测试资产适用但专职 Owner 未执行或缺证据；污染扫描未跑、FAIL 未豁免或豁免理由不成立；测试文件未按镜像与命名规则落位；`code-conventions-rules` 的注释链缺结论或结果需修复；未跑风格回归或结果需修复；单元测试被跑挂且未说明原因与修复计划，或新增/修改业务代码却未给出单测文件清单与真实运行结果；改动涉及既有功能却未给出用例表影响面条目且无「影响面：无 + 检索依据」说明；核心运行路径无真实验证且未降级交接；只有 build / lint / 静态搜索却宣称功能可用；用户手改被回退；临时数据未清理；本次未提交改动内因方案调整而废弃的代码、测试、文档、注释仍残留。
 
 非阻断级：缺口不影响当前结论正确性，且不属于当前阶段必需项。作为事实交给最终总结 owner 决定是否展示。
 

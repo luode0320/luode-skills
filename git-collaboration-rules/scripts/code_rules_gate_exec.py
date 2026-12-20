@@ -15,7 +15,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from code_rules_gates import STATUS_FAIL, STATUS_PASS, STATUS_SKIP
+from code_rules_gates import STATUS_FAIL, STATUS_HINT, STATUS_PASS, STATUS_SKIP
 
 # 子门禁执行异常时的统一说明文案，避免多处重复同一句提示。
 EXEC_FAILURE_MESSAGE = "无法执行：{exc}"
@@ -25,15 +25,16 @@ class GateExecution:
     """单个子门禁的执行参数。
 
     [参数] label: 子门禁显示名；command: 执行命令；cwd: 工作目录；
-           fail_on_incomplete: 退出码 2 是否按失败处理。
+           fail_on_incomplete: 退出码 2 是否按失败处理；hint_only: 退出码 1 是否按提示级处理。
     [返回] 无：本类为纯数据容器。
-    最近修改时间：2026-12-14 14:30:00；收敛子门禁执行参数。
+    最近修改时间：2026-12-20 16:50:00；新增提示级开关，退出码 1 可映射为不阻断的 HINT。
     """
 
     label: str
     command: list[str]
     cwd: Path
     fail_on_incomplete: bool
+    hint_only: bool = False
 
 
 def _execute(command: list[str], cwd: Path) -> tuple[object, str]:
@@ -59,19 +60,20 @@ def _execute(command: list[str], cwd: Path) -> tuple[object, str]:
     return completed, ""
 
 
-def _normalize_exit(returncode: int, fail_on_incomplete: bool) -> str:
+def _normalize_exit(returncode: int, fail_on_incomplete: bool, hint_only: bool = False) -> str:
     """按退出码归一化子门禁状态。
 
-    [参数] returncode: 子门禁退出码；fail_on_incomplete: 退出码 2 是否按失败处理。
-    [返回] str: PASS、FAIL 或 SKIP。
-    最近修改时间：2026-12-13 22:00:00；新增退出码归一化原语。
+    [参数] returncode: 子门禁退出码；fail_on_incomplete: 退出码 2 是否按失败处理；
+           hint_only: 退出码 1 是否按提示级处理。
+    [返回] str: PASS、FAIL、SKIP 或 HINT。
+    最近修改时间：2026-12-20 16:50:00；新增提示级归一化，退出码 1 可映射为不阻断的 HINT。
     """
 
-    # 1. 0 通过、1 违规；2 视门禁定义区分「扫描未完成」与「不适用」。
+    # 1. 0 通过、1 违规或提示；2 视门禁定义区分「扫描未完成」与「不适用」。
     if returncode == 0:
         return STATUS_PASS
     if returncode == 1:
-        return STATUS_FAIL
+        return STATUS_HINT if hint_only else STATUS_FAIL
     if returncode == 2:
         return STATUS_FAIL if fail_on_incomplete else STATUS_SKIP
     # 2. 0 / 1 / 2 之外的退出码属基础设施异常，按失败关闭处理，避免漏检被当成通过。
@@ -97,7 +99,7 @@ def _run_plain(execution: GateExecution, completed: object | None = None) -> dic
                 "output": error,
             }
     output = (completed.stdout or "") + (completed.stderr or "")
-    status = _normalize_exit(completed.returncode, execution.fail_on_incomplete)
+    status = _normalize_exit(completed.returncode, execution.fail_on_incomplete, execution.hint_only)
     return {
         "label": execution.label,
         "status": status,

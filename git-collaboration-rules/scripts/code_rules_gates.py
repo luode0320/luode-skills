@@ -25,6 +25,8 @@ from gate_context import GateContext
 STATUS_PASS = "PASS"
 STATUS_FAIL = "FAIL"
 STATUS_SKIP = "SKIP"
+# 提示级结论：需要人工看一眼但不阻断，不参与退出码判定。
+STATUS_HINT = "HINT"
 
 # 仓库不是代码项目时的落点门禁不适用原因。
 # 落点检查需要显式声明项目类型与源码语言，规则资产仓库没有业务项目形态，
@@ -133,6 +135,15 @@ def collect_gates(context: GateContext) -> list[dict]:
             "--diff-only",
         ] + (["--language", shape["language"]] if shape.get("language") else [])
     gates.append(placement_gate)
+    # 5. 测试伴随提示：只在有业务源码改动却未动测试文件时给提示，恒为提示级不阻断。
+    gates.append(
+        {
+            "label": "TEST-COMPANION",
+            "script": "git-collaboration-rules/scripts/check_test_companion.py",
+            "args": ["--diff-only"],
+            "hint_only": True,
+        }
+    )
     return gates
 
 
@@ -140,6 +151,7 @@ __all__ = [
     "PLACEMENT_SKIP_REASON",
     "ROUTER_MISSING_REASON",
     "STATUS_FAIL",
+    "STATUS_HINT",
     "STATUS_PASS",
     "STATUS_SKIP",
     "collect_gates",

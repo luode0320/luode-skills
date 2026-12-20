@@ -46,11 +46,12 @@ python scripts/description_audit.py --root . --json description-audit.json
 | HEADER | `code-conventions-rules/scripts/check_function_header.py` | 函数头 `[参数]`/`[返回]`/`最近修改时间` 三要素齐备且顺序正确 | `HEADER: FAIL` 即阻断 |
 | HARDCODE | `code-conventions-rules/scripts/check_hardcode_constants.py` | 重复业务字面量、map 硬编码解析 | `HARDCODE: FAIL` 即阻断；只判定含中文的业务字面量，纯英文枚举需人工复核 |
 | PLACEMENT | `package-structure-rules/scripts/placement_catalog.py check` | 目录落点与依赖方向 | `PLACEMENT: FAIL` 即阻断；只在代码项目仓库运行 |
+| TEST-COMPANION（提示级） | `git-collaboration-rules/scripts/check_test_companion.py` | 本轮有业务源码改动却未新增或修改任何测试文件 | 结论为 `HINT`，只提示不阻断；纯重构、配置或文档改动可忽略，功能改动须补单测并在收口结论写明测试文件与真实运行结果 |
 
 业务函数结构（单一职责、单文件与函数行数阈值、参数与返回值数量上限、结构体收敛与浅封装拦截）当前没有独立机器门禁脚本，按 `code-conventions-rules` 的「可读性与结构清晰度」与 `package-structure-rules/references/structure-general.md` 的「代码分解与目录内聚规则（强制）」人工核验并在收口证据中写明依据；不得据聚合门禁 PASS 推断该项已通过。
 
-聚合器退出码：0 全部通过、1 存在违规子门禁。子门禁「不适用」按 `SKIP` 处理并在输出中说明原因，
-不得据此推断该项规则已通过。
+聚合器退出码：0 全部通过（含仅有提示级结论的情形）、1 存在违规子门禁。子门禁「不适用」按 `SKIP` 处理并在输出中说明原因，
+带 `hint_only` 标记的子门禁退出码 1 归一化为 `HINT`，只在报告中展示、不参与阻断，不得据此推断该项规则已通过。
 
 ```bash
 python -B git-collaboration-rules/scripts/code_rules_gate.py --root . --diff-only

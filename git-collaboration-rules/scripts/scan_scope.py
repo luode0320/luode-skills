@@ -25,6 +25,12 @@ TEST_ASSET_PATTERN = re.compile(
     r"(^|/)(test|tests|__tests__)(/|$)|(_test|\.test|\.spec|_spec)\.[a-z0-9]+$"
 )
 
+# 业务源码后缀口径：与注释头、硬编码等增量门禁的源码集合保持一致，
+# 供需要区分「业务代码」与「测试资产」的检查共用，避免各自维护一份后缀清单。
+CODE_SOURCE_SUFFIXES = frozenset(
+    {".py", ".go", ".js", ".ts", ".tsx", ".jsx", ".vue", ".java"}
+)
+
 
 def is_test_asset(relative: str) -> bool:
     """判断仓库相对路径是否属于测试资产。
@@ -36,6 +42,18 @@ def is_test_asset(relative: str) -> bool:
 
     # 1. 只看路径形态：测试目录、测试文件命名两类。
     return bool(TEST_ASSET_PATTERN.search(relative))
+
+
+def is_code_source(relative: str) -> bool:
+    """判断仓库相对路径是否属于业务源码文件。
+
+    [参数] relative: 仓库相对路径（posix 风格）。
+    [返回] bool: 后缀属于业务源码集合时为 True。
+    最近修改时间：2026-12-20 16:40:00；新增共享业务源码判定，供测试伴随提示门禁复用。
+    """
+
+    # 1. 只按后缀判定；测试资产与跳过目录由调用方另行判定，保持单一职责。
+    return Path(relative).suffix.lower() in CODE_SOURCE_SUFFIXES
 
 
 def should_skip(path: Path, root: Path) -> bool:
@@ -83,4 +101,11 @@ def changed_files(root: Path) -> list[Path]:
     return [item for item in files if item.is_file()]
 
 
-__all__ = ["SKIP_DIR_MARKERS", "changed_files", "is_test_asset", "should_skip"]
+__all__ = [
+    "CODE_SOURCE_SUFFIXES",
+    "SKIP_DIR_MARKERS",
+    "changed_files",
+    "is_code_source",
+    "is_test_asset",
+    "should_skip",
+]
