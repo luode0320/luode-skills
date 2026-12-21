@@ -15,3 +15,8 @@ worktree/
 .mcode_*
 # IDE 本地状态（changelist 映射等），不属于仓库内容
 .openidea/
+# 根目录图片生成产物，不属于仓库内容
+/images/
+/vibe_images/
+# 宿主任务注册本地状态，不属于仓库内容
+.box-agent/
