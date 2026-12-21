@@ -235,13 +235,13 @@ cmd /c mklink /J "C:\Users\luode\.claude\skills" "F:\luode-skills"
 
 截至当前版本：
 
-- 顶层已落地 Skill：`40`（本地规则 39 + 扩展种子 1）
+- 顶层已落地 Skill：`41`（本地规则 40 + 扩展种子 1）
 - 规划中待补 Skill：`0`
 - 扩展种子 Skill：`1`
 
 ## 已落地 Skill 清单
 
-顶层共 40 个 Skill（本地规则 39 + 扩展种子 1），按领域分组如下（与根目录真实目录一致，详细边界见各自 `SKILL.md`）。
+顶层共 41 个 Skill（本地规则 40 + 扩展种子 1），按领域分组如下（与根目录真实目录一致，详细边界见各自 `SKILL.md`）。
 
 ### 1. 总控与协作域
 
@@ -280,6 +280,7 @@ cmd /c mklink /J "C:\Users\luode\.claude\skills" "F:\luode-skills"
 | `code-conventions-rules` | 编码约定与代码卫生唯一入口：中文注释、跟随同目录已有写法、先搜再封装、最小改动与反打补丁、未提交改动内废弃资产清理。 |
 | `code-style-consistency-rules` | 判断本次改动是否跟着项目现有写法走，作为风格判据 Owner 产出 `STYLE: PASS` 或 `STYLE: FIX_REQUIRED`。 |
 | `code-change-finalization-gate-rules` | 用户要求审核提交或当前改动时触发显式审核，按本轮改动类型做收口核验与阻断判定。 |
+| `no-reinvent-rules` | 禁止重复造轮子与 demo 充数规则：四级复用阶梯、可复用资产排查、反例清单、收口核对清单与 NO-REINVENT 提示级子门禁。 |
 
 ### 5. 架构与代码位点域
 

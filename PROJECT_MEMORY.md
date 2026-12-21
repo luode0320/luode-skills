@@ -1,3 +1,9 @@
+## 反 demo 充数提示级子门禁（2026-12-22 固化）
+
+- 稳定决策：**`no-reinvent-rules` 已接入 `code_rules_gate.py` 聚合门禁，登记为 `NO-REINVENT` 提示级子门禁（`hint_only`）**。脚本 `no-reinvent-rules/scripts/check_no_reinvent.py` 只识别可机械判定的反 demo 充数信号：本轮新增行命中 demo/mock/example 式实现写法（如 `mock_data`、`fake_response`、`unittest.mock`、`Mock()`、`demo_mode`）或明确的占位交付语句（如「以后再接真实接口」「占位实现」「TODO 待接入真实」）；文件名是否含 demo 不作为判据；跳过测试资产、示例/夹具/文档目录与脚本自身，只看新增行口径复用 `check_hardcode_constants.changed_lines`，扫描范围复用 `scan_scope`；命中退出码 1 由聚合器归一化为 `HINT`（不阻断提交），行内 `no-reinvent-allow: <理由>` 豁免；是否重复造轮子等语义判断不在脚本内，仍走复用阶梯人工或模型评审。
+- 来源：用户确认方案 A；`no-reinvent-rules/scripts/check_no_reinvent.py`、`git-collaboration-rules/scripts/code_rules_gates.py`、`test/no-reinvent-rules/check_no_reinvent_test.py`、`no-reinvent-rules/SKILL.md`。
+- 更新时间：2026-12-22。
+
 ## 企业微信生态 skill 下线（2026-12-21 固化）
 
 - 稳定决策：**企业微信生态 6 个 skill 已整体删除，不再保留在仓库**。`wecom-unified` 及其 5 个业务域子 skill（`wecom-smartsheet-rules`、`wecom-smartpage-rules`、`wecom-calendar-meeting-rules`、`wecom-email-task-rules`、`wecom-doc-sheet-rules`）由 2026-08-26 从 WorkBuddy 技能市场安装、2026-08-28 随批量同步进仓库，因本机未安装 `wecom-cli`、无授权与真实使用记录，按用户指令整体删除；`tapd-rules/references/wecom-notify.md`（TAPD Webhook 发企业微信群消息）与 `wecom-unified` 无关，继续保留。
@@ -9,10 +15,10 @@
 - 稳定决策：**`quick_validate.py` 只允许五个顶层 frontmatter 键：`name`、`description`、`license`、`allowed-tools`、`metadata`**。`version`、`display_name`、`display_name_en`、`description_zh`、`description_en`、`category`、`author`、`disable-model-invocation`、`user-invocable`、`title`、`runtime`、`tags`、`dependencies`、`agent_created`、`visibility` 等扩展字段必须整块迁入 `metadata:` 下；`metadata:` 顶格写在 `description:` 行之后，`name` 与 `allowed-tools` 留顶层不动。
 - 稳定决策：**迁移 `version` 进 `metadata` 前必须全仓检索下游读取正则**。`pua/scripts/validate-consistency.py` 的 `extract_version` 原先按 `^version:` 读取，迁入缩进后读不到值，已同步放宽为 `^[ \t]*version:`；同类字段位置变更一律先查消费者再迁移。
 - 稳定决策：**校验器存在不等于门禁生效**。`quick_validate.py` 长期未接入 `code_rules_gate.py` 聚合门禁，是 5 个 SKILL.md frontmatter 不合规长期漏检的根因；本轮按用户范围只修复不合规文件，不擅自把 `quick_validate` 接入聚合门禁。
-- 稳定决策：**统计口径必须拆开写，不写易误读的加号形式**。仓库顶层 skill 40 个 = 本地规则 39 个 + 扩展种子 1 个（`apifox-cli__skillhub` 归第 11 领域），不写「40 + 1」以免被读成 41；`README.md` 清单与 `项目设计.md` 4.2/4.3 同步该口径。
+- 稳定决策：**统计口径必须拆开写，不写易误读的加号形式**。仓库顶层 skill 41 个 = 本地规则 40 个 + 扩展种子 1 个（`apifox-cli__skillhub` 归第 11 领域）；2026-12-22 新增 `no-reinvent-rules` 后由 40 更新为 41，`README.md` 清单与 `项目设计.md` 4.2/4.3 同步该口径。
 - 稳定决策：**`description` 禁止尖括号（`<` `>`）**，占位符改为自然语言表述（既有条目见「项目级 Skill 自动沉淀落点规则」）。
 - 来源：`knowledge-flow/SKILL.md`、`pptx/SKILL.md`、`pua/SKILL.md`、`rea/SKILL.md`、`pua/scripts/validate-consistency.py`、`README.md`、`项目设计.md`、`.system/skill-creator/scripts/quick_validate.py`；知识库笔记 `20-Knowledge/研发流程/SKILL.md顶层白名单只有五键-扩展字段迁入metadata与下游正则失效.md`。
-- 更新时间：2026-12-19。
+- 更新时间：2026-12-22（统计口径同步为 41）。
 
 ## Hook 入口可装化的三段式改造口径（2026-12-17 固化）
 

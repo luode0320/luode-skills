@@ -83,6 +83,21 @@ class CollectGatesTests(unittest.TestCase):
         self.assertIn("HEADER", labels)
         self.assertNotIn("CREDENTIAL", labels)
 
+    def test_no_reinvent_gate_registered_as_hint_only(self) -> None:
+        """验证反 demo 充数子门禁以提示级登记且脚本位于规则资产根。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-22 01:00:00；新增 NO-REINVENT 提示级子门禁登记断言。
+        """
+
+        # 1. 子门禁集合内必须有 NO-REINVENT，且标记 hint_only 并指向规则资产内脚本。
+        gates = collect_gates(GATE_CONTEXT)
+        matched = [item for item in gates if item["label"] == "NO-REINVENT"]
+        self.assertEqual(1, len(matched), "NO-REINVENT 必须出现在子门禁集合中")
+        self.assertTrue(matched[0].get("hint_only"))
+        self.assertEqual("no-reinvent-rules/scripts/check_no_reinvent.py", matched[0]["script"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

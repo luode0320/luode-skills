@@ -91,7 +91,7 @@ def collect_gates(context: GateContext) -> list[dict]:
 
     [参数] context: 门禁运行上下文，区分规则资产根与被检仓库根。
     [返回] list[dict]: 含 label、script、args 的子门禁定义列表。
-    最近修改时间：2026-12-13 22:00:00；由 code_rules_gates 拆出为独立编排函数。
+    最近修改时间：2026-12-22 01:15:00；新增 NO-REINVENT 提示级子门禁定义。
     """
 
     # 1. 路由不可用时属基础设施失败，直接阻断，不得退回最小集合静默放行。
@@ -140,6 +140,15 @@ def collect_gates(context: GateContext) -> list[dict]:
         {
             "label": "TEST-COMPANION",
             "script": "git-collaboration-rules/scripts/check_test_companion.py",
+            "args": ["--diff-only"],
+            "hint_only": True,
+        }
+    )
+    # 6. 反 demo 充数提示：新增行命中 demo/mock 式实现写法或占位交付语句时给提示，恒为提示级不阻断。
+    gates.append(
+        {
+            "label": "NO-REINVENT",
+            "script": "no-reinvent-rules/scripts/check_no_reinvent.py",
             "args": ["--diff-only"],
             "hint_only": True,
         }
