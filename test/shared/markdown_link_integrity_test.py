@@ -75,26 +75,6 @@ EXPECTED_NON_BROKEN_LINKS = (
         "../data/images/YYYY-MM-DD_HHmmss_<需求中文简介标题>.login-state-v1.png",
         "图片资产模板占位符，示例文件名",
     ),
-    (
-        "wecom-unified/references/wecomcli-smartpage-edit.md",
-        "<图片URL>",
-        "命令示例中的图片占位参数，非仓库内路径",
-    ),
-    (
-        "wecom-unified/references/wecomcli-smartpage-edit.md",
-        "<URL>",
-        "命令示例中的链接占位参数，非仓库内路径",
-    ),
-    (
-        "wecom-unified/references/wecomcli-smartpage-edit.md",
-        "...",
-        "命令示例中的省略号参数，非仓库内路径",
-    ),
-    (
-        "wecom-unified/references/wecomcli-smartsheet.md",
-        "doc_url",
-        "命令示例中的参数占位符，非仓库内路径",
-    ),
 )
 # 页内锚点不存在但按约定不是断链的链接：(来源相对路径, 锚点, 登记理由)。
 EXPECTED_NON_BROKEN_ANCHORS = (

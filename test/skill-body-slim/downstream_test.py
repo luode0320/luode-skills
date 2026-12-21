@@ -47,7 +47,6 @@ REFERENCED_SKILLS = (
     "frontend-design",
     "package-structure-rules",
     "pptx",
-    "wecom-unified",
     "windows-encoding-rules",
 )
 
@@ -121,7 +120,7 @@ class DownstreamReferenceTest(unittest.TestCase):
 
         最近修改时间：2026-12-15 03:18:00；补齐迁移测试函数头元信息。
         """
-        self.assertEqual(len(self.cases), 8)
+        self.assertEqual(len(self.cases), 7)
 
     def test_reference_holds_original_detail(self) -> None:
         """细则原文进了 reference，原章节关键词可找到。

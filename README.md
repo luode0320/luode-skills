@@ -235,13 +235,13 @@ cmd /c mklink /J "C:\Users\luode\.claude\skills" "F:\luode-skills"
 
 截至当前版本：
 
-- 顶层已落地 Skill：`41`（本地规则 40 + 扩展种子 1）
+- 顶层已落地 Skill：`40`（本地规则 39 + 扩展种子 1）
 - 规划中待补 Skill：`0`
 - 扩展种子 Skill：`1`
 
 ## 已落地 Skill 清单
 
-顶层共 41 个 Skill（本地规则 40 + 扩展种子 1），按领域分组如下（与根目录真实目录一致，详细边界见各自 `SKILL.md`）。
+顶层共 40 个 Skill（本地规则 39 + 扩展种子 1），按领域分组如下（与根目录真实目录一致，详细边界见各自 `SKILL.md`）。
 
 ### 1. 总控与协作域
 
@@ -317,7 +317,6 @@ cmd /c mklink /J "C:\Users\luode\.claude\skills" "F:\luode-skills"
 | `pdf` | 读写 PDF：代码生成带可靠排版的 PDF、抽取正文与表格、按版式核对渲染结果。 |
 | `pptx` | 创建与编辑 .pptx/.potx 演示稿：生成、套用既有模板改稿、抽取正文与备注、转图片做视觉 QA。 |
 | `rea` | 逆向工程分析工具：反编译、脱壳、代码抽取、ASAR 拆包、APK/IPA 包体分析与无源码功能原理分析。 |
-| `wecom-unified` | 企业微信全能套件：通讯录、文档、在线表格、智能表格、智能文档、日程、会议、待办、微盘、邮件、消息与媒体文件读写。 |
 | `tapd-rules` | TAPD 平台任务：链接解析、CLI 调用、环境变量与凭据、评论回写、任务推进与流转；任务、迭代、评论、Wiki 与通用规则留驻，需求、缺陷、测试用例由 3 个子 skill 承接。 |
 | `tapd-stories-rules` | TAPD 需求（Story）实体：接口、字段与需求流转参考。 |
 | `tapd-bugs-rules` | TAPD 缺陷（Bug）实体：接口、字段、版本与当前迭代规则参考。 |

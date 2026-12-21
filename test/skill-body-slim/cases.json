@@ -42,13 +42,6 @@
     "keyword": "create"
   },
   {
-    "key": "wecom-domains",
-    "skill": "wecom-unified",
-    "h2": "业务域概览",
-    "ref": "references/business-domain-overview.md",
-    "keyword": "英文名或别名"
-  },
-  {
     "key": "wer-baseline",
     "skill": "windows-encoding-rules",
     "h2": "Windows 防错基线",

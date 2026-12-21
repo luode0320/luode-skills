@@ -1,7 +1,0 @@
-# 企业微信微盘
-
-> 字段索引：保留命令、参数与返回字段名；调用前以 `wecom-cli --help` 与实测返回为准。
-
-- 命令：`wecom-cli disk files list --json`、`wecom-cli disk files search --json`、`wecom-cli disk files get --json`、`wecom-cli disk files upload --json`、`wecom-cli disk files download --json`、`wecom-cli disk files rename --json`、`wecom-cli disk folders create --json`、`wecom-cli doc`
-- 参数：`cursor`、`limit`、`has_more`、`next_cursor`、`files[].id`、`files[].file_name`、`files[].docid`、`files[].type`、`files[].file_size`、`files[].creator_userid`、`files[].space_id`、`files[].space_name`、`files[].folder_id`、`files[].folder_name`、`files[].create_time`、`files[].update_time`、`files[].path`、`files[].doc_url`、`keywords`、`creator_userids`、`search_type`、`file_types`、`space_keywords`、`sort_by`、`sort_order`、`files[].title_highlight`、`files[].text_highlight`、`file_id`*、`url`、`file.id`、`file.file_name`、`file.docid`、`file.type`、`file.file_size`、`file.creator_userid`、`file.space_id`、`file.space_name`、`file.folder_id`、`file.folder_name`、`file.create_time`、`file.update_time`、`file.path`、`file.doc_url`、`folder_id`、`file_name`、`file_content_media`、`file_path`、`file_content`、`size`、`new_name`*、`status`、`folder_name`*、`folder.id`、`folder.file_name`、`folder.docid`、`folder.type`、`folder.file_size`、`folder.creator_userid`、`folder.space_id`、`folder.space_name`、`folder.folder_id`、`folder.folder_name`、`folder.create_time`、`folder.update_time`、`folder.path`、`folder.doc_url`（* 为必填）
-- 主题：适用范围 / 接口详述 / 关键约束 / 结果展示规范 / 跨能力依赖 / 安全提示（最高优先级）
