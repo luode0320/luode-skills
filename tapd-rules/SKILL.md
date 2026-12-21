@@ -21,6 +21,13 @@ description: '【适用】TAPD 平台任务：链接解析、CLI 调用、环境
 - 预检只判断有无、不回显明文：`[ -n "$TAPD_TOKEN" ] && echo OK len=${#TAPD_TOKEN}`，再 `curl -s -m 15 -H "Authorization: Bearer $TAPD_TOKEN" "$TAPD_API_ENDPOINT/users/info"`；缺失即阻断 TAPD 任务。更新凭据走「编辑 env.sh → 同步 WSL 并 chmod 600 → 写入 Windows 用户级环境变量 → 重启应用」。
 - 排障与字段：`workspace_list` 返回空数组属正常；ID 短转长；自定义字段先查 `custom_fields_settings`；状态值须为合法枚举；创建人只能是 Token 绑定的真实员工（服务端只读，误建只能作废）；Bug 版本每次实时查询。
 
+## 实体子域路由
+
+- 需求（Story）：`tapd-stories-rules`，覆盖查询、创建、更新、状态流转、字段候选值与关联关系。
+- 缺陷（Bug）：`tapd-bugs-rules`，覆盖查询、创建、更新、批量处理、密级缺陷与 Bug 版本/当前迭代规则。
+- 测试用例与测试计划：`tapd-testcases-rules`，覆盖用例、目录、测试计划与 XMind/Excel 批量导入。
+- 任务、迭代、评论、Wiki、工时、附件、用户、工作流、发布计划、SCM 关键字与企业微信通知仍留在本 skill 的 `references/`。
+
 ## 评论与回读
 
 - 评论走 `tapd-cli comment add|list|count`，或 `tapd-rules/scripts/add_comment.py`（Markdown→HTML、@ 提及、线程回复）。
