@@ -16,11 +16,12 @@
 | 10 | 跨项目写入红线 | `BODY_NO_CROSS_PROJECT_WRITE` |
 | 11 | 本地连接调试测试红线（最高优先级，强制） | `BODY_LOCAL_ONLY_CONNECTION`（环境隔离仅针对 MySQL 写操作，非 local 只读须控频） |
 | 12 | 测试不得污染生产代码红线 | `BODY_TEST_POLLUTION` |
-| 13 | 凭据与服务器信息由项目自行控制并备份知识库（最高优先级，强制） | `BODY_SECRETS_VAULT` |
-| 14 | 文件编码与写入 | `BODY_CHINESE_ENC` |
-| 15 | 工程产物与收口 | `BODY_DELIVERY_OUTPUT` |
-| 16 | Godot 项目工具配置（仅 Godot 项目） | `GODOT_TOOLING_SECTION` |
-| 17 | 图像生成配置（仅 Godot 项目） | `GODOT_IMAGEGEN_SECTION` |
+| 13 | 禁止重复造轮子与 demo 充数（最高优先级，强制） | `BODY_NO_REINVENT` |
+| 14 | 凭据与服务器信息由项目自行控制并备份知识库（最高优先级，强制） | `BODY_SECRETS_VAULT` |
+| 15 | 文件编码与写入 | `BODY_CHINESE_ENC` |
+| 16 | 工程产物与收口 | `BODY_DELIVERY_OUTPUT` |
+| 17 | Godot 项目工具配置（仅 Godot 项目） | `GODOT_TOOLING_SECTION` |
+| 18 | 图像生成配置（仅 Godot 项目） | `GODOT_IMAGEGEN_SECTION` |
 
 ## 整章移除与重建规则
 

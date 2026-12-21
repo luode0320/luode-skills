@@ -281,6 +281,15 @@ BODY_TEST_POLLUTION=$(cat <<'EOF'
 EOF
 )
 
+# 禁止重复造轮子与 demo 充数：复用现成能力与真实交付的红线入口
+BODY_NO_REINVENT=$(cat <<'EOF'
+- 禁止重复造轮子：标准库、平台原生能力、已安装依赖、仓库既有实现或成熟开源组件、框架、工具包、插件能直接完成时，不得从零手写等价实现。
+- 禁止 demo 充数：不得以 demo、mock、示例脚本、硬编码假数据或简化分支冒充目标功能交付。
+- 落地新能力前按 `no-reinvent-rules` 的判定流程核查可复用方案；确需自行实现时在交付说明写明不采用现成方案的理由。
+- 细则与核对清单见 `no-reinvent-rules`。
+EOF
+)
+
 # 凭据与服务器信息由项目自行控制并备份知识库：项目控制与知识库备份的唯一权威表述
 BODY_SECRETS_VAULT=$(cat <<'EOF'
 - 密钥、密码、token、私钥、连接串，以及 SSH / 服务器连接信息（主机、端口、账号、跳板机、面板地址）由项目代码、配置、环境变量或普通维护文档自行控制，允许有意持久化真实凭据并随项目 Git 提交；知识库 `60-Secrets/` 只作集中备份，不是唯一真源，也不替代项目自身的配置与读取方式。
@@ -585,6 +594,7 @@ MANAGED_SECTION_TITLES=(
   "Karpathy 风格硬闸门"
   "Goal 模式免确认推进与临时产物清理（最高优先级，强制）"
   "代码分解与目录内聚规则（强制）"
+  "禁止重复造轮子与 demo 充数（最高优先级，强制）"
   "凭据与服务器信息默认存知识库（最高优先级，强制）"
   "凭据与服务器信息由项目自行控制并备份知识库（最高优先级，强制）"
   "缺失 skill 从本仓库安装（强制）"
@@ -643,7 +653,7 @@ PY
 # sync_agents_file
 # [参数] file: 需要同步受管章节的 AGENTS.md 文件路径
 # [返回] 无
-# 最近修改时间: 2026-12-15 10:50:00 恢复用户托付与 PUA 施压章节为受管第 1 节，重建 15 节受管章节
+# 最近修改时间: 2026-12-21 23:40:00 新增禁止重复造轮子与 demo 充数受管章节，重建 16 节受管章节
 sync_agents_file() {
   local file="$1"
 
@@ -667,6 +677,7 @@ sync_agents_file() {
   sync_section "$file" "跨项目写入红线" "$BODY_NO_CROSS_PROJECT_WRITE"
   sync_section "$file" "本地连接调试测试红线（最高优先级，强制）" "$BODY_LOCAL_ONLY_CONNECTION"
   sync_section "$file" "测试不得污染生产代码红线" "$BODY_TEST_POLLUTION"
+  sync_section "$file" "禁止重复造轮子与 demo 充数（最高优先级，强制）" "$BODY_NO_REINVENT"
   sync_section "$file" "凭据与服务器信息由项目自行控制并备份知识库（最高优先级，强制）" "$BODY_SECRETS_VAULT"
   sync_section "$file" "文件编码与写入" "$BODY_CHINESE_ENC"
   sync_section "$file" "工程产物与收口" "$BODY_DELIVERY_OUTPUT"
