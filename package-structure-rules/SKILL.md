@@ -95,6 +95,6 @@ guide 返回结构化 JSON，包含目录、用途、owner_skill、related_skill
 
 - 同一项目类型、代码类型、能力、技术与操作只返回一个规范位置。
 - Catalog、目录树、CLI 和测试 fixture 对相同规则给出一致结论。
-- 禁止路径、源码与 SQL 混放、非法子目录在 strict 策略下稳定失败。
+- 禁止路径、源码与 SQL 混放、非法子目录在 strict 策略下稳定失败；`scripts/` 的 `dev/`、`build/` 只是优先子目录，平铺文件或其它子目录不报错。
 - 单文件、函数与目录内聚符合 `references/structure-general.md`「代码分解与目录内聚规则（强制）」的阈值，超标处已拆分或已按该节留痕例外。
 - 目录规则变更后，更新真实项目目录树文档与相邻 Skill 引用，不复制竞争 Owner。

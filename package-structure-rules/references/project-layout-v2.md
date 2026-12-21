@@ -9,7 +9,7 @@
 3. **新增规范外目录的确认闸门（强制）**：agent 新增任何不属于目录树规范的目录前，必须先向用户说明目录名、职责、为什么无法落到规范目录，并取得**当前轮显式同意**；未取得同意时只能落到规范目录或停下来询问，不得以"看起来更合理""顺手建一个"为由自行创建。
 4. **扩展目录准入四条**（同意后仍须全部满足）：
    - 不落在 `forbidden_paths`（根 `data/`、`schema/`、`protocol/`、源码根 `util/`、`infrastructure/` 等）；
-   - 不位于 `allowed_children` 已声明父目录下（`config/`、`database/model/`、`database/scripts/`、`common/`、`scripts/`、`deploy/`、`integration/`、`utils/discovery/` 的子目录集合仍封闭）；
+   - 不位于 `allowed_children` 已声明父目录下（`config/`、`database/model/`、`database/scripts/`、`common/`、`deploy/`、`integration/`、`utils/discovery/` 的子目录集合仍封闭）；`scripts/` 不在封闭集合内，`dev/`、`build/` 只是优先落点（`preferred_children`），平铺文件或其它子目录同样合法；
    - 不与任何规范目录职责重复，也不是规范目录的同义别名；
    - 创建后更新根目录 `项目设计.md` 的目录树，不再保留 `doc/1-架构/2-目录树.md` 等历史兼容读取路径。
 5. **扩展目录不获得引用特权**：业务域之间禁止直接导入对方任何目录（无 `rpc/` 例外）；跨域共享结构仅走根 `common/`（request/response/constant/error/validation）与 `global/` 非业务运行引用。
@@ -249,9 +249,9 @@
 │       │                                    # 禁止聚合成 request/response 或 dto/types/models；同一接口的响应树不拆散；细则见 entity-file-naming.md
 │       └── service/                         # [必需·提交] 业务流程目录；版本目录承载随版本变化的业务流程
 │           └── <v?>/                        # [必需·提交] 版本管理，从 v1 起递增（命名 v[0-9]+）；包名用 v?service 别名引用
-├── scripts/                                 # [条件·提交] 工程脚本
-│   ├── dev/                                 # [条件·提交] 本地开发脚本
-│   └── build/                               # [条件·提交] 构建脚本
+├── scripts/                                 # [条件·提交] 工程脚本；dev/、build/ 为优先子目录，也允许直接放脚本或自建子目录
+│   ├── dev/                                 # [条件·提交] 优先：本地开发脚本
+│   └── build/                               # [条件·提交] 优先：构建脚本
 ├── tools/                                   # [条件·提交] 独立开发工具
 │   └── <tool>/                              # [条件·提交] 单工具目录
 ├── deploy/                                  # [条件·提交] 部署资产
@@ -372,9 +372,9 @@
 │   ├── pwa/                                  # [条件·提交] PWA
 │   └── generated/                            # [生成·忽略] 生成代码
 │       └── api/                              # [生成·忽略] OpenAPI 生成客户端
-├── scripts/                                  # [条件·提交] 工程脚本
-│   ├── dev/                                  # [条件·提交] 本地开发脚本
-│   └── build/                                # [条件·提交] 构建脚本
+├── scripts/                                  # [条件·提交] 工程脚本；dev/、build/ 为优先子目录，也允许直接放脚本或自建子目录
+│   ├── dev/                                  # [条件·提交] 优先：本地开发脚本
+│   └── build/                                # [条件·提交] 优先：构建脚本
 ├── tools/                                    # [条件·提交] 独立开发工具
 │   └── <tool>/                               # [条件·提交] 单个独立开发工具
 ├── deploy/                                   # [条件·提交] 部署资产

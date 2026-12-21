@@ -159,16 +159,17 @@ class CommitScopeGateTests(GateTestCase):
         self.assertIn("BLOCK: invalid title format", result.stderr)
 
     def test_go_test_outside_root_test_still_blocked(self) -> None:
-        """验证 Go 测试落点约束未因合并提交而放宽。
+        """验证 Go 项目的测试落点约束未因合并提交而放宽。
 
         [参数] 无。
         [返回] 无；断言失败时由 unittest 抛出异常。
-        最近修改时间：2026-09-10 17:20:00；覆盖 Go 测试落点阻断仍生效。
+        最近修改时间：2026-12-21 12:00:00；补齐仓库根 go.mod，使 Go 测试落点扫描按 Go 项目触发。
         """
-        # 1. 构造根 test/ 之外的新增 Go 测试文件。
+        # 1. 构造仓库根带 go.mod 的 Go 项目，并新增根 test/ 之外的测试文件。
         result = self.run_gate(
             title="feat: [订单创建] 新增订单创建能力",
             files={
+                "go.mod": "module example.com/fixture\n\ngo 1.22\n",
                 "internal/order/create_order_test.go": "package order\n",
             },
         )
@@ -176,6 +177,27 @@ class CommitScopeGateTests(GateTestCase):
         # 2. 落点违规必须继续阻断，退出码与原文案保持不变。
         self.assertEqual(result.returncode, 15, result.stdout + result.stderr)
         self.assertIn("BLOCK: staged *_test.go must be under root test/", result.stderr)
+
+    def test_non_go_project_allows_fixture_go_tests_outside_root_test(self) -> None:
+        """验证非 Go 项目中的示例与夹具项目不受根 test/ 落点扫描约束。
+
+        [参数] 无。
+        [返回] 无；断言失败时由 unittest 抛出异常。
+        最近修改时间：2026-12-21 12:00:00；覆盖无 go.mod 仓库放行夹具 Go 测试的回归。
+        """
+        # 1. 构造仓库根无 go.mod、只在示例夹具中带嵌套 go.mod 与 *_test.go 的仓库。
+        result = self.run_gate(
+            title="feat: [GitIDEA 改名] 统一示例夹具中的品牌标识",
+            files={
+                "fixtures/go-app/go.mod": "module example.com/gitidea/notes\n\ngo 1.22\n",
+                "fixtures/go-app/internal/store/store_test.go": "package store\n",
+                "fixtures/polyglot/api/main_test.go": "package api\n",
+            },
+        )
+
+        # 2. 仓库根没有 go.mod 时不套用 Go 测试落点扫描，夹具测试文件可正常提交。
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("PASS: pre-commit gate", result.stdout + result.stderr)
 
     def test_service_layer_root_file_still_blocked(self) -> None:
         """验证服务层根目录直落约束未因合并提交而放宽。

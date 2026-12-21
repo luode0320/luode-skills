@@ -794,7 +794,7 @@ def check_path(
 
     [参数] catalog 为位置 Catalog，relative 为项目相对路径，is_file 表示文件，project_kind 与 language 为检查上下文。
     [返回] 当前路径的严格策略错误列表。
-    最近修改时间: 2026-08-05 config 根直接源码文件交由配置专项校验唯一裁决，不再命中子目录边界。
+    最近修改时间: 2026-08-05 config 根直接源码文件交由配置专项校验唯一裁决，不再命中子目录边界；scripts 的 dev/build 改为 preferred_children 优先子目录，不再拦截平铺文件与其它子目录。
     """
     errors: list[str] = []
     # 1. 先应用 Catalog 的通用禁止路径和子目录边界。
@@ -807,6 +807,9 @@ def check_path(
             first_child = relative[len(parent) + 1:].split("/", 1)[0]
             # 1.1 config 根直接源码文件由 check_environment_config_path 唯一裁决 load/model 命名与扩展名。
             if is_file and parent in {"config", "backend/config"} and "/" not in relative[len(parent) + 1:]:
+                continue
+            # 1.2 preferred_children 只表达优先落点，子目录与平铺文件均可合法存在，不再拦截。
+            if parent in catalog.get("preferred_children", {}):
                 continue
             if first_child not in children:
                 errors.append(f"非法子目录: {relative} 不属于 {parent}")

@@ -150,6 +150,40 @@ class ProjectLayoutContractTests(unittest.TestCase):
         # 目录树不得出现任何「序号-阶段名」形式的阶段子目录条目。
         self.assertNotRegex(layout, r"[├└]──\s+\d+-")
 
+    def test_scripts_preferred_children_allow_flat_files_and_other_subdirs(self):
+        """确认 scripts/ 的 dev、build 只是优先子目录，平铺文件与其它子目录在 strict 下合法。
+
+        [参数] self：unittest 测试实例。
+        [返回] None：断言失败时由 unittest 报告。
+        最近修改时间: 2026-12-18 新增 scripts 优先子目录契约，避免把优先落点误当封闭约束。
+        """
+        # 1. Catalog 必须把 scripts 声明为 preferred_children，而不是封闭的 allowed_children。
+        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+        self.assertEqual(["dev", "build"], catalog["preferred_children"]["scripts"])
+        self.assertNotIn("scripts", catalog["allowed_children"])
+        # 2. strict 对平铺脚本、自定义子目录与既有 dev/build 均不得报非法子目录。
+        samples = (
+            "scripts/check-trim.ts",
+            "scripts/release-prepare.ts",
+            "scripts/tools/gen.ts",
+            "scripts/dev/dev-session.ts",
+            "scripts/build/gen-icons.ts",
+        )
+        for relative in samples:
+            with self.subTest(path=relative), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / "Dockerfile").touch()
+                (root / "AGENTS.md").touch()
+                (root / "PROJECT_MEMORY.md").touch()
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("// sample\n", encoding="utf-8")
+                result = run_cli(
+                    "check", "--root", str(root), "--project-kind", "frontend", "--policy", "strict",
+                )
+                self.assertEqual(0, result.returncode, result.stdout)
+                self.assertNotIn("非法子目录", result.stdout)
+
     def test_init_creates_root_test_without_doc_tree(self):
         """确认三类初始化只创建根 test，不创建 doc 树或历史目录。
 

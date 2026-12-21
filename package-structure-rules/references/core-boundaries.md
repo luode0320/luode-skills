@@ -16,5 +16,5 @@
 8. 不建立根 `protocol/`、项目级 `schema/`、业务源码内独立 `tests/`、`infrastructure/`、`third_party/`、`supply-chain/`、`coverage/`；仓库根 `test/` 是唯一活动测试代码根，不属于生产包结构。
 9. Swag 内部目录与 YAML 规则只引用 `backend-rules`。
 10. 二进制入口按项目类型固定：独立后端默认使用根 `main.<ext>`，额外二进制使用 `cmd/<binary>/main.<ext>`；前后端同仓的后端默认使用 `backend/main.<ext>`，额外二进制使用 `backend/cmd/<binary>/main.<ext>`。`cmd/main.<ext>`、同仓根 `main.<ext>`、同仓根 `cmd/` 和 `backend/cmd/main.<ext>` 均不是合法入口；`init` 不创建动态入口 pattern。
-11. 目录树是规范集合，不是白名单穷举：`<source-root>/`、`<domain>/`、后端项目根、前端 `src/`、`src/modules/<domain>/` 允许存在规范外目录，新增须用户明确确认，并满足扩展目录准入四条（见 `project-layout-v2.md` 统一规范目录与扩展目录节）。`forbidden_paths`、`allowed_children` 已声明父目录和跨域导入边界继续硬性禁止。
+11. 目录树是规范集合，不是白名单穷举：`<source-root>/`、`<domain>/`、后端项目根、前端 `src/`、`src/modules/<domain>/` 允许存在规范外目录，新增须用户明确确认，并满足扩展目录准入四条（见 `project-layout-v2.md` 统一规范目录与扩展目录节）。`forbidden_paths`、`allowed_children` 已声明父目录和跨域导入边界继续硬性禁止；`scripts/` 下的 `dev/`、`build/` 是 `preferred_children` 优先落点而非封闭集合，平铺脚本文件或其它子目录不拦截。
 12. **代码分解与目录内聚**：阈值与合法例外唯一见 `structure-general.md` 的「代码分解与目录内聚规则（强制）」，本节不重复数字；本 skill 只负责目录侧的落点判据（何时该拆到不同目录、拆完落哪个规范目录）。

@@ -42,11 +42,14 @@ if ! git diff --cached --check; then
   exit 18
 fi
 
-# 3) Go 测试文件位置扫描：只检查本次提交涉及的新增/修改 *_test.go
-if staged_name_only --diff-filter=AM | rg '_test\.go$' | rg -v '^test/' >/dev/null; then
-  echo "BLOCK: staged *_test.go must be under root test/" >&2
-  staged_name_only --diff-filter=AM | rg '_test\.go$' | rg -v '^test/' >&2 || true
-  exit 15
+# 3) Go 测试文件位置扫描：仅 Go 项目（仓库根存在 go.mod）检查本次提交涉及的新增/修改 *_test.go；
+#    非 Go 项目中的示例与夹具项目按自身项目习惯放置测试文件，不套用根 test/ 落点约束
+if [[ -f go.mod ]]; then
+  if staged_name_only --diff-filter=AM | rg '_test\.go$' | rg -v '^test/' >/dev/null; then
+    echo "BLOCK: staged *_test.go must be under root test/" >&2
+    staged_name_only --diff-filter=AM | rg '_test\.go$' | rg -v '^test/' >&2 || true
+    exit 15
+  fi
 fi
 
 # 4) staged 禁放扫描：internal/service/*.go 根目录直落
