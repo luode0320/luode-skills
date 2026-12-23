@@ -22,3 +22,8 @@
 - 覆盖率断言口径：`iter_rule_reference_files()` 是唯一枚举入口，只枚举 Markdown；豁免目录 `NON_RULE_DIR_NAMES`（`templates`/`data`/`assets`/`scripts`/`__pycache__`/`.workbuddy`）、豁免文件 `NON_RULE_FILE_NAMES`（`source-notes.md`、`workbuddy-absorption-map.md` 及仓库治理文件）、豁免模式 `NON_RULE_FILE_PATTERN`（`case-*-absorption.md`）。豁免名单与 v1 的实测损失明细已写入 `references/static-owner-routing-contract.md`。
 - 关联修复（原 `test-program-rules`，（历史记录，已随 2026-12-15 Skill 瘦身删除而不可达）；测试程序/mock 落点现由 `testing-rules` 承接）：两个运行时 Mock 规则文档（8880B / 7332B）此前在 skill 内**零引用**，既不在正文引用区也不在读取规则中；已补 `references 读取规则` 条目恢复可达性；同时修掉 `description` 中重复出现的「运行时 Mock……」整句，以及「进入后先做什么」列表重复的编号 `7.`（顺延为 8、9）。
 - 验证：`test/code-style-consistency-rules/static_owner_router_test.py` 20 例全通过；命令行 `--changed` / `--json` 端到端可用；覆盖率断言在补登记前精确拦下 18 条、补登记后通过。
+
+## 2026-12-23
+
+- 内部调整：`code-style-consistency-rules`，新增 active 条目 STYLE-CASE-ALL-007（方案过度设计，为完备引入代次/多版本缓存与并发机制；来源为用户文字反馈，实例来自 EllipalFinance-go `cachetask/networks` 简化，用户确认后写入）。
+- 验证：`python test/shared/markdown_link_integrity_test.py` 4 例与 `python test/skill-body-slim/downstream_test.py` 7 例通过。
