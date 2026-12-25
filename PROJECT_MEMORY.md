@@ -757,9 +757,9 @@
 ## 代码质量九维治理规则（吸收优先）
 
 - 稳定口径：AI 辅助开发的代码质量治理按九维落点分流（架构与模块划分 / 编写习惯与风格 / 注释与定义位置与命名 / 引用方式与包别名 / 静态风格命名与位置 / 函数签名 / 结构体按作用分层 / 纯转换工具函数落点 / 工具函数索引文档规范）；发现内容缺口时**吸收优先**——补 reference，不新建 skill（依 `skill-governance-rules` 的落点与裁决口径）；节奏为「先补规则内容，后处理风格回归编排时机」。
-- 本仓库落地：函数签名与定义位置已随 2026-12-15 瘦身并入 `code-conventions-rules` 的「可读性与结构清晰度」（参数顺序 ctx → 必填 → 可选；数量语义优先，同源 ≥3 建议收、含可选/扩展字段必收；命名 `XxxParams` / `XxxOptions`；局部变量函数开头集中、包级变量与常量顶部集中、函数追加末尾，与 `code-style-consistency-rules` 的「声明形式」约定配套），行数与参数数量阈值唯一见 `package-structure-rules/references/structure-general.md`；结构体角色分层 `package-structure-rules/references/struct-role-layering.md`（角色谱系与落点表 + 引用面从小到大判定 + 按语言生态 Go/Java/TS/Python 差异）。
+- 本仓库落地：函数签名与定义位置已随 2026-12-15 瘦身并入 `code-conventions-rules` 的「可读性与结构清晰度」（参数顺序 ctx → 必填 → 可选；数量语义优先，同源 ≥3 建议收、含可选/扩展字段必收；命名 `XxxParams` / `XxxOptions`；局部变量函数开头集中、包级变量/常量/专属私有类型集中在 import 后且所有函数之前、函数导出在前私有在后且新增追加到所属组末尾，与 `code-style-consistency-rules` 的 `go-coding-rules.md` 约定配套），行数与参数数量阈值唯一见 `package-structure-rules/references/structure-general.md`；结构体角色分层 `package-structure-rules/references/struct-role-layering.md`（角色谱系与落点表 + 引用面从小到大判定 + 按语言生态 Go/Java/TS/Python 差异）。
 - 本仓库落地：**公共工具索引唯一合法落点 = 根 `项目设计.md` 的 `## 公共工具索引` 小节**（契约归 `code-conventions-rules` 的「复用与封装」条款）。`utils/<pkg>/README.md` 不可用（Catalog `allowed_extensions` 只含源码扩展名）；历史 `doc/1-架构/3-模块职责.md`（历史记录，已随 `doc/` 删除而不可达）。纯转换函数（确定性 / 无副作用 / 无 IO / 无项目依赖）必进根 `utils/<pkg>/`，一旦需项目依赖降级 `common/util/<函数>.<ext>`。
-- 更新时间：2026-09-11。
+- 更新时间：2026-09-11（2026-12-25 同步文件内导出/私有分组布局口径）。
 ## 工作区全量提交与拆分口径规则（2026-12-13 固化）
 
 - 提交拆分口径: 「所有文件提交 git」等于把所有合法、应纳入版本管理的现有改动全部提交，但必须按业务目标拆成可审查的提交。互不相关的业务目标拆多笔；同一业务目标的实现、测试与项目记忆/根 `项目设计.md`/`README.md` 同步文件合为一笔，不额外拆 `chore`。宿主演示备份、临时脚本、缓存与 `.tmp*` 不属于合法提交内容。

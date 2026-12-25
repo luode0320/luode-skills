@@ -27,3 +27,8 @@
 
 - 内部调整：`code-style-consistency-rules`，新增 active 条目 STYLE-CASE-ALL-007（方案过度设计，为完备引入代次/多版本缓存与并发机制；来源为用户文字反馈，实例来自 EllipalFinance-go `cachetask/networks` 简化，用户确认后写入）。
 - 验证：`python test/shared/markdown_link_integrity_test.py` 4 例与 `python test/skill-body-slim/downstream_test.py` 7 例通过。
+
+## 2026-12-25
+
+- 内部调整：`code-style-consistency-rules`，在 `references/go-coding-rules.md` 当前规则与 `references/style-review-pipeline.md` 的 STYLE-02 检查项中补充 Go 文件内布局口径（包级声明集中在 import 后、所有函数之前；函数导出在前、私有在后；同组新增追加到所属组末尾；纯布局调整不改函数体）。规则权威正文归 `code-conventions-rules`「可读性与结构清晰度」与 `package-structure-rules/references/structure-general.md`。
+- 来源：用户指定分析会话 `mvs_ff798570cf4745089425f84a7ef38a34`（EllipalFinance-go worktree did-check 的 `changellyfixed` 代码整理）并明确要求把该代码布局习惯沉淀到 skill 规则中；同步替换原「新增函数一律追加到文件末尾」旧口径。

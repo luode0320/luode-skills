@@ -35,6 +35,8 @@
   })
   ```
 
+- Go 文件内布局顺序：import 块之后先集中放本文件的包级声明（如 `var preCreateDedup = ...`、`const`、本文件专属私有 `type`），不要把包级 `var` 夹在两个函数中间；随后是方法/函数，先放导出入口（如 `Create`、`CreateTransactionFromProvider`），再放私有实现（如 `createTransactionFromProvider`、`create`、`quoteRange`、`quoteRate`）。同组新增方法追加在该组末尾，纯调整顺序时只移动函数与注释块，不改函数体。
+
 ## Go 专属风格约定
 
 > 本节从 SKILL.md 下沉；原二级节降为三级节，内容逐字保留。主件只留 Go 专属风格的定位摘要与路由。
