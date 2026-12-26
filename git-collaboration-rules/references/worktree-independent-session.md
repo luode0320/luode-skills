@@ -1,6 +1,6 @@
 # 独立会话承载 worktree
 
-本文件是 Worktree 第 7 条硬规则「新增 worktree 必须由独立新会话承载」的执行细则 owner，只在新增或接管 worktree 时读取。落点与分支命名见 `worktree-lifecycle.md`，隔离判定与迁移见 `worktree-isolation.md`。
+本文件是 Worktree 第 7 条硬规则「新增 worktree 必须由独立新会话承载」的执行细则 owner，只在新增或接管 worktree 时读取。落点与分支命名见 `worktree-lifecycle.md`，隔离判定与迁移见 `worktree-isolation.md`；同分支、同工作区的协助会话（不建 worktree、不切分支）见 `same-branch-multi-session.md`。
 
 ## 1. 为什么必须换会话
 
@@ -121,6 +121,7 @@ git rev-parse --show-toplevel         # Git 检出根目录
 - 隔离是**目录与检出层面**的，不是权限沙箱。worktree 与主工作区共享同一个 `.git` 仓库，提交、分支、stash 仍是共享资源。
 - 原会话仍可能访问主工作区，也可能访问 worktree 目录。隔离靠「谁在该目录里干活」，不靠禁止。
 - 本规则管的是**新增 worktree 的承载方式**。已存在且已有专属会话在操作的 worktree，按 `worktree-lifecycle.md` 第 1.2 节确认归属后复用，不重复建会话。
+- 同分支、同工作区的多会话协作及协助会话（不建 worktree、不切分支）按 `same-branch-multi-session.md` 执行；本文件只负责 worktree 独立会话的绑定与核对。
 - 合回、提交与推送的授权口径不变，仍归 `git-collaboration-rules`。
 
 ## 4. references
@@ -129,3 +130,4 @@ git rev-parse --show-toplevel         # Git 检出根目录
 - 隔离自检、依赖准备与基线验证见 `worktree-lifecycle.md`
 - 合回请求、前置复验与终态见 `worktree-merge-back.md`
 - 报错定位见 `worktree-troubleshooting.md`
+- 同分支多会话协作协议见 `same-branch-multi-session.md`

@@ -1,3 +1,11 @@
+## 同分支多会话协作规则（2026-12-26 固化）
+
+- 稳定决策：**新增 `git-collaboration-rules/references/same-branch-multi-session.md` 作为同分支多会话协作协议的唯一 owner**。适用同一物理工作区、同一分支、同一 `--git-dir` 的多会话协作，不建 worktree、不切分支；写集必须互不相交、同一文件同一时刻只有一个写者；已登记 peer 的已知提交或写集内增量按协议更新基线、不触发规则 5 隔离，未知来源、越界或写集重叠仍按规则 5 隔离或硬停；跨会话消息不构成用户授权，协助会话默认不提交不推送；本规则构成同分支协助会话自动派发的常驻授权，任务可拆分且写集不相交时父会话可直接自动新建协助会话、无需用户逐次确认，默认只由父会话派发一层。
+- 入口接入：`git-collaboration-rules/SKILL.md`（description、1.2/1.3、阻断条件、通过标准与参考清单）、`references/worktree-isolation.md`、`references/worktree-lifecycle.md`、`references/worktree-independent-session.md`、`references/INDEX.md`、`agents/openai.yaml`。
+- 本次规则改动未提交 Git；不新增 skill、脚本、hook 或仓库内状态文件。
+- 来源：用户确认的同分支多会话协作实施计划（2026-12-26）。
+- 更新时间：2026-12-26。
+
 ## 反 demo 充数提示级子门禁（2026-12-22 固化）
 
 - 稳定决策：**`no-reinvent-rules` 已接入 `code_rules_gate.py` 聚合门禁，登记为 `NO-REINVENT` 提示级子门禁（`hint_only`）**。脚本 `no-reinvent-rules/scripts/check_no_reinvent.py` 只识别可机械判定的反 demo 充数信号：本轮新增行命中 demo/mock/example 式实现写法（如 `mock_data`、`fake_response`、`unittest.mock`、`Mock()`、`demo_mode`）或明确的占位交付语句（如「以后再接真实接口」「占位实现」「TODO 待接入真实」）；文件名是否含 demo 不作为判据；跳过测试资产、示例/夹具/文档目录与脚本自身，只看新增行口径复用 `check_hardcode_constants.changed_lines`，扫描范围复用 `scan_scope`；命中退出码 1 由聚合器归一化为 `HINT`（不阻断提交），行内 `no-reinvent-allow: <理由>` 豁免；是否重复造轮子等语义判断不在脚本内，仍走复用阶梯人工或模型评审。
