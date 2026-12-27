@@ -235,13 +235,13 @@ cmd /c mklink /J "C:\Users\luode\.claude\skills" "F:\luode-skills"
 
 截至当前版本：
 
-- 顶层已落地 Skill：`41`（本地规则 40 + 扩展种子 1）
+- 顶层已落地 Skill：`42`（本地规则 41 + 扩展种子 1）
 - 规划中待补 Skill：`0`
 - 扩展种子 Skill：`1`
 
 ## 已落地 Skill 清单
 
-顶层共 41 个 Skill（本地规则 40 + 扩展种子 1），按领域分组如下（与根目录真实目录一致，详细边界见各自 `SKILL.md`）。
+顶层共 42 个 Skill（本地规则 41 + 扩展种子 1），按领域分组如下（与根目录真实目录一致，详细边界见各自 `SKILL.md`）。
 
 ### 1. 总控与协作域
 
@@ -286,6 +286,7 @@ cmd /c mklink /J "C:\Users\luode\.claude\skills" "F:\luode-skills"
 
 | Skill | 功能 |
 | --- | --- |
+| `decoupling-rules` | 解耦与独立变化轴规则：新增功能或业务变体时先识别独立变化轴并做耦合判定，按最小解耦边界实现，条件分叉集中在唯一入口、不散落到多处，并在需求与计划中写入可验证的解耦验收。 |
 | `package-structure-rules` | 前后端同仓、独立后端、独立前端项目的目录、包、模块、文件分解与依赖方向判据，并提供 Catalog 查询与校验。 |
 | `backend-rules` | 后端接口契约、数据库访问与结构迁移、日志与链路、错误处理、配置持久化、Redis 操作、时间处理与平台操作。 |
 | `frontend-rules` | 前端组件工程与页面视觉统一入口：组件拆分与目录归属、props/emits/slots 契约、状态归属、视觉基线与响应式无障碍。 |

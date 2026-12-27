@@ -1,3 +1,11 @@
+## 解耦与独立变化轴规则（2026-12-27 固化）
+
+- 稳定决策：**新增独立规则 skill `decoupling-rules`，作为「可独立变化的功能维度先解耦再实现」的唯一 owner**。在需求拆分与方案设计阶段先识别独立变化轴，用反事实四问（变化隔离 / 共享本质 / 改动收敛 / 独立交付）区分合理内聚与偶然耦合；解耦边界取最小够用，与 `planning-rules` 最简方案优先一致，不为假想需求提前抽象；按变体取值的条件判断集中在唯一入口、不散落到多个调用点，不逐层透传模式参数，不把变体专属字段塞进公共结构；需求主文档与计划需写明变化轴、扩展点与可验证的解耦验收。规则保持通用，不绑定任何具体会话、业务或字段。
+- 入口接入：`requirement-rules/SKILL.md` 拆分段、`planning-rules/SKILL.md` 最简方案段、`requirement-rules/references/requirement-structure-template.md`、`planning-rules/references/plan-structure-template.md` 方案选择、`planning-rules/references/lite-plan-template.md` 方案与主落点字段说明；受管章节经 `context-recovery-rules/scripts/bootstrap_agents.sh` 新增 `BODY_DECOUPLING` 写入 `AGENTS.md`（受管章节 16 → 17 节），同步 `context-recovery-rules/SKILL.md` 与 `agents-md-sections-index.md`；`README.md` 与 `项目设计.md` 统计口径 41 → 42。
+- 本次规则改动未提交 Git。
+- 来源：用户要求新增通用解耦 skill 规则（2026-12-27）。
+- 更新时间：2026-12-27。
+
 ## 同分支多会话协作规则（2026-12-26 固化）
 
 - 稳定决策：**新增 `git-collaboration-rules/references/same-branch-multi-session.md` 作为同分支多会话协作协议的唯一 owner**。适用同一物理工作区、同一分支、同一 `--git-dir` 的多会话协作，不建 worktree、不切分支；写集必须互不相交、同一文件同一时刻只有一个写者；已登记 peer 的已知提交或写集内增量按协议更新基线、不触发规则 5 隔离，未知来源、越界或写集重叠仍按规则 5 隔离或硬停；跨会话消息不构成用户授权，协助会话默认不提交不推送；本规则构成同分支协助会话自动派发的常驻授权，任务可拆分且写集不相交时父会话可直接自动新建协助会话、无需用户逐次确认，默认只由父会话派发一层。

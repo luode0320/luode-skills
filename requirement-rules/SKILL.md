@@ -32,6 +32,7 @@ description: '【适用】需求接入、边界、拆分与变更的统一规则
 ## 拆分（SLICE-*）
 
 - 多个独立子系统先做顶层拆分，不在一轮写深全部细节；切片按业务流程、角色、风险或依赖切，不机械按技术层切。
+- 出现可独立变化的功能维度（模式、类型、渠道、状态等）时，先按 `decoupling-rules` 做解耦判定；能独立变化、独立交付的功能拆成独立切片，不混入现有业务靠散落的条件分支承接。
 - 每个需求点只归一个主 `SLICE-*`；共享能力单列依赖；依赖 DAG 必须无环并写明阻断条件。
 - 只把当前优先闭环回写主文档；切片稳定后交 `planning-rules` 冻结文件、任务与完成条件。
 - 需求主文档结构见 [references/requirement-structure-template.md](references/requirement-structure-template.md)。
