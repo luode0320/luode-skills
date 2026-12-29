@@ -69,6 +69,8 @@ guide 返回结构化 JSON，包含目录、用途、owner_skill、related_skill
 
 `check` 始终只读；后端 `strict` 必须同时传入 `--project-kind backend` 与 `--language`，以校验 `common/util/` 的语言扩展名。strict 必须拒绝三类项目根缺失 `Dockerfile`；仓库只维护 `AGENTS.md` 一份规则文件，不再校验双规则文件正文一致性；旧项目的 `adoption` 不因缺失 Dockerfile 或治理文件而自动迁移。`--diff-only` 只检查当前 Git 工作区改动路径（覆盖已暂存、未暂存、未跟踪、重命名与删除路径的触发），根必需文件与 `config/embedded/` 废弃检查仅在改动触及对应路径时执行；改动路径自身违规仍会报告，历史未触及存量不阻断当前改动；不带该参数时保持全树审计，非 Git 仓库或非仓库根目录使用 `--diff-only` 时失败关闭。`init` 创建必需目录和必需根文件，并仅在 `--enable backend.root.project-style` 时创建条件 `PROJECT_STYLE.md`；它不移动、不删除、不重命名用户文件，也不代替对应 Owner 填充文件正文。
 
+项目经用户明确确认的非标准目录可在项目根 `.placement-confirmed.json` 登记：顶层为 `{"version":1,"locations":[...]}`，每项包含项目相对目录 `path`、仅限直接文件的扩展名列表 `extensions` 和确认用途 `reason`。严格检查仅豁免匹配条目的目录边界，不豁免禁止路径、其他校验或子目录；清单格式错误阻断检查。仅据用户明确确认写入，不自动推断或扩大授权。
+
 创建版本化目录内的 `router/<v?>/`、`controller/<v?>/` 时，`init` 必须显式传入 `--enable backend.router --domain <domain> --language <language>`（Java 另传 `--base-package <base-package>`）；版本占位符 `<v?>` 默认解析为 `v1`，新增版本由调用方显式传入 `<v?>` 决定。
 
 二进制入口是人工实现的动态 pattern，不属于 `init` 可创建的静态骨架。查询只返回 pattern 事实；显式启用任一 `binary-entrypoint` 条目必须失败关闭，不得创建 `main.<ext>`、`<binary>` 或其它占位路径。

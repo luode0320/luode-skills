@@ -789,6 +789,7 @@ def check_database_script_path(catalog: dict[str, Any], relative: str, is_file: 
 
 def check_path(
     catalog: dict[str, Any], relative: str, is_file: bool, project_kind: str | None, language: str | None,
+    confirmed: list[dict[str, Any]] | None = None,
 ) -> list[str]:
     """针对单一路径返回全部严格策略错误。
 
@@ -811,7 +812,13 @@ def check_path(
             # 1.2 preferred_children 只表达优先落点，子目录与平铺文件均可合法存在，不再拦截。
             if parent in catalog.get("preferred_children", {}):
                 continue
-            if first_child not in children:
+            approved = any(
+                (item["path"] == parent or item["path"].startswith(parent + "/"))
+                and ((is_file and Path(relative).parent.as_posix() == item["path"] and Path(relative).suffix.lower() in item["extensions"])
+                     or (not is_file and relative == item["path"]))
+                for item in (confirmed or [])
+            )
+            if first_child not in children and not approved:
                 errors.append(f"非法子目录: {relative} 不属于 {parent}")
     suffix = Path(relative).suffix.lower()
     if is_file and is_under(relative, "database/migration") and suffix == ".sql":
@@ -1036,6 +1043,52 @@ def check_adoption_path(
     return errors
 
 
+def load_confirmed_locations(root: Path, catalog: dict[str, Any]) -> tuple[list[dict[str, Any]], list[str]]:
+    """读取项目级用户确认的位置，仅允许明确目录中的指定类型直接文件。
+
+    [参数] root 为项目根目录；catalog 为目录事实源。
+    [返回] 已确认条目和格式错误；不存在清单时返回空列表。
+    最近修改时间: 2026-12-28 18:00:00 增加项目级位置确认。
+    """
+    path = root / ".placement-confirmed.json"
+    if not path.exists():
+        return [], []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError) as exc:
+        return [], [f"项目位置确认清单无法读取: {exc}"]
+    if not isinstance(data, dict) or set(data) != {"version", "locations"} or type(data["version"]) is not int or data["version"] != 1 or not isinstance(data["locations"], list):
+        return [], ["项目位置确认清单格式非法"]
+    entries = []
+    errors: list[str] = []
+    seen: set[str] = set()
+    for item in data["locations"]:
+        if not isinstance(item, dict) or set(item) != {"path", "extensions", "reason"}:
+            errors.append("项目位置确认条目格式非法")
+            continue
+        location = manifest_relative_path(item["path"], "path", errors)
+        extensions = item["extensions"]
+        if not location or not isinstance(item["reason"], str) or not item["reason"].strip() or not isinstance(extensions, list) or not extensions or any(not isinstance(ext, str) or not re.fullmatch(r"\.[a-z0-9]+", ext) for ext in extensions):
+            errors.append("项目位置确认条目内容非法")
+            continue
+        if location in seen or is_under(location, "config/embedded") or is_under(location, "backend/config/embedded") or any(is_under(location, forbidden) for forbidden in catalog["forbidden_paths"]):
+            errors.append(f"项目位置确认路径重复或禁止: {location}")
+            continue
+        seen.add(location)
+        entries.append(item)
+    return entries, errors
+
+
+def check_confirmed_path(catalog: dict[str, Any], relative: str, is_file: bool, project_kind: str | None, language: str | None, entries: list[dict[str, Any]]) -> list[str]:
+    """仅对用户确认的直接文件消除对应父级目录边界错误。
+
+    [参数] catalog、relative、is_file、project_kind 和 language 为检查上下文；entries 为已确认位置。
+    [返回] 未获确认的严格规则错误。
+    最近修改时间: 2026-12-28 18:00:00 保留其余目录和安全约束。
+    """
+    return check_path(catalog, relative, is_file, project_kind, language, entries)
+
+
 def command_check(catalog: dict[str, Any], args: argparse.Namespace) -> int:
     """只读扫描项目目录或增量改动路径并输出严格错误或兼容告警。
 
@@ -1072,7 +1125,8 @@ def command_check(catalog: dict[str, Any], args: argparse.Namespace) -> int:
         if manifest_errors:
             print(json.dumps({"ok": False, "policy": args.policy, "errors": manifest_errors, "warnings": []}, ensure_ascii=False, indent=2))
             return 2
-    errors: list[str] = []
+    confirmed, confirmation_errors = load_confirmed_locations(root, catalog) if args.policy == "strict" else ([], [])
+    errors: list[str] = list(confirmation_errors)
     # 4. 扫描始终只读；legacy 降级为 warnings，adoption 仅对清单快照保留历史兼容。
     if diff_changed is not None:
         # 4.1 增量模式只检查当前存在的改动路径，已删除路径仅参与全局约束触发。
@@ -1081,14 +1135,14 @@ def command_check(catalog: dict[str, Any], args: argparse.Namespace) -> int:
             if adoption_state is not None:
                 errors.extend(check_adoption_path(catalog, adoption_state, relative, path, args.project_kind, args.language))
             else:
-                errors.extend(check_path(catalog, relative, is_file, args.project_kind, args.language))
+                errors.extend(check_confirmed_path(catalog, relative, is_file, args.project_kind, args.language, confirmed))
     else:
         for path in sorted(root.rglob("*")):
             relative = normalize_path(path.relative_to(root))
             if adoption_state is not None:
                 errors.extend(check_adoption_path(catalog, adoption_state, relative, path, args.project_kind, args.language))
             else:
-                errors.extend(check_path(catalog, relative, path.is_file(), args.project_kind, args.language))
+                errors.extend(check_confirmed_path(catalog, relative, path.is_file(), args.project_kind, args.language, confirmed))
     # 4.2 config/embedded/ 废弃检查在全树模式依赖全目录事实；增量模式仅在改动触及时执行。
     if args.policy == "strict":
         errors.extend(check_environment_config_mutual_exclusion(root, args.project_kind, touched_paths))
