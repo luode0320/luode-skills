@@ -73,7 +73,7 @@ func Load(env string) ([]byte, error) {
 `apifox` 是接口测试专用环境名，配置文件为 `config/yaml/config.apifox.yaml`（同仓后端 `backend/config/yaml/config.apifox.yaml`），由接口级测试（功能验证/回归/Bug 验证/上线门禁的接口部分）统一使用，被测服务以 `-env apifox` 启动。
 
 - **生成规则**：项目无 `config.apifox.yaml` 时，从 `config.local.yaml` **复制**生成，业务配置保持一致。
-- **MySQL 配置来源**：被测服务对 MySQL 执行写操作时默认允许使用 local、apifox、tmp 环境配置以及由用户授权提供的数据库环境，不能因未提供独立 apifox 库而阻断；只读查询不限环境但不得对 test / prod 高并发刷读。
+- **MySQL 配置来源**：被测服务对 MySQL 执行写操作时默认允许使用 local、apifox、tmp 环境配置以及由用户授权提供的数据库环境，不能因未提供独立 apifox 库而阻断；写操作环境按 local → apifox → tmp 环境配置 → 由用户授权提供的数据库环境 顺序选择，local 已满足时优先 local，不满足时依次检查后续环境并使用第一个能满足的，用户指定环境优先；只读查询不限环境但不得对 test / prod 高并发刷读。
 - **测试数据**：按任务准备并保留清理或回滚方案，MySQL 写操作默认允许 local、apifox、tmp 以及由用户授权提供的数据库环境，只读查询不限环境但不得高并发刷读非 local。
 - **临时库**：按任务授权与数据保护规则处理，使用后清理；不得删除正常库。
 - **范围**：apifox 环境用于接口测试；MySQL 写操作默认允许 local、apifox、tmp 以及由用户授权提供的数据库环境，只读查询不限环境但不得高并发刷读非 local。

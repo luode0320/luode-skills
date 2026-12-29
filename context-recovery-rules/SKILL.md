@@ -19,7 +19,7 @@ description: >-
 
 - 仓库只维护 `AGENTS.md` 一份规则文件，所有 AI 工具统一读取它，`--target claude|both` 直接报错。确切文字以脚本内 heredoc 为唯一权威源（索引 `references/规则文件模板/agents-md-sections-index.md`）。
 - 受管章节共 17 节（红线与入口），由脚本 `MANAGED_SECTION_TITLES` 与 `sync_agents_file` 维护：每次同步先用 `remove_managed_sections` 把旧版已退役标题与当前受管标题整章移除，再按固定顺序调用 `sync_section` 重建；手写章节原样保留，重复运行字节不变。要调整受管章节只改脚本，禁止在各仓库规则文件里手改。
-- 环境隔离章节由脚本 `BODY_LOCAL_ONLY_CONNECTION` 维护：MySQL 写操作默认允许使用项目已有的 local、apifox、tmp 环境配置以及由用户授权提供的数据库环境；其他目标连接需用户明确指定目标连接与操作范围并授权，仍须遵守独立安全限制。MySQL 只读查询及其他连接无需环境隔离，但非 local 只读不得高并发刷读。
+- 环境隔离章节由脚本 `BODY_LOCAL_ONLY_CONNECTION` 维护：MySQL 写操作默认允许使用项目已有的 local、apifox、tmp 环境配置以及由用户授权提供的数据库环境；其他目标连接需用户明确指定目标连接与操作范围并授权，仍须遵守独立安全限制。写操作环境按 local → apifox → tmp 环境配置 → 由用户授权提供的数据库环境 顺序选择：local 已满足时优先 local，不满足时依次检查后续环境并使用第一个能满足的，用户指定环境优先。MySQL 只读查询及其他连接无需环境隔离，但非 local 只读不得高并发刷读。
 - 仅需同步根目录 MySQL 连接章节时，执行 `bash scripts/bootstrap_agents.sh --repo PATH --root-mysql-section-only`：仅更新根目录已有 `AGENTS.md` 的该章节，保留其他内容与换行，不创建文件、不遍历子目录；目标章节缺失或重复时失败。
 - 子目录规则文件含独占一行 `<!-- bootstrap-agents:skip-managed-sections -->` 时跳过；根目录始终同步。`.gitattributes` / `.editorconfig` 缺失时创建最小版本，已存在不覆盖。
 - 记忆文件只管存在性、结构与 UTF-8；容量上限、事实抽取与风格记忆内容归 `memory-rules`。

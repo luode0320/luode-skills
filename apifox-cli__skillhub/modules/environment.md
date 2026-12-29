@@ -54,7 +54,7 @@ Mock 是独立于环境的功能，需要在接口层级配置 Mock 规则或期
 
 ### Apifox 本地测试配置（config/yaml/config.apifox.yaml，强制）
 
-接口测试按目标选择服务和 Apifox environment；MySQL 写操作连接信息默认允许来自 local、apifox、tmp 环境配置以及由用户授权提供的数据库环境，其他依赖可按任务需要连接。连接配置指向测试库或生产库时也可使用，不要求单独创建 apifox 库。
+接口测试按目标选择服务和 Apifox environment；MySQL 写操作连接信息默认允许来自 local、apifox、tmp 环境配置以及由用户授权提供的数据库环境，环境按 local → apifox → tmp → 由用户授权提供的数据库环境 顺序选择（local 已满足时优先 local，不满足时依次检查后续环境，用户指定环境优先），其他依赖可按任务需要连接。连接配置指向测试库或生产库时也可使用，不要求单独创建 apifox 库。
 
 测试写入遵循任务授权和数据保护规则，须准备清理或回滚方案；外部有副作用的操作遵循独立授权边界。
 

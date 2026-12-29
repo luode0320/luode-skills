@@ -143,7 +143,7 @@ class BootstrapAgentsTests(unittest.TestCase):
 
         [参数] 无。
         [返回] 无。
-        最近修改时间：2026-12-29 11:20:00 补断言 MySQL 写允许 local/apifox/tmp 以及由用户授权提供的数据库环境。
+        最近修改时间：2026-12-29 11:45:00 补断言 MySQL 写操作环境选择顺序与用户指定优先。
         """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -162,6 +162,8 @@ class BootstrapAgentsTests(unittest.TestCase):
             self.assertIn("环境隔离只针对 MySQL", agents)
             self.assertIn("默认允许使用项目已有的 local、apifox、tmp 环境配置", agents)
             self.assertIn("由用户授权提供的数据库环境", agents)
+            self.assertIn("MySQL 写操作环境选择顺序为 `local` → `apifox` → `tmp` 环境配置 → 由用户授权提供的数据库环境", agents)
+            self.assertIn("用户明确指定环境时优先使用用户指定的环境", agents)
             self.assertIn("MySQL 读操作不受环境隔离限制", agents)
             self.assertIn("该数据库同时用于测试或生产", agents)
             self.assertIn("其他数据库、缓存、消息队列", agents)

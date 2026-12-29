@@ -14,7 +14,7 @@
 | 8 | 严禁自动提交 Git | `BODY_NO_AUTO_COMMIT` + `BODY_NO_AUTO_COMMIT_PROJECT_EXTRA`（仅归属仓库） |
 | 9 | 代码项目提交前编译闸门 | `BODY_COMPILE_GATE` |
 | 10 | 跨项目写入红线 | `BODY_NO_CROSS_PROJECT_WRITE` |
-| 11 | 本地连接调试测试红线（最高优先级，强制） | `BODY_LOCAL_ONLY_CONNECTION`（环境隔离仅针对 MySQL 写操作，默认允许 local、apifox、tmp 以及由用户授权提供的数据库环境，非 local 只读须控频） |
+| 11 | 本地连接调试测试红线（最高优先级，强制） | `BODY_LOCAL_ONLY_CONNECTION`（环境隔离仅针对 MySQL 写操作，默认允许 local、apifox、tmp 以及由用户授权提供的数据库环境，按 local→apifox→tmp→用户授权环境 顺序选择、用户指定优先，非 local 只读须控频） |
 | 12 | 测试不得污染生产代码红线 | `BODY_TEST_POLLUTION` |
 | 13 | 禁止重复造轮子与 demo 充数（最高优先级，强制） | `BODY_NO_REINVENT` |
 | 14 | 解耦与独立变化轴（强制） | `BODY_DECOUPLING` |
