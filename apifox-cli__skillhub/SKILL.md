@@ -107,7 +107,7 @@ apifox whoami
 | 接口、endpoint、Schema、目录/文件夹、安全方案、展示与阅读中文规范（API 路径英文、名称/目录/文档/参数/响应统一简体中文）、字段说明铁律（参数/响应/头部必须有中文 description）、folder 选择规范（创建即归类，禁止停在「默认模块/接口」平铺层，禁止英文目录）、硬动作 A1 创建后立即 endpoint get 审计字段说明与中文规范 | `modules/api-design.md` | endpoint, schema, response-component, security-scheme, folder |
 | 接口归类与持续整理、接口堆在默认模块未按业务归类、folder 目录组织、禁止英文文件夹、接口迁移/合并/拆分/归档、定期归类审计、硬动作 A11 创建/导入后立即校验 folder 归类与中文命名 | `modules/api-folder-organization.md` | folder, endpoint 归类维护 |
 | Mock 期望、Mock 创建/更新/删除、Mock 自动同步（测试前检查覆盖度/测试后对齐真实数据/接口 schema 变更后同步更新）、Mock 兜底创建、Mock 条件匹配、Mock 质量门禁、接口测试返回 404 先查 Mock | `modules/mock.md` | mock, mock expectation，Mock 期望，Mock 同步 |
-| 环境、变量、数据库连接、鉴权参数、端口探测与服务生命周期；MySQL 连接信息必须来自 local 配置，其他服务按任务需要连接 | `modules/environment.md` | environment, variables, database-connection |
+| 环境、变量、数据库连接、鉴权参数、端口探测与服务生命周期；MySQL 写操作连接信息默认允许 local、apifox、tmp 以及由用户授权提供的数据库环境，其他服务按任务需要连接 | `modules/environment.md` | environment, variables, database-connection |
 | 分支、合并、merge request、AI 分支、pick-to | `modules/branch.md` | branch, merge-request |
 | 测试用例创建/更新/运行、测试数据、处理器/断言字段、参数完整性校验（接口有参必须带参，无参=无效）、JSON 格式化 T-1（requestBody.data 必须 pretty-print）、Mock 真实性 T-2（200 示例禁止 `{}` 空壳）、**调试用例请求示例 T-3（接口树下的用例 body 空、点开只有空壳、example 该放哪一层）**、双重闸门 A7（CLI 操作层）、header-only 接口空 body 例外（schema 无必填 + 维度全在请求头时 `{}` 是真实契约）、**两类用例是两套资源（`api.cases[]` DEBUG_CASE vs `apiTestCaseCollection`，CLI 只能写后者）** | `modules/test-case.md` | test-case, test-data |
 | **调试用例/接口用例专项（接口树下 `api.cases[]` DEBUG_CASE：覆盖度铁律「每个有 body 接口 ≥1 非空 DEBUG_CASE」、创建/维护/批量工具链（match-name 重导）、字段规范 categoryId=0/type=DEBUG_CASE/ordering 副作用、失败排查 8 级）** | `modules/debug-case.md` | 调试用例、接口用例、接口树下用例、DEBUG_CASE |
@@ -214,7 +214,7 @@ apifox <command> <subcommand> --help
 
 **权限豁免（apifox 测试专用项目，强制）**：
 
-> apifox 测试专用团队/项目内操作遵循用户授权及资源管理规则；MySQL 使用 local 配置，凭据不得输出到过程日志、文档或回复。
+> apifox 测试专用团队/项目内操作遵循用户授权及资源管理规则；MySQL 写操作默认允许 local、apifox、tmp 以及由用户授权提供的数据库环境，凭据不得输出到过程日志、文档或回复。
 
 **事项级确认（具体操作前）**：
 

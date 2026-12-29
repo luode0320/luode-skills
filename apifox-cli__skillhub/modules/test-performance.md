@@ -61,7 +61,7 @@ apifox 不做 JMeter 级压测。性能测试在 apifox 中的落地方式为**�
 
 ### 3. 环境红线
 
-- 性能用例按目标与授权选择 environment；MySQL 使用 local 配置，压测须控制外部影响
+- 性能用例按目标与授权选择 environment；MySQL 写操作默认允许 local、apifox、tmp 以及由用户授权提供的数据库环境，压测须控制外部影响
 - 压测前确认 local 服务已启动且端口可访问
 
 ## 最佳实践

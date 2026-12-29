@@ -31,7 +31,7 @@
 - Redis 连接初始化统一放在 `database/connection/`，`utils/cache/redis/` 只做缓存适配。
 - Redis Key、Hash、缓存值等数据模型定义在 `database/model/redis/`。
 - 业务侧不得直接创建 Redis 客户端，必须通过 `database/connection/` 或 `global/` 已装配引用。
-- 关联 `backend-rules` 的本地连接红线：只允许 local 配置。
+- 关联 `backend-rules` 的本地连接红线：默认允许 local、apifox、tmp 以及由用户授权提供的数据库环境。
 
 ## json：JSON 序列化与反序列化
 - 目录位置：`utils/json/`

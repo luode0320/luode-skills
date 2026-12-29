@@ -70,7 +70,7 @@
 
 | # | 陷阱 | 表现 | apifox 检查 |
 |---|------|------|-------------|
-| 28 | MySQL 使用非 local 配置 | 环境阻断 | MySQL 只使用 local 配置；其他服务按任务需要连接 |
+| 28 | MySQL 写操作使用未授权环境（test / prod 等） | 环境阻断 | MySQL 写操作默认允许 local、apifox、tmp 以及由用户授权提供的数据库环境；其他服务按任务需要连接 |
 | 29 | 未显式指定 environment | 变量错乱 | `apifox run --environment <envId>` |
 | 30 | 报告没上传看本地了事 | 云端缺失 | CI 用 `--upload-report` |
 | 31 | runner 未就绪 | 执行失败 | `runner check` 前置 |

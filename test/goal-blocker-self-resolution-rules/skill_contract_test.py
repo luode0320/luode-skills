@@ -175,7 +175,7 @@ class GoalBlockerSelfResolutionSkillContractTests(unittest.TestCase):
             "agent 自行创建",
             "WRT-*",
             "会话级跨项目写入授权",
-            "MySQL 写操作只能使用 local 配置",
+            "MySQL 写操作默认允许 local、apifox、tmp",
             "当前轮显式授权",
             "只读身份",
             "事前已有用户明确授权或已登记的范围限定只读授权",
