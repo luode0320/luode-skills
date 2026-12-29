@@ -812,6 +812,15 @@ def check_path(
             # 1.2 preferred_children 只表达优先落点，子目录与平铺文件均可合法存在，不再拦截。
             if parent in catalog.get("preferred_children", {}):
                 continue
+            # 1.3 分类根仅准入 Catalog 显式声明的具名文件，不扩大子目录或扩展名范围。
+            if is_file and any(
+                entry.get("node_kind") == "file"
+                and entry.get("canonical_path") == relative
+                and entry.get("project_kind") == project_kind
+                and (not entry.get("language") or entry["language"] == language)
+                for entry in catalog["entries"]
+            ):
+                continue
             approved = any(
                 (item["path"] == parent or item["path"].startswith(parent + "/"))
                 and ((is_file and Path(relative).parent.as_posix() == item["path"] and Path(relative).suffix.lower() in item["extensions"])

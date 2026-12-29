@@ -80,11 +80,7 @@ class DatabaseScriptsLayoutTests(unittest.TestCase):
             ["sql", "js", "lua"], catalog["allowed_children"]["database/scripts"],
         )
         self.assertEqual(
-            ["ddl", "index", "field"], catalog["allowed_children"]["database/scripts/sql"],
-        )
-        self.assertEqual(
-            ["create", "update", "delete"],
-            catalog["allowed_children"]["database/scripts/sql/field"],
+            ["ddl", "init"], catalog["allowed_children"]["database/scripts/sql"],
         )
         self.assertIn("database/sql", catalog["forbidden_paths"])
         self.assertIn("database/scripts/sql/dml", catalog["forbidden_paths"])
@@ -92,6 +88,33 @@ class DatabaseScriptsLayoutTests(unittest.TestCase):
         kinds = {entry["artifact_kind"] for entry in catalog["entries"]}
         self.assertIn("database_sql", kinds)
         self.assertIn("database_script", kinds)
+        sql_entry_ids = {
+            entry["id"] for entry in catalog["entries"]
+            if entry["id"].startswith("backend.database.sql.")
+        }
+        self.assertEqual(
+            {"backend.database.sql.embed", "backend.database.sql.ddl", "backend.database.sql.init"},
+            sql_entry_ids,
+        )
+
+    def test_init_sql_query_render_and_explicit_init(self):
+        """初始化 SQL 的查询、渲染和条件创建使用同一目录事实。
+
+        [参数] self：测试实例。
+        [返回] None：断言失败时由 unittest 报告。
+        最近修改时间: 2026-12-28 覆盖初始化 SQL 目录入口。
+        """
+        result = run_cli("query", "--project-kind", "backend", "--artifact", "database_sql", "--category", "init")
+        self.assertEqual(0, result.returncode, result.stdout)
+        self.assertEqual("database/scripts/sql/init", json.loads(result.stdout)["entry"]["canonical_path"])
+        rendered = run_cli("render", "--project-kind", "backend")
+        self.assertEqual(0, rendered.returncode, rendered.stderr)
+        self.assertIn("版本化数据库初始化 `.sql` 文件", rendered.stdout)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            result = run_cli("init", "--project-kind", "backend", "--root", str(root), "--enable", "backend.database.sql.init")
+            self.assertEqual(0, result.returncode, result.stdout)
+            self.assertTrue((root / "database/scripts/sql/init").is_dir())
 
     def test_new_script_paths_pass_strict(self):
         """新结构合法脚本路径在 strict 下通过。
@@ -100,13 +123,10 @@ class DatabaseScriptsLayoutTests(unittest.TestCase):
         [返回] None：断言失败时由 unittest 报告。
         最近修改时间: 2026-08-24 21:00:00 覆盖 SQL 分类与 js/lua 正向样本。
         """
-        # 1. 覆盖 SQL 五个叶子目录与 js/lua 两个脚本目录。
+        # 1. 覆盖 SQL 两个叶子目录与 js/lua 两个脚本目录。
         files = [
             "database/scripts/sql/ddl/init.sql",
-            "database/scripts/sql/index/user_idx.sql",
-            "database/scripts/sql/field/create/add_age.sql",
-            "database/scripts/sql/field/update/change_name.sql",
-            "database/scripts/sql/field/delete/drop_age.sql",
+            "database/scripts/sql/init/v1.sql",
             "database/scripts/js/reset_user.js",
             "database/scripts/lua/rate_limit.lua",
         ]
@@ -150,6 +170,8 @@ class DatabaseScriptsLayoutTests(unittest.TestCase):
             ("database/scripts/js/x.sql", "只允许 .js 文件"),
             ("database/scripts/lua/x.js", "只允许 .lua 文件"),
             ("database/scripts/sql/ddl/x.go", "只允许 .sql 文件"),
+            ("database/scripts/sql/init/x.go", "只允许 .sql 文件"),
+            ("database/scripts/sql/init/sub/x.sql", "只允许直接存放声明扩展名文件"),
             ("database/scripts/js/sub/x.js", "只允许直接存放声明扩展名文件"),
         )
         for relative, message in samples:
@@ -172,6 +194,8 @@ class DatabaseScriptsLayoutTests(unittest.TestCase):
         # 1. database/scripts/sql/dml 是禁止分类；database/scripts/ddl 不是合法子目录。
         samples = (
             ("database/scripts/sql/dml/x.sql", "禁止路径"),
+            ("database/scripts/sql/index/user_idx.sql", "非法子目录"),
+            ("database/scripts/sql/field/create/add_age.sql", "非法子目录"),
             ("database/scripts/ddl/x.sql", "非法子目录"),
         )
         for relative, message in samples:
