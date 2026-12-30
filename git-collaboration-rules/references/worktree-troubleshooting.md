@@ -20,8 +20,8 @@
 
 **处理**：
 
-- 该分支就是想要的分支 → 同时确认两点：`git log --oneline "refs/heads/<branch>" --not <基点> --` 输出为空（无独有提交），且 `git rev-parse "refs/heads/<branch>"` 与 `git rev-parse <基点>` 的提交 ID 相同（分支正指向基点）。（命令必须写全 `refs/heads/` 并以 `--` 收尾：`worktree/<名>` 与同名的 `worktree/` 目录冲突会报 `ambiguous argument`。）两点都满足才直接 `git worktree add "<path>" "<branch>"` 复用（不带 `-b`）；有独有提交、提交 ID 不同（分支停在基点之前的旧提交时独有提交同样为空）或正被别处检出时停下报告，不重置分支。
-- 需要重置到当前 HEAD → `git worktree add -B "<branch>" "<path>" HEAD`，**这会丢弃该分支已有改动**，必须先向用户确认。
+- 该分支就是想要的分支 → 同时确认两点：`git log --oneline "refs/heads/<branch>" --not <基点> --` 输出为空（无独有提交），且 `git rev-parse "refs/heads/<branch>"` 与 `git rev-parse <基点>` 的提交 ID 相同（分支正指向基点）。（命令必须写全 `refs/heads/` 并以 `--` 收尾：`worktree/<名>` 与同名的 `worktree/` 目录冲突会报 `ambiguous argument`。）两点都满足且按 `worktree-lifecycle.md` 第 1.5.1 节取得用户明确创建确认后，才执行 `git worktree add "<path>" "<branch>"` 复用（不带 `-b`）；有独有提交、提交 ID 不同（分支停在基点之前的旧提交时独有提交同样为空）或正被别处检出时停下报告，不重置分支。
+- 需要重置到当前 HEAD → `git worktree add -B "<branch>" "<path>" HEAD`，**这会丢弃该分支已有改动**，必须先向用户确认；同时仍须按 `worktree-lifecycle.md` 第 1.5.1 节完成创建确认，两个确认不能互相替代。
 
 ### 1.3 `fatal: '<path>' already exists` / `fatal: '<path>' is not an empty directory`
 

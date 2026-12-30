@@ -32,7 +32,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| [worktree-lifecycle.md](worktree-lifecycle.md) | Worktree 七条硬规则、创建自检、依赖基线与清理 |
+| [worktree-lifecycle.md](worktree-lifecycle.md) | Worktree 八条硬规则、创建前用户确认、创建自检、依赖基线与清理 |
 | [worktree-snapshot-init.md](worktree-snapshot-init.md) | 以已有 worktree 工作区快照初始化新 worktree 的专用流程 |
 | [worktree-isolation.md](worktree-isolation.md) | 跨会话隔离判定、写入前闸门与迁移流程 |
 | [worktree-merge-back.md](worktree-merge-back.md) | worktree 成果合回协议与终态 |

@@ -6,7 +6,7 @@
 
 与第 1.6 节、`worktree-isolation.md` 第 9 节的区别：那边是「先验证基线、再迁移本会话的增量改动」；这里迁移的就是整份快照本身，所以先迁移、后验证，失败归因用只读副本对照（`worktree-troubleshooting.md` 第 6.9 节）。
 
-**分工**：复制文件是写入目标 worktree 的动作，按规则 7 由**绑定到目标 worktree 的独立会话**执行（三层绑定核对先通过，见 `worktree-independent-session.md` 第 2.3 节）。派发它的会话只负责创建 worktree 与派发，不向目标 worktree 复制文件；源 worktree 全程只读。
+**分工**：复制文件是写入目标 worktree 的动作，按规则 7 由**绑定到目标 worktree 的独立会话**执行（三层绑定核对先通过，见 `worktree-independent-session.md` 第 2.3 节）。派发它的会话负责创建 worktree 与派发，不向目标 worktree 复制文件；源 worktree 全程只读。新 worktree 的创建同样先按 `worktree-lifecycle.md` 第 1.5.1 节向用户呈现确认清单并取得明确确认（清单包含源 worktree 路径、目标 worktree 路径/分支，以及将新建的独立会话窗口）；未确认不创建 worktree、不派发独立会话。
 
 **前置检查**（任一条不满足就停下报告，不自动处理）：
 

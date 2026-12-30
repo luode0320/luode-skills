@@ -21,9 +21,11 @@ worktree 的隔离是**文件系统与 Git 检出**层面的：两个目录各�
 
 ### 2.1 创建 worktree
 
-按 `worktree-lifecycle.md` 第 1.5 节创建，产出目录 `worktree/<名>` 与分支 `worktree/<名>`。
+先按 `worktree-lifecycle.md` 第 1.5.1 节向用户呈现确认清单（含将新建的独立会话标题与任务摘要）并取得明确确认；未确认不进入本节。确认后按 `worktree-lifecycle.md` 第 1.5.2 节创建，产出目录 `worktree/<名>` 与分支 `worktree/<名>`。
 
 ### 2.2 新建独立会话并绑定到该 worktree
+
+独立会话派发在创建确认通过后执行；未确认时不得提前新建会话窗口。
 
 宿主若提供会话派发能力，按「工作目录 + 已有 worktree」的方式新建会话：
 

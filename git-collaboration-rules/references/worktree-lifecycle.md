@@ -2,7 +2,7 @@
 
 本文件是 `git-collaboration-rules` 中 Worktree 规则的 owner（合并自原 `git-worktree-rules`），只在创建、使用或清理 worktree 时按需读取。
 
-## 0. 七条硬规则
+## 0. 八条硬规则
 
 | # | 规则 | 具体口径 |
 |---|---|---|
@@ -10,15 +10,18 @@
 | 2 | 分支前缀 | 新分支一律使用 `worktree/` 前缀，分支名建议 `worktree/<worktree名>` |
 | 3 | 忽略规则 | 项目 `.gitignore` 必须包含 `worktree/`，保证 worktree 目录不进版本控制 |
 | 4 | 生命周期 | 用完必须清理：`git worktree remove` + 删分支 + 定向移除自己的失效注册项（只用定向 `git worktree remove`，禁止用全仓 `git worktree prune` 代替），不遗留注册项与目录 |
-| 5 | 跨会话隔离与合回 | 检测到用户正在使用的主分支已被另一个会话推进时，停止在主工作区继续改动，默认开 worktree 隔离，并按规则 7 交给独立新会话完成本会话任务；任务完成且经用户主动确认后，用 squash 语义一次性合回用户主分支 |
+| 5 | 跨会话隔离与合回 | 检测到用户正在使用的主分支已被另一个会话推进时，停止在主工作区继续改动，按规则 8 请求确认创建隔离 worktree，确认后转入隔离并按规则 7 交给独立新会话完成本会话任务；任务完成且经用户主动确认后，用 squash 语义一次性合回用户主分支 |
 | 6 | 隔离自检与失败处置 | 创建前先确认当前是否已在隔离工作区，已在隔离中则确认归属后复用、不重复创建；创建因权限或沙箱失败时停下并报告，不降级为在主工作区就地继续 |
 | 7 | 独立会话承载 | 新增 worktree 必须由**独立新会话**承载：该会话的工作目录与 Git 根目录均为这个 worktree。禁止在原会话里继续操作新 worktree |
+| 8 | 创建前用户确认 | 每次新增 worktree 前，必须先向用户呈现确认清单并取得用户明确确认，确认后才可创建 worktree 并派发独立新会话；未确认时只做只读准备，不得创建 worktree、不得新建独立会话 |
 
 规则 3 落地在**被开 worktree 的那个项目**的 `.gitignore`，不是本仓库自己的 `.gitignore`。
 
-规则 5 的判定与执行见 `worktree-isolation.md` 与 `worktree-merge-back.md`；规则 7 的承载流程见 `worktree-independent-session.md`。
+规则 5 的判定与执行见 `worktree-isolation.md` 与 `worktree-merge-back.md`；规则 7 的承载流程见 `worktree-independent-session.md`；规则 8 的确认清单与处置见 §1.5.1。
 
 ## 1. 创建流程
+
+§1.1–§1.3 的检查与探测是只读准备，可在请求确认前执行；§1.4 的 `.gitignore` 写入、§1.5.2 的创建、§1.6 的依赖准备和基线验证、§1.7 的独立会话派发一律在 §1.5.1 取得用户明确确认后才执行。
 
 ### 1.1 前置检查
 
@@ -47,7 +50,7 @@ git worktree list --porcelain | awk 'BEGIN { RS=""; ORS="\n\n" } /(^|\n)(prunabl
 | 同名 worktree 目录与注册项都在用 | 对应记录有 `worktree` 路径，且没有 `prunable`、`locked` 字段 | 先按第 1.2 节确认归属：自己的或用户指定的才复用，否则换名字 |
 | 同名注册项已失效（目录被手工删除、未锁定） | 同一条记录带 `prunable` 字段 | 定向清理这一条：`git worktree remove "worktree/<名>"`；目录缺失时仍可执行、退出码 0，且不影响其他会话的 prunable 注册项 |
 | 同名注册项带 `locked` 字段（目录缺失时也可能不显示 `prunable`） | 同一条记录带 `locked <原因>` | 锁由宿主或持有者放置，先停下确认归属与废弃；属于自己且获用户授权时才 `git worktree unlock "<路径>"` 再定向 remove，禁止手删 `.git/worktrees/<id>/locked`，禁止用 `remove -f -f` 绕过锁（见 `worktree-troubleshooting.md` 第 2.1 节） |
-| 同名分支存在、没有对应 worktree 注册项 | `git branch --list` 命中 | 按第 1.5 节判断能否复用分支；不复用也不重置 |
+| 同名分支存在、没有对应 worktree 注册项 | `git branch --list` 命中 | 按第 1.5.2 节判断能否复用分支；不复用也不重置 |
 
 全仓 `git worktree prune` 会清掉仓库里**所有**未锁定的失效注册项，包括其他会话留下的登记；禁止用它做清理，也不以「当前记录看起来只剩自己的失效项」为由使用它——其他会话可能刚留下新记录，定向 `git worktree remove` 已能处理目录缺失的失效项，不需要全仓 prune。
 
@@ -94,9 +97,11 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)
 - 落点仍是当前项目根的 `worktree/` 子目录；
 - 分支名仍用 `worktree/` 前缀。
 
-原生能力不满足这两条时，改用 §1.5 的 `git worktree add` 路径。原生能力创建出的 worktree 仍须按规则 7 交给**独立新会话**承载，详见 `worktree-independent-session.md`。
+原生能力不满足这两条时，改用 §1.5.2 的 `git worktree add` 路径。原生能力创建出的 worktree 仍须按规则 7 交给**独立新会话**承载，详见 `worktree-independent-session.md`。使用原生能力创建前同样按 §1.5.1 向用户呈现清单并取得明确确认，原生能力不豁免创建确认。
 
 ### 1.4 补 .gitignore 规则
+
+前置条件：已按 §1.5.1 取得用户明确确认；用户未确认时不执行本节写入。
 
 项目 `.gitignore` 中加入 `worktree/`（保持 UTF-8 与原有换行风格）：
 
@@ -115,6 +120,25 @@ git check-ignore -v worktree/probe
 
 ### 1.5 创建
 
+#### 1.5.1 创建前用户确认（强制）
+
+任何新增 worktree——新建分支、复用同名资源（原分支无独有提交）、宿主原生能力创建、工作区快照初始化、规则 5 触发的隔离——都必须先完成本节确认。没有例外，也没有「默认开 worktree」的自动创建。
+
+向用户呈现确认清单至少包含：
+
+- 触发来源与原因（用户要求、规则 5 检测到主分支被其他会话推进、复用同名资源、快照初始化等）；
+- worktree 名与落点绝对路径 `<项目根>/worktree/<名>`；
+- 分支名 `worktree/<名>` 与基点（默认 `HEAD` 或基线提交号）；
+- 同名目录、注册项、分支的现状与计划处置方式（存在时）；
+- **将新建的独立会话窗口**：会话标题与任务摘要，以及该会话将绑定到上述 worktree；
+- 计划执行的创建后准备（依赖准备与编译/测试基线验证）。
+
+收到用户**明确肯定**的答复后才执行 §1.4 的写入、§1.5.2 的创建、§1.6 的依赖准备与 §1.7 的独立会话派发。用户未回复、答复模糊、拒绝或只表达「想开隔离」但未确认上述清单，均不算确认：停在只读准备阶段，不执行 `git worktree add`、不调用宿主原生创建、不新建独立会话、不写 `.gitignore`。用户当轮说「创建 worktree」「开隔离」只启动只读准备与确认请求，不直接创建；上一轮的创建意图也不能当本轮确认。
+
+确认通过后创建并派发独立会话，完成后向用户回报 worktree 路径、分支名和独立会话信息。已在当前隔离区内继续工作（§1.2）不新建 worktree，不需要创建确认。
+
+#### 1.5.2 创建
+
 ```bash
 # 在项目根执行，目录名建议用任务短名
 git worktree add -b worktree/<worktree名> "worktree/<worktree名>" HEAD
@@ -123,7 +147,7 @@ git worktree add -b worktree/<worktree名> "worktree/<worktree名>" HEAD
 要点：
 
 - 路径必须是**相对项目根**的 `worktree/<名>`，不要用绝对路径，也不要用 `../` 逃到项目外。
-- 分支必须带 `worktree/` 前缀。已有同名分支时必须同时满足两点才可复用：`git log --oneline "refs/heads/worktree/<名>" --not <基点> --` 输出为空（无独有提交），且 `git rev-parse "refs/heads/worktree/<名>"` 与 `git rev-parse <基点>` 的提交 ID 相同（分支正指向基点）。（命令里必须写全 `refs/heads/` 并以 `--` 收尾：`worktree/<名>` 与仓库里同名的 `worktree/` 目录冲突，会报 `ambiguous argument`。）两点都满足才直接 `git worktree add "worktree/<名>" "worktree/<名>"`（不带 `-b`，也不要用 `-B` 重置）。只看独有提交为空不够：分支停在基点之前的旧提交时独有提交同样为空，复用会把新 worktree 建在落后于基点的旧基线上。有独有提交、提交 ID 不同或该分支正被别的 worktree 检出时停下确认，不得重置分支。
+- 分支必须带 `worktree/` 前缀。已有同名分支时必须同时满足两点才可复用：`git log --oneline "refs/heads/worktree/<名>" --not <基点> --` 输出为空（无独有提交），且 `git rev-parse "refs/heads/worktree/<名>"` 与 `git rev-parse <基点>` 的提交 ID 相同（分支正指向基点）。（命令里必须写全 `refs/heads/` 并以 `--` 收尾：`worktree/<名>` 与仓库里同名的 `worktree/` 目录冲突，会报 `ambiguous argument`。）两点都满足且按 §1.5.1 取得用户明确确认后，才执行 `git worktree add "worktree/<名>" "worktree/<名>"`（不带 `-b`，也不要用 `-B` 重置）。只看独有提交为空不够：分支停在基点之前的旧提交时独有提交同样为空，复用会把新 worktree 建在落后于基点的旧基线上。有独有提交、提交 ID 不同或该分支正被别的 worktree 检出时停下确认，不得重置分支。
 - 基点默认 `HEAD`。用户指定基点时用对应提交或分支。
 - 因规则 5 触发而创建的 worktree，基点用**基线提交号**而不是 `HEAD`，避免把他人推进的改动带进本会话范围。
 
@@ -183,7 +207,7 @@ worktree 位于项目根的 `worktree/` 子目录内，因此主仓库 `git stat
 
 - 基线四要素：基线提交号、基线分支名、持有该分支的工作区路径、基线工作区状态快照，另记基线脏文件的 `git hash-object` 内容指纹。
 - 闸门看三件事：当前 HEAD 是否偏离基线、状态快照是否出现基线时不存在的新条目、基线脏文件指纹是否变化。
-- 命中「有人推进了主分支」且新条目不在本会话写集内 → 按规则 5 转入隔离流程。
+- 命中「有人推进了主分支」且新条目不在本会话写集内 → 停止主工作区写入，按规则 5 与 §1.5.1 请求确认创建隔离 worktree；确认后才转入隔离流程，未确认时保持只读等待。
 - 基线存量脏文件不算外来增量，其存在**不**触发隔离；与本会话写集相交时先向用户确认是否可接管。
 - 处理外来改动**禁止**使用 `git stash`、`git reset --hard`、`git clean`，它们都可能毁掉当前工作区里他人的未提交成果。
 - 已登记同分支协作 peer 的已知提交或写集内增量，按 `same-branch-multi-session.md` 判为已知并发并更新基线，不误触发隔离；未知来源、越界或写集重叠仍按本节闸门处理。
