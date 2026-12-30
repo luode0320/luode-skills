@@ -235,6 +235,28 @@ class GoalBlockerSelfResolutionSkillContractTests(unittest.TestCase):
         ):
             self.assertIn(token, corpus)
 
+    def test_blocker_stop_requires_visible_explanation_and_options(self) -> None:
+        """校验阻塞停止前必须输出用户可见说明与后续方案。
+
+        [参数] 无。
+        [返回] 无。
+        最近修改时间：2026-12-30 16:30:00 新增阻塞停止用户可见收口契约断言。
+        """
+        corpus = load_rule_corpus()
+        for token in (
+            "面向用户的回复",
+            "禁止只调用工具",
+            "阻塞点",
+            "根因",
+            "最小事项",
+            "后续方案",
+            "推荐项",
+            "A/B 选项",
+            "恢复重入点",
+            "根因未确认",
+        ):
+            self.assertIn(token, corpus)
+
 
 if __name__ == "__main__":
     unittest.main()

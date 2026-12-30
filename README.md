@@ -250,7 +250,7 @@ cmd /c mklink /J "C:\Users\luode\.claude\skills" "F:\luode-skills"
 | `planning-rules` | 编码前实施计划规则入口：把已收敛需求或 Bug 转成可执行实施方案；普通任务默认轻量档（lite，6 项、只留会话内不落盘），命中复杂判据或用户要正式实施计划时走 full 重量档。 |
 | `goalplan` | 用户主动调用时产出计划阶段重量版 Goal 提示词，让执行 agent 把实施计划补到零提问可开工。 |
 | `goalexec` | 用户主动调用时产出实施阶段重量版 Goal 提示词，让执行 agent 严格按既定计划实施到验收。 |
-| `goal-blocker-self-resolution-rules` | 仅在用户显式开启 /goal 或已确认 active Goal 中，配置、密钥、连接信息等缺失时先自查后阻断，证据脱敏、受预算约束、集中交接。 |
+| `goal-blocker-self-resolution-rules` | 仅在用户显式开启 /goal 或已确认 active Goal 中，配置、密钥、连接信息等缺失时先自查后阻断，证据脱敏、受预算约束、集中交接；阻塞停止前必须在用户可见回复中说明问题、证据与后续方案（含推荐项）。 |
 | `hook-framework-rules` | 把仓库内中立 Hook 声明翻译并装载到目标运行环境的通用机制，含声明规范、适配层与批量同步。 |
 | `pua` | 用户明确请求 pua 模式，或反复失败、消极被动、未核实即声称完成时触发的失败模式分析与加压方法论。 |
 | `git-collaboration-rules` | Git 协作执行闭环：当前轮显式授权、worktree 隔离、提交与推送范围、pre/post gate 证据留痕。 |

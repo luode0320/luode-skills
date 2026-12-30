@@ -294,6 +294,42 @@ class BootstrapAgentsTests(unittest.TestCase):
             self.assertEqual(headings[root / "AGENTS.md"], headings[root / "plain" / "AGENTS.md"])
             self.assertFalse((root / "CLAUDE.md").exists(), "自举不应再创建 CLAUDE.md")
 
+    def test_blocker_stop_visible_handoff_rule_is_synced(self) -> None:
+        """验证阻塞停止收口硬规则同步到生成的 AGENTS.md 且幂等。
+
+        [参数] 无。
+        [返回] 无。
+        最近修改时间：2026-12-30 16:30:00 新增阻塞停止用户可见说明与后续方案自举回归。
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            snapshots = []
+            for _ in range(2):
+                result = subprocess.run(
+                    [BASH, git_bash_path(SCRIPT), "--repo", git_bash_path(root), "--target", "default"],
+                    capture_output=True,
+                    check=False,
+                    cwd=ROOT,
+                    text=True,
+                    encoding="utf-8",
+                    env=os.environ.copy(),
+                )
+                self.assertEqual(0, result.returncode, result.stderr)
+                snapshots.append((root / "AGENTS.md").read_bytes())
+            self.assertEqual(snapshots[0], snapshots[1])
+            agents = snapshots[0].decode("utf-8")
+            for token in (
+                "阻塞停止收口（最高优先级，强制）",
+                "禁止只调用工具、只写状态参数或只回「阻塞 / 无法继续 / 需要确认」就结束",
+                "面向用户的回复",
+                "需要用户补充或裁定的最小事项",
+                "具体可执行的后续方案、推荐项与理由",
+                "A/B 选项",
+                "④ 恢复重入点",
+                "根因未确认",
+            ):
+                self.assertIn(token, agents)
+
 
 if __name__ == "__main__":
     unittest.main()
