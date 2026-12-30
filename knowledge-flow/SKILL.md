@@ -76,6 +76,15 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
 
 `check` 同样有强制触发时机，不是想起来才跑：任何笔记写入并回读通过后跑一次，退出码非零时当轮修到合规。不合规的写入不得登记引用台账的沉淀条目，也不得宣称沉淀成功。校验能报错但没绑到写入动作上，等于没人看。
 
+## 谷歌云盘内容服务器同步（rclone bisync）
+
+知识库所在 Google Drive 与 2.20 开发服务器 `192.168.2.20`（ssh `ellipal`，root）保持双向同步，服务器侧落点 `/usr/local/src/谷歌云盘`，内容与 `D:\\谷歌云盘` 对应（rclone 只保留每路径一份，Drive 同名重复项与本地快捷方式不参与）。
+
+- 需要读取服务器上的知识库时直接读 `/usr/local/src/谷歌云盘/知识库/`；读取规则与本地知识库相同（60-Secrets 索引先行、禁止回显）。
+- 同步由 `rclone-gdrive-bisync.service`（systemd，enabled，开机自启）常驻循环驱动：每轮结束后间隔 3600 秒再跑下一轮，每轮内调用 `/usr/bin/rclone bisync gdrive: "/usr/local/src/谷歌云盘" --fast-list --create-empty-src-dirs --exclude .tmp.drivedownload/** --exclude .tmp.driveupload/** --exclude desktop.ini --workdir /root/.cache/rclone/bisync`；失败自动 `--resync`。
+- Google Drive 远程配置 `gdrive` 在 `/root/.config/rclone/rclone.conf`（自建 OAuth 桌面客户端，应用已发布为正式版）；OAuth 客户端 JSON 在本机 `C:\Users\luode\.config\gdrive-oauth-client.json`。
+- 全流程细节、排障（`rate_limit_exceeded`、重复目录、systemd HOME 导致 workdir 漂移、同步中文件变更触发 critical error 等）与验证命令见 [gdrive-server-sync.md](references/gdrive-server-sync.md)。
+
 ## 凭据读取与写入路由
 
 项目代码、配置或环境变量中的凭据由项目自行控制；知识库 `60-Secrets/` 只作集中备份，备份口径是「没有就备份、有变化就更新」（值没有变化时不重复写）。任务需要连接数据库、中间件、服务器，或调用带 token 的外部 API 时，按以下顺序取用凭据：
