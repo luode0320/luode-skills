@@ -143,16 +143,16 @@ git check-ignore -v worktree/probe
 
 ## 6. 跨会话隔离与合回排查
 
-### 6.1 检测到外来改动但迁移被硬停
+### 6.1 检测到外来改动需要复核或被用户要求迁移
 
-**含义**：外来推进涉及的文件与本会话写集相交，复制加恢复会摧毁他人内容，迁移被拒绝。
+**含义**：外来推进涉及的文件与本会话写集相交，复制加恢复会摧毁他人内容；仅暂停受影响路径，不阻断当前分支其他工作。
 
 **处理顺序**：
 
-1. 列出冲突文件清单：他人已提交部分（`git diff --name-only <基线提交号>..<当前HEAD>`）与基线后新增未跟踪文件（`git ls-files --others --exclude-standard`）的并集，再与本会话写集求交。
+1. 按 `worktree-isolation.md` 核对目标文件、工作区与暂存区，列出实际冲突文件。
 2. 确认该文件当前是否含他人未提交改动：`git status --porcelain -- <path>`。
 3. 交用户裁决：把本会话改动留在主工作区不动，或由用户指定以哪一侧内容为准。
-4. 硬停期间不执行 `git stash`、`git reset --hard`、`git clean`。
+4. 暂停受影响路径期间不执行 `git stash`、`git reset --hard`、`git clean`；其余无交集路径可在当前分支继续。
 
 ### 6.2 合回时主分支工作区脏
 
@@ -244,6 +244,6 @@ git branch --list "worktree/*"                 # 本 skill 创建的分支
 ## 8. references
 
 - 创建、隔离自检与基线验证口径见 `worktree-lifecycle.md`
-- 跨会话外来改动的检测协议、归属判定矩阵与迁移流程见 `worktree-isolation.md`
+- 跨会话外来改动的检测协议、归属复核与用户确认后的迁移流程见 `worktree-isolation.md`
 - 合回请求内容、前置复验、冲突处理与终态见 `worktree-merge-back.md`
 - 独立会话承载流程、绑定核对与能力边界见 `worktree-independent-session.md`

@@ -26,15 +26,15 @@
 
 | 文件 | 说明 |
 |---|---|
-| [same-branch-multi-session.md](same-branch-multi-session.md) | 同分支多会话协作：协作组、写集互斥、闸门例外、收口与新建协助会话 |
+| [same-branch-multi-session.md](same-branch-multi-session.md) | 同分支多会话可选协调、冲突保护与协助会话 |
 
 ## worktree 组（6）
 
 | 文件 | 说明 |
 |---|---|
-| [worktree-lifecycle.md](worktree-lifecycle.md) | Worktree 八条硬规则、创建前用户确认、创建自检、依赖基线与清理 |
+| [worktree-lifecycle.md](worktree-lifecycle.md) | Worktree 推荐、创建确认、自检与安全清理 |
 | [worktree-snapshot-init.md](worktree-snapshot-init.md) | 以已有 worktree 工作区快照初始化新 worktree 的专用流程 |
-| [worktree-isolation.md](worktree-isolation.md) | 跨会话隔离判定、写入前闸门与迁移流程 |
+| [worktree-isolation.md](worktree-isolation.md) | 当前分支冲突检查与可选隔离 |
 | [worktree-merge-back.md](worktree-merge-back.md) | worktree 成果合回协议与终态 |
 | [worktree-independent-session.md](worktree-independent-session.md) | 独立会话承载、三层绑定核对与派发要素 |
 | [worktree-troubleshooting.md](worktree-troubleshooting.md) | Worktree 报错排查、失效注册项定向清理与基线归因 |
