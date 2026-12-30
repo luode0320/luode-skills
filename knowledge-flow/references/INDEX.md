@@ -26,4 +26,4 @@
 | [source-notes.md](source-notes.md) | knowledge-flow 来源记录 |
 | [validation-checklist.md](validation-checklist.md) | 验证清单 |
 | [workbuddy-absorption-map.md](workbuddy-absorption-map.md) | knowledge-flow 吸收裁决表 |
-| [wsl-access.md](wsl-access.md) | 知识库的 WSL 侧访问口径 |
+| [linux-access.md](linux-access.md) | 知识库的 Linux 原生侧访问口径 |

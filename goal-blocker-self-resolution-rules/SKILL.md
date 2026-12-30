@@ -36,7 +36,7 @@ description: '【适用】用户显式开启 /goal，或用户已确认且处于
 按从低风险、低成本到高风险的顺序逐层自查：
 
 1. 当前仓库源码、配置与文档。
-2. 本地知识库 `D:\谷歌云盘\知识库`，包含 `60-Secrets/_SECRETS_INDEX.md`，凭据检索与路由按 `knowledge-flow` 执行。
+2. 本地知识库（按运行环境解析：Windows 原生 `D:\谷歌云盘\知识库`，Linux 原生 `/usr/local/src/谷歌云盘/知识库`），包含 `60-Secrets/_SECRETS_INDEX.md`，凭据检索与路由按 `knowledge-flow` 执行。
 3. 兄弟项目只读源码、配置与文档。
 4. 北极星、Apifox 与公司内部知识库系统。
 5. GitHub 与其他权威来源。

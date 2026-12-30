@@ -11,6 +11,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 AUDIT_PATH = ROOT / "knowledge-flow" / "scripts" / "audit_vault_knowledge.py"
+VAULT_ROOT_PATH = ROOT / "knowledge-flow" / "scripts" / "vault_root.py"
 # 任何写操作入口出现在巡检源码里都视为越界；巡检必须保持只读。
 FORBIDDEN_WRITES = (
     "write_text",
@@ -42,7 +43,23 @@ def load_audit() -> Any:
     return module
 
 
+def load_vault_root() -> Any:
+    """按文件路径加载公共知识库根目录解析模块。
+
+    [参数] 无。
+    [返回] Any：已加载的根目录解析模块对象。
+    最近修改时间：2026-12-30 11:53:00；新增跨平台根目录解析测试支撑。
+    """
+    name = "vault_root_under_test"
+    spec = importlib.util.spec_from_file_location(name, VAULT_ROOT_PATH)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 AUDIT = load_audit()
+VAULT_ROOT = load_vault_root()
 
 
 def make_note(path: str, **overrides: Any) -> Any:
@@ -80,14 +97,41 @@ class ReadOnlyGuardTest(unittest.TestCase):
         for token in FORBIDDEN_LEGACY:
             self.assertNotIn(token, source, f"巡检脚本残留已废除依赖：{token}")
 
-    def test_knowledge_root_is_google_drive(self) -> None:
-        """巡检必须锁定 Google Drive 知识库根目录。
+    def test_knowledge_root_uses_runtime_resolution(self) -> None:
+        """巡检根目录必须与公共解析模块按当前运行环境得出的结果一致。
 
         [参数] 无。
         [返回] None：断言失败时抛出 AssertionError。
-        最近修改时间: 2026-08-12 新增固定根目录断言。
+        最近修改时间：2026-12-30 11:53:00；改为跨平台根目录解析断言。
         """
-        self.assertEqual(AUDIT.KB_ROOT.as_posix(), "D:/谷歌云盘/知识库")
+        self.assertEqual(AUDIT.KB_ROOT, VAULT_ROOT.resolve_kb_root())
+
+    def test_default_root_differs_by_platform(self) -> None:
+        """默认根目录只区分 Windows 原生与 Linux 原生。
+
+        [参数] 无。
+        [返回] None：断言失败时抛出 AssertionError。
+        最近修改时间：2026-12-30 11:53:00；覆盖双平台默认根目录。
+        """
+        self.assertEqual(VAULT_ROOT.default_kb_root("nt").as_posix(), "D:/谷歌云盘/知识库")
+        self.assertEqual(
+            VAULT_ROOT.default_kb_root("posix").as_posix(),
+            "/usr/local/src/谷歌云盘/知识库",
+        )
+
+    def test_environment_override_wins_on_both_platforms(self) -> None:
+        """环境变量覆盖必须优先于任意平台默认值。
+
+        [参数] 无。
+        [返回] None：断言失败时抛出 AssertionError。
+        最近修改时间：2026-12-30 11:53:00；覆盖环境变量优先级。
+        """
+        override = "/tmp/custom-vault"
+        for platform_name in ("nt", "posix"):
+            self.assertEqual(
+                VAULT_ROOT.resolve_kb_root(platform_name, {VAULT_ROOT.KB_ROOT_ENV: override}),
+                Path(override),
+            )
 
     def test_execution_cases_are_skipped(self) -> None:
         """执行案例目录不参与分级处置，巡检必须跳过。

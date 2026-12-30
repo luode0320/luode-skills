@@ -6,12 +6,19 @@
 
 from __future__ import annotations
 
+import sys
 import unittest
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-KNOWLEDGE_ROOT = Path("D:/谷歌云盘/知识库")
+SCRIPTS_DIR = ROOT / "knowledge-flow" / "scripts"
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from vault_root import resolve_kb_root  # noqa: E402
+
+KNOWLEDGE_ROOT = resolve_kb_root()
 # 带前缀的路径写法一旦出现在规则或脚本里，就会被执行方原样拼到知识库根之后。
 FORBIDDEN_PREFIXES = (
     "知识库/00-Inbox",

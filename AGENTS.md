@@ -23,7 +23,7 @@
 
 - 按 skill `description` 主动命中：基于任务内容、工作目录与用户意图判断应加载哪些 skill，不依赖用户点名。
 - 项目根 `skills/` 下的 `project-<slug>-<topic>-rules/` 是项目本地 skill；会话或任务开始时扫描该目录。
-- 知识库根固定为 `D:\谷歌云盘\知识库\`；依赖历史决策或形成可复用经验时命中 `knowledge-flow`，笔记路径写相对该根的裸相对路径（如 `20-Knowledge/topic/note.md`）。
+- 知识库根按运行环境解析：Windows 原生为 `D:\谷歌云盘\知识库\`，Linux 原生为 `/usr/local/src/谷歌云盘/知识库`；依赖历史决策或形成可复用经验时命中 `knowledge-flow`，笔记路径写相对该根的裸相对路径（如 `20-Knowledge/topic/note.md`）。
 - 用户级 skill 目录（如 `~/.dsh/skills/`、`~/.claude/skills/`）完全授权：可随时读取、修改、新增、删除、同步，不受跨项目写入红线与 `WRT-*` 约束；该豁免不覆盖目录之外的项目代码与数据。
 
 ## 缺失 skill 从本仓库安装（强制）

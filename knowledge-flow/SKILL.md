@@ -15,7 +15,7 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
 - iterate: 写入前先判定新信息是补充、矛盾未裁决还是取代旧结论；判为取代时按分级处置改状态、归档或删除旧笔记，并双向写入接替关系。知识库因此可迭代更新，而不是只增量堆积。
 - learn: 把已确认的非预期执行失败转成一篇追加式、脱敏的执行案例笔记；笔记同时保存反例、正例、验证证据和状态事件，供后续精确检索。
 
-所有笔记读写使用当前宿主的标准文件工具，不再依赖任何 CLI 桥接层：Windows 宿主用 Get-Content、Set-Content、Add-Content、Move-Item、Remove-Item、Select-String、rg；agent 运行在 WSL 内时用 cat、heredoc 重定向、mv、rm、find、rg。
+所有笔记读写使用当前宿主的标准文件工具，不再依赖任何 CLI 桥接层：Windows 原生宿主用 Get-Content、Set-Content、Add-Content、Move-Item、Remove-Item、Select-String、rg；Linux 原生宿主用 cat、heredoc 重定向、mv、rm、find、rg。
 
 ## 项目本地记忆边界
 
@@ -34,12 +34,14 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
 
 ## 固定根目录
 
-本 skill 只认一个固定的知识库根目录：
+本 skill 按运行环境使用一个固定的知识库根目录：
 
-- 固定根目录（Windows 宿主）：`<KNOWLEDGE_VAULT_ROOT>`（未设置时为本机默认 `D:\谷歌云盘\知识库`；环境变量是唯一可移植入口）
-- 同一目录在 WSL 内的 drvfs 形态：/mnt/d/谷歌云盘/知识库
+| 运行环境 | 知识库根目录 |
+| --- | --- |
+| Windows 原生 | `D:\谷歌云盘\知识库` |
+| Linux 原生 | `/usr/local/src/谷歌云盘/知识库` |
 
-两者是同一份文件而非两份副本，只是宿主不同导致的路径形态差异。不要再通过配置文件或候选路径重新推导固定映射；固定映射一旦已知，后续所有检索、捕获和沉淀都直接以此目录为准。仅当知识库确实不在默认位置时，才允许用环境变量 `KNOWLEDGE_VAULT_ROOT` 显式覆盖脚本根目录；这是例外通道，不是探测手段。
+不同宿主使用各自本地路径承载同步后的同一知识库；笔记路径参数不随宿主变化，始终使用相对当前宿主知识库根的裸相对路径。不要再通过配置文件或候选路径重新推导固定映射；固定映射一旦已知，后续所有检索、捕获和沉淀都直接以此目录为准。仅当知识库确实不在当前宿主默认位置时，才允许用环境变量 `KNOWLEDGE_VAULT_ROOT` 显式覆盖脚本根目录；这是例外通道，不是探测手段。
 
 所有笔记读写限制在上述目录下。不得通过符号链接、相对路径 ..、盘符或 UNC 写出该范围。
 
@@ -50,7 +52,7 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
 3. 直接使用固定映射，并按场景读取参考文件：
    - 决定目录落点时读 [knowledge-layout.md](references/knowledge-layout.md)。
    - 读写笔记前读 [file-operations.md](references/file-operations.md)，确认路径安全规则与写后回读流程。
-   - agent 运行在 WSL 内时读 [wsl-access.md](references/wsl-access.md)，用 POSIX 工具口径替换 PowerShell 口径，并按其挂载探测与回读校验流程执行。
+   - Linux 原生宿主时读 [linux-access.md](references/linux-access.md)，用 POSIX 工具口径替换 PowerShell 口径，并按回读校验流程执行。
    - 决定笔记字段、组件和双链规则时读 [note-schema.md](references/note-schema.md)。
    - 执行捕获、检索、沉淀流程时读 [capture-retrieve-distill.md](references/capture-retrieve-distill.md)。
    - 处理执行失败正反例、去重、状态事件和自动学习时读 [execution-case-notes.md](references/execution-case-notes.md)。
@@ -129,9 +131,9 @@ description: '把谷歌云盘同步的 Markdown 文件夹作为固定根目录�
 
 ## 文件系统约定
 
-- 按宿主选择读写工具：Windows 宿主用标准 Windows 文件工具（见 [file-operations.md](references/file-operations.md)）；agent 运行在 WSL 内时用 POSIX 工具直读 drvfs 挂载路径（见 [wsl-access.md](references/wsl-access.md)），不需要 PowerShell 或任何 bridge 命令
-- 无论哪个宿主，笔记路径参数都只用裸相对路径；`D:\...` 与 `/mnt/d/...` 绝对路径只出现在 shell 命令里，不写入 frontmatter、wikilink 或引用台账
+- 按宿主选择读写工具：Windows 原生宿主用标准 Windows 文件工具（见 [file-operations.md](references/file-operations.md)）；Linux 原生宿主用 POSIX 工具直读本地知识库根目录（见 [linux-access.md](references/linux-access.md)），不需要 PowerShell 或任何 bridge 命令
+- 无论哪个宿主，笔记路径参数都只用裸相对路径；`D:\...` 与 `/usr/local/src/...` 绝对路径只出现在 shell 命令里，不写入 frontmatter、wikilink 或引用台账
 - 所有文件操作使用 UTF-8 编码，写入后回读验证一致性
-- 路径安全规则：所有笔记路径为相对知识库根（`KNOWLEDGE_VAULT_ROOT`，未设置时为本机默认 `D:\谷歌云盘\知识库`）的裸相对路径（如 `20-Knowledge/topic/note.md`），不得含 ..、盘符、UNC 或 Windows 非法字符
+- 路径安全规则：所有笔记路径为相对知识库根（Windows 原生默认 `D:\谷歌云盘\知识库`，Linux 原生默认 `/usr/local/src/谷歌云盘/知识库`，可用 `KNOWLEDGE_VAULT_ROOT` 显式覆盖）的裸相对路径（如 `20-Knowledge/topic/note.md`），不得含 ..、盘符、UNC 或 Windows 非法字符
 - 不要在笔记路径上再加 `知识库/` 前缀：根目录本身已经是 `知识库`，前缀叠加会生成嵌套目录 `<知识库根>\知识库`
 - 执行案例目录（20-Knowledge/execution-failure-cases/）不得移动和删除，仅允许追加

@@ -17,7 +17,7 @@
 用法：
     python check_secrets.py            # 全量校验，人读输出
     python check_secrets.py --json     # 机器可读
-    python check_secrets.py --root DIR # 指定知识库根（默认按宿主候选解析）
+    python check_secrets.py --root DIR # 指定知识库根（默认按运行环境解析）
 
 退出码：0 = PASS，1 = FAIL。
 """
@@ -31,12 +31,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# 知识库根跨宿主解析，口径与 audit_vault_knowledge.py 保持一致。
-KB_ROOT_ENV = "KNOWLEDGE_VAULT_ROOT"
-KB_ROOT_CANDIDATES = (
-    Path("D:/谷歌云盘/知识库"),
-    Path("/mnt/d/谷歌云盘/知识库"),
-)
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from vault_root import resolve_kb_root  # noqa: E402
+
 SECRETS_DIR_NAME = "60-Secrets"
 INDEX_NAME = "_SECRETS_INDEX.md"
 TEMPLATE_NAME = "_TEMPLATE.yaml"
@@ -85,24 +85,6 @@ NON_SECRET_KEYS = frozenset(
 ACTIVE_SCAN_DIRS = ("20-Knowledge", "30-MOCs", "50-Sources", "90-Archive")
 INDEX_JSON_NAMES = ("_index.json", "_index_summary.json")
 GITIGNORE_NAME = ".gitignore"
-
-
-def resolve_kb_root() -> Path:
-    """按环境变量与宿主候选解析知识库根目录。
-
-    [参数] 无。
-    [返回] Path: 命中的知识库根目录；全部候选不存在时返回首个候选。
-    最近修改时间: 2026-11-30 随凭据目录设计新建。
-    """
-    import os
-
-    override = os.environ.get(KB_ROOT_ENV)
-    if override:
-        return Path(override)
-    for candidate in KB_ROOT_CANDIDATES:
-        if candidate.exists():
-            return candidate
-    return KB_ROOT_CANDIDATES[0]
 
 
 def parse_frontmatter(text: str) -> dict[str, Any]:
