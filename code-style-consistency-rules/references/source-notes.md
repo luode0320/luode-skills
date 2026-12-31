@@ -28,6 +28,11 @@
 - 内部调整：`code-style-consistency-rules`，新增 active 条目 STYLE-CASE-ALL-007（方案过度设计，为完备引入代次/多版本缓存与并发机制；来源为用户文字反馈，实例来自 EllipalFinance-go `cachetask/networks` 简化，用户确认后写入）。
 - 验证：`python test/shared/markdown_link_integrity_test.py` 4 例与 `python test/skill-body-slim/downstream_test.py` 7 例通过。
 
+## 2026-12-31
+
+- 内部调整：`STYLE-CASE-ALL-001` 新增立即执行匿名函数包裹同步临界区的禁止反例，保留锁范围和异常安全。
+- 来源：用户明确要求将该写法加入用户级 skill 反例；沿用原条目已确认的具名函数替代方向。
+
 ## 2026-12-25
 
 - 内部调整：`code-style-consistency-rules`，在 `references/go-coding-rules.md` 当前规则与 `references/style-review-pipeline.md` 的 STYLE-02 检查项中补充 Go 文件内布局口径（包级声明集中在 import 后、所有函数之前；函数导出在前、私有在后；同组新增追加到所属组末尾；纯布局调整不改函数体）。规则权威正文归 `code-conventions-rules`「可读性与结构清晰度」与 `package-structure-rules/references/structure-general.md`。
