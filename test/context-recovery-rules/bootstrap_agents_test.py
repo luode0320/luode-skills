@@ -29,9 +29,11 @@ def git_bash_path(path: Path) -> str:
 
     [参数] path: 待转换的路径。
     [返回] str：Git Bash 盘符路径。
-    最近修改时间：2026-12-09 14:30:00 补齐路径转换函数注释。
+    最近修改时间：2027-01-01 02:09:14 兼容 Linux 原生路径返回。
     """
     resolved = path.resolve()
+    if os.name != "nt" or not resolved.drive:
+        return resolved.as_posix()
     return f"/{resolved.drive[0].lower()}{resolved.as_posix()[2:]}"
 
 
