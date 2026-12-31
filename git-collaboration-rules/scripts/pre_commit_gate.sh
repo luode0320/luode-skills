@@ -28,9 +28,21 @@ if [[ -z "$TITLE" ]]; then
   exit 11
 fi
 
-# 1) 标题闸门
-TITLE_REGEX='^(feat|fix|refactor|style|docs|test|chore|perf|build|ci|revert): \[[^]]*[一-龥][^]]*\] .+'
-if ! printf '%s\n' "$TITLE" | rg -P "$TITLE_REGEX" >/dev/null; then
+PYTHON_BIN="$(resolve_python)" || {
+  echo "BLOCK: 缺少 python 工具链，无法执行标题校验" >&2
+  exit 20
+}
+
+# 1) 标题闸门：用 Python 标准库正则，避免 rg 缺少 PCRE2 时误判
+if ! "$PYTHON_BIN" -B - "$TITLE" <<'PY'
+import re
+import sys
+
+pattern = r"^(feat|fix|refactor|style|docs|test|chore|perf|build|ci|revert): \[[^]]*[\u4e00-\u9fa5][^]]*\] .+"
+if not re.match(pattern, sys.argv[1]):
+    sys.exit(1)
+PY
+then
   echo "BLOCK: invalid title format" >&2
   echo "EXPECT: <type>: [中文简要说明] 标题说明" >&2
   exit 12
@@ -79,10 +91,6 @@ if [[ ! -f "$SCRIPT_DIR/code_rules_gate.py" ]]; then
   echo "BLOCK: code rules gate script missing" >&2
   exit 20
 fi
-PYTHON_BIN="$(resolve_python)" || {
-  echo "BLOCK: 缺少 python 工具链，无法执行代码规则门禁" >&2
-  exit 20
-}
 if ! "$PYTHON_BIN" -B "$SCRIPT_DIR/code_rules_gate.py" --root . --diff-only; then
   echo "BLOCK: code rules gate failed" >&2
   exit 20
